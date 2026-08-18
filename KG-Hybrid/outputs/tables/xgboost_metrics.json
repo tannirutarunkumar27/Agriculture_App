@@ -1,0 +1,7 @@
+{
+    "Model": "xgboost",
+    "Accuracy": 0.9939,
+    "Precision": 0.9943,
+    "Recall": 0.9939,
+    "F1-Score": 0.9939
+}

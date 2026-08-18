@@ -1,0 +1,11 @@
+Model,Clean Acc (%),Missing 40% (%),Noise s=0.2 (%),Extrap x1.5 (%),Inference (ms),Parameters
+Logistic Regression,97.88,54.48,93.52,90.61,0.245,176
+Decision Tree,98.18,45.45,75.88,64.55,0.175,73 nodes
+Random Forest,99.7,60.3,86.61,80.0,12.803,14464 nodes
+XGBoost,99.39,63.15,79.39,74.55,3.823,200 trees
+FT-Transformer,97.88,46.91,88.85,93.03,19.106,"212,054"
+Stacking Ensemble,97.88,56.3,90.18,89.09,67.09,RF+XGB+FT
+Hybrid-Concat,100.0,56.18,90.48,90.0,116.01,15446252
+KG-Hybrid (Original),97.88,47.03,82.97,80.91,90.681,"15,526,022"
+Lightweight KG-Hybrid,99.39,82.91,89.64,91.21,25.4,"4,044,134"
+KG-Hybrid Full Production,99.7,82.73,89.21,90.0,5.99,"4,044,134"

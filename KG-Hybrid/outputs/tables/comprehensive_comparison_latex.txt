@@ -1,0 +1,24 @@
+\begin{table}[ht]
+\centering
+\caption{Comprehensive Model Comparison on Crop Recommendation Dataset}
+\label{tab:comprehensive_comparison}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\hline
+\textbf{Model} & \textbf{Clean Acc} & \textbf{Missing 40\%} & \textbf{Noise $\sigma$=0.2} & \textbf{Extrap $\times$1.5} & \textbf{Inference} & \textbf{Parameters} \\
+\hline
+Logistic Regression & 97.88\% & 54.48\% & 93.52\% & 90.61\% & 0.24ms & 176 \\
+Decision Tree & 98.18\% & 45.45\% & 75.88\% & 64.55\% & 0.17ms & 73 nodes \\
+Random Forest & 99.70\% & 60.30\% & 86.61\% & 80.00\% & 12.80ms & 14464 nodes \\
+XGBoost & 99.39\% & 63.15\% & 79.39\% & 74.55\% & 3.82ms & 200 trees \\
+FT-Transformer & 97.88\% & 46.91\% & 88.85\% & 93.03\% & 19.11ms & 212,054 \\
+Stacking Ensemble & 97.88\% & 56.30\% & 90.18\% & 89.09\% & 67.09ms & RF+XGB+FT \\
+Hybrid-Concat & 100.00\% & 56.18\% & 90.48\% & 90.00\% & 116.01ms & 15446252 \\
+KG-Hybrid (Original) & 97.88\% & 47.03\% & 82.97\% & 80.91\% & 90.68ms & 15,526,022 \\
+Lightweight KG-Hybrid & 99.39\% & 82.91\% & 89.64\% & 91.21\% & 25.40ms & 4,044,134 \\
+KG-Hybrid Full Production & 99.70\% & 82.73\% & 89.21\% & 90.00\% & 5.99ms & 4,044,134 \\
+\hline
+\multicolumn{7}{l}{\small Missing/Noise/Extrap tested on 330-sample test set, 5 random trials each. Inference = batch of 330 samples (CPU).} \\
+\end{tabular}
+}
+\end{table}

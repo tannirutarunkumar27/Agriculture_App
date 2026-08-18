@@ -1,0 +1,7 @@
+{
+    "Model": "test_model",
+    "Accuracy": 0.6667,
+    "Precision": 0.6667,
+    "Recall": 0.6667,
+    "F1-Score": 0.6667
+}

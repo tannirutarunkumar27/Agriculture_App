@@ -1,0 +1,7 @@
+{
+    "Model": "kg_hybrid",
+    "Accuracy": 0.9909,
+    "Precision": 0.9915,
+    "Recall": 0.9909,
+    "F1-Score": 0.9908
+}

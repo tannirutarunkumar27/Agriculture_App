@@ -1,0 +1,26 @@
+{
+  "Logistic Regression": {
+    "inference_ms": 0.245,
+    "params": "176"
+  },
+  "Decision Tree": {
+    "inference_ms": 0.175,
+    "params": "73 nodes"
+  },
+  "Random Forest": {
+    "inference_ms": 12.803,
+    "params": "14464 nodes"
+  },
+  "XGBoost": {
+    "inference_ms": 3.823,
+    "params": "200 trees"
+  },
+  "FT-Transformer": {
+    "inference_ms": 19.106,
+    "params": "212054"
+  },
+  "KG-Hybrid": {
+    "inference_ms": 90.681,
+    "params": "15526022"
+  }
+}

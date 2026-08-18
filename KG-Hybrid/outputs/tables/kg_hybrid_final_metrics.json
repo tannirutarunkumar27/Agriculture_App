@@ -1,0 +1,6 @@
+{
+  "test_accuracy": 0.990909090909091,
+  "best_val_accuracy": 0.9939393939393939,
+  "best_epoch": 10,
+  "final_epoch": 25
+}
