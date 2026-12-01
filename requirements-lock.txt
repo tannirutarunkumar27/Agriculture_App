@@ -1,0 +1,14 @@
+# Exact versions the test suite and all committed results were produced with
+# (dev container, Python 3.13.18, 2026-12-01). Install with:  pip install -r requirements-lock.txt
+# Results are only bit-reproducible with these versions (sklearn/xgboost change tree-building details).
+numpy==2.5.3
+pandas==3.0.5
+scikit-learn==1.9.1
+scipy==1.18.1
+xgboost==3.4.1
+PyYAML==6.0.3
+# optional: read the EcoCrop .rds table (cropdss.ecocrop)
+pyreadr==0.5.9
+# dev
+pytest==9.1.1
+ruff==0.17.6

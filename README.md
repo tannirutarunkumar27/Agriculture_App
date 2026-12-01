@@ -55,5 +55,18 @@ python src/models/hybrid/extract_xgb_leaves.py
 python src/models/hybrid/train_kg_hybrid.py
 ```
 
+## Reproducing the experiments (`cropdss`)
+
+```bash
+pip install -r requirements-lock.txt          # exact tested versions (Python 3.13)
+python -m pytest -q                           # 140+ tests, a few minutes at most
+python -m cropdss.run configs/paper1/kaggle_sanity.yaml        # Paper 1: repeated-CV audit
+python -m cropdss.run configs/paper3/conformal_kaggle.yaml     # Paper 3: conformal under missing inputs (first pass)
+python -m cropdss.run configs/paper3/missing_models_kaggle.yaml  # Paper 3: model-side handling x conformal methods
+python -m cropdss.run configs/paper2/knowledge_kaggle.yaml     # Paper 2 (needs data/external/ecocrop.rds, see cropdss/ecocrop.py)
+```
+Results land in `results/<run>/metrics.json` with git SHA, data hash and seed (see `results/README.md`).
+Documentation index: `docs/README.md`; per-paper goals and status: `docs/11_paper_goals.md`.
+
 ## License
 MIT (add a `LICENSE` file before publishing).
