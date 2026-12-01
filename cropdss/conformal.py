@@ -7,7 +7,14 @@ set size, singleton/empty share and worst-class coverage so the break is visible
 
 Scores
   lac : s = 1 - p_y                                   (smallest sets on average)
-  aps : s = sum of probabilities >= p_y (non-randomised, conservative; may give empty sets)
+  aps      : s = sum of probabilities >= p_y (NON-randomised; conservative). DEGENERATE on saturated
+             probabilities (e.g. forests): nearly every calibration score is exactly 1.0, so the
+             threshold is 1.0 and the set is (almost) all classes. Kept for reference/tests only.
+  aps_rand : randomised APS (Romano et al. 2020): s = mass strictly above p_y + u * p_y, u ~ U(0,1).
+             Exact marginal coverage; may return empty sets unless ``ensure_nonempty`` is set.
+
+``ensure_nonempty=True`` adds the arg-max class to any empty set. Coverage can only increase, so
+the guarantee is kept (it becomes conservative), and a farmer never receives an empty answer.
 """
 
 from __future__ import annotations
@@ -43,6 +50,17 @@ def aps_scores(probs: np.ndarray) -> np.ndarray:
     return out
 
 
+def _aps_parts(probs: np.ndarray):
+    """(mass strictly above each class, p) in original class order. Ties broken by stable sort."""
+    p = _check(probs)
+    order = np.argsort(-p, axis=1, kind="stable")
+    sorted_p = np.take_along_axis(p, order, axis=1)
+    before_sorted = np.cumsum(sorted_p, axis=1) - sorted_p
+    before = np.empty_like(p)
+    np.put_along_axis(before, order, before_sorted, axis=1)
+    return before, p
+
+
 SCORERS: dict[str, Callable[[np.ndarray], np.ndarray]] = {"lac": lac_scores, "aps": aps_scores}
 
 
@@ -63,15 +81,25 @@ def conformal_quantile(cal_scores: np.ndarray, alpha: float) -> float:
 class SplitConformal:
     """Calibrate on held-out (probs, labels); predict boolean set membership matrices."""
 
-    def __init__(self, score: str = "lac"):
-        if score not in SCORERS:
-            raise ValueError(f"score must be one of {sorted(SCORERS)}")
+    SCORES = ("lac", "aps", "aps_rand")
+
+    def __init__(self, score: str = "lac", ensure_nonempty: bool = False, seed: int = 0):
+        if score not in self.SCORES:
+            raise ValueError(f"score must be one of {sorted(self.SCORES)}")
         self.score = score
-        self._scorer = SCORERS[score]
+        self.ensure_nonempty = ensure_nonempty
+        self._rng = np.random.default_rng(seed)
         self.cal_true_scores: np.ndarray | None = None
 
+    def _scores_matrix(self, probs: np.ndarray, u: np.ndarray | None = None) -> np.ndarray:
+        if self.score == "aps_rand":
+            before, p = _aps_parts(probs)
+            u = self._rng.random(len(p)) if u is None else u
+            return before + u[:, None] * p
+        return SCORERS[self.score](probs)
+
     def calibrate(self, cal_probs: np.ndarray, cal_labels: np.ndarray) -> "SplitConformal":
-        s = self._scorer(cal_probs)
+        s = self._scores_matrix(cal_probs)
         y = np.asarray(cal_labels)
         self.cal_true_scores = s[np.arange(len(y)), y]
         return self
@@ -84,7 +112,12 @@ class SplitConformal:
     def predict_sets(self, probs: np.ndarray, alpha: float) -> np.ndarray:
         """Boolean (n, K): class k is in the set for sample i."""
         q = self.threshold(alpha)
-        return self._scorer(probs) <= q
+        sets = self._scores_matrix(probs) <= q
+        if self.ensure_nonempty:
+            empty = ~sets.any(axis=1)
+            if empty.any():
+                sets[np.flatnonzero(empty), np.asarray(probs)[empty].argmax(axis=1)] = True
+        return sets
 
 
 def evaluate(sets: np.ndarray, labels: np.ndarray, n_classes: int | None = None) -> dict:
