@@ -20,6 +20,8 @@ from sklearn.preprocessing import LabelEncoder
 from xgboost import XGBClassifier
 
 from . import stats
+from .constants import FEATURES
+from .models import factories
 from .conformal import ClassConditionalConformal, SplitConformal, evaluate
 
 
@@ -46,16 +48,10 @@ def make_mask(kind: str, X: np.ndarray, rate: float, rng) -> np.ndarray:
     raise ValueError(f"unknown missingness kind {kind!r}")
 from .missingness import apply_mask, mcar
 
-FEATURES = ["N", "P", "K", "temperature", "humidity", "ph", "rainfall"]
 
 
 def _models(seed: int) -> dict:
-    return {
-        "random_forest_100": lambda: RandomForestClassifier(n_estimators=100, random_state=seed, n_jobs=-1),
-        "xgboost_100": lambda: XGBClassifier(n_estimators=100, max_depth=6, learning_rate=0.1, subsample=0.8,
-                                              colsample_bytree=0.8, random_state=seed, n_jobs=-1,
-                                              tree_method="hist", verbosity=0),
-    }
+    return factories(seed, ("random_forest_100", "xgboost_100"))
 
 
 def _impute(X: np.ndarray, mask: np.ndarray, train_mean: np.ndarray) -> np.ndarray:

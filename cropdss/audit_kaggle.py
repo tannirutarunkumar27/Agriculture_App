@@ -20,20 +20,14 @@ from sklearn.tree import DecisionTreeClassifier
 from xgboost import XGBClassifier
 
 from . import stats
+from .constants import FEATURES
+from .models import factories
 from .splits import assert_disjoint_rows, repeated_stratified_kfold
 
-FEATURES = ["N", "P", "K", "temperature", "humidity", "ph", "rainfall"]
 
 
 def _models(seed: int) -> dict:
-    return {
-        "decision_tree_full": lambda: DecisionTreeClassifier(random_state=seed),
-        "random_forest_100": lambda: RandomForestClassifier(n_estimators=100, random_state=seed, n_jobs=-1),
-        "xgboost_100": lambda: XGBClassifier(n_estimators=100, max_depth=6, learning_rate=0.1, subsample=0.8,
-                                              colsample_bytree=0.8, random_state=seed, n_jobs=-1,
-                                              tree_method="hist", verbosity=0),
-        "logistic_regression": lambda: make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000)),
-    }
+    return factories(seed, ("decision_tree_full", "random_forest_100", "xgboost_100", "logistic_regression"))
 
 
 def duplicate_audit(df: pd.DataFrame) -> dict:

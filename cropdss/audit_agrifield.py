@@ -19,10 +19,10 @@ import warnings
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import StratifiedKFold
 
 from . import stats
+from .models import random_forest_100
 from .splits import assert_disjoint_groups, assert_disjoint_rows
 
 KAGGLE7 = ["N", "P", "K", "temperature", "humidity", "ph", "rainfall"]
@@ -58,7 +58,7 @@ def structure_audit(df: pd.DataFrame) -> dict:
 
 
 def _rf(seed: int):
-    return RandomForestClassifier(n_estimators=100, random_state=seed, n_jobs=-1)
+    return random_forest_100(seed)
 
 
 def crop_id_cv(df: pd.DataFrame, features: list[str], seed: int) -> dict:
@@ -109,7 +109,7 @@ def suitability_dependence(df: pd.DataFrame, seed: int) -> dict:
         accs = []
         for d in sorted(df.district.unique()):
             te, tr = np.flatnonzero(groups == d), np.flatnonzero(groups != d)
-            m = RandomForestClassifier(n_estimators=100, random_state=seed, n_jobs=-1).fit(X[tr], y[tr])
+            m = random_forest_100(seed).fit(X[tr], y[tr])
             accs.append(float((m.predict(X[te]) == y[te]).mean()))
         res[name] = {"features": feats, **stats.mean_ci(accs)}
     return {"majority_baseline": majority, "leave_district_out_accuracy": res}

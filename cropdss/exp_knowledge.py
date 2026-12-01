@@ -25,12 +25,12 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
-from xgboost import XGBClassifier
 
 from . import stats
+from .constants import FEATURES
+from .models import xgboost_small
 from .knowledge import KnowledgeBase
 
-FEATURES = ["N", "P", "K", "temperature", "humidity", "ph", "rainfall"]
 ADVISORY_CROP_MAP = {"rice": "Rice", "maize": "Maize", "banana": "Banana", "chickpea": "Chickpea",
                      "blackgram": "Black gram", "lentil": "Lentil", "mango": "Mango", "orange": "Orange",
                      "papaya": "Papaya", "mungbean": "Green gram"}
@@ -47,9 +47,8 @@ def shift_inputs(X: np.ndarray, features=FEATURES) -> np.ndarray:
     return Xs
 
 
-def _xgb(seed: int) -> XGBClassifier:
-    return XGBClassifier(n_estimators=60, max_depth=4, learning_rate=0.2, subsample=0.8, colsample_bytree=0.8,
-                         random_state=seed, n_jobs=-1, tree_method="hist", verbosity=0)
+def _xgb(seed: int):
+    return xgboost_small(seed)
 
 
 def label_audit(X: np.ndarray, y: np.ndarray, kbs: dict[str, KnowledgeBase], crops: list[str]) -> dict:
