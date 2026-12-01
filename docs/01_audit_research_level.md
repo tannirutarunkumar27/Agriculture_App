@@ -46,6 +46,25 @@ What this does and does not show:
 * **No near-duplicate leakage was found**: 0 duplicate rows, 0 conflicting labels, and the median distance from a test row to its nearest training row (0.393) equals the train-to-train value (0.391); 0 % of test rows lie within 0.05. (The research report listed this as a risk; the data says it is not one here.)
 * KG-Hybrid is **not** in this run (needs torch + retraining); its comparison is still pending.
 
+#### 2.1c What the simulated AgriField-Manipur file can and cannot support
+`python -m cropdss.run configs/paper1/agrifield_audit.yaml` →
+`results/agrifield_audit_s0_bcb828de_a7cc9213/metrics.json` (clean git SHA; every 3rd day per field).
+
+| Finding | Evidence |
+|---|---|
+| **One crop per field, fully balanced.** 260 fields, 52 crops, 5 districts; exactly 5 fields per crop and **exactly one field per crop per district**; soil type constant within a field. | `structure` block |
+| **It is not a "which crop?" dataset.** Recovering the crop from the Kaggle-7 features gives only **15.2 %** (random rows), **14.9 %** (leave-district-out), **10.9 %** (train < Sep, test ≥ Sep) vs 1.9 % chance. The file records whether *the crop that was grown* suited its conditions; the counterfactual "what if another crop" is absent. | `crop_id_kaggle7` |
+| **No leakage inflation from daily rows, no geographic shift either.** Random-row and leave-district accuracy are equal (15.2 vs 14.9). Because every district holds every crop under the same rules, leave-district-out is *not* a spatial-shift test (the crop–feature relation is identical everywhere). | same |
+| **`crop_suitable` ≡ `suitability_score ≥ 82`** (0 mismatches); 86.7 % are "Yes". | `structure` |
+| **The label is driven by climate/soil-moisture/pH, not by NPK or rainfall.** Leave-district-out accuracy (majority baseline 87.0 %): all inputs 99.28 %; **without N, P, K, rainfall 99.26 %**; N, P, K, rainfall + crop only 97.88 %; no crop 99.15 %; crop alone 87.02 %. NPK/rain add ≈ 0 once temperature, humidity, pH and soil moisture are known. | `suitability_label` |
+| **The shipped generator rules do not reproduce this file's labels.** Re-applying `advisory_rules.yaml` (the v2025.1 rule: ≥ 3 of 4 range checks) agrees with only **70.8 %** of `crop_suitable` (rule says "Yes" 64.2 % vs file 87.0 %; 8,235 rows the file calls suitable that the rule rejects). The v2025.1 generator in the repo has no `suitability_score`, so **the generator that produced the v2025.3 CSV is not in the repo.** | `rules_v2025_1_vs_labels_v2025_3` |
+
+Consequences for the plan (also recorded in ADR-005 and the sprint plan):
+1. AgriField cannot be used as a crop-*selection* benchmark, nor as a spatial-shift benchmark as-is. Shift must be **induced** (perturb the rules/ranges and evaluate on the perturbed world) or taken from real data.
+2. It *can* be a suitability-classification and label-dependence testbed — but a label that ignores N, P, K and rainfall cannot evaluate recommenders that rely on them.
+3. For a controlled simulator with **known ground truth** (needed for Papers 2–3), regenerate data with the repo's v2025.1 generator + rules (self-consistent by construction) or obtain the v3 generator from the dataset authors; do not mix the v2025.3 CSV with the v2025.1 rules.
+4. These are hypotheses I stated before running and two were **wrong** (I expected daily-row leakage and easy crop recovery; neither occurred) — report them as findings, not as design intent.
+
 ### 2.2 The ablations do not support the method
 `outputs/ablation/a*_results.json` (test accuracy):
 

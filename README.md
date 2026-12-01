@@ -17,7 +17,8 @@ sustainability — and evaluate it on benchmarks where models can actually be to
 ```
 KG-Hybrid/
   data/raw/Crop_recommendation.csv      Kaggle crop dataset (2,200 rows, 22 crops) — SATURATED, see audit
-  data/raw/AgriField-Manipur_v2025.3/   simulated field-level data, 95k rows, 52 crops (not yet used)
+  data/raw/AgriField-Manipur_v2025.3/   simulated field-level data, 95k rows, 52 crops — audited (docs/01 §2.1c):
+                                        NOT a crop-selection or spatial-shift benchmark; label ignores NPK/rainfall
   data/raw/AgriField-Manipur_v2025.1/   generator code + advisory rules (reusable knowledge source)
   data/{interim,processed}/             fixed train/val/test split (seed 42, 70/15/15) + scaler/encoder
   src/                                  data, baselines, FT-Transformer, KG-Hybrid, ablation, robustness, inference
