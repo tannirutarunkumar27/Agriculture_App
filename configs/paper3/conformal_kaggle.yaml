@@ -1,0 +1,8 @@
+# Paper 3 groundwork - split conformal crop sets on the Kaggle table; clean vs MCAR-missing inputs
+experiment: conformal_kaggle
+seed: 0
+n_repeats: 20
+alphas: [0.01, 0.05, 0.10]
+miss_rates: [0.2, 0.4]
+data: KG-Hybrid/data/raw/Crop_recommendation.csv
+out_dir: results
