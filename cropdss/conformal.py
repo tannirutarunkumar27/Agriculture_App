@@ -193,6 +193,14 @@ def missing_count_bucket(mask: np.ndarray, cap: int = 4) -> np.ndarray:
     return np.minimum(np.asarray(mask, dtype=bool).sum(axis=1), cap).astype(int)
 
 
+def missing_fraction_bucket(mask: np.ndarray, n_bins: int = 4) -> np.ndarray:
+    """Bucket by the FRACTION of missing features: 0 = complete row, then ``n_bins`` equal-width bins over (0, 1]
+    (ids 1..n_bins). Use instead of count buckets when the feature count is large (count buckets saturate)."""
+    frac = np.asarray(mask, dtype=bool).mean(axis=1)
+    inner = np.minimum(np.ceil(frac * n_bins).astype(int), n_bins)
+    return np.where(frac == 0, 0, inner).astype(int)
+
+
 class GroupConditionalConformal:
     """Mondrian conformal over arbitrary groups (here: missing-count buckets).
 

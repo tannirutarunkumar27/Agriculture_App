@@ -69,7 +69,8 @@ def _missing_conformal(cfg: dict):
     metrics = exp_missing.run(csv, dataset=cfg.get("dataset", "kaggle"), seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 10),
                               alpha=cfg.get("alpha", 0.1), strategies=tuple(cfg.get("strategies", exp_missing.STRATEGIES)),
                               bases=tuple(cfg.get("bases", ("xgb", "rf"))),
-                              exact_strategies=tuple(cfg.get("exact_strategies", ("impute_mean", "native_aug"))), **kw)
+                              exact_strategies=tuple(cfg.get("exact_strategies", ("impute_mean", "native_aug"))),
+                              bucket_mode=cfg.get("bucket_mode", "count"), **kw)
     return metrics, ([csv] if csv else [])
 
 

@@ -42,3 +42,15 @@ def test_runs_on_a_bundled_non_agricultural_dataset():
     m = em.run(None, dataset="wine", seed=0, n_repeats=2, scenarios=(("mcar", 0.3),), strategies=("native_aug",),
                bases=("rf",), exact_scenarios=(), exact_strategies=())
     assert m["protocol"]["dataset"] == "wine" and m["protocol"]["n_classes"] == 3
+
+
+def test_fraction_buckets_mode_and_validation():
+    import pytest
+    m = em.run(None, dataset="digits", seed=0, n_repeats=1, scenarios=(("mcar", 0.4),), strategies=("native_aug",),
+               bases=("rf",), exact_scenarios=(), exact_strategies=(), bucket_mode="fraction")
+    one = m["results"]["rf"]["native_aug"]["mcar_0.4"]["bucket_matched"]
+    assert m["protocol"]["bucket_mode"] == "fraction"
+    assert sum(one["bucket_n_mean"].values()) > 400                       # every test row is bucketed
+    assert one["bucket_n_mean"]["4"] < 5 and one["bucket_n_mean"]["2"] > 100   # 40% MCAR on 64 features -> middle bins, not "4+"
+    with pytest.raises(ValueError):
+        em.run(None, dataset="wine", n_repeats=1, bucket_mode="nope")
