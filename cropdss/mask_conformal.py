@@ -1,5 +1,10 @@
-"""CP-MDA-Exact style mask-conditional conformal (Zaffran et al., ICML 2023; *my reconstruction*, to be checked
-against the algorithm box in arXiv 2306.02732).
+"""CP-MDA-Exact style mask-conditional conformal (Zaffran et al., ICML 2023; *my reconstruction*).
+
+VERIFICATION STATUS (2026-12-01, reference code read at github.com/mzaffran/ConformalPredictionMissingValues; the
+paper text itself was not readable): the reference Exact keeps calibration rows whose mask is INCLUDED in the test
+mask (those rows may themselves be incomplete), re-masks them with the test pattern, imputes, and takes one threshold
+per pattern with ``np.quantile(scores, (1-alpha)(1+1/n))``. The version below is the special case of COMPLETE
+calibration rows, with the ceil order-statistic threshold (slightly more conservative). It is not a full reproduction.
 
 For every distinct missingness pattern ``m`` among the test rows, the (COMPLETE) calibration rows are masked to
 exactly ``m``, the model is run on them, and the conformal threshold for that pattern comes from those scores.
@@ -47,7 +52,12 @@ def cp_mda_nested_sets(predict_proba: Callable[[np.ndarray, np.ndarray], np.ndar
                        y_cal: np.ndarray, X_test: np.ndarray, mask_test: np.ndarray, alpha: float,
                        mask_sampler: Callable[[np.ndarray, np.random.Generator], np.ndarray], n_aug: int = 20,
                        rng=0, ensure_nonempty: bool = True) -> np.ndarray:
-    """CP-MDA-Nested style (Zaffran et al.; *my reconstruction*, verify against the paper).
+    """Sampled-mask SUPERSET-selection variant. **This is NOT the reference CP-MDA-Nested.**
+
+    The reference code (mzaffran/ConformalPredictionMissingValues, ``exact=False``) uses no row selection and no sampled
+    augmentation: every calibration row is masked by the UNION of its own mask and the test pattern, and so is the test
+    point. This function is my own earlier reconstruction (kept because committed results use it; the results key is
+    ``cp_mda_nested``) and should be reported as "superset-augmentation baseline", never as CP-MDA-Nested.
 
     The complete calibration rows are augmented ``n_aug`` times with masks drawn from ``mask_sampler`` (an assumption
     about the deployment missingness process). Scores are computed once. For a test pattern ``m`` only augmented rows

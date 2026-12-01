@@ -65,7 +65,9 @@ Same run (Kaggle, XGBoost, 10 repeats, α = 0.10). **MAR 40 %** behaves like the
 
 **Score ablation (marginal, matched).** Randomised APS over-covers and costs size: native_aug MCAR 40 % LAC 1.16 (cov 0.894) vs APS-rand 1.97 (0.954); mixed 1.08 (0.903) vs 1.90 (0.968); MAR 1.14 (0.915) vs 1.95 (0.970); impute_mean MCAR 40 % 3.96 vs 7.80. Part of the extra coverage comes from adding the arg-max to otherwise-empty sets. APS does raise worst-bucket coverage (0.89–0.93) but LAC + bucket calibration reaches ≈ 0.87–0.91 at far smaller sets, so **LAC is kept as the default**.
 
-**CP-MDA-Exact vs CP-MDA-Nested vs bucket (my reconstructions, not checked against the papers).**
+> **Correction (2026-12-01, after reading the authors' reference code).** The method labelled "CP-MDA-Nested" below (results key `cp_mda_nested`) is **not** the published CP-MDA-Nested. The reference code uses no sampled-mask augmentation or superset filtering; it masks every calibration row *and* the test point by the union of the row's own mask and the test pattern. What I ran is a **sampled-mask superset-selection variant** (my own baseline). Likewise, my CP-MDA-Exact is the special case of *complete* calibration rows; the reference also uses incomplete calibration rows whose mask is included in the test mask. Also, arXiv 2405.15641 (Nested\*) is by Zaffran et al.; "Fan et al." is arXiv 2512.14221 (mask-conditional weighted CP, regression code only). Paper texts themselves were not readable from here. Read the table below as "Exact-style (complete rows)" vs "superset-augmentation variant".
+
+**CP-MDA-Exact-style vs superset-augmentation variant ("Nested" in the table) vs bucket.**
 
 | pipeline | scenario | method | coverage | size | worst bucket | worst pattern |
 |---|---|---|---|---|---|---|
@@ -79,7 +81,7 @@ Same run (Kaggle, XGBoost, 10 repeats, α = 0.10). **MAR 40 %** behaves like the
 | | | CP-MDA-Exact | 0.911 | 5.10 | 0.881 | 0.902 |
 | | | CP-MDA-Nested | 0.949 | 6.63 | 0.907 | 0.982 |
 
-CP-MDA-Nested is **conservative here** (coverage 0.95–0.99, ≈ +0.7 crops over Exact) because it only uses calibration rows whose augmented mask contains the test pattern; Exact and bucket sit closest to the 0.90 target. Treat Nested as an upper-bound baseline until the implementation is verified against the paper.
+The superset-augmentation variant is **conservative here** (coverage 0.95–0.99, ≈ +0.7 crops over Exact) because it only uses calibration rows whose augmented mask contains the test pattern; Exact and bucket sit closest to the 0.90 target. It is an upper-bound-style baseline of my own; the real CP-MDA-Nested (union masking) has not been implemented yet.
 
 **Pattern-level coverage** is computed only for patterns with ≥ 100 pooled test rows, so it covers the *frequent* patterns (e.g. 6–8 for MCAR/mixed, 14 for MAR, 2 for block). It is therefore an optimistic, selected view (worst-pattern 0.92–0.98 for native_aug marginal) and does not reach the rare, hard patterns; the worst-*bucket* numbers above remain the stricter diagnostic.
 
@@ -94,7 +96,7 @@ Compared with the reviewer-bar table in the research report (which is inference,
 |---|---|
 | Datasets | Kaggle crops + one non-agricultural bundled set (digits). Still **no real field data and no non-random (spatial/temporal) split**. |
 | Missingness | MCAR, MAR, MNAR, block, mixed. |
-| Baselines | impute-then-calibrate, bucket-Mondrian, a **reconstruction** of CP-MDA-Exact (check against the paper). CP-MDA-Nested (reconstruction, conservative). **No Fan et al. weighted/mask-conditional method, no non-conformal UQ baseline; neither reconstruction is checked against its paper.** |
+| Baselines | impute-then-calibrate, bucket-Mondrian, a **reconstruction** of CP-MDA-Exact (check against the paper). a superset-augmentation variant (my own; **not** the reference Nested). **No faithful CP-MDA-Nested (union masking), no Fan et al. (arXiv 2512.14221) weighted/mask-conditional method, no non-conformal UQ baseline; neither reconstruction is checked against its paper.** |
 | Metrics | Marginal and worst-bucket coverage, set size, singleton share, accuracy; repeats with t-intervals and paired differences. Pattern-level coverage for frequent patterns only (≥ 100 rows); no accuracy-at-fixed-coverage curve. |
 | Ablations | Training strategy and score function (LAC vs APS) done. Not done: calibration-set size (option implemented, not run), augmentation rate range. |
 | Novelty | **Limited:** "train on masked data" is established; the contribution is the quantified effect on conformal set size, the mask-conditional diagnostic and honest negative findings. The literature search found no published multi-class set-size numbers under missingness to compare against. |
