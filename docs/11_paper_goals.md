@@ -13,7 +13,7 @@ Legend — **Done**: code + tests + a committed result. **Groundwork**: code + r
 | 1 | Benchmark audit + evaluation protocol | **Groundwork** (two evidence runs) |
 | 2 | Knowledge under shift | **Groundwork** (hypothesis not supported on Kaggle) |
 | 3 | Conformal sets + missing data | **Groundwork, improved** (method comparison done; still Kaggle + digits only) |
-| 4 | Risk-aware economic ranking | **Not started**; real claim **blocked** (no cost series) |
+| 4 | Risk-aware economic ranking (+ safe continual learning) | **Groundwork, synthetic only** (`docs/15`); real claim **blocked** (no cost series) |
 | 5 | Verifiable explanations + farmer study | **Not started**; farmer study **blocked** (ethics) |
 | 6 | Federated benchmark | **Not started**; Flower needs WSL2 / Python ≥ 3.11 |
 
@@ -61,10 +61,10 @@ Legend — **Done**: code + tests + a committed result. **Groundwork**: code + r
 ## Paper 4 — Risk-aware, forecast-conditioned economic ranking
 **Goal.** Show that mean–CVaR ranking inside a conformal set lowers net-return regret versus accuracy-only recommendation.
 **Hypothesis.** Regret(mean–CVaR within set) < Regret(top-1 classifier) out-of-sample over ≥ 10 seasons.
-**Evidence.** None yet (design only: `docs/04_system_design.md`).
+**Evidence.** Synthetic only (`docs/15_paper4_and_bandit_synthetic_results.md`): economics-aware choice inside the set cuts mean regret 3.58 → 0.89; λ = 0.5 mean–CVaR trades expected return for a better tail; pure CVaR hurts; the set matters mainly under extreme risk ranking with wrong cost beliefs. A delayed-feedback contextual bandit restricted to the conformal set cuts early regret and loss rounds 3× vs menu exploration (owner's RL direction for real data).
 **Success criteria.** Positive regret difference with CI on a real district-year panel with prices and costs.
 **Kill.** If no cost series exists for Manipur and a proxy changes the ranking (sensitivity analysis), restrict to a synthetic-economics *method* paper.
-**Still needed (code).** `economics.py` (CVaR, regret), synthetic price/yield generators, tests. **Blocked on:** Manipur cost-of-cultivation (none found), price history (start Agmarknet snapshots now) — inputs report §A.
+**Still needed (code).** off-policy evaluation (IPS/DR) for logged farm data, non-stationary bandits, compliance model, cost-multiplier rank-stability report. **Blocked on:** Manipur cost-of-cultivation (none found), price history (start Agmarknet snapshots now) — inputs report §A.
 
 ## Paper 5 — Verifiable explanations + farmer study
 **Goal.** Explanations that are computed, traceable and faithful; test whether set + rule trace helps extension officers.

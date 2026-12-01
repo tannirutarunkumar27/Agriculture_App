@@ -16,5 +16,6 @@
 | `12_paper2_knowledge_results.md` | First Paper 2 results: does crop-requirement knowledge help? (and a corrected audit bug). |
 | `13_tech_debt.md` | Tech-debt audit: scored items, what was fixed, what is deferred or blocked. |
 | `14_paper3_improvement_results.md` | Paper 3 improvement: masked training x conformal calibration methods, mask-conditional diagnostics, generalisation check. |
+| `15_paper4_and_bandit_synthetic_results.md` | Paper 4 on a synthetic economy (mean–CVaR inside the conformal set) and safe bandit continual learning. |
 | `research/reports/…` | Deep-research report (citations **unverified**, see its Appendix A). |
 | `research/research_notes/…` | The six underlying notes. |
