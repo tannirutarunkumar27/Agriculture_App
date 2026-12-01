@@ -35,9 +35,23 @@ wheels/
 *.sublime-workspace
 .DS_Store
 
-# Exclude raw unzipped heavy model weight files (zipped .zip versions are tracked)
+# Model weights are NOT tracked (reproducible via training scripts; publish via
+# GitHub Releases / Git LFS / Zenodo instead of committing ~50 MB checkpoints)
 *.pth
-!*.pth.zip
+*.pth.zip
+*.ckpt
+*.pt
+KG-Hybrid/outputs/**/*.zip
+KG-Hybrid/data/models/*.zip
+
+# Derived data that scripts regenerate
+KG-Hybrid/data/processed/xgb_*_leaves.npy
+KG-Hybrid/data/processed/*_with_predictions.csv
+KG-Hybrid/data/processed/processed_dataset.csv
+
+# Generated workspace listings / debug dumps
+project_structure.txt
+*_check.txt
 
 # Large external raw FAOSTAT data downloads (> 100MB / gigabytes)
 KG-Hybrid/data/raw/FAOSTAT_A-S_E/
