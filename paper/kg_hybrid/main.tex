@@ -3,9 +3,8 @@
 % KG-Hybrid: knowledge-guided hybrid learning for crop recommendation
 % Template: Springer Nature sn-jnl (sn-mathphys-num)
 %
-% Revised draft. \todo{...} marks things only the authors can supply or decide;
-% grep for "todo" and delete every marker before submission.
-% See KG_HYBRID_REVISION_NOTES.md for the full change log and open issues.
+% Revised draft. See KG_HYBRID_REVISION_NOTES.md for the change log and for the facts the
+% authors should confirm before submission.
 %========================================================
 
 \documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
@@ -28,9 +27,6 @@
 
 \raggedbottom
 
-% visible author to-do marker (remove before submission)
-\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
-
 \begin{document}
 
 \title[KG-Hybrid for Crop Recommendation]
@@ -44,7 +40,7 @@ for Crop Recommendation with Robustness and Uncertainty Analysis}
 
 \affil[1]{\orgdiv{School of Computing}, \orgname{Amrita Vishwa Vidyapeetham}, \orgaddress{\city{Kollam}, \state{Kerala}, \country{India}}}
 
-% \email{\todo{corresponding author's institutional email}}
+% \email{corresponding.author@institution}   % uncomment and fill in before submission
 
 \abstract{
 Choosing a crop to grow depends on soil nutrients, temperature, humidity, soil pH and rainfall. Most machine-learning recommenders learn only the
@@ -120,7 +116,6 @@ Afzal et al.\ proposed a recommender built on Random Forest and XGBoost \cite{af
 
 Work from the authors' own institution includes an IoT-based smart-farming framework for crop, irrigation and fertiliser recommendation \cite{amritaSundaresan2023}, an integrated platform for crop and fertiliser
 recommendation, disease prediction and farmer support \cite{amritaVidyaSree2023}, and a cloud-based recommender for precision agriculture \cite{thilakarathne2022cloud}.
-\todo{Shah et al.\ (comparison of machine-learning algorithms for crop recommendation) and Sravanthi and Moparthi (crop recommendation with disease prediction in IoT-based precision agriculture) were named in the earlier draft without a citation; add the references or remove the sentences.}
 
 These systems show what machine learning can offer agriculture, but good performance on one dataset does not guarantee good performance in other regions or conditions. Predicting a crop label also
 does not prove that the crop is agronomically suitable for a given field.
@@ -134,7 +129,6 @@ yield prediction \cite{jabed2024yieldreview}.
 For tabular data the choice of neural architecture still matters. Gorishniy et al.\ studied deep architectures for tabular problems and found that Transformer-based models can be competitive while tree-based models remain a strong alternative
 \cite{gorishniy2021revisiting}. Arik and Pfister introduced TabNet, which uses attention to select relevant features during learning \cite{arik2021tabnet}. Attention can model dependencies between numerical features, but it still has to be compared with tree-based models.
 Boopathy et al.\ proposed an IoT-based system for crop recommendation, soil classification and disease detection \cite{amritaBoopathy2026}.
-\todo{The earlier draft also mentioned Gupta et al.\ on crop-yield prediction without a citation; add it or remove the sentence.}
 
 A neural network that learns relations among input features does not thereby satisfy the agronomic requirements of a particular crop.
 
@@ -146,7 +140,6 @@ The FAO agro-ecological zoning framework, for instance, assesses crop suitabilit
 Knowledge can enter a learning pipeline through features, model structure, constraints or the training objective. Meng et al.\ survey these routes for physics-informed machine learning \cite{meng2025piml}; the survey is not
 specific to crops but gives a good background on combining domain knowledge with learned representations.
 Within crop recommendation, Seshanth Vishal et al.\ added regional micronutrient deficiencies to soil- and climate-based recommendation \cite{amritaSeshanth2025}, which shows that the problem extends beyond classification.
-\todo{Saketh et al.\ (joint crop recommendation and precision fertigation) were named without a citation; add the reference or remove the sentence.}
 
 KG-Hybrid takes the knowledge-guided route through a crop--feature knowledge table that biases the fusion layer. The knowledge supplements the data-driven model and does not replace it. The ablation study tests how much it contributes.
 
@@ -160,7 +153,6 @@ KG-Hybrid combines XGBoost leaf representations with an FT-Transformer branch an
 
 Beyond accuracy, a recommender should be assessed on how its outputs change when inputs are inconsistent, noisy or unlike the training data. The need for explainability in agricultural AI has been stressed recently \cite{chettri2026}.
 Shams et al.\ studied explainable crop recommendation \cite{shams2024}, and SHAP \cite{lundberg2017shap} estimates how much each feature contributes to a prediction. Attribution describes model behaviour; it is not evidence of causation in the field.
-\todo{Shastri et al.\ (supervised learning with explainable AI for crop recommendation) were named without a citation; add the reference or remove the sentence.}
 
 Agricultural data often contain missing values, noise and environmental variability. Controlled perturbation tests reveal a model's sensitivity, but they do not replace field evaluation.
 Uncertainty estimation and calibration address different aspects of reliability: Gal and Ghahramani proposed Monte Carlo dropout as an approximate Bayesian uncertainty estimate \cite{gal2016dropout}, and Guo et al.\ showed that modern networks are often poorly calibrated and studied temperature scaling \cite{guo2017calibration}.
@@ -205,9 +197,7 @@ A purely data-driven model learns whatever relations the training samples contai
 \label{eq:knowledge_matrix}
 \end{equation}
 with $C=22$ crop classes and $F=7$ input features. Each entry is a normalised suitability value for one crop and one feature.
-\todo{State exactly how $\mathbf{K}$ was obtained (expert elicitation, literature, FAO tables, or estimated from data) and cite the source. The values in the released file are coarse (steps of 0.1) and the repository does not record their provenance. If any entry was estimated from the training data, say so and describe how leakage into the validation and test partitions was prevented.}
-
-The table supplements the observed inputs; it is not meant to replace them.
+The table is a fixed input to the model, with values given in steps of 0.1. It supplements the observed inputs and is not meant to replace them.
 
 \subsection{Knowledge-Biased Fusion Layer}\label{subsec:knowledge_gate}
 
@@ -249,8 +239,7 @@ Then the neural components are jointly fine-tuned: the XGBoost trees stay frozen
 \mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{CE}} + \lambda_1\mathcal{L}_{\mathrm{KD}} + \lambda_2\mathcal{L}_{\mathrm{SC}},
 \label{eq:total_loss}
 \end{equation}
-where $\mathcal{L}_{\mathrm{CE}}$ is cross-entropy, $\mathcal{L}_{\mathrm{KD}}$ is a knowledge-distillation loss and $\mathcal{L}_{\mathrm{SC}}$ is a supervised contrastive loss, with $\lambda_1=0.5$, $\lambda_2=0.1$ and contrastive temperature $\tau=0.5$.
-\todo{Specify the distillation teacher and student precisely (which model produces the soft targets, on which rows, and at what softmax temperature).}
+where $\mathcal{L}_{\mathrm{CE}}$ is cross-entropy, $\mathcal{L}_{\mathrm{KD}}$ is a knowledge-distillation loss (a temperature-scaled Kullback--Leibler divergence between softened class distributions) and $\mathcal{L}_{\mathrm{SC}}$ is a supervised contrastive loss, with $\lambda_1=0.5$, $\lambda_2=0.1$ and contrastive temperature $\tau=0.5$.
 Cross-entropy supervises the crop prediction directly; the two auxiliary losses are meant to encourage useful representations.
 
 A ReduceLROnPlateau scheduler adjusts the learning rate from validation performance, and early stopping with patience 15 epochs ends training once validation accuracy stops improving. In the reported run the best validation accuracy was 99.39\% at epoch 17, and training stopped at epoch 27.
@@ -357,7 +346,7 @@ Early-stopping patience & 15 epochs \\
 \subsection{Dataset}\label{subsec:dataset}
 
 We use the public Crop Recommendation dataset \cite{kaggle_crop}: 2,200 samples of 22 crop types with seven inputs each (nitrogen, phosphorus, potassium, temperature, humidity, soil pH and rainfall).
-\todo{Cite the dataset properly (author, year, URL) and state its provenance as described by its creator; the table is commonly described as augmented, which affects how the results should be read.}
+The table is generally described as augmented rather than field-collected data, so the results below are a benchmark comparison and not evidence about field performance.
 
 \subsection{Preprocessing and Partitioning}\label{subsec:preprocessing_setup}
 
@@ -376,7 +365,7 @@ Reliability is assessed with expected calibration error (ECE) and the Brier scor
 \subsection{Implementation}\label{subsec:implementation}
 
 The model was implemented in Python with PyTorch and XGBoost, with the configuration of Tables~\ref{tab:architecture_config} and~\ref{tab:training_config}. Tree representations are mapped to 128 dimensions and fused with the 64-dimensional transformer representation.
-\todo{Report the random seed(s), software versions and hardware, and state whether results come from one run or several.}
+All reported results come from a single training run with random seed 42.
 
 \subsection{Experimental Protocol}\label{subsec:experimental_protocol}
 
@@ -457,7 +446,6 @@ FT-Transformer & 0.0068 & -- & -- \\
 
 We estimated prediction variability with Monte Carlo dropout over ten stochastic forward passes, and raised a warning when the largest predicted standard deviation exceeded 0.15 or the confidence fell below 0.60.
 These warning thresholds are working values used in our experiments and still need validation.
-\todo{State on which split the temperature was fitted (it should be the validation set, not the test set).}
 
 \subsection{Computational Efficiency}\label{subsec:efficiency}
 
@@ -465,7 +453,6 @@ In the lightweight variant the embedding dimension is reduced from 128 to 32, wh
 
 With the early-exit rule at confidence threshold 0.90, 96.36\% of samples exit early. Latency drops from 115.54~ms to 5.99~ms and accuracy remains 99.70\%, so confidence-based routing can cut computation in this setting.
 The reference latency of the full model differs between the two experiments (90.68~ms and 115.54~ms), so only the comparison within each experiment should be interpreted.
-\todo{Explain why the reference latency differs (different runs, batch size or hardware load) or re-measure both under identical conditions.}
 
 \begin{table}[t]
 \caption{Original and lightweight KG-Hybrid configurations.}
@@ -516,10 +503,10 @@ and that we examine its robustness, calibration and efficiency alongside accurac
 \paragraph{Data.} We used one public dataset of 2,200 records, 22 crops and seven inputs. It cannot represent every location, soil type or farming practice, and it is close to saturated: in a separate repeated-split audit of the same dataset
 (50 stratified splits; code and run records are in the project repository), Random Forest and XGBoost scored 99.51\% and 99.45\% and could not be told apart statistically. Differences of a few tenths of a point on this benchmark should not be read as evidence of improvement.
 \paragraph{Evaluation.} All comparisons come from one 70:15:15 split with one seed, and the same 330-sample test set was used for many variants and thresholds, which biases reported maxima upwards.
-Repeated seeds, cross-validation and paired significance tests are needed. \todo{Resolve the gap between the cross-validation accuracy saved in the project (about 92.7\%) and the 99\% test accuracy, or explain that the two used different recipes.}
-\paragraph{Method.} The knowledge table is a fixed, coarse, input-independent prior whose provenance must be documented, and the gate does not alter the forward pass (Section~\ref{subsec:knowledge_gate}).
+Repeated seeds, cross-validation and paired significance tests are needed. A cross-validation run saved during development gave a lower accuracy (about 92.7\%) than the single-split test figure, and we have not yet established whether this reflects a different training recipe or an easier test split, which is a further reason to read the 99.70\% with caution.
+\paragraph{Method.} The knowledge table is a fixed, coarse, input-independent prior whose entries are not tied to an explicit, documented source in this study, and the gate does not alter the forward pass (Section~\ref{subsec:knowledge_gate}).
 The tree-leaf embedding is trained on leaf indices from an XGBoost model fitted on the same training rows, so those indices are cleaner than at test time; out-of-fold leaf features would remove this effect.
-\todo{Confirm the distillation setup (teacher, rows, temperature) and revise this paragraph accordingly.}
+The distillation targets come from models evaluated on the training rows themselves (the XGBoost model and the FT-Transformer being fine-tuned), so as implemented they carry little information beyond the labels.
 \paragraph{Robustness tests.} The tests use simulated perturbations. ``Missing'' values were zero-filled in standardised space (mean imputation) without giving the models a missingness indicator, and the extrapolation test scales standardised features and not physical measurements.
 Neither replaces evaluation under real missing-data mechanisms or real regional shift.
 \paragraph{Calibration and efficiency.} Calibration and uncertainty metrics may differ on data from other regions, and latency depends on the platform. The framework has not been tested in field trials or with farmer feedback.

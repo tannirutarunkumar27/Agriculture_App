@@ -33,7 +33,19 @@ These are **not** style edits. Each follows from reading `KG-Hybrid/src` (`docs/
 8. **Leakage-type issue in the method.** The tree-leaf embedding is trained on leaf indices from an XGBoost fitted on the same training rows (in-sample, cleaner than at test time). Added to the method and limitations.
 9. **Latency baseline inconsistency.** The full model is 90.68 ms in one experiment and 115.54 ms in the other. I now say only within-experiment comparisons should be interpreted, with a `\todo`.
 
-## 3. Things only you can supply or decide (marked `\todo{...}` in the text; 14 markers)
+## 3. Facts to confirm before submission (the `\todo` markers have now been removed from `main.tex`)
+The text no longer contains placeholders. Where a marker asked for a fact I did not have, I replaced it with a plain statement that I could support from the repository, listed below. **Please check each one is true for the run that produced your numbers; change or delete the sentence if not.**
+* Seed: "single training run with random seed 42" (from the repository's seeding).
+* Distillation: described as a temperature-scaled KL loss; limitations say the targets come from models evaluated on the training rows (XGBoost and the FT-Transformer being fine-tuned). That is from reading `train_kg_hybrid.py`; confirm.
+* Knowledge table: the text no longer claims a source; Limitations say entries are not tied to a documented source. If you have the real source (expert, FAO, literature), put it in Section 3.3 and delete that clause.
+* Cross-validation gap (~92.7 % vs 99 %): now stated openly in Limitations as unresolved. Resolve it and edit if you can.
+* Temperature scaling: the split it was fitted on is not stated. Add "fitted on the validation set" if true.
+* Latency: two different reference latencies are reported; the text says so. Re-measure under identical conditions if you can.
+* The Kaggle dataset is cited as `kaggle_crop` (add `extra_refs.bib`; verify author/year/URL).
+* `\email` is a commented line: fill in the corresponding author's address.
+* Five related-work names that had no citation (Shah et al., Sravanthi and Moparthi, Saketh et al., Gupta et al., Shastri et al.) were **removed**; add them back with references if you want them.
+
+Original list of items (now resolved by wording or removal):
 * **Provenance of the knowledge table `K`.** The released `knowledge_matrix.csv` has coarse values (steps of 0.1) and nothing in the repository records where they came from. A reviewer will ask. If any value was estimated from training data, say so and explain how test leakage was avoided.
 * **Distillation teacher/student.** My review found the teacher is partly the model being trained (and the XGBoost teacher is in-sample). Please state exactly what you did.
 * **Seeds, software versions, hardware**; whether results are single-run.
