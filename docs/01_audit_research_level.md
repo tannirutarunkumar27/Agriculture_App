@@ -1,0 +1,93 @@
+# Audit: is the current work a research-level problem?
+
+*Scope: everything tracked in `KG-Hybrid/` at commit `40f20cb`. Every number below was
+re-derived from files in the repo or from a re-run of a baseline on the raw CSV.*
+
+## 1. Verdict
+
+**As it stands: no.** The problem (recommend a crop from 7 soil/weather numbers) is solved to
+the noise floor by a single decision tree, so the benchmark cannot show that any method —
+including KG-Hybrid — is better. The *direction* you describe (a recommender that handles
+privacy, uncertainty, explanation, knowledge, simulation and real farm decisions) **is** a
+research-level problem, but none of those parts exists in the code yet.
+
+## 2. Evidence
+
+### 2.1 The benchmark is saturated
+| Model (5-fold stratified CV on `Crop_recommendation.csv`) | Accuracy |
+|---|---|
+| Decision tree, depth 4 | 0.318 |
+| **Decision tree, unpruned** | **0.9914 ± 0.0033** |
+| Random forest, 100 trees | 0.9950 ± 0.0033 |
+
+The test split has 330 rows, so **one misclassified sample = 0.30 %**. Every gap between the
+models in the README (99.09 vs 99.39 vs 99.70) is 1–3 samples and far inside the CV standard
+deviation. No significance test is reported.
+
+### 2.2 The ablations do not support the method
+`outputs/ablation/a*_results.json` (test accuracy):
+
+| Variant | Test acc |
+|---|---|
+| A1 w/o knowledge matrix | 0.9939 |
+| A2 w/o adaptive gate | **0.9970** |
+| A3 w/o XGBoost branch | 0.9939 |
+| A4 w/o FT-Transformer branch | **0.9970** |
+| A5 w/o distillation | 0.9909 |
+| A6 w/o contrastive | 0.9939 |
+| A7 w/o auxiliary losses | 0.9879 |
+| Full KG-Hybrid (`cross_dataset_results.json`) | 0.9909 |
+
+Removing the knowledge matrix, the gate, or an entire branch gives **equal or higher**
+accuracy than the full model.
+
+### 2.3 The robustness results contradict the claims
+`outputs/robustness/*.json` — KG-Hybrid is the **worst or second-worst** model:
+
+| Missing features | RF | XGB | FT-T | KG-Hybrid |
+|---|---|---|---|---|
+| 40 % | 0.603 | 0.632 | 0.481 | 0.443 |
+| 60 % | 0.382 | 0.404 | 0.254 | 0.247 |
+
+Zeroing one feature (worst case): RF 0.791, XGB 0.779, FT-T 0.679, **KG-Hybrid 0.624**.
+The "83.8 % at 40 % missing" figure in the README comes from adding KNN imputation in front
+of the model, which would help any model and is not a property of KG-Hybrid.
+
+### 2.4 Two mechanisms do not do what the paper text says
+`src/models/hybrid/knowledge_fusion.py`:
+
+1. **The gate is a no-op in the forward pass.**
+   `gate * c + (1 - gate) * c.detach()` is numerically `c` for every gate value; only the
+   gradient path differs. It is not "gated attention".
+2. **The knowledge matrix is a constant.** The 22×7 matrix is flattened, linearly projected
+   to one 192-d vector and added (×0.1) to *every* sample. It never sees the input, so it
+   cannot encode "this crop needs more rain than this field gets". It is a learned bias.
+   Moreover the 0–1 scores in `build_knowledge_matrix.py` are hand-typed (with a `wheat`
+   row for a crop that is not in the dataset), not derived from FAO/ICAR tables as the
+   comment claims.
+
+### 2.5 Figures were drawn from hard-coded numbers
+`generate_all_paper_figures.py` / `generate_light_paper_figures.py` contain literal arrays
+that do not match the result files, e.g. the "Full model" bar in Fig. 2 is 97.88 (JSON:
+99.09), Fig. 3 plots `raw_kg=[97.88, 71.88, 48.24, 27.52]` (JSON: 99.09/69.15/44.30/24.67),
+and the "SHAP feature importance" of Fig. 6 is a typed list — **SHAP is never computed
+anywhere in the repo**. These figures and generators were removed in commit `57d8359`.
+They must not appear in a paper.
+
+### 2.6 Other inconsistencies
+* Test accuracy of the lightweight model: 99.32 % (README), 99.70 % (`lightweight_kg_hybrid_results.json`), 99.39 % (`production_pipeline_results.json`).
+* README ablation names (A1 "No domain knowledge", A2 "No XGBoost leaves", …) differ from the result files (A2 = "w/o adaptive gate", A3 = "w/o XGBoost").
+* `kg_hybrid_cv_scores.json` reports 92.7 % CV accuracy for the same model reported at 99 % on the test split.
+* The XGBoost leaf embedding has 4 400 trees × 27 leaves × 128 dims ≈ 15.2 M parameters for 1 540 training rows — it can memorise.
+* The AgriField-Manipur data (95 k rows, 52 crops) is present but **never used** by any script.
+* "Uncertainty" is MC-dropout std with no calibration, coverage or OOD evaluation; "early exit" is an XGBoost-confidence threshold on a task where XGBoost is already ~99 % accurate.
+
+## 3. What is salvageable
+* A clean, reproducible train/val/test pipeline and several baselines.
+* The AgriField generator and `advisory_rules.yaml` (real, citable rule content for a knowledge layer — kept).
+* The engineering idea of an imputation + abstention + structured-output production wrapper.
+* The honest negative result (§2.2–2.3) is itself publishable *if* framed as a benchmark/evaluation critique.
+
+## 4. Decision
+Stop optimising accuracy on Kaggle. Re-frame the project around the **decision problem**
+(see `docs/02_roadmap_and_papers.md`) and treat the existing KG-Hybrid as a baseline.
