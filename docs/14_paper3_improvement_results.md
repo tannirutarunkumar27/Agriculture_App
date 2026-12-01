@@ -113,7 +113,7 @@ Compared with the reviewer-bar table in the research report (which is inference,
 | Missingness | MCAR, MAR, MNAR, block, mixed. |
 | Baselines | impute-then-calibrate, bucket-Mondrian, a **reconstruction** of CP-MDA-Exact (check against the paper). a superset-augmentation variant (my own; **not** the reference Nested). **No faithful CP-MDA-Nested (union masking), no Fan et al. (arXiv 2512.14221) weighted/mask-conditional method, no non-conformal UQ baseline; neither reconstruction is checked against its paper.** |
 | Metrics | Marginal and worst-bucket coverage, set size, singleton share, accuracy; repeats with t-intervals and paired differences. Pattern-level coverage for frequent patterns only (≥ 100 rows); no accuracy-at-fixed-coverage curve. |
-| Ablations | Training strategy and score function (LAC vs APS) done. Not done: calibration-set size (done, Result 4), augmentation rate range. |
+| Ablations | Training strategy and score function (LAC vs APS) done. Calibration-set size done (Result 4). Not done: augmentation rate range. |
 | Novelty | **Limited:** "train on masked data" is established; the contribution is the quantified effect on conformal set size, the mask-conditional diagnostic and honest negative findings. The literature search found no published multi-class set-size numbers under missingness to compare against. |
 
 **Verdict: still groundwork, now with a credible method comparison.** To reach the bar: a real or spatially-split dataset, the weighted (Fan et al.) baseline, both CP-MDA reconstructions verified against the papers, and the calibration-size / augmentation-range ablations.
