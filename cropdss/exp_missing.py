@@ -22,7 +22,13 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
 
 from . import stats
-from .conformal import GroupConditionalConformal, SplitConformal, evaluate, missing_count_bucket
+from .conformal import (
+    GroupConditionalConformal,
+    SplitConformal,
+    evaluate,
+    missing_count_bucket,
+    missing_fraction_bucket,
+)
 from .constants import FEATURES
 from .exp_conformal import make_mask
 from .mask_conformal import cp_mda_exact_sets
@@ -34,9 +40,19 @@ DEFAULT_SCENARIOS = (("mcar", 0.2), ("mcar", 0.4), ("mnar", 0.4), ("block", 0.4)
 DEFAULT_EXACT = (("mcar", 0.4), ("mixed", 0.6))
 
 
-def _metrics(sets, y, mask, n_classes, acc):
+def _bucketer(mode: str):
+    """'count': #missing features capped at BUCKET_CAP (suits ~7 features); 'fraction': share of missing features
+    in 4 equal bins (+ the complete-row bucket), suits many features. Both give ids 0..BUCKET_CAP."""
+    if mode == "count":
+        return lambda mask: missing_count_bucket(mask, BUCKET_CAP)
+    if mode == "fraction":
+        return lambda mask: missing_fraction_bucket(mask, BUCKET_CAP)
+    raise ValueError("bucket_mode must be 'count' or 'fraction'")
+
+
+def _metrics(sets, y, mask, n_classes, acc, bucket):
     m = evaluate(sets, y, n_classes)
-    b = missing_count_bucket(mask, BUCKET_CAP)
+    b = bucket(mask)
     cov_b, n_b = {}, {}
     covered = sets[np.arange(len(y)), y]
     for k in range(BUCKET_CAP + 1):
@@ -61,8 +77,9 @@ def _load(csv_path, dataset: str):
 
 def run(csv_path=None, dataset: str = "kaggle", seed: int = 0, n_repeats: int = 10, alpha: float = 0.1,
         scenarios=DEFAULT_SCENARIOS, strategies=STRATEGIES, bases=("xgb", "rf"), exact_scenarios=DEFAULT_EXACT,
-        exact_strategies=("impute_mean", "native_aug")) -> dict:
+        exact_strategies=("impute_mean", "native_aug"), bucket_mode: str = "count") -> dict:
     warnings.filterwarnings("ignore")
+    bucket = _bucketer(bucket_mode)
     X, y, feats = _load(csv_path, dataset)
     n_classes = int(y.max()) + 1
     raw: dict = {}
@@ -85,15 +102,15 @@ def run(csv_path=None, dataset: str = "kaggle", seed: int = 0, n_repeats: int = 
                     scen = f"{kind}_{r}"
                     p_cal, p_te = pipe.predict_proba(Xcal, mcal), pipe.predict_proba(Xte, mte)
                     acc = float((p_te.argmax(1) == yte).mean())
-                    put(base, strat, scen, "clean_cal", _metrics(clean_cp.predict_sets(p_te, alpha), yte, mte, n_classes, acc))
+                    put(base, strat, scen, "clean_cal", _metrics(clean_cp.predict_sets(p_te, alpha), yte, mte, n_classes, acc, bucket))
                     marg = SplitConformal("lac", ensure_nonempty=True).calibrate(p_cal, ycal)
-                    put(base, strat, scen, "marginal_matched", _metrics(marg.predict_sets(p_te, alpha), yte, mte, n_classes, acc))
-                    grp = GroupConditionalConformal(ensure_nonempty=True).calibrate(p_cal, ycal, missing_count_bucket(mcal, BUCKET_CAP))
+                    put(base, strat, scen, "marginal_matched", _metrics(marg.predict_sets(p_te, alpha), yte, mte, n_classes, acc, bucket))
+                    grp = GroupConditionalConformal(ensure_nonempty=True).calibrate(p_cal, ycal, bucket(mcal))
                     put(base, strat, scen, "bucket_matched",
-                        _metrics(grp.predict_sets(p_te, missing_count_bucket(mte, BUCKET_CAP), alpha), yte, mte, n_classes, acc))
+                        _metrics(grp.predict_sets(p_te, bucket(mte), alpha), yte, mte, n_classes, acc, bucket))
                     if strat in exact_strategies and (kind, r) in exact_scenarios:
                         ex = cp_mda_exact_sets(pipe.predict_proba, Xcal, ycal, Xte, mte, alpha)
-                        put(base, strat, scen, "cp_mda_exact", _metrics(ex, yte, mte, n_classes, acc))
+                        put(base, strat, scen, "cp_mda_exact", _metrics(ex, yte, mte, n_classes, acc, bucket))
 
     def agg(ms):
         out = {k: stats.mean_ci([m[k] for m in ms if not np.isnan(m[k])]) if any(not np.isnan(m[k]) for m in ms) else None
@@ -126,7 +143,7 @@ def run(csv_path=None, dataset: str = "kaggle", seed: int = 0, n_repeats: int = 
     return {"protocol": {"dataset": dataset, "n_classes": n_classes, "split": "50/25/25 stratified", "repeats": n_repeats,
                          "alpha": alpha, "scenarios": [list(s) for s in scenarios], "strategies": list(strategies),
                          "bases": list(bases), "exact_scenarios": [list(s) for s in exact_scenarios],
-                         "exact_strategies": list(exact_strategies), "min_bucket_rows": MIN_BUCKET, "bucket_cap": BUCKET_CAP,
+                         "exact_strategies": list(exact_strategies), "min_bucket_rows": MIN_BUCKET, "bucket_cap": BUCKET_CAP, "bucket_mode": bucket_mode,
                          "augmentation": "3 masked copies per train row, per-row rate U(0, 0.5), after the split",
                          "note": "cp_mda_exact is a reconstruction of Zaffran et al. (verify against the paper)"},
             "results": summary, "paired_vs_impute_mean": paired}

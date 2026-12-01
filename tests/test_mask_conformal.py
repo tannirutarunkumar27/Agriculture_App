@@ -84,3 +84,14 @@ def test_cp_mda_exact_returns_full_sets_when_calibration_is_tiny_and_covers_all_
     mask = mcar_heterogeneous(Xt, 0.5, rng=0)
     s = mc.cp_mda_exact_sets(pipe.predict_proba, Xc, yc, Xt, mask, 0.05)
     assert s.shape == (200, 5) and s.all()                                         # n=8 < 1/alpha-1 -> inf threshold
+
+
+def test_missing_fraction_bucket_bins():
+    m = np.zeros((6, 8), dtype=bool)
+    m[1, :1] = True      # 1/8  = .125 -> bin 1
+    m[2, :2] = True      # 2/8  = .25  -> bin 1 (upper edge inclusive)
+    m[3, :4] = True      # .5          -> bin 2
+    m[4, :6] = True      # .75         -> bin 3
+    m[5, :] = True       # 1.0         -> bin 4
+    assert cf.missing_fraction_bucket(m, 4).tolist() == [0, 1, 1, 2, 3, 4]
+    assert cf.missing_fraction_bucket(np.zeros((3, 64), dtype=bool)).tolist() == [0, 0, 0]

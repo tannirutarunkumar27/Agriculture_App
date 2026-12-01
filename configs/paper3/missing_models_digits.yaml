@@ -9,4 +9,5 @@ strategies: [impute_mean, impute_aug, indicator_aug, native_plain, native_aug]
 scenarios: [[mcar, 0.2], [mcar, 0.4], [mnar, 0.4], [mixed, 0.6]]
 exact_scenarios: []
 exact_strategies: []
+bucket_mode: fraction     # 64 features: count buckets saturate; use share-of-missing-features bins
 out_dir: results
