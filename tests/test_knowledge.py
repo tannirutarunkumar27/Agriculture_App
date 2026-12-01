@@ -154,3 +154,14 @@ def test_value_exactly_on_a_hard_bound_is_inside_not_a_violation():
     assert k.violation_counts(just_out)[0, 0] == 1
     assert k.rule_trace([40.0, 100.0, 5.0], "rice")[0]["status"] == "marginal"   # margin 0 but inside
     assert k.rule_trace([40.01, 100.0, 5.0], "rice")[0]["status"] == "fail"
+
+
+def test_margin_features_covered_has_only_rule_columns():
+    k = kb()                                              # rice + wheat x 3 features = 6 covered cells; cotton none
+    X = np.array([[25.0, 70.0, 6.0], [22.0, 65.0, 6.8]])
+    f = k.margin_features_covered(X)
+    assert f.shape == (2, 6) and k.covered_cells() == 6
+    assert k.covered_cell_index()[0] == (0, 0) and k.covered_cell_index()[-1] == (1, 2)
+    assert f[0].tolist() == [1, 1, 1, 0, 0, 0]            # rice inside optimum; wheat exactly on hard bounds
+    empty = KnowledgeBase([], CROPS, FEATS)
+    assert empty.margin_features_covered(X).shape == (2, 0)
