@@ -1,0 +1,10 @@
+# Paper 2 - does crop-requirement knowledge help, and where? (iid, induced shift, few-shot rare crops)
+experiment: knowledge_kaggle
+seed: 0
+n_repeats: 5
+shots: [5, 20]
+n_rare: 5
+data: KG-Hybrid/data/raw/Crop_recommendation.csv
+rules: KG-Hybrid/data/raw/AgriField-Manipur_v2025.1/rules/advisory_rules.yaml   # AgriField authors' rule table (10 mapped crops, box envelopes)
+ecocrop: data/external/ecocrop.rds       # fetch with cropdss.ecocrop.fetch (not committed: licence unresolved); optional
+out_dir: results

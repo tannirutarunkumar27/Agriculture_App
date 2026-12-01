@@ -43,8 +43,21 @@ def _conformal_kaggle(cfg: dict):
     return metrics, [csv]
 
 
+def _knowledge_kaggle(cfg: dict):
+    from . import exp_knowledge
+
+    csv = REPO_ROOT / cfg["data"]
+    rules = REPO_ROOT / cfg["rules"] if cfg.get("rules") else None
+    eco = REPO_ROOT / cfg["ecocrop"] if cfg.get("ecocrop") else None
+    metrics = exp_knowledge.run(csv, rules_path=rules, ecocrop_path=eco, seed=cfg["seed"],
+                                n_repeats=cfg.get("n_repeats", 5), shots=tuple(cfg.get("shots", (5, 20))),
+                                n_rare=cfg.get("n_rare", 5))
+    files = [csv] + [p for p in (rules, eco) if p is not None and p.exists()]
+    return metrics, files
+
+
 EXPERIMENTS = {"kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
-               "conformal_kaggle": _conformal_kaggle}
+               "conformal_kaggle": _conformal_kaggle, "knowledge_kaggle": _knowledge_kaggle}
 
 
 def main(argv: list[str] | None = None) -> Path:
