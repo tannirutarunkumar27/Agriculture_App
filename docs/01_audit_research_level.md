@@ -65,6 +65,16 @@ Consequences for the plan (also recorded in ADR-005 and the sprint plan):
 3. For a controlled simulator with **known ground truth** (needed for Papers 2–3), regenerate data with the repo's v2025.1 generator + rules (self-consistent by construction) or obtain the v3 generator from the dataset authors; do not mix the v2025.3 CSV with the v2025.1 rules.
 4. These are hypotheses I stated before running and two were **wrong** (I expected daily-row leakage and easy crop recovery; neither occurred) — report them as findings, not as design intent.
 
+
+#### 2.1d The v2025.1 release files (`final_dataset.csv`, `ml_dataset.csv`) — checked 2026-12-01
+Uploaded by the owner together with `config.yaml`, `fields_sample.csv` and `soil_by_district.csv`. The last three are byte-identical to the copies under `KG-Hybrid/data/raw/AgriField-Manipur_v2025.1/data/`.
+* **They are the output of the bundled generator, reproduced exactly.** Running `code/agrifield_dataset_generator_full.py` (seed 42) in a scratch directory regenerated both CSVs with 0 differences. Nothing in them is measured.
+* `final_dataset.csv`: 15 300 rows = 100 fields (20 per district, 5 districts) x 153 days (2025-06-01..2025-10-31), 52 crops, 18 columns, no nulls or duplicates; `ml_dataset.csv` is its first 14 columns, values identical. One crop per field; 2 fields per crop at most (many crops have 1).
+* **Labels are almost constant:** `crop_suitable` is "Yes" in 98.9 % of rows (the v2025.3 file has 86.7 %); a depth-8 tree on features + crop scores 0.993 field-grouped accuracy vs 0.989 majority. `pest_risk` is Medium in 71 % of rows. Not usable as a supervised suitability benchmark.
+* **Crop identification from the seven Kaggle-style features is near chance** (random forest, field-grouped 5-fold: 0.038 vs 0.019 chance), consistent with the v2025.3 audit (≈ 0.15 over 52 crops there).
+* The value ranges (N 62-97, P 25-52, K 25-57, pH 5.75-7.07) come from a per-district soil table with small noise; N, P, K are not constant within a field but pH shows no day-to-day persistence (lag-1 autocorrelation -0.01), while temperature does (0.62).
+Use: pipeline demo / simulator diagnostic only.
+
 ### 2.2 The ablations do not support the method
 `outputs/ablation/a*_results.json` (test accuracy):
 
