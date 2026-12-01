@@ -1,0 +1,17 @@
+# results/
+
+Each folder is one experiment run: `<experiment>_s<seed>_<config-hash>_<data-hash>/metrics.json`, written by
+`python -m cropdss.run <config>` (see `configs/`). The file records `git_sha`, `git_dirty`, `data_hash`, the full
+config, the seed and every metric; **papers must quote numbers only from these files** (`docs/06_architecture_decisions.md` ADR-004).
+
+| Folder prefix | Config | What it is | Write-up |
+|---|---|---|---|
+| `kaggle_audit_*` | `configs/paper1/kaggle_sanity.yaml` | Repeated-CV audit of the Kaggle table | `docs/01_audit_research_level.md` §2.1b |
+| `agrifield_audit_*` | `configs/paper1/agrifield_audit.yaml` | Structure / label audit of AgriField-Manipur | `docs/01_audit_research_level.md` §2.1c |
+| `conformal_kaggle_*` | `configs/paper3/conformal_kaggle.yaml` | First-pass conformal sets under missing inputs | `docs/10_paper3_conformal_results.md` |
+| `knowledge_kaggle_*` | `configs/paper2/knowledge_kaggle.yaml` | Does crop-requirement knowledge help? | `docs/12_paper2_knowledge_results.md` |
+| `missing_conformal_*` | `configs/paper3/missing_models_kaggle.yaml` | Model-side missing-value handling x conformal calibration | `docs/14_paper3_improvement_results.md` |
+
+Reproduce a run: `pip install -r requirements-lock.txt`, then `python -m cropdss.run configs/<paper>/<name>.yaml`
+(`knowledge_kaggle` also needs `data/external/ecocrop.rds`, fetched with `cropdss.ecocrop.fetch`; the table is not committed).
+Re-running writes to the same folder when config and data are unchanged. `git_dirty: false` means the run was made from a clean tree.
