@@ -84,8 +84,8 @@ are not evidence of an improvement.
 \subsection{AgriField-Manipur: what simulated data can and cannot support}\label{sec:agrifield}
 \paragraph{Structure.} Every field has exactly one crop and one soil type for the whole year, each crop appears in exactly five fields (one per district in each of five districts), and the binary label
 \texttt{crop\_suitable} is exactly the indicator of a suitability score of at least 82, with no exceptions. \AgSuitYes{} of rows are ``suitable''.
-\paragraph{The label barely depends on the inputs.} Table~\ref{tab:aglabel} predicts \texttt{crop\_suitable} under leave-district-out validation. Crop identity alone gives the majority rate (\AgSuitCropOnly{}); the climate and soil measurements
-give \AgSuitNoNPK{}, and adding N, P, K and rainfall does not improve it (\AgSuitAll{}). A model given no crop at all reaches \AgSuitNoCrop{}. The label is therefore a function of temperature, humidity, pH and soil moisture that holds for every crop, and
+\paragraph{The label barely depends on the inputs.} Table~\ref{tab:aglabel} predicts \texttt{crop\_suitable} under leave-district-out validation. Crop identity alone gives the majority rate (\AgSuitCropOnly{}); crop identity plus temperature, humidity, pH and soil moisture
+gives \AgSuitNoNPK{}, and adding N, P, K and rainfall does not improve it (\AgSuitAll{}). A model given no crop at all reaches \AgSuitNoCrop{}. The label is therefore a function of temperature, humidity, pH and soil moisture that holds for every crop, and
 it carries no crop-selection information; the shipped rules reproduce only \AgRuleAgree{} of the released labels (the file labels \AgRulesCsvYes{} of rows suitable against \AgRulesOracleYes{} under the rules).
 \begin{table}[t]\centering\small
 \input{generated/tab_agrifield_label.tex}

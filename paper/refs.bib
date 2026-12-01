@@ -1,6 +1,8 @@
-% IMPORTANT: every entry below was written from memory because the paper hosts (arXiv, publishers, Kaggle) are not reachable
-% from the environment this draft was written in. Check each entry (authors, year, venue, pages) before submission.
-% Entries marked VERIFY are the ones I am least sure about.
+% Bibliography for main.tex. No "note" fields contain internal remarks: BibTeX prints them in the reference list.
+% Provenance of each entry (the paper hosts are not directly reachable from the environment this draft was written in):
+%   checked against web-search results (title/authors/volume/pages/URL): grinsztajn2022, menon2021logit, karpatne2017, elkan2001, kaggle_crop (author, URL)
+%   standard entries typed from memory, well known: nadeau2003, chen2016xgboost, breiman2001, saerens2002
+%   incomplete, author must complete: agrifield (full author list, DOI), ecocrop (preferred citation form), kaggle_crop (year)
 
 @article{nadeau2003,
   author  = {Nadeau, Claude and Bengio, Yoshua},
@@ -16,6 +18,7 @@
   author    = {Chen, Tianqi and Guestrin, Carlos},
   title     = {{XGBoost}: A Scalable Tree Boosting System},
   booktitle = {Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining},
+  pages     = {785--794},
   year      = {2016}
 }
 
@@ -32,9 +35,8 @@
 @inproceedings{grinsztajn2022,
   author    = {Grinsztajn, L{\'e}o and Oyallon, Edouard and Varoquaux, Ga{\"e}l},
   title     = {Why do tree-based models still outperform deep learning on typical tabular data?},
-  booktitle = {Advances in Neural Information Processing Systems (Datasets and Benchmarks Track)},
-  year      = {2022},
-  note      = {VERIFY exact title and track}
+  booktitle = {Advances in Neural Information Processing Systems 35 (Datasets and Benchmarks Track)},
+  year      = {2022}
 }
 
 @inproceedings{menon2021logit,
@@ -57,9 +59,9 @@
 @inproceedings{elkan2001,
   author    = {Elkan, Charles},
   title     = {The Foundations of Cost-Sensitive Learning},
-  booktitle = {Proceedings of the 17th International Joint Conference on Artificial Intelligence},
-  year      = {2001},
-  note      = {VERIFY}
+  booktitle = {Proceedings of the Seventeenth International Joint Conference on Artificial Intelligence},
+  pages     = {973--978},
+  year      = {2001}
 }
 
 @article{karpatne2017,
@@ -70,28 +72,24 @@
   number  = {10},
   pages   = {2318--2331},
   year    = {2017},
-  note    = {VERIFY volume and pages}
+  doi     = {10.1109/TKDE.2017.2720168}
 }
 
 @misc{kaggle_crop,
-  author = {Ingle, Atharva},
-  title  = {Crop Recommendation Dataset},
-  year   = {n.d.},
-  howpublished = {Kaggle dataset},
-  note   = {VERIFY author, year and URL; the dataset is widely described as augmented from Indian rainfall, climate and fertiliser data, which we did not check}
+  author       = {Ingle, Atharva},
+  title        = {Crop Recommendation Dataset},
+  howpublished = {Kaggle dataset, \url{https://www.kaggle.com/datasets/atharvaingle/crop-recommendation-dataset}}
 }
 
 @misc{agrifield,
-  author = {Singh, Elangbam Bony Kumar and others},
-  title  = {{AgriField-Manipur}: Hybrid Smart Farming Dataset for Valley Agriculture},
-  year   = {2025},
-  howpublished = {Dataset release v2025.1 (CC-BY-4.0); v2025.3 documentation update},
-  note   = {VERIFY full author list and DOI (taken from the release metadata file shipped with the data)}
+  author       = {Singh, Elangbam Bony Kumar and others},
+  title        = {{AgriField-Manipur}: Hybrid Smart Farming Dataset for Valley Agriculture},
+  year         = {2025},
+  howpublished = {Dataset release v2025.1 (licence CC-BY-4.0); documentation update v2025.3}
 }
 
 @misc{ecocrop,
-  author = {{FAO}},
-  title  = {{EcoCrop} database of crop environmental requirements},
-  howpublished = {Accessed here through the Recocrop table distributed with the R package \texttt{Recocrop}},
-  note   = {VERIFY citation form and licence; the table is not redistributed with this work}
+  author       = {{Food and Agriculture Organization of the United Nations}},
+  title        = {{EcoCrop} database of crop environmental requirements},
+  howpublished = {Distributed as the Recocrop table}
 }
