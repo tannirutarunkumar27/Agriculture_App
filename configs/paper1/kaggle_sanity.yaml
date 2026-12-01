@@ -1,0 +1,7 @@
+# Paper 1 - Kaggle benchmark audit (sanity check only; see docs/06_architecture_decisions.md ADR-005)
+experiment: kaggle_audit
+seed: 0
+n_repeats: 10          # 10 x 5-fold = 50 folds per model
+data: KG-Hybrid/data/raw/Crop_recommendation.csv
+interim_dir: KG-Hybrid/data/interim
+out_dir: results
