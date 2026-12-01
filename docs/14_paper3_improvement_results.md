@@ -1,7 +1,7 @@
 # Paper 3 — improving the first-pass results (model-side handling + mask-conditional conformal)
 
 *Runs (all from a clean git tree, numbers only from these files):*
-`results/missing_conformal_s0_cd9bb904_4a7d3874` — Kaggle crops, 10 repeats, SHA `d3ef4b0f` (extended grid; it reproduces all 5 372 numbers of the earlier grid, which it replaces, exactly);
+`results/missing_conformal_s0_cd9bb904_4a7d3874` — Kaggle crops, 10 repeats, SHA `d3ef4b0f` (extended grid, re-run at SHA `14ba2b78` with the reference-faithful ports added; it reproduces all 7 560 numbers of the previously committed grid exactly);
 `results/missing_conformal_s0_691ac0a6_e3b0c442` — sklearn *digits* (non-agricultural check), 5 repeats, SHA `83e4342a`.
 *Configs:* `configs/paper3/missing_models_kaggle.yaml`, `…_digits.yaml`. *Literature context:*
 `docs/research/reports/Conformal missing data improvement benchmarks.md` (**all literature claims there are search summaries, unverified**).
@@ -100,6 +100,18 @@ Calibration set subsampled to 55 / 110 / 275 rows (full = 550; `results/missing_
 
 **Reading.** The CP-MDA-Exact-style method is almost insensitive to calibration size (set size 1.53–1.60 from 55 to 550 rows): it re-masks *complete* rows per test pattern, so every pattern uses all calibration rows. Bucket calibration splits the calibration set into groups and degrades sharply with few rows (size 1.54 → 5.12 at 55 rows, because small buckets get conservative thresholds). Marginal calibration gets *more* over-covering as the set shrinks but its worst-bucket deficit (0.75–0.83) does not go away. The comparison is caveated: Exact-style has the advantage of complete calibration rows (not the realistic deployment case), and my implementation is the complete-row special case of the reference algorithm.
 
+### Result 3b — reference-faithful CP-MDA ports (`cp_mda_exact_ref`, `cp_mda_nested_ref`)
+Implemented from the authors' regression code (calibration rows used *as naturally incomplete*; Exact keeps rows whose missing set is included in the test pattern, Nested masks every row by the union of its own mask and the test pattern; LAC score with arg-max added to empty sets; the code's linear-interpolation quantile). Classification has no reference implementation, so these are **classification analogues of the reference logic**, not reproductions of a published classification algorithm; the papers were not read. XGBoost, 10 repeats, MCAR 40 % / mixed ≤ 60 %. Coverage; set size; worst bucket:
+
+| pipeline · scenario | bucket | Exact (complete rows, mine) | **Exact-ref** | Nested superset variant (mine) | **Nested-ref** |
+|---|---|---|---|---|---|
+| native_aug · MCAR 40 % | 0.917; 1.54; 0.868 | 0.929; 1.54; 0.893 | 0.933; 1.70; 0.899 | 0.989; 2.29; 0.981 | 0.988; 2.27; 0.976 |
+| native_aug · mixed | 0.955; 1.50; 0.914 | 0.947; 1.51; 0.888 | 0.949; 1.52; 0.891 | 0.992; 2.23; 0.978 | 0.987; 1.94; 0.966 |
+| impute_mean · MCAR 40 % | 0.904; 4.93; 0.867 | 0.911; 5.10; 0.881 | 0.913; 5.39; 0.886 | 0.949; 6.63; 0.907 | 0.947; 6.55; 0.904 |
+| impute_mean · mixed | 0.925; 4.08; 0.872 | 0.925; 4.06; 0.872 | 0.926; 4.09; 0.877 | 0.961; 5.24; 0.904 | 0.959; 5.02; 0.906 |
+
+**Reading.** The faithful ports confirm the earlier picture: Exact-style methods sit near the target (0.91–0.95) at set size close to bucket calibration; Nested is conservative (0.95–0.99 coverage, +0.4–0.8 crops) because union masking only adds missingness to calibration rows. Using naturally incomplete calibration rows (Exact-ref) costs a little size (1.54 → 1.70 at MCAR 40 %, native_aug) but needs no complete calibration set; with complete rows the three Exact/Nested implementations coincide (unit-tested). The sampled-mask superset variant I built first behaves almost like the real Nested here; it stays in the grid only for continuity of numbers.
+
 ## How to read the first-pass numbers now
 * Docs 10's "4.4–5.4 crops at 40 % missing" describes a model never trained on missing inputs. With masked training the same matched-coverage target costs ≈ 1.2 crops (marginal) or ≈ 1.5 crops (bucket-conditional) on this dataset.
 * The "silent failure" finding stands and is *stronger* in one respect: even the best pipeline, if calibrated on complete data, reaches only 0.843 coverage at MCAR 40 % with a worst bucket of 0.650 while the set size stays 1.00.
@@ -111,7 +123,7 @@ Compared with the reviewer-bar table in the research report (which is inference,
 |---|---|
 | Datasets | Kaggle crops + one non-agricultural bundled set (digits). Still **no real field data and no non-random (spatial/temporal) split**. |
 | Missingness | MCAR, MAR, MNAR, block, mixed. |
-| Baselines | impute-then-calibrate, bucket-Mondrian, a **reconstruction** of CP-MDA-Exact (check against the paper). a superset-augmentation variant (my own; **not** the reference Nested). **No faithful CP-MDA-Nested (union masking), no Fan et al. (arXiv 2512.14221) weighted/mask-conditional method, no non-conformal UQ baseline; neither reconstruction is checked against its paper.** |
+| Baselines | impute-then-calibrate, bucket-Mondrian, reference-code-faithful CP-MDA-Exact/Nested analogues (Result 3b; papers unread). a superset-augmentation variant (my own; **not** the reference Nested). **No Fan et al. (arXiv 2512.14221) weighted/mask-conditional method, no non-conformal UQ baseline; neither reconstruction is checked against its paper.** |
 | Metrics | Marginal and worst-bucket coverage, set size, singleton share, accuracy; repeats with t-intervals and paired differences. Pattern-level coverage for frequent patterns only (≥ 100 rows); no accuracy-at-fixed-coverage curve. |
 | Ablations | Training strategy and score function (LAC vs APS) done. Calibration-set size done (Result 4). Not done: augmentation rate range. |
 | Novelty | **Limited:** "train on masked data" is established; the contribution is the quantified effect on conformal set size, the mask-conditional diagnostic and honest negative findings. The literature search found no published multi-class set-size numbers under missingness to compare against. |
