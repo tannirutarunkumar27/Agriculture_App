@@ -51,7 +51,7 @@ the next papers on this code until items 1–6 are fixed.
 ## What looks good
 * Stratified, seeded 70/15/15 split saved to `data/interim`; scaler and label encoder fit on train only.
 * KNN/median imputer fit on train only.
-* Ablation scripts write one JSON per variant; robustness results are saved as JSON (which is how the contradictions with the README were caught).
+* Ablation scripts write one JSON per variant; robustness results are saved as JSON (which is how the disagreements between the README and the saved results were caught).
 * Distillation KL uses the correct `log_target=True` form and T² scaling.
 
 ## Fix order (feeds `docs/05_sprint_plan.md`)

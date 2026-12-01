@@ -61,7 +61,7 @@ reasoning below as *inference* until its Appendix A is checked).
 ## ADR-004: One shared library for serving and experiments; results only from metrics files
 **Status:** Proposed
 
-**Context.** Figures were drawn from typed-in arrays that contradicted the JSON results; README numbers conflicted with result files; the production path silently skipped the scaler because tests used pre-scaled data.
+**Context.** Figures were drawn from typed-in arrays (mostly matching saved files, but untraceable; one SHAP chart had no saved source) and different saved runs gave different accuracies for the same model (97.88 / 99.09 / README 99.55); README numbers conflicted with result files; the production path silently skipped the scaler because tests used pre-scaled data.
 
 | Option | Pros | Cons |
 |---|---|---|
