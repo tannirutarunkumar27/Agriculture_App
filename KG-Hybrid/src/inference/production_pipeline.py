@@ -30,6 +30,7 @@ from src.models.hybrid.xgb_leaf_embedder import XGBLeafEmbedder
 from src.models.hybrid.knowledge_fusion import KnowledgeGuidedFusion
 from src.models.hybrid.kg_hybrid_model import KGHybrid
 from src.models.hybrid.lightweight_kg_hybrid import LightweightKGHybrid
+from src.inference.input_schema import parse_features, to_model_space
 from src.robustness.robustness_utils import DATA_PATH, MODEL_PATH, get_leaf_indices_with_offset, FEATURES, NUM_TREES, MAX_LEAVES_PER_TREE, TOTAL_UNIQUE_LEAVES, EMBEDDING_DIM
 
 CROP_NAMES = [
@@ -60,7 +61,10 @@ class ProductionCropRecommender:
         self.region_context = region_context
         self.model_version = "v1.2.0-ProductionLightweight" if use_lightweight else "v1.0.0-ProductionFull"
         
-        # 1. Initialize Imputer
+        # 0. Scaler: train.csv / all models are in z-score space, user inputs are physical units
+        self.scaler = joblib.load(DATA_PATH / 'scaler.pkl')
+
+        # 1. Initialize Imputer (fit on z-scored train data -> must be fed z-scored inputs)
         train_df = pd.read_csv(DATA_PATH / 'train.csv')
         X_train = train_df.drop('label', axis=1).values.astype(np.float32)
         
@@ -124,29 +128,23 @@ class ProductionCropRecommender:
         t_start = time.perf_counter()
         now_utc = datetime.now(timezone.utc).isoformat()
         
-        # Parse inputs & detect missing values
-        raw_vals = []
-        missing_feats = []
-        for feat in FEATURES:
-            val = input_dict.get(feat, None)
-            if val is None or np.isnan(val) or val == "":
-                raw_vals.append(np.nan)
-                missing_feats.append(feat)
-            else:
-                raw_vals.append(float(val))
-                
-        raw_arr = np.array(raw_vals, dtype=np.float32).reshape(1, -1)
-        
+        # Parse + validate (raises InputError on impossible/malformed values), physical units
+        raw_arr, missing_feats, out_of_range = parse_features(input_dict)
+        # Models, imputer and leaf extractor all live in z-score space -> scale first (NaN preserved)
+        scaled_arr = to_model_space(raw_arr, self.scaler)
+
         # Stage 0: Data Quality Audit & Imputation
         is_imputed = len(missing_feats) > 0
         if is_imputed:
-            X_proc = self.imputer.transform(raw_arr)
+            X_proc = self.imputer.transform(scaled_arr)
             data_status = f"IMPUTED ({len(missing_feats)} missing features: {', '.join(missing_feats)})"
             sensor_health = f"WARNING: Sensor fault detected for {', '.join(missing_feats)}"
         else:
-            X_proc = raw_arr
+            X_proc = scaled_arr
             data_status = "HEALTHY (All 7 features provided)"
             sensor_health = "OK"
+        if out_of_range:
+            data_status += f"; OUTSIDE TRAINING RANGE: {', '.join(out_of_range)}"
 
         df_X = pd.DataFrame(X_proc, columns=FEATURES)
 
@@ -155,7 +153,8 @@ class ProductionCropRecommender:
         top_idx_xgb = int(np.argmax(xgb_probs))
         top_conf_xgb = float(xgb_probs[top_idx_xgb])
 
-        if enable_early_exit and top_conf_xgb >= self.early_exit_threshold and not is_imputed:
+        if (enable_early_exit and top_conf_xgb >= self.early_exit_threshold
+                and not is_imputed and not out_of_range):
             t_end = time.perf_counter()
             top3_idx = np.argsort(xgb_probs)[::-1][:3]
             top3 = [
