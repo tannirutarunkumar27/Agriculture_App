@@ -1,0 +1,44 @@
+"""Smoke/behaviour tests for the model-side x conformal experiment (tiny synthetic table, bundled sklearn data)."""
+import numpy as np
+import pandas as pd
+
+from cropdss import exp_missing as em
+from cropdss.constants import FEATURES
+
+
+def tiny_csv(tmp_path, n_per=70, k=4, seed=0):
+    rng = np.random.default_rng(seed)
+    centers = np.random.default_rng(5).normal(0, 3, size=(k, 7))
+    rows = [pd.DataFrame(centers[c] + rng.normal(0, 1.2, (n_per, 7)), columns=FEATURES).assign(label=f"c{c}") for c in range(k)]
+    p = tmp_path / "t.csv"; pd.concat(rows).to_csv(p, index=False); return p
+
+
+def test_structure_methods_and_buckets(tmp_path):
+    m = em.run(tiny_csv(tmp_path), seed=0, n_repeats=2, scenarios=(("mcar", 0.4), ("block", 0.4)),
+               strategies=("impute_mean", "native_aug"), bases=("rf",), exact_scenarios=(("mcar", 0.4),),
+               exact_strategies=("native_aug",))
+    r = m["results"]["rf"]
+    assert set(r) == {"impute_mean", "native_aug"}
+    assert set(r["native_aug"]["mcar_0.4"]) == {"clean_cal", "marginal_matched", "bucket_matched", "cp_mda_exact"}
+    assert set(r["native_aug"]["block_0.4"]) == {"clean_cal", "marginal_matched", "bucket_matched"}   # exact only where requested
+    assert "cp_mda_exact" not in r["impute_mean"]["mcar_0.4"]
+    one = r["native_aug"]["mcar_0.4"]["bucket_matched"]
+    assert set(one["bucket_n_mean"]) == {"0", "1", "2", "3", "4"} and one["coverage"]["mean"] > 0.7
+    assert "native_aug" in m["paired_vs_impute_mean"]["rf"] and "marginal_matched" in m["paired_vs_impute_mean"]["rf"]["native_aug"]["mcar_0.4"]
+    assert m["protocol"]["note"].startswith("cp_mda_exact is a reconstruction")
+
+
+def test_masked_training_shrinks_sets_and_clean_calibration_undercovers(tmp_path):
+    m = em.run(tiny_csv(tmp_path, n_per=120), seed=1, n_repeats=4, scenarios=(("mcar", 0.4),),
+               strategies=("impute_mean", "native_aug"), bases=("rf",), exact_scenarios=(), exact_strategies=())
+    r = m["results"]["rf"]
+    assert r["native_aug"]["mcar_0.4"]["marginal_matched"]["accuracy"]["mean"] > r["impute_mean"]["mcar_0.4"]["marginal_matched"]["accuracy"]["mean"]
+    d = m["paired_vs_impute_mean"]["rf"]["native_aug"]["mcar_0.4"]["marginal_matched"]
+    assert d["d_set_size"]["mean"] < 0 and d["d_accuracy"]["mean"] > 0                    # better model => smaller sets at the same coverage
+    assert r["impute_mean"]["mcar_0.4"]["clean_cal"]["coverage"]["mean"] < 0.9 - 0.03    # first-pass failure mode reproduced
+
+
+def test_runs_on_a_bundled_non_agricultural_dataset():
+    m = em.run(None, dataset="wine", seed=0, n_repeats=2, scenarios=(("mcar", 0.3),), strategies=("native_aug",),
+               bases=("rf",), exact_scenarios=(), exact_strategies=())
+    assert m["protocol"]["dataset"] == "wine" and m["protocol"]["n_classes"] == 3

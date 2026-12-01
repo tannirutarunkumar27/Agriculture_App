@@ -57,7 +57,23 @@ def _knowledge_kaggle(cfg: dict):
     return metrics, files
 
 
-EXPERIMENTS = {"kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
+def _missing_conformal(cfg: dict):
+    from . import exp_missing
+
+    csv = REPO_ROOT / cfg["data"] if cfg.get("data") else None
+    kw = {}
+    if "scenarios" in cfg:
+        kw["scenarios"] = tuple((k, float(r)) for k, r in cfg["scenarios"])
+    if "exact_scenarios" in cfg:
+        kw["exact_scenarios"] = tuple((k, float(r)) for k, r in cfg["exact_scenarios"])
+    metrics = exp_missing.run(csv, dataset=cfg.get("dataset", "kaggle"), seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 10),
+                              alpha=cfg.get("alpha", 0.1), strategies=tuple(cfg.get("strategies", exp_missing.STRATEGIES)),
+                              bases=tuple(cfg.get("bases", ("xgb", "rf"))),
+                              exact_strategies=tuple(cfg.get("exact_strategies", ("impute_mean", "native_aug"))), **kw)
+    return metrics, ([csv] if csv else [])
+
+
+EXPERIMENTS = {"missing_conformal": _missing_conformal, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
                "conformal_kaggle": _conformal_kaggle, "knowledge_kaggle": _knowledge_kaggle}
 
 
