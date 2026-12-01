@@ -118,7 +118,7 @@ Label appropriateness for "which crop should a farmer grow" (honest ranking):
 - GDHY: yields only for four crops, 0.5 deg is ~1-2 cells across Manipur; weak for this project; suited to global-scale benchmarking at most.
 - GAEZ/EcoCrop: expert-rule suitability = knowledge prior. Good as features or as a baseline comparator, not as ground truth; using them as labels makes the model learn the rules. Particularly relevant to a "knowledge layer" (Paper 2).
 - Kaggle set: synthetic-looking, balanced, with weak spatial provenance (uncertain) so it supports only method-development, and results do not transfer.
-- [MEMORY, unverified] Kaggle crop-recommendation data are widely believed to have been generated from tables in the Indian-farmer-data-based "Indian Chronicles" / augmentation, not field collections; the search results only support "balanced, widely used, provenance unclear".
+- The search results only support "balanced, widely used, provenance unclear"; I make no claim about how the Kaggle set was generated.
 
 ### Gaps
 - Did not verify any of these via primary pages; MapSPAM 2020 licence, GAEZ v5 licence, EcoCrop licence unconfirmed.
