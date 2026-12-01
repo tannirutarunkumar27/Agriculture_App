@@ -138,3 +138,51 @@ def evaluate(sets: np.ndarray, labels: np.ndarray, n_classes: int | None = None)
         "worst_class_coverage": float(min(per_class.values())),
         "n": int(n),
     }
+
+
+class ClassConditionalConformal:
+    """Mondrian / class-conditional split conformal: one threshold per TRUE class.
+
+    Guarantee (under exchangeability within each class): P(y in set | y = c) >= 1 - alpha for every c.
+    Marginal conformal only controls the average over classes and can leave hard classes badly covered.
+    Price: each threshold uses only that class's calibration scores, so with few calibration samples per
+    class the threshold is +inf (class always included) -> larger sets.
+    """
+
+    SCORES = ("lac", "aps_rand")
+
+    def __init__(self, score: str = "lac", ensure_nonempty: bool = False, seed: int = 0):
+        if score not in self.SCORES:
+            raise ValueError(f"score must be one of {sorted(self.SCORES)}")
+        self.score, self.ensure_nonempty = score, ensure_nonempty
+        self._rng = np.random.default_rng(seed)
+        self._true_scores: dict[int, np.ndarray] = {}
+        self.n_classes: int | None = None
+
+    def _scores_matrix(self, probs: np.ndarray) -> np.ndarray:
+        if self.score == "aps_rand":
+            before, p = _aps_parts(probs)
+            return before + self._rng.random(len(p))[:, None] * p
+        return lac_scores(probs)
+
+    def calibrate(self, cal_probs: np.ndarray, cal_labels: np.ndarray) -> "ClassConditionalConformal":
+        s = self._scores_matrix(cal_probs)
+        y = np.asarray(cal_labels)
+        self.n_classes = s.shape[1]
+        self._true_scores = {c: s[y == c, c] for c in range(self.n_classes)}
+        return self
+
+    def thresholds(self, alpha: float) -> np.ndarray:
+        if self.n_classes is None:
+            raise RuntimeError("call calibrate() first")
+        return np.array([conformal_quantile(self._true_scores[c], alpha) if len(self._true_scores[c]) else float("inf")
+                         for c in range(self.n_classes)])
+
+    def predict_sets(self, probs: np.ndarray, alpha: float) -> np.ndarray:
+        q = self.thresholds(alpha)
+        sets = self._scores_matrix(probs) <= q[None, :]
+        if self.ensure_nonempty:
+            empty = ~sets.any(axis=1)
+            if empty.any():
+                sets[np.flatnonzero(empty), np.asarray(probs)[empty].argmax(axis=1)] = True
+        return sets

@@ -194,3 +194,55 @@ def test_randomised_scores_are_reproducible_by_seed():
     a = cf.SplitConformal("aps_rand", seed=7).calibrate(pc, yc).predict_sets(pt, 0.1)
     b = cf.SplitConformal("aps_rand", seed=7).calibrate(pc, yc).predict_sets(pt, 0.1)
     assert (a == b).all()
+
+
+# ----------------------------------------------------------------------------- class-conditional (Mondrian)
+def hetero_probs(seed, n_cal=1200, n_test=5000, alpha_noise=(0.8, 0.8, 0.8, 3.0)):
+    """4 classes; class 3 is much noisier (hard). Returns probs/labels for calibration and test."""
+    k, d = 4, 4
+    centers = np.random.default_rng(7).normal(0, 2.0, size=(k, d))
+    def draw(n, s):
+        rng = np.random.default_rng(s)
+        y = rng.integers(0, k, n)
+        X = centers[y] + rng.normal(0, 1, (n, d)) * np.array(alpha_noise)[y][:, None]
+        return X, y
+    Xtr, ytr = draw(3000, seed * 11 + 1)
+    model = LogisticRegression(max_iter=3000).fit(Xtr, ytr)
+    Xc, yc = draw(n_cal, seed * 11 + 2); Xt, yt = draw(n_test, seed * 11 + 3)
+    return model.predict_proba(Xc), yc, model.predict_proba(Xt), yt
+
+
+def per_class_cov(sets, y, k=4):
+    return np.array([sets[y == c, c].mean() for c in range(k)])
+
+
+def test_class_conditional_controls_every_class_while_marginal_leaves_the_hard_class_exposed():
+    alpha = 0.1
+    marg, cc = [], []
+    for seed in range(25):
+        pc, yc, pt, yt = hetero_probs(seed)
+        marg.append(per_class_cov(cf.SplitConformal("lac").calibrate(pc, yc).predict_sets(pt, alpha), yt))
+        cc.append(per_class_cov(cf.ClassConditionalConformal("lac").calibrate(pc, yc).predict_sets(pt, alpha), yt))
+    marg, cc = np.mean(marg, axis=0), np.mean(cc, axis=0)
+    assert (cc >= 1 - alpha - 0.02).all()                 # guarantee holds for EVERY class (up to Monte-Carlo error)
+    assert marg.min() < 1 - alpha - 0.10                  # marginal conformal under-covers the hard class badly
+    assert cc.min() > marg.min() + 0.10                   # and class-conditional repairs it
+
+
+def test_class_conditional_threshold_is_inf_when_a_class_has_too_few_calibration_samples():
+    pc, yc, pt, yt = hetero_probs(0, n_cal=400)
+    keep = yc != 3                                         # class 3 absent from calibration
+    cp = cf.ClassConditionalConformal("lac").calibrate(pc[keep], yc[keep])
+    th = cp.thresholds(0.1)
+    assert th[3] == float("inf") and np.isfinite(th[:3]).all()
+    assert cp.predict_sets(pt, 0.1)[:, 3].all()            # class 3 always included (conservative, valid)
+
+
+def test_class_conditional_nonempty_randomised_and_validation():
+    pc, yc, pt, yt = hetero_probs(1)
+    s = cf.ClassConditionalConformal("aps_rand", ensure_nonempty=True, seed=0).calibrate(pc, yc).predict_sets(pt, 0.1)
+    assert s.any(axis=1).all() and per_class_cov(s, yt).min() > 0.8
+    with pytest.raises(ValueError):
+        cf.ClassConditionalConformal("aps")
+    with pytest.raises(RuntimeError):
+        cf.ClassConditionalConformal().thresholds(0.1)
