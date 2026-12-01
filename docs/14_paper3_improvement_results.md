@@ -85,6 +85,21 @@ The superset-augmentation variant is **conservative here** (coverage 0.95–0.99
 
 **Pattern-level coverage** is computed only for patterns with ≥ 100 pooled test rows, so it covers the *frequent* patterns (e.g. 6–8 for MCAR/mixed, 14 for MAR, 2 for block). It is therefore an optimistic, selected view (worst-pattern 0.92–0.98 for native_aug marginal) and does not reach the rare, hard patterns; the worst-*bucket* numbers above remain the stricter diagnostic.
 
+## Result 4 — calibration-set size ablation (XGBoost, 10 repeats, α = 0.10)
+Calibration set subsampled to 55 / 110 / 275 rows (full = 550; `results/missing_conformal_*` with `cal_size` in the config). Coverage; set size; worst missing-count bucket:
+
+| pipeline · scenario · method | 55 rows | 110 | 275 | 550 |
+|---|---|---|---|---|
+| native_aug · MCAR 40 % · marginal | 0.931; 1.42; 0.825 | 0.925; 1.27; 0.799 | 0.906; 1.20; 0.762 | 0.894; 1.16; 0.749 |
+| native_aug · MCAR 40 % · bucket | 0.955; **5.12**; 0.907 | 0.952; 2.28; 0.901 | 0.929; 1.86; 0.883 | 0.917; 1.54; 0.868 |
+| native_aug · MCAR 40 % · CP-MDA-Exact-style | 0.938; 1.60; 0.906 | 0.938; 1.56; 0.899 | 0.932; 1.53; 0.897 | 0.929; 1.54; 0.893 |
+| native_aug · mixed ≤ 60 % · bucket | 0.978; 6.25; 0.932 | 0.967; 1.89; 0.912 | 0.951; 1.46; 0.891 | 0.955; 1.50; 0.914 |
+| native_aug · mixed ≤ 60 % · CP-MDA-Exact-style | 0.958; 1.56; 0.917 | 0.951; 1.56; 0.893 | 0.951; 1.49; 0.903 | 0.947; 1.51; 0.888 |
+| impute_mean · MCAR 40 % · bucket | 0.931; 9.56; 0.855 | 0.913; 6.12; 0.851 | 0.903; 5.26; 0.835 | 0.904; 4.93; 0.867 |
+| impute_mean · MCAR 40 % · CP-MDA-Exact-style | 0.920; 5.29; 0.891 | 0.903; 4.89; 0.871 | 0.913; 5.11; 0.883 | 0.911; 5.10; 0.881 |
+
+**Reading.** The CP-MDA-Exact-style method is almost insensitive to calibration size (set size 1.53–1.60 from 55 to 550 rows): it re-masks *complete* rows per test pattern, so every pattern uses all calibration rows. Bucket calibration splits the calibration set into groups and degrades sharply with few rows (size 1.54 → 5.12 at 55 rows, because small buckets get conservative thresholds). Marginal calibration gets *more* over-covering as the set shrinks but its worst-bucket deficit (0.75–0.83) does not go away. The comparison is caveated: Exact-style has the advantage of complete calibration rows (not the realistic deployment case), and my implementation is the complete-row special case of the reference algorithm.
+
 ## How to read the first-pass numbers now
 * Docs 10's "4.4–5.4 crops at 40 % missing" describes a model never trained on missing inputs. With masked training the same matched-coverage target costs ≈ 1.2 crops (marginal) or ≈ 1.5 crops (bucket-conditional) on this dataset.
 * The "silent failure" finding stands and is *stronger* in one respect: even the best pipeline, if calibrated on complete data, reaches only 0.843 coverage at MCAR 40 % with a worst bucket of 0.650 while the set size stays 1.00.
@@ -98,7 +113,7 @@ Compared with the reviewer-bar table in the research report (which is inference,
 | Missingness | MCAR, MAR, MNAR, block, mixed. |
 | Baselines | impute-then-calibrate, bucket-Mondrian, a **reconstruction** of CP-MDA-Exact (check against the paper). a superset-augmentation variant (my own; **not** the reference Nested). **No faithful CP-MDA-Nested (union masking), no Fan et al. (arXiv 2512.14221) weighted/mask-conditional method, no non-conformal UQ baseline; neither reconstruction is checked against its paper.** |
 | Metrics | Marginal and worst-bucket coverage, set size, singleton share, accuracy; repeats with t-intervals and paired differences. Pattern-level coverage for frequent patterns only (≥ 100 rows); no accuracy-at-fixed-coverage curve. |
-| Ablations | Training strategy and score function (LAC vs APS) done. Not done: calibration-set size (option implemented, not run), augmentation rate range. |
+| Ablations | Training strategy and score function (LAC vs APS) done. Not done: calibration-set size (done, Result 4), augmentation rate range. |
 | Novelty | **Limited:** "train on masked data" is established; the contribution is the quantified effect on conformal set size, the mask-conditional diagnostic and honest negative findings. The literature search found no published multi-class set-size numbers under missingness to compare against. |
 
 **Verdict: still groundwork, now with a credible method comparison.** To reach the bar: a real or spatially-split dataset, the weighted (Fan et al.) baseline, both CP-MDA reconstructions verified against the papers, and the calibration-size / augmentation-range ablations.

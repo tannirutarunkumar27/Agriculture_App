@@ -11,6 +11,9 @@ config, the seed and every metric; **papers must quote numbers only from these f
 | `conformal_kaggle_*` | `configs/paper3/conformal_kaggle.yaml` | First-pass conformal sets under missing inputs | `docs/10_paper3_conformal_results.md` |
 | `knowledge_kaggle_*` | `configs/paper2/knowledge_kaggle.yaml` | Does crop-requirement knowledge help? | `docs/12_paper2_knowledge_results.md` |
 | `missing_conformal_*` | `configs/paper3/missing_models_kaggle.yaml` | Model-side missing-value handling x conformal calibration | `docs/14_paper3_improvement_results.md` |
+| `missing_conformal_*` (calibration-size ablation) | `configs/paper3/missing_calsize_{55,110,275}.yaml` | Same grid, XGBoost only, calibration set subsampled to 55/110/275 rows (`cal_size` in the record's config) | `docs/14_paper3_improvement_results.md` Result 4 |
+
+*The 110- and 275-row ablation records show `git_dirty: true` only because the previous run's output folder was still untracked when they started; code and configs were identical (same `git_sha`).*
 
 Reproduce a run: `pip install -r requirements-lock.txt`, then `python -m cropdss.run configs/<paper>/<name>.yaml`
 (`knowledge_kaggle` also needs `data/external/ecocrop.rds`, fetched with `cropdss.ecocrop.fetch`; the table is not committed).
