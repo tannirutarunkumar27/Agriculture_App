@@ -1,0 +1,558 @@
+%========================================================
+% SPRINGER NATURE JOURNAL MANUSCRIPT
+% KG-Hybrid: knowledge-guided hybrid learning for crop recommendation
+% Template: Springer Nature sn-jnl (sn-mathphys-num)
+%
+% Revised draft. \todo{...} marks things only the authors can supply or decide;
+% grep for "todo" and delete every marker before submission.
+% See KG_HYBRID_REVISION_NOTES.md for the full change log and open issues.
+%========================================================
+
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{mathrsfs}
+\usepackage[title]{appendix}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{manyfoot}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{url}
+
+\raggedbottom
+
+% visible author to-do marker (remove before submission)
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+
+\title[KG-Hybrid for Crop Recommendation]
+{KG-Hybrid: A Knowledge-Guided Hybrid Learning Framework
+for Crop Recommendation with Robustness and Uncertainty Analysis}
+
+\author[1]{\fnm{Tarun} \sur{Kumar}}
+\author[1]{\fnm{G.} \sur{Sai Sagar}}
+\author[1]{\fnm{M.} \sur{Guna Varshith}}
+\author*[1]{\fnm{Rinku Rani} \sur{Das}}
+
+\affil[1]{\orgdiv{School of Computing}, \orgname{Amrita Vishwa Vidyapeetham}, \orgaddress{\city{Kollam}, \state{Kerala}, \country{India}}}
+
+% \email{\todo{corresponding author's institutional email}}
+
+\abstract{
+Choosing a crop to grow depends on soil nutrients, temperature, humidity, soil pH and rainfall. Most machine-learning recommenders learn only the
+patterns in their training data: they use little agronomic knowledge, and they are rarely tested on imperfect inputs. We propose KG-Hybrid, a hybrid
+model that combines an XGBoost branch and an FT-Transformer branch through a fusion layer biased by an agronomic knowledge table.
+On a public dataset of 2,200 samples and 22 crops, KG-Hybrid reached 99.70\% accuracy and macro-F1, the same as Random Forest and above XGBoost (99.39\%).
+We also tested missing features, Gaussian noise and feature extrapolation. KG-Hybrid did better than XGBoost under noise, while the FT-Transformer did better under
+extrapolation. Temperature scaling lowered the expected calibration error from 0.1218 to 0.0184. The test set holds only 330 samples and every comparison comes from
+one split and one seed, so differences of one to three samples, including most of our ablations, cannot be separated from chance. Independent regional datasets and field trials are needed before the
+approach can be called general.}
+
+\keywords{Crop recommendation, Knowledge-guided learning, Hybrid machine learning, Agricultural artificial intelligence, Robustness analysis, Explainable artificial intelligence, Probability calibration}
+
+\maketitle
+
+%========================================================
+\section{Introduction}\label{sec:introduction}
+%========================================================
+
+Which crop to plant is one of the most consequential decisions a farmer makes. It affects yield, the use of water and fertiliser, and income \cite{10925387}.
+The answer depends on the soil's nutrient content, temperature, humidity, pH and rainfall, and these factors interact: a crop that thrives under one combination may fail under another \cite{11105387}.
+
+Farmers have traditionally relied on experience, local custom and advice from agricultural specialists. That knowledge reflects local soils and crop needs, but it can lose
+reliability when weather, soils or farming resources change \cite{11075661}. Data-driven decision support offers a way to combine such knowledge with a joint analysis of several soil and
+weather variables. Machine learning has already been applied to crop selection, yield forecasting and disease identification \cite{chettri2026}.
+
+Crop recommendation can be posed as supervised classification: a model learns which crops suit which combinations of inputs. Decision trees, support vector machines, random forests
+and gradient boosting have all been used this way \cite{10836174}. They find patterns in tabular data well, but their results depend on how much training data there is and how representative it is.
+A model can easily capture a statistical association without capturing the agronomic reasoning behind it.
+
+The difference matters. High accuracy shows that a model reproduces the labels of its test set. It does not show that recommendations will stay consistent in other regions, seasons, soils or
+farming practices. Recent reviews of deep learning in precision agriculture list scarce labelled data, environmental variability, weak generalisation, limited interpretability and
+computational cost among the open problems \cite{11068131}. Interpretability is a practical concern too: farmers and advisers want to know which inputs drove a recommendation, yet the
+reasoning of a non-linear model is hard to read \cite{11177177}. Work on explainable crop recommendation supports the view that explanations should accompany predictions \cite{shams2024}.
+
+One way to address some of these weaknesses is to put agronomic knowledge into the learning process instead of relying on labelled data alone. Such knowledge links the needs of crops to the conditions they tolerate.
+Adding agricultural variables to a dataset does not by itself make a model use that knowledge, so it has to be encoded explicitly.
+
+We therefore propose KG-Hybrid, a hybrid model for crop recommendation. It combines an agronomic knowledge table with two complementary representations: one from an XGBoost branch, which models decision
+patterns in the input features, and one from an FT-Transformer branch, which models relations among the features. A fusion layer biased by the knowledge table merges the two.
+
+We evaluate the model on a public crop-recommendation dataset of 2,200 samples and 22 classes with seven inputs (nitrogen, phosphorus, potassium, temperature, humidity, soil pH and rainfall).
+Beyond classification accuracy we study its behaviour under missing features, Gaussian noise and feature extrapolation, run ablations, and examine explanations, probability calibration, uncertainty and inference cost.
+
+The contributions of this work are:
+\begin{enumerate}
+\item A fusion layer that adds an agronomic knowledge table, as a learned bias, to the combined branch representation.
+\item A hybrid architecture that fuses XGBoost leaf representations with FT-Transformer feature representations.
+\item Ablation and baseline experiments that show how much each component contributes on this benchmark, with the statistical limits of a single 330-sample test split stated openly.
+\item A controlled-perturbation study covering missing features, Gaussian noise and feature extrapolation.
+\item An analysis of explainability, calibration and computational cost, including feature attribution, temperature scaling, a lightweight variant and confidence-based early exit.
+\end{enumerate}
+
+The rest of the paper is organised as follows. Section~\ref{sec:related_work} reviews related work. Section~\ref{sec:methodology} presents the architecture and training procedure.
+Section~\ref{sec:experimental_setup} describes the data and experimental design, Section~\ref{sec:results} reports results, and Section~\ref{sec:discussion} discusses them.
+Section~\ref{sec:limitations} lists the limitations and Section~\ref{sec:conclusion} concludes.
+
+%========================================================
+\section{Related Work}\label{sec:related_work}
+%========================================================
+
+Crop recommendation research has moved from rule-based decision models to machine learning on soil and weather data, and more recently to deep learning, IoT-based farming, explainability and
+knowledge-driven methods. These advances are a useful base, but it remains unclear how such systems should combine knowledge and prediction when inputs differ from the training conditions.
+
+\subsection{Machine Learning for Crop Recommendation}\label{subsec:traditional_ml}
+
+Soil nutrients and climate variables are natural tabular features, so classical machine learning has been used widely for crop recommendation. The usual choices are decision trees, support vector machines,
+k-nearest neighbours, logistic regression and random forests \cite{breiman2001rf}. Tree-based methods handle non-linear relations in structured data well; a random forest averages many trees,
+while gradient boosting builds them one after another \cite{chen2016xgboost}.
+
+Several studies apply these methods to crop recommendation. Dey et al.\ compared algorithms on NPK values, soil pH and climate factors and found XGBoost to perform very well \cite{dey2024crop}.
+Afzal et al.\ proposed a recommender built on Random Forest and XGBoost \cite{afzal2025soil}, and Prity et al.\ tested several classifiers on agricultural and environmental data \cite{prity2024crop}.
+
+Work from the authors' own institution includes an IoT-based smart-farming framework for crop, irrigation and fertiliser recommendation \cite{amritaSundaresan2023}, an integrated platform for crop and fertiliser
+recommendation, disease prediction and farmer support \cite{amritaVidyaSree2023}, and a cloud-based recommender for precision agriculture \cite{thilakarathne2022cloud}.
+\todo{Shah et al.\ (comparison of machine-learning algorithms for crop recommendation) and Sravanthi and Moparthi (crop recommendation with disease prediction in IoT-based precision agriculture) were named in the earlier draft without a citation; add the references or remove the sentences.}
+
+These systems show what machine learning can offer agriculture, but good performance on one dataset does not guarantee good performance in other regions or conditions. Predicting a crop label also
+does not prove that the crop is agronomically suitable for a given field.
+
+\subsection{Deep Learning in Agriculture}\label{subsec:deep_learning}
+
+Deep learning added learned feature representations to agricultural prediction and has been applied to crop classification, yield prediction, disease detection and monitoring.
+Chettri et al.\ reviewed deep learning in precision agriculture, covering model architectures, datasets and evaluation practice \cite{amritaSravanthi2024}. Jabed et al.\ surveyed machine-learning and deep-learning methods for
+yield prediction \cite{jabed2024yieldreview}.
+
+For tabular data the choice of neural architecture still matters. Gorishniy et al.\ studied deep architectures for tabular problems and found that Transformer-based models can be competitive while tree-based models remain a strong alternative
+\cite{gorishniy2021revisiting}. Arik and Pfister introduced TabNet, which uses attention to select relevant features during learning \cite{arik2021tabnet}. Attention can model dependencies between numerical features, but it still has to be compared with tree-based models.
+Boopathy et al.\ proposed an IoT-based system for crop recommendation, soil classification and disease detection \cite{amritaBoopathy2026}.
+\todo{The earlier draft also mentioned Gupta et al.\ on crop-yield prediction without a citation; add it or remove the sentence.}
+
+A neural network that learns relations among input features does not thereby satisfy the agronomic requirements of a particular crop.
+
+\subsection{Knowledge-Guided and Agriculture-Aware Learning}\label{subsec:knowledge_guided}
+
+Learning algorithms learn from observed examples, whereas agronomic knowledge describes what crops need and where they can grow. Joining the two could combine statistical learning with domain expertise.
+The FAO agro-ecological zoning framework, for instance, assesses crop suitability by matching crop requirements to soil and environmental conditions \cite{fao1996aeZ}.
+
+Knowledge can enter a learning pipeline through features, model structure, constraints or the training objective. Meng et al.\ survey these routes for physics-informed machine learning \cite{meng2025piml}; the survey is not
+specific to crops but gives a good background on combining domain knowledge with learned representations.
+Within crop recommendation, Seshanth Vishal et al.\ added regional micronutrient deficiencies to soil- and climate-based recommendation \cite{amritaSeshanth2025}, which shows that the problem extends beyond classification.
+\todo{Saketh et al.\ (joint crop recommendation and precision fertigation) were named without a citation; add the reference or remove the sentence.}
+
+KG-Hybrid takes the knowledge-guided route through a crop--feature knowledge table that biases the fusion layer. The knowledge supplements the data-driven model and does not replace it. The ablation study tests how much it contributes.
+
+\subsection{Hybrid Learning Architectures}\label{subsec:hybrid_learning}
+
+Decision trees and neural networks represent structured data differently. Random forests and gradient boosting capture non-linear decision boundaries, while neural networks learn continuous feature representations;
+Transformers add attention over feature interactions. Combining them does not automatically improve accuracy, and the benefit depends on whether the representations are complementary.
+KG-Hybrid combines XGBoost leaf representations with an FT-Transformer branch and merges them with a knowledge-biased fusion layer.
+
+\subsection{Explainability, Robustness and Uncertainty}\label{subsec:trustworthy_ai}
+
+Beyond accuracy, a recommender should be assessed on how its outputs change when inputs are inconsistent, noisy or unlike the training data. The need for explainability in agricultural AI has been stressed recently \cite{chettri2026}.
+Shams et al.\ studied explainable crop recommendation \cite{shams2024}, and SHAP \cite{lundberg2017shap} estimates how much each feature contributes to a prediction. Attribution describes model behaviour; it is not evidence of causation in the field.
+\todo{Shastri et al.\ (supervised learning with explainable AI for crop recommendation) were named without a citation; add the reference or remove the sentence.}
+
+Agricultural data often contain missing values, noise and environmental variability. Controlled perturbation tests reveal a model's sensitivity, but they do not replace field evaluation.
+Uncertainty estimation and calibration address different aspects of reliability: Gal and Ghahramani proposed Monte Carlo dropout as an approximate Bayesian uncertainty estimate \cite{gal2016dropout}, and Guo et al.\ showed that modern networks are often poorly calibrated and studied temperature scaling \cite{guo2017calibration}.
+Our evaluation therefore covers feature attribution, missing features, Gaussian noise, feature extrapolation, calibration and inference efficiency, while acknowledging that independent regional datasets and field validation are still missing.
+
+%========================================================
+\section{Proposed Methodology}\label{sec:methodology}
+%========================================================
+
+\subsection{Overview of the KG-Hybrid Framework}\label{subsec:overview}
+
+KG-Hybrid combines agronomic knowledge with machine learning for crop recommendation. It addresses three needs: learning relations among agricultural inputs, using agronomic knowledge in the prediction, and studying model behaviour under varied inputs.
+
+The input is seven values: N, P, K, temperature, humidity, soil pH and rainfall. After preprocessing they are processed by two complementary branches. The XGBoost branch learns decision rules through gradient-boosted trees;
+the FT-Transformer branch models relations among features through attention. Their representations are concatenated and passed to a fusion layer that adds a learned bias derived from the agronomic knowledge table; a classifier on the fused vector produces the crop prediction.
+Training adds two auxiliary objectives to the classification loss. At inference, an early-exit rule lets the XGBoost branch answer on its own when it is confident enough, and otherwise the full model runs. Figure~\ref{fig:kghybrid_architecture} shows the architecture.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{kg_hybrid_architecture.png}
+\caption{Architecture of KG-Hybrid. Input features feed two complementary branches (XGBoost and FT-Transformer); a fusion layer biased by the knowledge table combines their representations into the final crop recommendation.}
+\label{fig:kghybrid_architecture}
+\end{figure}
+
+\subsection{Input Representation and Preprocessing}\label{subsec:preprocessing}
+
+Each sample is the vector
+\begin{equation}
+\mathbf{x} = [N,\,P,\,K,\,T,\,H,\,\mathrm{pH},\,R],
+\label{eq:input_vector}
+\end{equation}
+where $N$, $P$ and $K$ are soil macronutrient levels, $T$ is temperature, $H$ is humidity and $R$ is rainfall.
+
+Features are standardised with the mean and standard deviation of the training partition only, so nothing from the validation or test data influences preprocessing. The data are split 70:15:15 into training,
+validation and test partitions with stratification by crop, and the fitted preprocessing parameters are reused for validation, testing and inference.
+
+\subsection{Agronomic Knowledge Table}\label{subsec:knowledge}
+
+A purely data-driven model learns whatever relations the training samples contain, and these need not match established agronomic suitability. KG-Hybrid therefore carries a knowledge table
+\begin{equation}
+\mathbf{K} \in [0,1]^{C \times F},
+\label{eq:knowledge_matrix}
+\end{equation}
+with $C=22$ crop classes and $F=7$ input features. Each entry is a normalised suitability value for one crop and one feature.
+\todo{State exactly how $\mathbf{K}$ was obtained (expert elicitation, literature, FAO tables, or estimated from data) and cite the source. The values in the released file are coarse (steps of 0.1) and the repository does not record their provenance. If any entry was estimated from the training data, say so and describe how leakage into the validation and test partitions was prevented.}
+
+The table supplements the observed inputs; it is not meant to replace them.
+
+\subsection{Knowledge-Biased Fusion Layer}\label{subsec:knowledge_gate}
+
+Let $\mathbf{c}=[\mathbf{h}_{\mathrm{xgb}};\mathbf{h}_{\mathrm{ft}}]$ be the concatenation of the two branch representations (Sections~\ref{subsec:xgboost} and~\ref{subsec:fttransformer}).
+A gating network $\mathbf{g}=\sigma\!\big(\mathbf{W}_2\,\mathrm{ReLU}(\mathbf{W}_1\mathbf{c}+\mathbf{b}_1)+\mathbf{b}_2\big)$ is computed on $\mathbf{c}$. The knowledge table is flattened and mapped
+linearly to a bias vector $\mathbf{k}=\mathbf{W}_k\,\mathrm{vec}(\mathbf{K})+\mathbf{b}_k$ that is the same for every sample. The fused representation is
+\begin{equation}
+\mathbf{h}_f = \mathrm{LayerNorm}\!\Big(\mathbf{g}\odot\mathbf{c} + (\mathbf{1}-\mathbf{g})\odot\mathrm{sg}(\mathbf{c}) + \alpha\,\mathbf{k}\Big),
+\label{eq:knowledge_gate}
+\end{equation}
+where $\odot$ is element-wise multiplication, $\mathrm{sg}(\cdot)$ is the stop-gradient operator and $\alpha=0.1$ weights the knowledge bias. $\mathbf{K}$ is initialised from the knowledge table and is trainable, so training can change it.
+
+Two properties of this layer should be read carefully. First, because $\mathrm{sg}(\mathbf{c})=\mathbf{c}$ in the forward pass, the first two terms sum to $\mathbf{c}$: the gate influences the gradients that reach the branches but not the forward activations.
+Second, the knowledge bias is input-independent, so the table shifts the fused representation by a learned constant and cannot express crop-versus-field compatibility for an individual sample.
+We therefore treat the knowledge table as a trainable prior on the fusion layer and not as a per-sample rule engine, and the ablation (Section~\ref{subsec:ablation}) should be read in that light.
+
+\subsection{XGBoost Branch}\label{subsec:xgboost}
+
+The first branch uses Extreme Gradient Boosting to model non-linear relations among the inputs. Tree ensembles suit structured agricultural data because they capture interactions among numeric variables without having them specified.
+The model has 200 trees, maximum depth six and learning rate 0.1. Besides its crop prediction it provides the leaf index reached in each tree, which describes how a sample is routed through the ensemble.
+These leaf indices are mapped by a trainable embedding layer to a 128-dimensional vector, $\mathbf{h}_{\mathrm{xgb}}$. The tree structure stays frozen during joint neural training, so the neural components learn from the tree-derived representation without changing the trees.
+Note that the training rows' leaf indices come from a model fitted on those same rows (Section~\ref{sec:limitations}).
+
+\subsection{FT-Transformer Branch}\label{subsec:fttransformer}
+
+The second branch uses an FT-Transformer to model relations among features through attention. Each input feature becomes a 64-dimensional token, and a classification token is appended.
+The encoder has four layers and eight attention heads, and the output of the classification token gives a 64-dimensional representation, $\mathbf{h}_{\mathrm{ft}}$. This branch complements the tree branch by learning feature interactions through attention instead of through decision rules.
+
+\subsection{Fusion and Prediction}\label{subsec:fusion}
+
+The fusion layer of Section~\ref{subsec:knowledge_gate} combines the 128-dimensional tree representation and the 64-dimensional transformer representation. A final linear classifier maps the fused vector to scores for the 22 crops,
+and a softmax turns them into probabilities. The crop with the highest probability is recommended.
+
+\subsection{Training and Optimisation}\label{subsec:training}
+
+Training has two stages. First the FT-Transformer is pre-trained on the training partition with AdamW (learning rate $10^{-4}$, weight decay $10^{-5}$) for at most 100 epochs.
+Then the neural components are jointly fine-tuned: the XGBoost trees stay frozen, and the embedding, transformer, fusion and classification components are optimised. The objective is
+\begin{equation}
+\mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{CE}} + \lambda_1\mathcal{L}_{\mathrm{KD}} + \lambda_2\mathcal{L}_{\mathrm{SC}},
+\label{eq:total_loss}
+\end{equation}
+where $\mathcal{L}_{\mathrm{CE}}$ is cross-entropy, $\mathcal{L}_{\mathrm{KD}}$ is a knowledge-distillation loss and $\mathcal{L}_{\mathrm{SC}}$ is a supervised contrastive loss, with $\lambda_1=0.5$, $\lambda_2=0.1$ and contrastive temperature $\tau=0.5$.
+\todo{Specify the distillation teacher and student precisely (which model produces the soft targets, on which rows, and at what softmax temperature).}
+Cross-entropy supervises the crop prediction directly; the two auxiliary losses are meant to encourage useful representations.
+
+A ReduceLROnPlateau scheduler adjusts the learning rate from validation performance, and early stopping with patience 15 epochs ends training once validation accuracy stops improving. In the reported run the best validation accuracy was 99.39\% at epoch 17, and training stopped at epoch 27.
+
+\subsection{Early-Exit Inference}\label{subsec:early_exit}
+
+Running both branches and the fusion layer is costly for samples that the tree model already classifies confidently, so inference starts with XGBoost. If its highest class probability is at least $0.90$, its prediction is returned;
+otherwise the sample goes through the full KG-Hybrid model:
+\begin{equation}
+\hat{y} =
+\begin{cases}
+\hat{y}_{\mathrm{xgb}}, & \text{if } \max(\mathbf{p}_{\mathrm{xgb}}) \geq 0.90,\\
+\hat{y}_{\mathrm{hybrid}}, & \text{otherwise},
+\end{cases}
+\label{eq:early_exit}
+\end{equation}
+where $\mathbf{p}_{\mathrm{xgb}}$ is the XGBoost probability vector and $\hat{y}_{\mathrm{xgb}}$ its predicted crop. A high probability is not a guarantee of correctness, and the XGBoost probabilities used here are uncalibrated,
+so the threshold has to be judged by both accuracy and measured inference time. Figure~\ref{fig:early_exit} illustrates the routing.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{early_exit_inference.png}
+\caption{Early-exit inference in KG-Hybrid. Samples whose XGBoost confidence reaches 0.90 are classified directly; the rest pass through the full framework.}
+\label{fig:early_exit}
+\end{figure}
+
+\subsection{Training and Inference Procedure}\label{subsec:algorithm}
+
+Algorithm~\ref{alg:kghybrid} summarises the full procedure, from preprocessing and knowledge-biased fusion to prediction with early exit.
+
+\begin{algorithm}[t]
+\caption{Training and inference procedure of KG-Hybrid}
+\label{alg:kghybrid}
+\begin{algorithmic}[1]
+\Require Training data $D_{\mathrm{train}}$, validation data $D_{\mathrm{val}}$, knowledge table $\mathbf{K}$, confidence threshold $\gamma=0.90$
+\Ensure Trained KG-Hybrid model and crop predictions
+\State Fit preprocessing parameters on $D_{\mathrm{train}}$; transform training and validation inputs
+\State Train the XGBoost model on $D_{\mathrm{train}}$ and freeze its tree structure
+\State Pre-train the FT-Transformer; initialise the tree embedding, fusion layer and knowledge bias from $\mathbf{K}$
+\For{each joint training epoch}
+    \For{each training batch}
+        \State Obtain XGBoost leaf representations and FT-Transformer representations
+        \State Fuse them with the knowledge-biased fusion layer
+        \State Compute the classification and auxiliary losses and update the trainable parameters
+    \EndFor
+    \State Evaluate on $D_{\mathrm{val}}$; adjust the learning rate and check early stopping
+\EndFor
+\State Restore the best validation checkpoint
+\For{each unseen sample $\mathbf{x}$}
+    \State Obtain the XGBoost probability vector $\mathbf{p}_{\mathrm{xgb}}$
+    \If{$\max(\mathbf{p}_{\mathrm{xgb}}) \geq \gamma$}
+        \State Return the XGBoost prediction
+    \Else
+        \State Run the full KG-Hybrid model and return its prediction
+    \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{table}[t]
+\caption{Configuration of the main components of KG-Hybrid.}
+\label{tab:architecture_config}
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Component} & \textbf{Configuration} \\
+\midrule
+Input features & 7 \\
+Crop classes & 22 \\
+Knowledge table & $22 \times 7$ \\
+XGBoost trees / depth / learning rate & 200 / 6 / 0.1 \\
+Tree-representation embedding & 128 dimensions \\
+FT-Transformer embedding & 64 dimensions \\
+Transformer encoder layers / heads & 4 / 8 \\
+Early-exit confidence threshold & 0.90 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Training and optimisation settings.}
+\label{tab:training_config}
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Train / validation / test split & 70:15:15 \\
+Maximum pre-training epochs & 100 \\
+Optimiser & AdamW \\
+Learning rate / weight decay & $10^{-4}$ / $10^{-5}$ \\
+Distillation weight $\lambda_1$ & 0.5 \\
+Contrastive weight $\lambda_2$ / temperature $\tau$ & 0.1 / 0.5 \\
+Learning-rate scheduler & ReduceLROnPlateau \\
+Early-stopping patience & 15 epochs \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%========================================================
+\section{Experimental Setup}\label{sec:experimental_setup}
+%========================================================
+
+\subsection{Dataset}\label{subsec:dataset}
+
+We use the public Crop Recommendation dataset \cite{kaggle_crop}: 2,200 samples of 22 crop types with seven inputs each (nitrogen, phosphorus, potassium, temperature, humidity, soil pH and rainfall).
+\todo{Cite the dataset properly (author, year, URL) and state its provenance as described by its creator; the table is commonly described as augmented, which affects how the results should be read.}
+
+\subsection{Preprocessing and Partitioning}\label{subsec:preprocessing_setup}
+
+The data were split with stratification into 1,540 training, 330 validation and 330 test samples (70:15:15). Crop names were label-encoded and features were standardised with a scaler fitted on the training set only, which prevents leakage.
+The training set was used to fit the models, the validation set to select checkpoints, and the test set only for the final evaluation. Because the test set has 330 samples, one error corresponds to 0.30 percentage points.
+
+\subsection{Baselines}\label{subsec:baselines}
+
+KG-Hybrid is compared with six baselines: Logistic Regression, Decision Tree, Random Forest, XGBoost, FT-Transformer and a Stacking Classifier. They cover linear, tree-based, boosting, deep-learning and ensemble approaches, and all were evaluated on the same splits.
+
+\subsection{Metrics}\label{subsec:metrics}
+
+We report accuracy, macro-F1 (which weights every crop equally) and top-3 recall (whether the correct crop is among the three highest-ranked predictions).
+Reliability is assessed with expected calibration error (ECE) and the Brier score, robustness under missing features, additive Gaussian noise and feature extrapolation, and efficiency through inference latency.
+
+\subsection{Implementation}\label{subsec:implementation}
+
+The model was implemented in Python with PyTorch and XGBoost, with the configuration of Tables~\ref{tab:architecture_config} and~\ref{tab:training_config}. Tree representations are mapped to 128 dimensions and fused with the 64-dimensional transformer representation.
+\todo{Report the random seed(s), software versions and hardware, and state whether results come from one run or several.}
+
+\subsection{Experimental Protocol}\label{subsec:experimental_protocol}
+
+The experiments cover the baseline comparison, an ablation of each architectural component and auxiliary loss, robustness analysis, calibration, uncertainty analysis and computational cost.
+Robustness covers missing values, Gaussian noise and extrapolated features. Calibration uses temperature scaling and uncertainty uses Monte Carlo dropout. The early-exit module is assessed by prediction quality, the share of inputs it answers, and inference time.
+The test set was reserved for the final evaluation and the validation set was used during training.
+
+%========================================================
+\section{Results}\label{sec:results}
+%========================================================
+
+\subsection{Comparison with Baselines}\label{subsec:baseline_results}
+
+On the test set KG-Hybrid reached 99.70\% accuracy and macro-F1, the same as Random Forest (Fig.~\ref{fig:baseline_results}). Its top-3 recall was 100\%, so the true crop was always among its three highest-ranked predictions.
+At 99.70\% on 330 samples the model makes one error, so differences of a sample or two between models are within what a different seed or split could change.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig3_baseline_metrics_heatmap.png}
+\caption{Accuracy, macro-F1 and top-3 recall for KG-Hybrid and the baselines.}
+\label{fig:baseline_results}
+\end{figure}
+
+\subsection{Ablation Study}\label{subsec:ablation}
+
+The ablation removes individual components and auxiliary losses (Fig.~\ref{fig:ablation_results}). Dropping the knowledge table, the XGBoost branch or the supervised contrastive loss lowered accuracy from 99.70\% to 99.39\%;
+dropping knowledge distillation lowered it to 99.09\%, and dropping both auxiliary losses to 98.79\%. Removing the adaptive gate or the FT-Transformer branch left accuracy unchanged.
+In sample counts these are drops of one, two and three errors out of 330, from a single run, so they indicate direction at most and cannot show that a component matters.
+The unchanged accuracy without the gate is expected from Section~\ref{subsec:knowledge_gate}, where the gate does not alter the forward pass. A convincing ablation needs repeated seeds or cross-validation with paired tests.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig4_ablation_dotplot.png}
+\caption{Test accuracy of KG-Hybrid when individual components and auxiliary losses are removed (single run, 330 test samples).}
+\label{fig:ablation_results}
+\end{figure}
+
+\subsection{Robustness Analysis}\label{subsec:robustness}
+
+We tested missing features, Gaussian noise and feature extrapolation (Fig.~\ref{fig:robustness_results}). For missing features, ``missing'' entries were first set to zero in standardised space, which is the training mean, and compared with KNN imputation.
+KNN imputation raised accuracy from 69.70\% to 93.94\% at 20\% missingness, from 47.03\% to 82.73\% at 40\%, and from 27.70\% to 61.94\% at 60\%. The zero-fill baseline therefore measures sensitivity to mean imputation and not to a model that is told which values are absent.
+
+Under Gaussian noise KG-Hybrid was more accurate than XGBoost at all three noise levels, by 2.97 percentage points at $\sigma=0.1$ and 16.79 points at $\sigma=0.3$.
+Extrapolation gave a different picture. When standardised features were scaled by $1.5$, KG-Hybrid reached 90.00\% accuracy, while the FT-Transformer reached the highest accuracy, 93.03\%. Because the scaling is applied to standardised values, it is not a physical shift of 1.5 times the original measurement.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig5_robustness_heatmap.png}
+\caption{Model accuracy under simulated missing-feature, Gaussian-noise and feature-extrapolation conditions.}
+\label{fig:robustness_results}
+\end{figure}
+
+\subsection{Explainability}\label{subsec:explainability}
+
+The two branches rely on different features. SHAP analysis of XGBoost ranked nitrogen (0.32), phosphorus (0.18) and potassium (0.12) highest, while the attribution analysis of the FT-Transformer ranked temperature (0.25), humidity (0.20) and soil pH (0.18) highest.
+The Spearman rank correlation between the two feature rankings was 0.43. These values describe model behaviour and say nothing about agronomic causation.
+
+\subsection{Calibration and Uncertainty}\label{subsec:calibration}
+
+The raw KG-Hybrid predictions had an ECE of 0.1218. After temperature scaling the ECE fell to 0.0184, with a Brier score of 0.0102 and an NLL of 0.0289 (Table~\ref{tab:calibration_results}).
+The FT-Transformer had the lowest ECE (0.0068) and XGBoost an ECE of 0.0162, so good calibration and good classification are separate properties.
+
+\begin{table}[t]
+\caption{Probability calibration of the evaluated models.}
+\label{tab:calibration_results}
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{ECE} & \textbf{Brier score} & \textbf{NLL} \\
+\midrule
+KG-Hybrid (raw) & 0.1218 & 0.0288 & 0.1398 \\
+KG-Hybrid (temperature-scaled) & 0.0184 & 0.0102 & 0.0289 \\
+XGBoost & 0.0162 & 0.0119 & 0.0334 \\
+FT-Transformer & 0.0068 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We estimated prediction variability with Monte Carlo dropout over ten stochastic forward passes, and raised a warning when the largest predicted standard deviation exceeded 0.15 or the confidence fell below 0.60.
+These warning thresholds are working values used in our experiments and still need validation.
+\todo{State on which split the temperature was fitted (it should be the validation set, not the test set).}
+
+\subsection{Computational Efficiency}\label{subsec:efficiency}
+
+In the lightweight variant the embedding dimension is reduced from 128 to 32, which cuts the parameter count from 15.5 million to 4.04 million (about 74\%). Latency falls from 90.68~ms to 25.40~ms and accuracy from 99.70\% to 99.39\% (Table~\ref{tab:compression_results}).
+
+With the early-exit rule at confidence threshold 0.90, 96.36\% of samples exit early. Latency drops from 115.54~ms to 5.99~ms and accuracy remains 99.70\%, so confidence-based routing can cut computation in this setting.
+The reference latency of the full model differs between the two experiments (90.68~ms and 115.54~ms), so only the comparison within each experiment should be interpreted.
+\todo{Explain why the reference latency differs (different runs, batch size or hardware load) or re-measure both under identical conditions.}
+
+\begin{table}[t]
+\caption{Original and lightweight KG-Hybrid configurations.}
+\label{tab:compression_results}
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Measurement} & \textbf{Original} & \textbf{Lightweight} \\
+\midrule
+Embedding dimension & 128 & 32 \\
+Parameters (millions) & 15.50 & 4.04 \\
+Inference latency (ms) & 90.68 & 25.40 \\
+Accuracy (\%) & 99.70 & 99.39 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Latency depends on the hardware and the measurement method. The early-exit rate is the share of samples that meet the confidence criterion, not a guarantee that those predictions are correct.
+
+%========================================================
+\section{Discussion}\label{sec:discussion}
+%========================================================
+
+\subsection{Main Findings}\label{subsec:findings}
+
+KG-Hybrid matched Random Forest at 99.70\% accuracy. It did not beat the best baseline, but the additional experiments show how it behaves under different conditions. It was more accurate than XGBoost on noisy inputs,
+and the FT-Transformer was the most accurate under feature extrapolation, so which model is best depends on the input conditions.
+
+\subsection{Contribution of Agronomic Knowledge}\label{subsec:knowledge_contribution}
+
+Removing the knowledge table lowered accuracy from 99.70\% to 99.39\%, one test sample, and removing distillation or contrastive learning also lowered it by a few samples. Removing the gate or the FT-Transformer branch changed nothing.
+With a single run on 330 samples we cannot say that the knowledge table contributes, only that the data do not contradict it. Since the table enters as an input-independent trainable bias, a larger effect should not be expected from it as implemented.
+
+\subsection{Robustness and Practical Implications}\label{subsec:practical_implications}
+
+Missing features and noisy inputs can change the recommended crop. KNN imputation handled missing features far better than zero-filling, and KG-Hybrid outperformed XGBoost under noise, while the FT-Transformer did best under extrapolation.
+Temperature scaling reduced the ECE of KG-Hybrid from 0.1218 to 0.0184, and early exit cut inference latency from 115.54~ms to 5.99~ms.
+
+\subsection{Comparison with Existing Approaches}\label{subsec:comparison}
+
+KG-Hybrid matched Random Forest and was at or above the other baselines on this split, with differences of only a few test samples. What sets it apart is that it brings an agronomic knowledge table, tree-based learning and transformer-based feature learning into one model,
+and that we examine its robustness, calibration and efficiency alongside accuracy. The results do not show superiority in general; that requires testing on larger datasets from other agricultural zones.
+
+%========================================================
+\section{Limitations}\label{sec:limitations}
+%========================================================
+
+\paragraph{Data.} We used one public dataset of 2,200 records, 22 crops and seven inputs. It cannot represent every location, soil type or farming practice, and it is close to saturated: in a separate repeated-split audit of the same dataset
+(50 stratified splits; code and run records are in the project repository), Random Forest and XGBoost scored 99.51\% and 99.45\% and could not be told apart statistically. Differences of a few tenths of a point on this benchmark should not be read as evidence of improvement.
+\paragraph{Evaluation.} All comparisons come from one 70:15:15 split with one seed, and the same 330-sample test set was used for many variants and thresholds, which biases reported maxima upwards.
+Repeated seeds, cross-validation and paired significance tests are needed. \todo{Resolve the gap between the cross-validation accuracy saved in the project (about 92.7\%) and the 99\% test accuracy, or explain that the two used different recipes.}
+\paragraph{Method.} The knowledge table is a fixed, coarse, input-independent prior whose provenance must be documented, and the gate does not alter the forward pass (Section~\ref{subsec:knowledge_gate}).
+The tree-leaf embedding is trained on leaf indices from an XGBoost model fitted on the same training rows, so those indices are cleaner than at test time; out-of-fold leaf features would remove this effect.
+\todo{Confirm the distillation setup (teacher, rows, temperature) and revise this paragraph accordingly.}
+\paragraph{Robustness tests.} The tests use simulated perturbations. ``Missing'' values were zero-filled in standardised space (mean imputation) without giving the models a missingness indicator, and the extrapolation test scales standardised features and not physical measurements.
+Neither replaces evaluation under real missing-data mechanisms or real regional shift.
+\paragraph{Calibration and efficiency.} Calibration and uncertainty metrics may differ on data from other regions, and latency depends on the platform. The framework has not been tested in field trials or with farmer feedback.
+
+%========================================================
+\section{Conclusion and Future Work}\label{sec:conclusion}
+%========================================================
+
+We presented KG-Hybrid, a hybrid model for crop recommendation that combines an XGBoost branch, an FT-Transformer branch and a fusion layer biased by an agronomic knowledge table. On 2,200 samples of 22 crops it reached 99.70\% accuracy and macro-F1, the same as the Random Forest baseline.
+
+The ablations point in the direction of benefit from the knowledge table and the auxiliary distillation and contrastive losses, but the differences amount to one to three test samples from a single run and need repeated evaluation to confirm.
+KG-Hybrid was more accurate than XGBoost under Gaussian noise, KNN imputation helped when features were missing, and the FT-Transformer was best under feature extrapolation. Temperature scaling improved calibration.
+
+Future work will test the framework on larger datasets from diverse agricultural zones, with repeated seeds and paired tests, a documented and input-dependent knowledge representation, out-of-fold leaf features, and missing-data protocols that give the models a missingness indicator.
+Satellite imagery, weather time series and local expert knowledge could add value, and federated learning, better uncertainty estimation and feedback from agronomists and farmers are further extensions.
+Evaluation on real field data with farmers is necessary before the framework's practical value can be judged.
+
+\bmhead{Acknowledgements}
+
+The authors gratefully acknowledge Sri Mata Amritanandamayi Devi (Amma), Chancellor, Amrita Vishwa Vidyapeetham, for her inspiration and financial support toward this publication.
+
+\section*{Declarations}
+
+\begin{itemize}
+\item Funding: No funding has been received for this research work.
+\item Conflict of interest/Competing interests: The authors declare that they have no conflict of interest or competing interests related to this work.
+\item Ethics approval and consent to participate: Not applicable.
+\item Consent for publication: Not applicable.
+\item Data availability: The data supporting the findings of this study are available from the corresponding author upon reasonable request.
+\item Code availability: The code of this study is available from the corresponding author upon reasonable request.
+\item Author contribution: Tarun Kumar: literature review and preparation of the initial manuscript draft. G. Sai Sagar: conceptualisation, problem formulation and preparation of the initial manuscript draft. M. Guna Varshith: implementation of the proposed methodology and preparation of results. Rinku Rani Das: final manuscript preparation and editing. All authors reviewed and approved the final manuscript.
+\end{itemize}
+
+\bibliography{sn-bibliography}
+
+\end{document}

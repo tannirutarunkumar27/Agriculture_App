@@ -1,0 +1,174 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\input{generated/macros.tex}
+
+\title{Saturated benchmarks and unhelpful priors:\\
+an audit of two crop-recommendation datasets and a negative result\\
+for independent crop-requirement knowledge}
+\author{[Author names and affiliations]}
+\date{Draft of \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Crop recommendation from soil and weather measurements is usually evaluated on small tabular benchmarks. We audit two of them and then test a
+common design idea on one of them. (i)~On the widely used Kaggle \emph{Crop Recommendation} table (\KagRows{} rows, \KagClasses{} crops), strong
+models reach \KagRFacc{} accuracy under 50 repeated splits and the two best are statistically indistinguishable (Nadeau--Bengio $p=\KagNBp$); less
+than \KagHeadroom{} percentage points of headroom remain. (ii)~The AgriField-Manipur data are \emph{simulated}: each field grows one crop, the suitability label is a
+threshold of a score that is almost constant, and the crop cannot be recovered from the sensor features (\AgCropRandom{} accuracy against \AgChance{} chance).
+(iii)~We ask whether independent crop-requirement knowledge (FAO EcoCrop envelopes and an agronomic rule table) improves recommendation i.i.d., with few training
+examples, or under input shift, using shuffled-knowledge controls and a leaky oracle ceiling. It does not: the sources are violated by the labelled crop in
+up to \AdvViol{} of rows, hard feasibility masks cost up to 33 accuracy points, soft priors match their shuffled controls, and a class-prior correction is a far larger lever for rare crops.
+We release the code, run records and a protocol for evaluating crop-recommendation claims, and state plainly what these simulated and saturated data cannot show.
+\end{abstract}
+
+\section{Introduction}
+Crop recommendation systems map soil nutrients, acidity, temperature, humidity and rainfall to a crop suited to a field. Published evaluations are typically
+accuracy tables on a few small public datasets, and accuracies close to 100\% are common on the Kaggle \emph{Crop Recommendation} table \citep{kaggle_crop}.
+We did not carry out a systematic literature census, so we treat that as motivation rather than a finding; our contribution is to measure what such a benchmark can and cannot
+distinguish, and to test one frequently proposed remedy, injecting independent agronomic knowledge, under controls that separate knowledge from mere feature augmentation.
+
+Our contributions are:
+\begin{enumerate}
+\item \textbf{A benchmark audit with proper uncertainty.} On the Kaggle table: no duplicates or near-duplicates, near-saturated accuracy, and a statistical analysis showing which model differences are resolvable (Section~\ref{sec:kaggle}).
+\item \textbf{An audit of AgriField-Manipur} showing which questions the simulated data can and cannot support: label structure, agreement of the shipped rules with the labels, and recoverability of the crop (Section~\ref{sec:agrifield}).
+\item \textbf{A provenance-controlled test of independent crop knowledge}, with shuffled-knowledge controls, a leaky-oracle ceiling, hard and soft use, and i.i.d., few-shot and shifted regimes. The hypothesis that independent knowledge helps is not supported (Section~\ref{sec:knowledge}).
+\item \textbf{A safe-use design and a stronger lever:} soft priors with an out-of-fold strength choice that include ``no prior'', and a class-prior (logit) adjustment that gives large rare-crop gains in the few-shot setting (Section~\ref{sec:priors}).
+\item \textbf{Full reproducibility:} every number and figure in this paper is generated from committed run records (Section~\ref{sec:repro}).
+\end{enumerate}
+We deliberately do \emph{not} claim agronomic value: both datasets are synthetic or heavily augmented, and the study is a diagnostic of evaluation practice and of one modelling idea.
+
+\section{Related work}
+Tree ensembles remain very strong on small tabular problems \citep{grinsztajn2022,breiman2001,chen2016xgboost}, which is consistent with the saturation we observe. Comparing models on repeated resamples
+requires a variance correction because resamples overlap; we use the corrected resampled $t$-test of \citet{nadeau2003}. Injecting domain knowledge into learned models is a broad programme
+\citep{karpatne2017}; we test one concrete version, crop-requirement envelopes, against a shuffled control of the same envelopes assigned to the wrong crops. Adjusting a classifier for a different class prior
+\citep{saerens2002,elkan2001,menon2021logit} is classical; we use the logit-adjustment form because the few-shot setting we study is exactly a class-prior shift.
+The crop-requirement sources are the FAO EcoCrop table \citep{ecocrop} and the rule table shipped with the AgriField release \citep{agrifield}.
+
+\section{Datasets and protocol}
+\paragraph{Kaggle Crop Recommendation} \citep{kaggle_crop}: \KagRows{} rows, \KagClasses{} crops with exactly \KagPerClass{} rows each, seven features (N, P, K, temperature, humidity, pH, rainfall), no missing cells.
+\paragraph{AgriField-Manipur v2025.3} \citep{agrifield}: \AgRows{} daily rows for \AgFields{} fields in \AgDistricts{} Manipur districts, \AgCrops{} crops, one year. The release documentation describes it as a simulated dataset
+generated from agronomic rules plus stochastic variability; we analyse it as such.
+\paragraph{Evaluation.} For the Kaggle audit we use 10 repeats of stratified 5-fold cross-validation (50 partitions of \KagNTrain{} training and \KagNTest{} test rows) and report means with 95\% $t$-intervals.
+Pairwise model differences use the Nadeau--Bengio corrected resampled $t$-test; on a single fixed split we use McNemar's exact test. Models are a full-depth decision tree, a 100-tree random forest,
+a 100-tree XGBoost model and logistic regression with frozen hyper-parameters. All experiments are seeded and each run record stores the code revision, a hash of the data, the configuration and the seed.
+
+\section{Audit results}
+\subsection{Kaggle: near-saturated and not separable}\label{sec:kaggle}
+\begin{table}[t]\centering\small
+\input{generated/tab_kaggle.tex}
+\caption{Kaggle Crop Recommendation, 50 stratified partitions (80/20): accuracy with 95\% intervals, and test errors on a single fixed 330-row split.}\label{tab:kaggle}
+\end{table}
+Table~\ref{tab:kaggle} shows that three of the four models exceed 98.8\%. The random forest and XGBoost differ by \KagNBdiff{} percentage points, which is far inside noise (corrected $t$-test $p=\KagNBp$);
+on the fixed split they make \KagFixedErrRF{} and \KagFixedErrXGB{} errors in \KagFixedN{} rows, so any claim of superiority between them from one split would rest on two errors.
+The remaining headroom for the best model is \KagHeadroom{} percentage points. The full-depth decision tree is detectably worse than the forest (corrected $p=0.017$) but not than XGBoost ($p=0.072$);
+logistic regression is clearly worse than all tree models. Figure~\ref{fig:depth} shows that a depth-10 tree already reaches the ceiling: the classes are separable by a few feature ranges.
+\begin{figure}[t]\centering
+\includegraphics[width=0.62\linewidth]{figures/kaggle_depth.pdf}
+\caption{Accuracy of a single decision tree against its maximum depth (15 partitions, 95\% band). The table saturates at depth about 10.}\label{fig:depth}
+\end{figure}
+Leakage is not the explanation: there are no duplicate rows, no duplicate feature vectors with conflicting labels, and the distance from a test row to its nearest training row has the same median as the distance
+between training rows (\KagMedTestDist{} against \KagMedTrainDist{}; \KagWithin{} of test rows lie within 0.05 of a training row). The benchmark is simply easy; it cannot rank strong models, and differences of a few tenths of a point
+are not evidence of an improvement.
+
+\subsection{AgriField-Manipur: what simulated data can and cannot support}\label{sec:agrifield}
+\paragraph{Structure.} Every field has exactly one crop and one soil type for the whole year, each crop appears in exactly five fields (one per district in each of five districts), and the binary label
+\texttt{crop\_suitable} is exactly the indicator of a suitability score of at least 82, with no exceptions. \AgSuitYes{} of rows are ``suitable''.
+\paragraph{The label barely depends on the inputs.} Table~\ref{tab:aglabel} predicts \texttt{crop\_suitable} under leave-district-out validation. Crop identity alone gives the majority rate (\AgSuitCropOnly{}); the climate and soil measurements
+give \AgSuitNoNPK{}, and adding N, P, K and rainfall does not improve it (\AgSuitAll{}). A model given no crop at all reaches \AgSuitNoCrop{}. The label is therefore a function of temperature, humidity, pH and soil moisture that holds for every crop, and
+it carries no crop-selection information; the shipped rules reproduce only \AgRuleAgree{} of the released labels (the file labels \AgRulesCsvYes{} of rows suitable against \AgRulesOracleYes{} under the rules).
+\begin{table}[t]\centering\small
+\input{generated/tab_agrifield_label.tex}
+\caption{AgriField-Manipur: accuracy of predicting \texttt{crop\_suitable} (majority rate \AgSuitCropOnly{}) from different feature sets, leave-district-out.}\label{tab:aglabel}
+\end{table}
+\paragraph{The crop cannot be recovered.} Predicting the crop from the seven Kaggle-style features gives \AgCropRandom{} accuracy on random rows against \AgChance{} chance, \AgCropLDO{} when a whole district is held out and \AgCropTemporal{}
+for the last three months (Figure~\ref{fig:agcrop}); adding soil moisture lifts the random-row figure only to \AgCropRandomSM{}. Leaving a district out changes nothing because the generator applies the same rules in every district: the data contain
+\emph{no} spatial shift. They also contain no real sensor noise, no farmer decisions and no yields. They are suitable for exercising a pipeline, not for evaluating crop recommendation or spatial generalisation.
+\begin{figure}[t]\centering
+\includegraphics[width=0.62\linewidth]{figures/agrifield_cropid.pdf}
+\caption{AgriField-Manipur: accuracy of identifying the crop from N, P, K, temperature, humidity, pH and rainfall (52 classes).}\label{fig:agcrop}
+\end{figure}
+
+\section{Does independent crop knowledge help?}\label{sec:knowledge}
+\paragraph{Knowledge sources and controls.} We use (a) the \emph{EcoCrop} envelopes for temperature and pH, mapped to the 22 Kaggle crops by taxon (every mapping choice is listed in the code and was not reviewed by an agronomist),
+(b) the \emph{AgriField rule table}, boxes on temperature, humidity and pH for 10 crops, and for reference (c) envelopes estimated from the training rows (not independent knowledge) and (d) envelopes estimated from \emph{all} rows including the test rows,
+a \textbf{leaky ceiling} (``what if knowledge were perfect''), never a method. Each source also has a \textbf{shuffled control}: the same envelopes assigned to the wrong crops. Knowledge is used as (i) margin features
+(distance of an input to each crop's envelope) and (ii) a hard feasibility mask that removes crops whose envelope is violated.
+\paragraph{Regimes.} XGBoost (60 trees, depth 4), 70/30 stratified splits, \KnowRepeats{} repeats: i.i.d.; few-shot (five randomly chosen rare crops reduced to 5 or 20 training rows while the test set stays class-balanced); and shifted inputs
+(temperature $+3\,^\circ$C, humidity $-10$, pH $+0.4$, rainfall $\times 1.3$ at test time, labels unchanged). The base model scores \NoneIID{} i.i.d.
+
+\subsection{The independent sources conflict with the benchmark's labels}
+Table~\ref{tab:viol} counts how often the labelled crop violates a source. The rule table is violated by the labelled crop in \AdvViol{} of rows and, for five of its ten crops, in every row; EcoCrop is violated in \EcoViol{} of rows,
+concentrated in five crops. More importantly for use as a prior, the sources barely distinguish the right crop from a wrong one: the mean number of violations is only a factor \AdvRatio{} (rules) and \EcoRatio{} (EcoCrop) larger
+for a wrong crop than for the labelled one, against a factor \OracleRatio{} for envelopes estimated from the data. The Kaggle classes are separated by rainfall, humidity and N, P, K ranges, which the independent sources do not provide
+(EcoCrop here covers temperature and pH only, because its annual-rainfall column is a crop-cycle total and not comparable to the benchmark's feature).
+\begin{table}[t]\centering\small
+\resizebox{\linewidth}{!}{\input{generated/tab_violations.tex}}
+\caption{Label-violation audit of the knowledge sources on all Kaggle rows. ``Ratio'' is mean violations of other crops divided by mean violations of the labelled crop.}\label{tab:viol}
+\end{table}
+
+\subsection{Margin features and hard masks}
+\begin{table}[t]\centering\small
+\resizebox{\linewidth}{!}{\input{generated/tab_knowledge.tex}}
+\caption{Accuracy change in points against the model without knowledge (paired over \KnowRepeats{} repeats; i.i.d.\ base accuracy \NoneIID{}, shifted-input base accuracy \NoneShift{}). Confidence intervals are in Figure~\ref{fig:arms}.}\label{tab:know}
+\end{table}
+\begin{figure}[t]\centering
+\includegraphics[width=0.95\linewidth]{figures/knowledge_arms.pdf}
+\caption{Paired accuracy change against no knowledge with 95\% intervals. Shuffled controls (grey) track the real sources (blue); hard masks from independent sources (red) hurt; only the leaky oracle (orange) helps, and only with few shots.}\label{fig:arms}
+\end{figure}
+Margin features give no measurable gain i.i.d.\ and a small one with five shots. The five-shot gain from the rule-table features (\AdvFeatFive{} points) is matched by its shuffled control (\AdvFeatShufFive{}),
+so it is a feature-augmentation artefact and not knowledge. Hard masks from independent sources hurt because they delete the true crop wherever the data conflict with the envelope:
+\EcoMaskIID{} points for EcoCrop and \AdvMaskIID{} points for the rule table i.i.d. Only the leaky oracle mask helps (\OracleMaskFive{} points at five shots; no gain i.i.d.), which bounds what perfect envelope knowledge could add: headroom exists only in the few-shot regime and
+independent sources are nowhere near it. Under the shifted inputs, base accuracy falls to \NoneShift{} and envelope-based methods do not recover it: the shift moves test inputs outside every crop's envelope. This is a label-preserving perturbation of inputs
+and not a climate-change scenario, so it shows that hard envelopes are the wrong tool for input perturbation, not that knowledge is useless under real climate shift.
+
+\subsection{Safe soft priors and a stronger lever: the class prior}\label{sec:priors}
+Because a conflicting prior must not be able to delete the truth, we also evaluated soft forms, with 20 repeats: a soft margin prior $\log p + \lambda s(x)$ with capped margin, and linear pooling $(1-w)p + wq(x)$.
+Strengths ($\lambda$, $w$) are chosen on five-fold out-of-fold probabilities by class-balanced log-loss, and every grid contains zero (``ignore the prior'').
+We add class-balanced weights with relaxed leaf limits and \emph{logit adjustment} of the class prior, $\log p - \tau\log\pi$, with $\tau$ chosen the same way. The base model has rare-crop recall \BaseRareFive{} at five shots and \BaseRareTwenty{} at twenty.
+\begin{table}[t]\centering\small
+\resizebox{\linewidth}{!}{\input{generated/tab_fewshot.tex}}
+\caption{Change against the base model in rare-crop recall (5 and 20 shots) and in common-class accuracy (5 shots), paired over \FewRepeats{} repeats.}\label{tab:few}
+\end{table}
+\begin{figure}[t]\centering
+\includegraphics[width=0.8\linewidth]{figures/fewshot_priors.pdf}
+\caption{Rare-crop recall change at five shots with 95\% intervals.}\label{fig:few}
+\end{figure}
+Independent knowledge still adds nothing, but the soft forms do no harm: soft priors match their shuffled controls, the out-of-fold choice picks ``no prior'' in a majority of repeats, and linear pooling selects $w=0$ in \PoolZeroShare{} of repeats.
+The lever that works is the class prior: logit adjustment raises five-shot rare recall by \LogitGainFive{} points ($\tau\approx\LogitTau$ on average, never zero) at a cost of 0.2 points on common classes. This must be read carefully:
+the few-shot setting is \emph{induced}, five random crops are cut to $k$ training rows while the test set stays balanced, so correcting the training class prior is exactly the textbook remedy for that prior shift.
+It demonstrates the method and the size of the effect, not agronomic value; the real deployment class prior is unknown.
+
+\section{Discussion and limitations}
+\paragraph{What the evidence supports.} (1)~Kaggle Crop Recommendation cannot rank strong models and its remaining headroom is below noise-level differences; (2)~AgriField-Manipur is a simulator whose labels and crops carry no recoverable crop-selection
+signal; (3)~independent EcoCrop and rule-table knowledge does not improve recommendation on the Kaggle benchmark beyond a shuffled control, and hard use of it is harmful; (4)~a class-prior correction is the dominant lever for rare crops in the induced few-shot setting.
+\paragraph{Limitations.} The Kaggle table is itself augmented and saturated, which limits what any arm could show. We ran five (knowledge) and twenty (soft priors) repeats, one small XGBoost configuration, one induced shift magnitude and one few-shot design, with no
+multiple-comparison correction across roughly a dozen arms. EcoCrop provides temperature and pH only, and our species mapping has not been reviewed by an agronomist; the rule table's agronomic sourcing is unverified. The envelopes that would matter most
+(rainfall in the right unit, humidity, N, P, K) from cited literature are exactly what is missing, so \emph{this study cannot exclude that better-sourced knowledge would help}. The shift experiment perturbs inputs while holding labels fixed. The AgriField data are simulated, so none of our
+statements about them concerns real fields, and TabPFN-style foundation models were not evaluated.
+\paragraph{Recommendations for evaluating crop recommendation.} Report repeated-split intervals and corrected tests; do not claim improvements smaller than the resolvable difference; require shuffled-knowledge controls and a clearly labelled leaky ceiling for any knowledge-injection claim;
+report a class-prior baseline for rare crops; use spatial or temporal splits only on data that actually contain regional or seasonal structure; and treat simulated datasets as pipeline tests.
+
+\section{Reproducibility}\label{sec:repro}
+All code, configurations and run records are in the project repository [repository URL]. Each run writes a record containing the git revision, a hash of the data, the full configuration and the seed; this paper's tables and figures are produced by
+\texttt{paper/make\_assets.py} from the committed records for the four runs listed in the header of \texttt{paper/generated/macros.tex}, and the script refuses to run on a record produced from a dirty working tree. The Kaggle and AgriField files are the public releases cited above.
+The EcoCrop table is fetched by a helper and is not redistributed. Exact package versions are pinned in \texttt{requirements-lock.txt}.
+
+\section{Conclusion}
+Within the limits above, small agricultural benchmark tables are too easy to separate strong models and, when simulated, too structureless to evaluate crop selection at all. Independent crop-requirement knowledge, tested with controls that distinguish it from feature augmentation,
+did not help on the Kaggle benchmark and hard use of it was harmful; the correction that helped was a class-prior adjustment. The decisive next step is real data with genuine regional and seasonal variation and cited, agronomist-reviewed envelopes for the discriminating features;
+until then we recommend reporting the controls and ceilings used here.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}
