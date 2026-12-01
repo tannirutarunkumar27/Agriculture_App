@@ -7,7 +7,10 @@ Conformal methods (LAC score, arg-max added to empty sets, alpha fixed):
   clean_cal         calibrated on COMPLETE calibration rows, tested on corrupted rows   (first-pass failure mode)
   marginal_matched  calibrated on equally corrupted calibration rows                    (first-pass fix)
   bucket_matched    Mondrian over missing-count buckets, calibrated on corrupted rows
-  cp_mda_exact      pattern-wise calibration from COMPLETE rows masked to each test pattern (Zaffran et al., reconstruction)
+  cp_mda_exact      pattern-wise calibration from COMPLETE rows masked to each test pattern (my earlier reconstruction)
+  cp_mda_nested     sampled-mask superset-selection variant (my own; NOT the published Nested)
+  cp_mda_exact_ref  reference-code-faithful Exact: incomplete calibration rows with missing set included in the test pattern
+  cp_mda_nested_ref reference-code-faithful Nested: every calibration row masked by union(own mask, test pattern)
 Metrics: marginal coverage, mean set size, singleton / empty share, coverage per missing-count bucket, worst bucket
 (buckets with >= MIN_BUCKET test rows), top-1 accuracy. Everything is aggregated over repeats with t-intervals.
 """
@@ -31,7 +34,7 @@ from .conformal import (
 )
 from .constants import FEATURES
 from .exp_conformal import make_mask
-from .mask_conformal import cp_mda_exact_sets, cp_mda_nested_sets
+from .mask_conformal import cp_mda_exact_ref_sets, cp_mda_exact_sets, cp_mda_nested_ref_sets, cp_mda_nested_sets
 from .missing_models import STRATEGIES, MissingPipeline
 
 MIN_BUCKET = 15
@@ -127,6 +130,11 @@ def run(csv_path=None, dataset: str = "kaggle", seed: int = 0, n_repeats: int = 
                                                   lambda Xc, g, k=kind, rr=r: make_mask(k, Xc, rr, g), n_aug=nested_aug,
                                                   rng=np.random.default_rng(40_000 + s))
                         put(base, strat, scen, "cp_mda_nested", _metrics(nest, yte, mte, n_classes, acc, bucket))
+                        # reference-faithful ports, calibrated on the NATURALLY incomplete calibration rows (mcal)
+                        xr = cp_mda_exact_ref_sets(pipe.predict_proba, Xcal, mcal, ycal, Xte, mte, alpha)
+                        put(base, strat, scen, "cp_mda_exact_ref", _metrics(xr, yte, mte, n_classes, acc, bucket))
+                        nr = cp_mda_nested_ref_sets(pipe.predict_proba, Xcal, mcal, ycal, Xte, mte, alpha)
+                        put(base, strat, scen, "cp_mda_nested_ref", _metrics(nr, yte, mte, n_classes, acc, bucket))
 
     def agg(ms):
         out = {k: stats.mean_ci([m[k] for m in ms if not np.isnan(m[k])]) if any(not np.isnan(m[k]) for m in ms) else None
@@ -173,5 +181,5 @@ def run(csv_path=None, dataset: str = "kaggle", seed: int = 0, n_repeats: int = 
                          "exact_strategies": list(exact_strategies), "min_bucket_rows": MIN_BUCKET, "bucket_cap": BUCKET_CAP, "bucket_mode": bucket_mode, "cal_size": cal_size,
                          "nested_aug": nested_aug, "min_pattern_rows_pooled": MIN_PATTERN,
                          "augmentation": "3 masked copies per train row, per-row rate U(0, 0.5), after the split",
-                         "note": "cp_mda_exact and cp_mda_nested are reconstructions of Zaffran et al. (verify against the paper)"},
+                         "note": "cp_mda_exact / cp_mda_nested are my own reconstructions; *_ref follow the authors' regression reference code (LAC analogue, linear quantile); the papers themselves were not read"},
             "results": summary, "paired_vs_impute_mean": paired}

@@ -85,3 +85,89 @@ def cp_mda_nested_sets(predict_proba: Callable[[np.ndarray, np.ndarray], np.ndar
                 s[np.flatnonzero(empty), probs_all[rows][empty].argmax(axis=1)] = True
         sets[rows] = s
     return sets
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Reference-faithful ports (classification analogue).  Logic follows the authors' code for regression
+# (github.com/mzaffran/ConformalPredictionMissingValues, ``calibrate_masking_predict_intervals``), read 2026-12-01;
+# the papers themselves were not readable.  The LAC score replaces CQR (my choice: no reference for sets exists).
+# Convention: mask True = missing.  ``mask_cal`` are the calibration rows' NATURAL masks (may be non-empty); the model
+# sees a row only through ``predict_proba(X, mask)``, which must ignore X where mask is True.
+# --------------------------------------------------------------------------------------------------------------------
+
+def reference_quantile(scores: np.ndarray, alpha: float) -> float:
+    """Reference rule: ``np.quantile(scores, (1-alpha)(1+1/n))`` (linear interpolation); +inf if that level exceeds 1."""
+    s = np.asarray(scores, dtype=float)
+    n = len(s)
+    if n == 0:
+        return float("inf")
+    level = (1.0 - alpha) * (1.0 + 1.0 / n)
+    return float("inf") if level > 1.0 else float(np.quantile(s, level))
+
+
+def _threshold(scores: np.ndarray, alpha: float, quantile: str) -> float:
+    if quantile == "linear":
+        return reference_quantile(scores, alpha)
+    if quantile == "ceil":
+        return conformal_quantile(scores, alpha) if len(scores) else float("inf")
+    raise ValueError("quantile must be 'linear' (reference) or 'ceil' (order statistic)")
+
+
+def _sets_for_pattern(probs: np.ndarray, q: float, ensure_nonempty: bool) -> np.ndarray:
+    s = lac_scores(probs) <= q
+    if ensure_nonempty:
+        empty = ~s.any(axis=1)
+        if empty.any():
+            s[np.flatnonzero(empty), probs[empty].argmax(axis=1)] = True
+    return s
+
+
+def cp_mda_exact_ref_sets(predict_proba: Callable[[np.ndarray, np.ndarray], np.ndarray], X_cal: np.ndarray,
+                          mask_cal: np.ndarray, y_cal: np.ndarray, X_test: np.ndarray, mask_test: np.ndarray,
+                          alpha: float, quantile: str = "linear", ensure_nonempty: bool = True) -> np.ndarray:
+    """CP-MDA-Exact as in the reference code: per test pattern ``m`` keep calibration rows whose missing set is
+    INCLUDED in ``m`` (they are observed on every feature the test point observes; they may themselves be incomplete),
+    re-mask them with ``m``, score, and take one threshold per pattern (+inf, i.e. the full set, if none qualify)."""
+    X_cal, y_cal = np.asarray(X_cal, dtype=float), np.asarray(y_cal)
+    mask_cal, mask_test = np.asarray(mask_cal, dtype=bool), np.asarray(mask_test, dtype=bool)
+    patterns, inverse = np.unique(mask_test, axis=0, return_inverse=True)
+    inverse = np.asarray(inverse).reshape(-1)
+    sets = None
+    for pi, pattern in enumerate(patterns):
+        rows = np.flatnonzero(inverse == pi)
+        keep = ~(mask_cal & ~pattern).any(axis=1)             # missing(cal) subset of missing(test)
+        if keep.any():
+            cal_probs = predict_proba(X_cal[keep], np.tile(pattern, (int(keep.sum()), 1)))
+            q = _threshold(lac_scores(cal_probs)[np.arange(int(keep.sum())), y_cal[keep]], alpha, quantile)
+        else:
+            q = float("inf")
+        probs = predict_proba(np.asarray(X_test, dtype=float)[rows], mask_test[rows])
+        s = _sets_for_pattern(probs, q, ensure_nonempty)
+        if sets is None:
+            sets = np.zeros((len(mask_test), s.shape[1]), dtype=bool)
+        sets[rows] = s
+    return sets
+
+
+def cp_mda_nested_ref_sets(predict_proba: Callable[[np.ndarray, np.ndarray], np.ndarray], X_cal: np.ndarray,
+                           mask_cal: np.ndarray, y_cal: np.ndarray, X_test: np.ndarray, mask_test: np.ndarray,
+                           alpha: float, quantile: str = "linear", ensure_nonempty: bool = True) -> np.ndarray:
+    """CP-MDA-Nested as in the reference code: NO row selection and NO sampled augmentation. Every calibration row is
+    masked by the UNION of its own mask and the test pattern; one threshold per pattern over all rows. Union masking
+    only adds missingness, so calibration scores are stochastically larger than the test score: conservative.
+    With complete calibration rows it coincides with Exact."""
+    X_cal, y_cal = np.asarray(X_cal, dtype=float), np.asarray(y_cal)
+    mask_cal, mask_test = np.asarray(mask_cal, dtype=bool), np.asarray(mask_test, dtype=bool)
+    patterns, inverse = np.unique(mask_test, axis=0, return_inverse=True)
+    inverse = np.asarray(inverse).reshape(-1)
+    sets = None
+    for pi, pattern in enumerate(patterns):
+        rows = np.flatnonzero(inverse == pi)
+        cal_probs = predict_proba(X_cal, mask_cal | pattern)
+        q = _threshold(lac_scores(cal_probs)[np.arange(len(y_cal)), y_cal], alpha, quantile)
+        probs = predict_proba(np.asarray(X_test, dtype=float)[rows], mask_test[rows])
+        s = _sets_for_pattern(probs, q, ensure_nonempty)
+        if sets is None:
+            sets = np.zeros((len(mask_test), s.shape[1]), dtype=bool)
+        sets[rows] = s
+    return sets

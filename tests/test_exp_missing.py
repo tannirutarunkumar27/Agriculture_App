@@ -20,7 +20,7 @@ def test_structure_methods_and_buckets(tmp_path):
     r = m["results"]["rf"]
     assert set(r) == {"impute_mean", "native_aug"}
     assert set(r["native_aug"]["mcar_0.4"]) == {"clean_cal", "marginal_matched", "marginal_matched_apsrand", "bucket_matched",
-                                                   "cp_mda_exact", "cp_mda_nested"}
+                                                   "cp_mda_exact", "cp_mda_nested", "cp_mda_exact_ref", "cp_mda_nested_ref"}
     assert set(r["native_aug"]["block_0.4"]) == {"clean_cal", "marginal_matched", "marginal_matched_apsrand", "bucket_matched"}   # exact/nested only where requested
     assert "cp_mda_exact" not in r["impute_mean"]["mcar_0.4"]
     one = r["native_aug"]["mcar_0.4"]["bucket_matched"]
