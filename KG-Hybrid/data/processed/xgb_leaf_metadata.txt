@@ -1,3 +1,0 @@
-num_unique_leaves = 27
-num_trees = 4400
-num_samples = 1540
