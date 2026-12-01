@@ -1,0 +1,163 @@
+{
+  "run_id": "shift_panel_s0_d861d8b1_aa4d2ee3",
+  "experiment": "shift_panel",
+  "seed": 0,
+  "config": {
+    "experiment": "shift_panel",
+    "seed": 0,
+    "n_repeats": 5,
+    "alpha": 0.1,
+    "stride": 5,
+    "model": "random_forest_100",
+    "train_end": 6,
+    "test_start": 9,
+    "data": "KG-Hybrid/data/raw/AgriField-Manipur_v2025.3/AgriField-Manipur_v2.csv",
+    "out_dir": "results"
+  },
+  "data_hash": "aa4d2ee3aeb059b0fa313d12f3f1ab953b25423b637cdd4bc2fbb42d2b74a561",
+  "git_sha": "5f829002de247791dac5cbf8f84a3e7415b2461d",
+  "git_dirty": false,
+  "created_utc": "2026-12-01T09:32:43+00:00",
+  "metrics": {
+    "protocol": {
+      "data": "simulated AgriField-Manipur (or any panel with date/district/crop/features)",
+      "stride": 5,
+      "n_rows": 18980,
+      "n_classes": 52,
+      "features": [
+        "N",
+        "P",
+        "K",
+        "temperature",
+        "humidity",
+        "ph",
+        "rainfall",
+        "soil_moisture"
+      ],
+      "model": "random_forest_100",
+      "alpha": 0.1,
+      "repeats": 5,
+      "train_end_month_idx": 6,
+      "test_start_month_idx": 9,
+      "districts": [
+        "Bishnupur",
+        "Imphal East",
+        "Imphal West",
+        "Kakching",
+        "Thoubal"
+      ]
+    },
+    "results": {
+      "random_rows": {
+        "coverage": {
+          "mean": 0.9291043203371971,
+          "lo": 0.9256446191833729,
+          "hi": 0.9325640214910214,
+          "n": 5
+        },
+        "mean_set_size": {
+          "mean": 23.72767123287671,
+          "lo": 23.49055093710499,
+          "hi": 23.964791528648426,
+          "n": 5
+        },
+        "worst_class_coverage": {
+          "mean": 0.8268072415844209,
+          "lo": 0.8084878229528607,
+          "hi": 0.845126660215981,
+          "n": 5
+        },
+        "accuracy": {
+          "mean": 0.15287671232876712,
+          "lo": 0.14533646847658158,
+          "hi": 0.16041695618095267,
+          "n": 5
+        }
+      },
+      "leave_district": {
+        "coverage": {
+          "mean": 0.9248788198103266,
+          "lo": 0.9214514945480341,
+          "hi": 0.9283061450726191,
+          "n": 5
+        },
+        "mean_set_size": {
+          "mean": 23.949768177028453,
+          "lo": 23.89394550207249,
+          "hi": 24.005590851984415,
+          "n": 5
+        },
+        "worst_class_coverage": {
+          "mean": 0.8032876712328767,
+          "lo": 0.787624519501441,
+          "hi": 0.8189508229643124,
+          "n": 5
+        },
+        "accuracy": {
+          "mean": 0.14783983140147522,
+          "lo": 0.14564754263212598,
+          "hi": 0.15003212017082446,
+          "n": 5
+        },
+        "worst_district_coverage": {
+          "mean": 0.9201264488935721,
+          "lo": 0.9137736701875085,
+          "hi": 0.9264792275996356,
+          "n": 5
+        }
+      },
+      "temporal_stale": {
+        "coverage": {
+          "mean": 0.778034188034188,
+          "lo": 0.7740748886308497,
+          "hi": 0.7819934874375263,
+          "n": 5
+        },
+        "mean_set_size": {
+          "mean": 21.855299145299146,
+          "lo": 21.55072653357123,
+          "hi": 22.159871757027062,
+          "n": 5
+        },
+        "worst_class_coverage": {
+          "mean": 0.4066666666666666,
+          "lo": 0.36028986428364307,
+          "hi": 0.4530434690496902,
+          "n": 5
+        },
+        "accuracy": {
+          "mean": 0.09662393162393164,
+          "lo": 0.09415352874547216,
+          "hi": 0.09909433450239112,
+          "n": 5
+        }
+      },
+      "temporal_recent": {
+        "coverage": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 5
+        },
+        "mean_set_size": {
+          "mean": 52.0,
+          "lo": 52.0,
+          "hi": 52.0,
+          "n": 5
+        },
+        "worst_class_coverage": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 5
+        },
+        "accuracy": {
+          "mean": 0.10235042735042736,
+          "lo": 0.0989787617171303,
+          "hi": 0.10572209298372442,
+          "n": 5
+        }
+      }
+    }
+  }
+}

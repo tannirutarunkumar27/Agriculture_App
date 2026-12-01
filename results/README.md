@@ -16,6 +16,7 @@ config, the seed and every metric; **papers must quote numbers only from these f
 *The 110- and 275-row ablation records show `git_dirty: true` only because the previous run's output folder was still untracked when they started; code and configs were identical (same `git_sha`).*
 | `economics_synthetic_*` | `configs/paper4/economics_synthetic.yaml` | Synthetic economy: mean–CVaR ranking in the conformal set vs accuracy-only advice | `docs/15_paper4_and_bandit_synthetic_results.md` |
 | `bandit_synthetic_*` | `configs/paper4/bandit_synthetic.yaml` | Synthetic delayed-feedback bandit, with/without conformal-set restriction | `docs/15_paper4_and_bandit_synthetic_results.md` |
+| `shift_panel_*` | `configs/paper3/shift_agrifield.yaml` | Conformal sets under spatial/temporal shift on the simulated AgriField panel | `docs/14_paper3_improvement_results.md` Result 5 |
 
 Reproduce a run: `pip install -r requirements-lock.txt`, then `python -m cropdss.run configs/<paper>/<name>.yaml`
 (`knowledge_kaggle` also needs `data/external/ecocrop.rds`, fetched with `cropdss.ecocrop.fetch`; the table is not committed).

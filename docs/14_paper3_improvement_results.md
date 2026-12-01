@@ -112,6 +112,18 @@ Implemented from the authors' regression code (calibration rows used *as natural
 
 **Reading.** The faithful ports confirm the earlier picture: Exact-style methods sit near the target (0.91–0.95) at set size close to bucket calibration; Nested is conservative (0.95–0.99 coverage, +0.4–0.8 crops) because union masking only adds missingness to calibration rows. Using naturally incomplete calibration rows (Exact-ref) costs a little size (1.54 → 1.70 at MCAR 40 %, native_aug) but needs no complete calibration set; with complete rows the three Exact/Nested implementations coincide (unit-tested). The sampled-mask superset variant I built first behaves almost like the real Nested here; it stays in the grid only for continuity of numbers.
 
+## Result 5 — shift on the simulated AgriField panel (`results/shift_panel_s0_d861d8b1_aa4d2ee3`, SHA `5f82900`, 5 repeats)
+Task: identify the crop (52 classes) from N, P, K, temperature, humidity, pH, rainfall and soil moisture; random forest (100 trees); 18 980 field-days (stride 5); α = 0.10; LAC. **Simulated data**, so this describes the simulator, not fields. A non-saturated task (accuracy ≈ 0.15 against 0.019 chance), so sets are large. Coverage; mean set size (of 52); worst-class coverage:
+
+| condition | coverage [95 % CI] | set size | worst class |
+|---|---|---|---|
+| random rows (same fields in train/cal/test: leaky reference) | 0.929 [0.926, 0.933] | 23.7 | 0.83 |
+| leave-district-out (mean over 5 districts) | 0.925 [0.921, 0.928] | 24.0 | 0.80 (worst district 0.920) |
+| **temporal, stale calibration** (train + calibrate Dec–Jun, test Sep–Nov) | **0.778** [0.774, 0.782] | 21.9 | **0.41** |
+| temporal, recent calibration (months Jul–Aug) | 1.000 | **52.0 (all crops)** | 1.00 |
+
+**Reading.** (1) Leaving a district out changes nothing (0.925 vs 0.929), as expected: the simulator applies the same rules in every district (`docs/01` §2.1c). (2) A **seasonal shift breaks the guarantee**: 0.778 coverage against 0.90 promised, with the worst crop at 0.41, while the set size stays 22: nothing in the output warns the user. (3) Calibrating on the months right before the test period restores validity only trivially: this random forest gives the full 52-crop set (the true-class probabilities after the shift are near zero, so the threshold saturates). An earlier exploratory run with XGBoost (not committed) gave coverage 0.78 at 18 crops for recent calibration, so **how well recent calibration works depends on the model**; no ranking of models is claimed. Coverage above 0.90 in the exchangeable rows (0.93) comes from adding the arg-max to empty sets and ties among saturated forest scores. (4) What this motivates: shift-aware calibration (weighted/online conformal) and the continual-learning loop of `docs/15` rather than a static calibration set; real multi-season data are needed to test it.
+
 ## How to read the first-pass numbers now
 * Docs 10's "4.4–5.4 crops at 40 % missing" describes a model never trained on missing inputs. With masked training the same matched-coverage target costs ≈ 1.2 crops (marginal) or ≈ 1.5 crops (bucket-conditional) on this dataset.
 * The "silent failure" finding stands and is *stronger* in one respect: even the best pipeline, if calibrated on complete data, reaches only 0.843 coverage at MCAR 40 % with a worst bucket of 0.650 while the set size stays 1.00.
