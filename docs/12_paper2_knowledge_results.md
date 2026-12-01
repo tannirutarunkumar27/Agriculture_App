@@ -75,3 +75,34 @@ discriminating features; the only visible benefit is a leaky ceiling, restricted
    region/year shift (`docs/research/reports/Research plan inputs and data access.md`).
 3. Next code: few-shot sweeps over more shots/crops, class-conditional metrics, and a mask that is *soft* (down-weights rather than
    removes) so a conflicting prior cannot delete the true class.
+
+
+---
+
+## Improvement attempt: safe priors and class-prior correction (`results/fewshot_priors_s0_39e02382_92891350`, 20 repeats, clean SHA `2d057192`)
+The first results showed that *hard* masks from independent knowledge delete the true class. The research notes proposed safer forms; they are
+implemented in `cropdss/priors.py` and evaluated by `cropdss/exp_fewshot.py` (config `configs/paper2/fewshot_priors.yaml`). Arms: class-balanced weights
+with relaxed leaf limits; class-prior **logit adjustment**; **soft margin** prior `log p + λ s(x)` and **linear pooling** `(1-w)p + w q(x)` for EcoCrop,
+the AgriField table and their shuffled controls; the leaky oracle as a ceiling. Strengths are chosen on 5-fold out-of-fold probabilities by class-balanced
+log-loss, and every grid contains 0 ("ignore the prior"). Base XGBoost: rare-crop recall 0.752 (5 shots), 0.943 (20 shots); common-class accuracy 0.994 / 0.993.
+
+| arm | Δ rare recall, 5 shots (95 % CI) | Δ rare recall, 20 shots | Δ common-class accuracy, 5 shots |
+|---|---|---|---|
+| balanced weights + relaxed leaves | +0.032 [+0.009, +0.056] | +0.013 [+0.005, +0.021] | +0.000 |
+| **logit adjustment (class prior)** | **+0.151 [+0.118, +0.184]** | +0.019 [+0.012, +0.027] | −0.002 [−0.003, −0.001] |
+| soft prior, EcoCrop | +0.003 [−0.003, +0.008] | +0.001 | +0.000 |
+| soft prior, EcoCrop **shuffled** | +0.002 [−0.001, +0.006] | +0.000 | −0.000 |
+| soft prior, AgriField rules | +0.005 [−0.003, +0.014] | +0.003 | −0.001 |
+| soft prior, AgriField **shuffled** | +0.006 [−0.004, +0.015] | +0.004 | −0.000 |
+| linear pooling (all sources, incl. shuffled) | +0.000 | +0.000 | +0.000 |
+| soft prior, leaky oracle (ceiling) | +0.039 [+0.028, +0.050] | +0.002 | +0.001 |
+
+**Reading.**
+* **Independent knowledge still adds nothing, but the safe forms do no harm.** Soft priors match their shuffled controls; the out-of-fold choice picks "no prior" in 45–70 % (EcoCrop) and 65–85 % (AgriField) of repeats, and linear pooling chooses w = 0 in **every** repeat. Compare the hard masks of the first run: −5.2 pp (EcoCrop) and −32.9 pp (AgriField). The design goal (a conflicting prior cannot delete the truth) is met; the knowledge simply carries no usable signal on this benchmark.
+* **The leaky oracle gives only +3.9 pp as a capped soft prior** (vs +21 pp rare recall for the oracle *hard* mask earlier): the 3-nat cap limits how far knowledge can move a confident model.
+* **The lever that works is the class prior.** Logit adjustment raises 5-shot rare recall by 15.1 pp with a 0.2 pp cost on common classes (τ ≈ 0.89 chosen on average, never 0). **Caveat that matters:** this few-shot setting is *induced* — five random crops are cut to k training rows while the test set stays class-balanced — so correcting the training class prior is exactly the textbook fix for that prior shift. It demonstrates the method, not agronomic value; the real deployment class prior is unknown.
+* Balanced weights with relaxed leaf limits help modestly (+3.2 pp at 5 shots).
+
+**Caveats.** One XGBoost preset, one few-shot design (5 random rare crops, 5 or 20 shots), 20 repeats, no multiple-comparison correction across ~12 arms; training-derived envelopes were excluded on purpose (their margins would leak the held-out fold into the out-of-fold choice); `oracle_env` is leaky by construction and not a method. TabPFN/TabICL were not tried (weights need Hugging Face, unreachable here; non-commercial licence caveats in the research report).
+
+**Status of the Paper 2 hypothesis after the improvement attempt.** Unchanged: *independent* crop-requirement knowledge does not help on this benchmark, with either hard or soft use. What the work *does* establish: (i) a label-violation audit showing the sources conflict with the labels, (ii) a provenance-controlled comparison with shuffled controls, (iii) a safe-use design that cannot harm, (iv) a ceiling analysis showing where knowledge could matter, and (v) that for rare crops the class prior is a much larger lever than the knowledge tested.
