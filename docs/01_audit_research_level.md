@@ -14,7 +14,7 @@ research-level problem, but none of those parts exists in the code yet.
 ## 2. Evidence
 
 ### 2.1 The benchmark is saturated
-| Model (5-fold stratified CV on `Crop_recommendation.csv`) | Accuracy |
+| Model (single 5-fold stratified CV run, seed 0 — superseded by §2.1b) | Accuracy |
 |---|---|
 | Decision tree, depth 4 | 0.318 |
 | **Decision tree, unpruned** | **0.9914 ± 0.0033** |
@@ -23,6 +23,28 @@ research-level problem, but none of those parts exists in the code yet.
 The test split has 330 rows, so **one misclassified sample = 0.30 %**. Every gap between the
 models in the README (99.09 vs 99.39 vs 99.70) is 1–3 samples and far inside the CV standard
 deviation. No significance test is reported.
+
+#### 2.1b Repeated-seed audit (`python -m cropdss.run configs/paper1/kaggle_sanity.yaml`)
+The table above is a *single* 5-fold run. The reproducible version (10 × 5-fold = 50 folds,
+`results/kaggle_audit_s0_da356ec3_ace128fb/metrics.json`, clean git SHA recorded) gives:
+
+| Model | Accuracy, mean [95 % CI over folds*] | Errors on the repo's frozen 330-row test split |
+|---|---|---|
+| Decision tree (unpruned) | **98.84 %** [98.67, 99.01] | 5 |
+| Random forest (100) | 99.51 % [99.44, 99.59] | 1 |
+| XGBoost (100) | 99.45 % [99.35, 99.56] | 3 |
+| Logistic regression | 97.13 % [96.95, 97.30] | 7 |
+
+\*Folds overlap, so these intervals are optimistic; the valid comparisons are the
+Nadeau–Bengio tests: RF vs tree −0.67 pp (p = 0.017), XGBoost vs tree p = 0.072,
+**RF vs XGBoost +0.06 pp (p = 0.75)**. On the frozen test split every pairwise McNemar test is
+p > 0.2 except RF vs logistic regression (p = 0.031).
+
+What this does and does not show:
+* The benchmark separates "simple" from "ensemble" by <1 pp but **cannot rank the strong models**; the best baseline leaves ≈ 0.5 pp (≈ 1.6 test samples) of headroom.
+* A shallow tree does **not** solve it (depth 4: 31.8 %; depth 8: 88.5 %; depth 10: 97.9 %; unpruned 98.9 %) — the classes need moderate-depth axis-aligned rules, which is consistent with a rule-based generator but does not prove one.
+* **No near-duplicate leakage was found**: 0 duplicate rows, 0 conflicting labels, and the median distance from a test row to its nearest training row (0.393) equals the train-to-train value (0.391); 0 % of test rows lie within 0.05. (The research report listed this as a risk; the data says it is not one here.)
+* KG-Hybrid is **not** in this run (needs torch + retraining); its comparison is still pending.
 
 ### 2.2 The ablations do not support the method
 `outputs/ablation/a*_results.json` (test accuracy):

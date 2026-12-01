@@ -37,7 +37,9 @@ Model weights are **not** committed (see `.gitignore`); regenerate with the trai
 | KG-Hybrid (full) | 0.9909 | same |
 | FT-Transformer | 0.9879 | same |
 
-All differences are 1–3 samples; a single unpruned decision tree scores 0.991 in 5-fold CV.
+All differences are 1–3 samples. Reproducible audit (`python -m cropdss.run configs/paper1/kaggle_sanity.yaml`,
+10×5-fold CV, `results/*/metrics.json`): unpruned decision tree **98.84 %**, random forest **99.51 %**,
+XGBoost **99.45 %** (RF vs XGBoost p = 0.75), logistic regression 97.13 %.
 **These numbers do not rank the models.** Under missing-feature and noise stress tests the
 KG-Hybrid is not better than the baselines (`outputs/robustness/*.json`).
 

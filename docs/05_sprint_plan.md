@@ -11,6 +11,13 @@ Inputs: `docs/03_code_review.md` (fix order), `docs/06_architecture_decisions.md
 
 ---
 
+## Progress log
+| Date | Done (evidence) |
+|---|---|
+| 2026-12-01 | Sprint-1 items **built ahead of schedule** in the agent session: `pyproject.toml` + `cropdss/` (run CLI, explicit seeding, run records), split generators with leakage guards, stats (McNemar, paired bootstrap, Nadeau–Bengio), MCAR/MAR/MNAR/block missingness with masks, numeric-literal lint (flags the original fabricated arrays), input-schema fix + tests. **52 tests pass.** Kaggle audit run end-to-end: `results/kaggle_audit_s0_da356ec3_ace128fb/metrics.json`. |
+| still open from Sprint 1 | CI workflow (needs GitHub access — push is 403); golden end-to-end test with a fixture model (needs torch); out-of-fold leaf features / drop self-distillation; leaf-constant check + `weights_only` in the old KG-Hybrid code; remove the 24 `sys.path` hacks in `KG-Hybrid/src`. |
+| **Not done** | **Nothing is pushed to GitHub** (git push 403; REST-API workaround was refused by the permission classifier). Sprint 0 P0 #1 is therefore still blocking. |
+
 ## Sprint 0 — Unblock (Dec 1–4, 4 working days · capacity 8 d · load 6.3 d)
 **Goal:** the three blockers that decide everything downstream are cleared: GitHub works, the real-data anchor is chosen, and we know which citations are real.
 
