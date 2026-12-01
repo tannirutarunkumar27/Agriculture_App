@@ -23,7 +23,16 @@ def _kaggle_audit(cfg: dict):
     return metrics, data_files
 
 
-EXPERIMENTS = {"kaggle_audit": _kaggle_audit}
+def _agrifield_audit(cfg: dict):
+    from . import audit_agrifield
+
+    csv = REPO_ROOT / cfg["data"]
+    rules = REPO_ROOT / cfg["rules"] if cfg.get("rules") else None
+    metrics = audit_agrifield.run_audit(csv, seed=cfg["seed"], stride=cfg.get("stride", 3), rules_path=rules)
+    return metrics, [csv] + ([rules] if rules else [])
+
+
+EXPERIMENTS = {"kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit}
 
 
 def main(argv: list[str] | None = None) -> Path:

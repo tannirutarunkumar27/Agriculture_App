@@ -1,0 +1,7 @@
+# Paper 1 - what can the simulated AgriField-Manipur v2025.3 file support? (structure, crop-ID under splits, label dependence)
+experiment: agrifield_audit
+seed: 0
+stride: 3              # keep every 3rd day per field (rows are strongly autocorrelated); speed only
+data: KG-Hybrid/data/raw/AgriField-Manipur_v2025.3/AgriField-Manipur_v2.csv
+out_dir: results
+rules: KG-Hybrid/data/raw/AgriField-Manipur_v2025.1/rules/advisory_rules.yaml   # v2025.1 generator rules; tested against the v2025.3 labels
