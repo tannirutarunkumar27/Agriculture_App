@@ -1,7 +1,7 @@
 # Paper 3 — improving the first-pass results (model-side handling + mask-conditional conformal)
 
 *Runs (all from a clean git tree, numbers only from these files):*
-`results/missing_conformal_s0_0e25fbb1_4a7d3874` — Kaggle crops, 10 repeats, SHA `3614bb9d`;
+`results/missing_conformal_s0_cd9bb904_4a7d3874` — Kaggle crops, 10 repeats, SHA `d3ef4b0f` (extended grid; it reproduces all 5 372 numbers of the earlier grid, which it replaces, exactly);
 `results/missing_conformal_s0_691ac0a6_e3b0c442` — sklearn *digits* (non-agricultural check), 5 repeats, SHA `83e4342a`.
 *Configs:* `configs/paper3/missing_models_kaggle.yaml`, `…_digits.yaml`. *Literature context:*
 `docs/research/reports/Conformal missing data improvement benchmarks.md` (**all literature claims there are search summaries, unverified**).
@@ -60,6 +60,29 @@ easy rows over-cover and pay for the hard ones, so the *average* looks fine. Buc
 Paired set-size reduction of masked training under bucket calibration at MCAR 40 %: −3.39 [−3.64, −3.14]; under CP-MDA-Exact −3.56 [−3.72, −3.41].
 On digits (fraction buckets; buckets hold only 20–65 rows, so noisy) the same pattern appears: worst bucket 0.771 → 0.866 (impute_mean, mixed) and 0.849 → 0.886 (native_aug, mixed) with a set-size increase of 1.86 → 2.06 and 1.02 → 1.05.
 
+## Result 3 — extended grid: MAR, LAC vs APS, CP-MDA-Nested, pattern-level coverage
+Same run (Kaggle, XGBoost, 10 repeats, α = 0.10). **MAR 40 %** behaves like the other mechanisms: clean-calibrated coverage 0.627 (impute_mean) / 0.868 (native_aug) with worst bucket 0.308 / 0.613 at set size 1.00; matched marginal calibration gives native_aug accuracy 0.868, set size 1.14 (cov 0.915) versus impute_mean 0.627, 3.75 (0.908). Worst-bucket coverage under marginal calibration is 0.72 (native_aug) and 0.76 (impute_mean); bucket calibration lifts it to 0.886 / 0.863 at set sizes 1.39 / 4.80.
+
+**Score ablation (marginal, matched).** Randomised APS over-covers and costs size: native_aug MCAR 40 % LAC 1.16 (cov 0.894) vs APS-rand 1.97 (0.954); mixed 1.08 (0.903) vs 1.90 (0.968); MAR 1.14 (0.915) vs 1.95 (0.970); impute_mean MCAR 40 % 3.96 vs 7.80. Part of the extra coverage comes from adding the arg-max to otherwise-empty sets. APS does raise worst-bucket coverage (0.89–0.93) but LAC + bucket calibration reaches ≈ 0.87–0.91 at far smaller sets, so **LAC is kept as the default**.
+
+**CP-MDA-Exact vs CP-MDA-Nested vs bucket (my reconstructions, not checked against the papers).**
+
+| pipeline | scenario | method | coverage | size | worst bucket | worst pattern |
+|---|---|---|---|---|---|---|
+| native_aug | MCAR 40 % | bucket | 0.917 | 1.54 | 0.868 | 0.973 |
+| | | CP-MDA-Exact | 0.929 | 1.54 | 0.893 | 0.973 |
+| | | CP-MDA-Nested | 0.989 | 2.29 | 0.981 | 0.990 |
+| native_aug | mixed ≤ 60 % | bucket | 0.955 | 1.50 | 0.914 | 0.948 |
+| | | CP-MDA-Exact | 0.947 | 1.51 | 0.888 | 0.948 |
+| | | CP-MDA-Nested | 0.992 | 2.23 | 0.978 | 0.983 |
+| impute_mean | MCAR 40 % | bucket | 0.904 | 4.93 | 0.867 | 0.839 |
+| | | CP-MDA-Exact | 0.911 | 5.10 | 0.881 | 0.902 |
+| | | CP-MDA-Nested | 0.949 | 6.63 | 0.907 | 0.982 |
+
+CP-MDA-Nested is **conservative here** (coverage 0.95–0.99, ≈ +0.7 crops over Exact) because it only uses calibration rows whose augmented mask contains the test pattern; Exact and bucket sit closest to the 0.90 target. Treat Nested as an upper-bound baseline until the implementation is verified against the paper.
+
+**Pattern-level coverage** is computed only for patterns with ≥ 100 pooled test rows, so it covers the *frequent* patterns (e.g. 6–8 for MCAR/mixed, 14 for MAR, 2 for block). It is therefore an optimistic, selected view (worst-pattern 0.92–0.98 for native_aug marginal) and does not reach the rare, hard patterns; the worst-*bucket* numbers above remain the stricter diagnostic.
+
 ## How to read the first-pass numbers now
 * Docs 10's "4.4–5.4 crops at 40 % missing" describes a model never trained on missing inputs. With masked training the same matched-coverage target costs ≈ 1.2 crops (marginal) or ≈ 1.5 crops (bucket-conditional) on this dataset.
 * The "silent failure" finding stands and is *stronger* in one respect: even the best pipeline, if calibrated on complete data, reaches only 0.843 coverage at MCAR 40 % with a worst bucket of 0.650 while the set size stays 1.00.
@@ -70,13 +93,13 @@ Compared with the reviewer-bar table in the research report (which is inference,
 | Element | Now |
 |---|---|
 | Datasets | Kaggle crops + one non-agricultural bundled set (digits). Still **no real field data and no non-random (spatial/temporal) split**. |
-| Missingness | MCAR, MNAR, block, mixed. **MAR is not in this grid** (it was in the first pass). |
-| Baselines | impute-then-calibrate, bucket-Mondrian, a **reconstruction** of CP-MDA-Exact (check against the paper). **No CP-MDA-Nested\*, no Fan et al. weighted/mask-conditional method, no non-conformal UQ baseline.** |
-| Metrics | Marginal and worst-bucket coverage, set size, singleton share, accuracy; repeats with t-intervals and paired differences. No worst-*mask* (pattern-level) coverage; no accuracy-at-fixed-coverage curve. |
-| Ablations | Training strategy done. Not done: score function (LAC vs APS), calibration-set size, augmentation rate range. |
+| Missingness | MCAR, MAR, MNAR, block, mixed. |
+| Baselines | impute-then-calibrate, bucket-Mondrian, a **reconstruction** of CP-MDA-Exact (check against the paper). CP-MDA-Nested (reconstruction, conservative). **No Fan et al. weighted/mask-conditional method, no non-conformal UQ baseline; neither reconstruction is checked against its paper.** |
+| Metrics | Marginal and worst-bucket coverage, set size, singleton share, accuracy; repeats with t-intervals and paired differences. Pattern-level coverage for frequent patterns only (≥ 100 rows); no accuracy-at-fixed-coverage curve. |
+| Ablations | Training strategy and score function (LAC vs APS) done. Not done: calibration-set size (option implemented, not run), augmentation rate range. |
 | Novelty | **Limited:** "train on masked data" is established; the contribution is the quantified effect on conformal set size, the mask-conditional diagnostic and honest negative findings. The literature search found no published multi-class set-size numbers under missingness to compare against. |
 
-**Verdict: still groundwork, now with a credible method comparison.** To reach the bar: a real or spatially-split dataset, MAR in the grid, CP-MDA-Nested\* and the weighted method as baselines, pattern-level coverage, and the ablations above.
+**Verdict: still groundwork, now with a credible method comparison.** To reach the bar: a real or spatially-split dataset, the weighted (Fan et al.) baseline, both CP-MDA reconstructions verified against the papers, and the calibration-size / augmentation-range ablations.
 
 ## Caveats
-Simulated missingness only; train-mean imputation for imputed variants; one untuned XGBoost preset and one RF preset; augmentation range chosen once (≤ 0.5), not tuned; ten (Kaggle) / five (digits) repeats; no multiple-comparison correction across the many cells; `bucket_matched` over-covers somewhat (0.917–0.955) because small groups get conservative thresholds; CP-MDA-Exact's guarantee needs MCAR and was only run for MCAR 40 % and mixed.
+Simulated missingness only; train-mean imputation for imputed variants; one untuned XGBoost preset and one RF preset; augmentation range chosen once (≤ 0.5), not tuned; ten (Kaggle) / five (digits) repeats; no multiple-comparison correction across the many cells; `bucket_matched` over-covers somewhat (0.917–0.955) because small groups get conservative thresholds; CP-MDA-Exact's guarantee needs MCAR and was only run for MCAR 40 % and mixed (as was CP-MDA-Nested).
