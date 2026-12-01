@@ -20,13 +20,30 @@ from sklearn.preprocessing import LabelEncoder
 from xgboost import XGBClassifier
 
 from . import stats
-from .conformal import SplitConformal, evaluate
+from .conformal import ClassConditionalConformal, SplitConformal, evaluate
 
 
-def make_cp(name: str, seed: int) -> SplitConformal:
-    """'lac', 'lac_nonempty', 'aps_rand', 'aps_rand_nonempty' ..."""
+def make_cp(name: str, seed: int):
+    """'lac', 'lac_nonempty', 'aps_rand_nonempty', 'cc_lac_nonempty' (class-conditional) ..."""
     nonempty = name.endswith("_nonempty")
-    return SplitConformal(name[: -len("_nonempty")] if nonempty else name, ensure_nonempty=nonempty, seed=seed)
+    base = name[: -len("_nonempty")] if nonempty else name
+    if base.startswith("cc_"):
+        return ClassConditionalConformal(base[3:], ensure_nonempty=nonempty, seed=seed)
+    return SplitConformal(base, ensure_nonempty=nonempty, seed=seed)
+
+
+def make_mask(kind: str, X: np.ndarray, rate: float, rng) -> np.ndarray:
+    """MCAR, MAR (driver = temperature, always observed), MNAR, or BLOCK (N,P,K missing together = 'no lab test')."""
+    from .missingness import block_missing, mar, mnar
+    if kind == "mcar":
+        return mcar(X, rate, rng)
+    if kind == "mar":
+        return mar(X, rate, driver=FEATURES.index("temperature"), rng=rng)
+    if kind == "mnar":
+        return mnar(X, rate, rng)
+    if kind == "block":
+        return block_missing(X, [[FEATURES.index("N"), FEATURES.index("P"), FEATURES.index("K")]], rate, rng)
+    raise ValueError(f"unknown missingness kind {kind!r}")
 from .missingness import apply_mask, mcar
 
 FEATURES = ["N", "P", "K", "temperature", "humidity", "ph", "rainfall"]
@@ -51,7 +68,7 @@ def _summ(vals) -> dict:
 
 
 def run(csv_path, seed: int = 0, n_repeats: int = 20, alphas=(0.01, 0.05, 0.10), miss_rates=(0.2, 0.4),
-        scores=("lac", "lac_nonempty", "aps_rand_nonempty")) -> dict:
+        scores=("lac", "lac_nonempty", "aps_rand_nonempty"), miss_types=("mcar",)) -> dict:
     warnings.filterwarnings("ignore")
     df = pd.read_csv(csv_path)
     X = df[FEATURES].to_numpy(float)
@@ -72,8 +89,9 @@ def run(csv_path, seed: int = 0, n_repeats: int = 20, alphas=(0.01, 0.05, 0.10),
         train_mean = Xtr.mean(axis=0)
         rng = np.random.default_rng(10_000 + s)
         # corrupted copies, one independent mask per (rate, split)
-        corrupt = {r: (_impute(Xcal, mcar(Xcal, r, rng), train_mean), _impute(Xte, mcar(Xte, r, rng), train_mean))
-                   for r in miss_rates}
+        corrupt = {(k, r): (_impute(Xcal, make_mask(k, Xcal, r, rng), train_mean),
+                            _impute(Xte, make_mask(k, Xte, r, rng), train_mean))
+                   for k in miss_types for r in miss_rates}
         for name, make in _models(s).items():
             model = make().fit(Xtr, ytr)
             p_cal, p_te = model.predict_proba(Xcal), model.predict_proba(Xte)
@@ -82,15 +100,15 @@ def run(csv_path, seed: int = 0, n_repeats: int = 20, alphas=(0.01, 0.05, 0.10),
                 cp_clean = make_cp(score, s).calibrate(p_cal, ycal)
                 for a in alphas:
                     put(name, "clean", score, a, evaluate(cp_clean.predict_sets(p_te, a), yte, n_classes))
-                for r in miss_rates:
-                    Xc_c, Xt_c = corrupt[r]
+                for (kind, r) in corrupt:
+                    Xc_c, Xt_c = corrupt[(kind, r)]
                     p_cal_c, p_te_c = model.predict_proba(Xc_c), model.predict_proba(Xt_c)
                     if score == scores[0]:
-                        point_acc[name].setdefault(f"mcar_{r}", []).append(float((p_te_c.argmax(1) == yte).mean()))
+                        point_acc[name].setdefault(f"{kind}_{r}", []).append(float((p_te_c.argmax(1) == yte).mean()))
                     cp_matched = make_cp(score, s).calibrate(p_cal_c, ycal)
                     for a in alphas:
-                        put(name, f"mismatched_mcar_{r}", score, a, evaluate(cp_clean.predict_sets(p_te_c, a), yte, n_classes))
-                        put(name, f"matched_mcar_{r}", score, a, evaluate(cp_matched.predict_sets(p_te_c, a), yte, n_classes))
+                        put(name, f"mismatched_{kind}_{r}", score, a, evaluate(cp_clean.predict_sets(p_te_c, a), yte, n_classes))
+                        put(name, f"matched_{kind}_{r}", score, a, evaluate(cp_matched.predict_sets(p_te_c, a), yte, n_classes))
 
     summary: dict = {}
     for model, scens in raw.items():
@@ -108,7 +126,9 @@ def run(csv_path, seed: int = 0, n_repeats: int = 20, alphas=(0.01, 0.05, 0.10),
                     }
     return {
         "protocol": {"split": "50/25/25 stratified", "repeats": n_repeats, "alphas": list(alphas),
-                     "miss_rates": list(miss_rates), "missingness": "MCAR on cal+test inputs, filled with train means"},
+                     "miss_rates": list(miss_rates), "miss_types": list(miss_types),
+                     "missingness": "cal+test inputs masked (independent draws), filled with train means; "
+                                    "mar driver = temperature; block = N,P,K together"},
         "point_accuracy": {m: {k: _summ(v) for k, v in d.items()} for m, d in point_acc.items()},
         "conformal": summary,
     }

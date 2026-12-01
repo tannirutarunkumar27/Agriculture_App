@@ -39,7 +39,8 @@ def _conformal_kaggle(cfg: dict):
     metrics = exp_conformal.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 20),
                                 alphas=tuple(cfg.get("alphas", (0.01, 0.05, 0.10))),
                                 miss_rates=tuple(cfg.get("miss_rates", (0.2, 0.4))),
-                                scores=tuple(cfg.get("scores", ("lac", "lac_nonempty", "aps_rand_nonempty"))))
+                                scores=tuple(cfg.get("scores", ("lac", "lac_nonempty", "aps_rand_nonempty"))),
+                                miss_types=tuple(cfg.get("miss_types", ("mcar",))))
     return metrics, [csv]
 
 
