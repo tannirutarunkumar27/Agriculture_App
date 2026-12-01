@@ -99,6 +99,18 @@ class KnowledgeBase:
         t = self.margin_tensor(X)
         return np.nan_to_num(t, nan=fill).reshape(len(t), -1)
 
+    def covered_cell_index(self) -> list[tuple[int, int]]:
+        """(crop_idx, feature_idx) of every cell that has an envelope, in crop-major order."""
+        return [(ci, fi) for ci, c in enumerate(self.crops) for fi, f in enumerate(self.features) if (c, f) in self.env]
+
+    def margin_features_covered(self, X: np.ndarray) -> np.ndarray:
+        """(n, covered_cells): margins only for cells that have a rule (no constant filler columns)."""
+        t = self.margin_tensor(X)
+        cells = self.covered_cell_index()
+        if not cells:
+            return np.zeros((len(t), 0))
+        return np.stack([t[:, ci, fi] for ci, fi in cells], axis=1)
+
     def _bounds(self) -> tuple[np.ndarray, np.ndarray]:
         """(n_crops, n_features) hard bounds; NaN where there is no rule."""
         lo = np.full((len(self.crops), len(self.features)), np.nan)

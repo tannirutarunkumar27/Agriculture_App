@@ -60,3 +60,7 @@ KG-Hybrid/data/raw/FAOSTAT_A-S_E/
 *.log
 tmp/
 scratch/
+
+# External tables with unresolved redistribution licence (fetch with cropdss.ecocrop.fetch)
+KG-Hybrid/data/external/
+data/external/
