@@ -186,3 +186,44 @@ class ClassConditionalConformal:
             if empty.any():
                 sets[np.flatnonzero(empty), np.asarray(probs)[empty].argmax(axis=1)] = True
         return sets
+
+
+def missing_count_bucket(mask: np.ndarray, cap: int = 4) -> np.ndarray:
+    """Bucket id = number of missing features per row, capped (``cap`` means ``cap`` or more)."""
+    return np.minimum(np.asarray(mask, dtype=bool).sum(axis=1), cap).astype(int)
+
+
+class GroupConditionalConformal:
+    """Mondrian conformal over arbitrary groups (here: missing-count buckets).
+
+    One LAC threshold per group, computed only from calibration rows of that group, so coverage holds
+    *conditionally on the group* under exchangeability within each group. A group with too few calibration
+    rows (n < 1/alpha - 1) or unseen at calibration gets threshold +inf (full set): valid but uninformative.
+    """
+
+    def __init__(self, ensure_nonempty: bool = False):
+        self.ensure_nonempty = ensure_nonempty
+        self._scores: dict[int, np.ndarray] = {}
+
+    def calibrate(self, cal_probs: np.ndarray, cal_labels: np.ndarray, cal_groups: np.ndarray) -> "GroupConditionalConformal":
+        s = lac_scores(cal_probs)
+        y, g = np.asarray(cal_labels), np.asarray(cal_groups)
+        true = s[np.arange(len(y)), y]
+        self._scores = {int(k): true[g == k] for k in np.unique(g)}
+        return self
+
+    def thresholds(self, alpha: float) -> dict[int, float]:
+        if not self._scores:
+            raise RuntimeError("call calibrate() first")
+        return {k: conformal_quantile(v, alpha) for k, v in self._scores.items()}
+
+    def predict_sets(self, probs: np.ndarray, groups: np.ndarray, alpha: float) -> np.ndarray:
+        th = self.thresholds(alpha)
+        g = np.asarray(groups)
+        q = np.array([th.get(int(k), float("inf")) for k in g])
+        sets = lac_scores(probs) <= q[:, None]
+        if self.ensure_nonempty:
+            empty = ~sets.any(axis=1)
+            if empty.any():
+                sets[np.flatnonzero(empty), np.asarray(probs)[empty].argmax(axis=1)] = True
+        return sets

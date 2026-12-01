@@ -64,3 +64,11 @@ def apply_mask(X: np.ndarray, mask: np.ndarray) -> np.ndarray:
     out = np.array(X, dtype=float, copy=True)
     out[mask] = np.nan
     return out
+
+
+def mcar_heterogeneous(X: np.ndarray, max_rate: float, rng=0) -> np.ndarray:
+    """Per-ROW missing rate r_i ~ U(0, max_rate), cells then missing independently with prob r_i.
+    Mimics deployment where some devices are nearly complete and others lose most sensors."""
+    g = _rng(rng)
+    r = g.uniform(0.0, max_rate, size=(X.shape[0], 1))
+    return g.random(X.shape) < r

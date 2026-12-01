@@ -36,7 +36,9 @@ def make_cp(name: str, seed: int):
 
 def make_mask(kind: str, X: np.ndarray, rate: float, rng) -> np.ndarray:
     """MCAR, MAR (driver = temperature, always observed), MNAR, or BLOCK (N,P,K missing together = 'no lab test')."""
-    from .missingness import block_missing, mar, mnar
+    from .missingness import block_missing, mar, mcar_heterogeneous, mnar
+    if kind == "mixed":
+        return mcar_heterogeneous(X, rate, rng)
     if kind == "mcar":
         return mcar(X, rate, rng)
     if kind == "mar":
