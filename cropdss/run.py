@@ -1,0 +1,45 @@
+"""Experiment runner:  python -m cropdss.run configs/paper1/kaggle_sanity.yaml
+
+Reads a YAML config, seeds explicitly, runs the named experiment and writes
+``<out_dir>/<run_id>/metrics.json`` with git sha, data hash, config and seed.
+"""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import yaml
+
+from . import audit_kaggle
+from .runlog import REPO_ROOT, set_seed, write_run
+
+
+def _kaggle_audit(cfg: dict):
+    csv = REPO_ROOT / cfg["data"]
+    interim = REPO_ROOT / cfg["interim_dir"]
+    metrics = audit_kaggle.run_audit(csv, interim, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 10))
+    data_files = [csv] + sorted(interim.glob("*_raw.csv"))
+    return metrics, data_files
+
+
+EXPERIMENTS = {"kaggle_audit": _kaggle_audit}
+
+
+def main(argv: list[str] | None = None) -> Path:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("config")
+    args = ap.parse_args(argv)
+    cfg = yaml.safe_load(Path(args.config).read_text())
+    exp = cfg["experiment"]
+    if exp not in EXPERIMENTS:
+        raise SystemExit(f"unknown experiment {exp!r}; known: {sorted(EXPERIMENTS)}")
+    set_seed(cfg["seed"])
+    metrics, data_files = EXPERIMENTS[exp](cfg)
+    path = write_run(REPO_ROOT / cfg.get("out_dir", "results"), exp, cfg, cfg["seed"], metrics, data_files)
+    print(f"wrote {path}")
+    return path
+
+
+if __name__ == "__main__":
+    main()

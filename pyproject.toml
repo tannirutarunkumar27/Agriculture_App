@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cropdss"
+version = "0.1.0"
+description = "Shared library for crop-recommendation experiments and serving (see docs/04_system_design.md)"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "scikit-learn", "scipy", "pyyaml", "xgboost"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+torch = ["torch"]
+
+[tool.setuptools]
+packages = ["cropdss"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "KG-Hybrid/tests"]
+markers = ["slow: long-running (full experiment runs)", "integration: trains small models"]
