@@ -1,0 +1,15 @@
+# Paper 3 ablation: calibration-set size (full size is 550 rows = 25 % of 2 200; main grid in missing_models_kaggle.yaml)
+experiment: missing_conformal
+dataset: kaggle
+seed: 0
+n_repeats: 10
+alpha: 0.1
+bases: [xgb]
+strategies: [impute_mean, native_aug]
+scenarios: [[mcar, 0.4], [mixed, 0.6]]
+exact_scenarios: [[mcar, 0.4], [mixed, 0.6]]
+exact_strategies: [impute_mean, native_aug]
+nested_aug: 20
+cal_size: 275
+data: KG-Hybrid/data/raw/Crop_recommendation.csv
+out_dir: results
