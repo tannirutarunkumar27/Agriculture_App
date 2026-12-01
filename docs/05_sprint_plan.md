@@ -14,6 +14,7 @@ Inputs: `docs/03_code_review.md` (fix order), `docs/06_architecture_decisions.md
 ## Progress log
 | Date | Done (evidence) |
 |---|---|
+| 2026-12-01 (later) | **Two Paper-1 evidence runs committed:** `results/kaggle_audit_*` (DT 98.84 %, RF 99.51 %, XGB 99.45 %, RF≈XGB p = 0.75; no near-duplicate leakage) and `results/agrifield_audit_*` (AgriField is not a crop-selection or spatial-shift benchmark; label ignores NPK/rain; shipped rules reproduce 70.8 % of labels). 58 tests pass. |
 | 2026-12-01 | Sprint-1 items **built ahead of schedule** in the agent session: `pyproject.toml` + `cropdss/` (run CLI, explicit seeding, run records), split generators with leakage guards, stats (McNemar, paired bootstrap, Nadeau–Bengio), MCAR/MAR/MNAR/block missingness with masks, numeric-literal lint (flags the original fabricated arrays), input-schema fix + tests. **52 tests pass.** Kaggle audit run end-to-end: `results/kaggle_audit_s0_da356ec3_ace128fb/metrics.json`. |
 | still open from Sprint 1 | CI workflow (needs GitHub access — push is 403); golden end-to-end test with a fixture model (needs torch); out-of-fold leaf features / drop self-distillation; leaf-constant check + `weights_only` in the old KG-Hybrid code; remove the 24 `sys.path` hacks in `KG-Hybrid/src`. |
 | **Not done** | **Nothing is pushed to GitHub** (git push 403; REST-API workaround was refused by the permission classifier). Sprint 0 P0 #1 is therefore still blocking. |
@@ -59,8 +60,9 @@ Inputs: `docs/03_code_review.md` (fix order), `docs/06_architecture_decisions.md
 
 | Pri | Item | Est | Owner | Depends on |
 |---|---|---|---|---|
-| P0 | AgriField-Manipur loader; leave-field/-district/-season splits; label definition | 2.0 | B | S1 splits |
-| P0 | **Circularity audit** of AgriField: can a model recover the generator's rules? rule-perturbation shift test | 1.5 | B | loader |
+| ~~P0~~ done | AgriField loader + structure/crop-ID/label-dependence audit (`cropdss.audit_agrifield`, results committed). **Revised scope:** leave-district is not a shift test (see ADR-005 amendment) | – | – | – |
+| P0 | **Induced-shift protocol** for a controlled simulator: regenerate data with the repo's v2025.1 generator (or get the v3 generator), perturb rules/ranges for the test world; define what is "known truth" | 2.0 | B | audit |
+| P0 | Ask the AgriField authors (or find) the generator for the v2025.3 labels — the repo's rules agree with only 70.8 % of them | 0.5 | A | – |
 | P0 | Real-label anchor ingestion (per Sprint 0 decision): licence file, covariate join (climate/soil), leave-year split | 3.0 (high uncertainty) | A | S0 decision |
 | P0 | Missingness simulators MCAR/MAR/MNAR **with mask**; replace "zero-fill" test (review #13) | 1.5 | A | – |
 | P0 | Shift tests in physical units (review #14) | 1.0 | A | – |

@@ -86,6 +86,7 @@ reasoning below as *inference* until its Appendix A is checked).
 4. Shift tests in physical units.
 5. Kaggle reported only as a labelled sanity check with duplicate audit.
 
+**Amendment 2026-12-01 (from `results/agrifield_audit_*`).** Point 1's "leave-district/-field on AgriField" is **not a shift test**: every district holds one field per crop under identical rules, and leave-district accuracy equals random-row accuracy (14.9 % vs 15.2 % for crop-ID). Shift on AgriField must be *induced* (rule/range perturbation, temporal split) and labelled as such; spatial shift needs real data. AgriField also lacks counterfactual suitability for non-grown crops, so it cannot rank crops.
 **Consequences.** Smaller headline numbers, credible claims; negative results become publishable. Depends on obtaining real labelled data (open risk).
 **Actions.** [ ] split registry · [ ] simulators · [ ] stats module · [ ] run Kaggle duplicate audit.
 
