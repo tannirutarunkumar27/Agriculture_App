@@ -19,13 +19,14 @@ def test_structure_methods_and_buckets(tmp_path):
                exact_strategies=("native_aug",))
     r = m["results"]["rf"]
     assert set(r) == {"impute_mean", "native_aug"}
-    assert set(r["native_aug"]["mcar_0.4"]) == {"clean_cal", "marginal_matched", "bucket_matched", "cp_mda_exact"}
-    assert set(r["native_aug"]["block_0.4"]) == {"clean_cal", "marginal_matched", "bucket_matched"}   # exact only where requested
+    assert set(r["native_aug"]["mcar_0.4"]) == {"clean_cal", "marginal_matched", "marginal_matched_apsrand", "bucket_matched",
+                                                   "cp_mda_exact", "cp_mda_nested"}
+    assert set(r["native_aug"]["block_0.4"]) == {"clean_cal", "marginal_matched", "marginal_matched_apsrand", "bucket_matched"}   # exact/nested only where requested
     assert "cp_mda_exact" not in r["impute_mean"]["mcar_0.4"]
     one = r["native_aug"]["mcar_0.4"]["bucket_matched"]
     assert set(one["bucket_n_mean"]) == {"0", "1", "2", "3", "4"} and one["coverage"]["mean"] > 0.7
     assert "native_aug" in m["paired_vs_impute_mean"]["rf"] and "marginal_matched" in m["paired_vs_impute_mean"]["rf"]["native_aug"]["mcar_0.4"]
-    assert m["protocol"]["note"].startswith("cp_mda_exact is a reconstruction")
+    assert "reconstructions" in m["protocol"]["note"]
 
 
 def test_masked_training_shrinks_sets_and_clean_calibration_undercovers(tmp_path):
@@ -54,3 +55,14 @@ def test_fraction_buckets_mode_and_validation():
     assert one["bucket_n_mean"]["4"] < 5 and one["bucket_n_mean"]["2"] > 100   # 40% MCAR on 64 features -> middle bins, not "4+"
     with pytest.raises(ValueError):
         em.run(None, dataset="wine", n_repeats=1, bucket_mode="nope")
+
+
+def test_pattern_level_coverage_cal_size_and_nested(tmp_path, monkeypatch):
+    monkeypatch.setattr(em, "MIN_PATTERN", 5)   # with 7 features at 40% MCAR the commonest pattern has p = 0.6**7 = 2.8%
+    m = em.run(tiny_csv(tmp_path, n_per=200), seed=0, n_repeats=4, scenarios=(("mcar", 0.4),), strategies=("native_aug",),
+               bases=("rf",), exact_scenarios=(("mcar", 0.4),), exact_strategies=("native_aug",), cal_size=120, nested_aug=10)
+    assert m["protocol"]["cal_size"] == 120 and m["protocol"]["nested_aug"] == 10
+    for method in ("marginal_matched", "bucket_matched", "cp_mda_exact", "cp_mda_nested"):
+        pl = m["results"]["rf"]["native_aug"]["mcar_0.4"][method]["pattern_level"]
+        assert pl is not None and pl["n_patterns_evaluated"] >= 2 and 0.0 <= pl["worst_pattern_coverage"] <= pl["mean_pattern_coverage"] <= 1.0
+        assert set(pl["worst_pattern"]) <= {"0", "1"} and len(pl["worst_pattern"]) == 7
