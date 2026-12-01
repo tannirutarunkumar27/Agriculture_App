@@ -1,0 +1,13 @@
+# Paper 3 improvement: model-side missing-value handling x conformal calibration method (Kaggle crop table)
+experiment: missing_conformal
+dataset: kaggle
+seed: 0
+n_repeats: 10
+alpha: 0.1
+bases: [xgb, rf]
+strategies: [impute_mean, impute_aug, indicator_aug, native_plain, native_aug]
+scenarios: [[mcar, 0.2], [mcar, 0.4], [mnar, 0.4], [block, 0.4], [mixed, 0.6]]
+exact_scenarios: [[mcar, 0.4], [mixed, 0.6]]
+exact_strategies: [impute_mean, native_aug]
+data: KG-Hybrid/data/raw/Crop_recommendation.csv
+out_dir: results
