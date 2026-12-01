@@ -12,6 +12,8 @@ missing); **block** (N, P, K missing *together* — "no lab soil test"). For `bl
 soil test (so only 3/7 of cells), which is not comparable to the cell-level rate of the other kinds. Values below are RF,
 α = 0.10 (target coverage 0.90), means over 20 repeats (95 % intervals are in the file).
 
+> **Update (2026-12-01).** The first-pass base model was never trained on missing inputs, so the set sizes quoted below as "the cost of missing data" (4.4–5.4 of 22 crops at 40 % missing) are largely a property of that weak baseline. With masked-augmentation training the same matched-coverage target costs ≈ 1.2 crops (≈ 1.5 with bucket-conditional calibration). See `docs/14_paper3_improvement_results.md`. The coverage-failure and class-conditional findings below still stand.
+
 ## What was found
 
 **1. Standard LAC conformal holds its promise on clean data but returns empty sets.**

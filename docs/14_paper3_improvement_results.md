@@ -1,0 +1,82 @@
+# Paper 3 — improving the first-pass results (model-side handling + mask-conditional conformal)
+
+*Runs (all from a clean git tree, numbers only from these files):*
+`results/missing_conformal_s0_0e25fbb1_4a7d3874` — Kaggle crops, 10 repeats, SHA `3614bb9d`;
+`results/missing_conformal_s0_691ac0a6_e3b0c442` — sklearn *digits* (non-agricultural check), 5 repeats, SHA `83e4342a`.
+*Configs:* `configs/paper3/missing_models_kaggle.yaml`, `…_digits.yaml`. *Literature context:*
+`docs/research/reports/Conformal missing data improvement benchmarks.md` (**all literature claims there are search summaries, unverified**).
+Protocol: stratified 50/25/25 train/calibration/test; α = 0.10; LAC score with the arg-max added to empty sets; masks drawn
+independently for calibration and test; augmentation (when used) = 3 masked copies per **training** row, per-row rate U(0, 0.5),
+applied after the split.
+
+## Why this experiment
+The first pass (`docs/10_paper3_conformal_results.md`) used a base model that had **never seen a missing input** (trained on complete rows,
+mean-imputed at test). Its headline cost of missing data — sets of 4–5 of 22 crops at 40 % missing — was therefore partly a property of a weak
+baseline. The research notes ranked "train for missingness" first, and mask-conditional calibration second (the first thing a reviewer familiar
+with Zaffran et al. would ask for). This document tests both.
+
+## Result 1 — masked-augmentation training removes most of the cost of missing data
+Kaggle, XGBoost, calibrated on equally corrupted data (`marginal_matched`), 10 repeats. Accuracy; set size (coverage):
+
+| strategy | MCAR 20 % | MCAR 40 % | MNAR 40 % | block 40 % (N,P,K together) | mixed ≤ 60 % |
+|---|---|---|---|---|---|
+| impute_mean (first-pass baseline) | 0.816; 1.31 (0.90) | 0.606; 3.96 (0.89) | 0.617; 3.53 (0.89) | 0.808; 1.49 (0.89) | 0.703; 2.57 (0.90) |
+| impute_aug | 0.951; 1.00 (0.95) | 0.825; 1.21 (0.89) | 0.830; 1.23 (0.90) | 0.949; 1.00 (0.95) | 0.864; 1.12 (0.91) |
+| indicator_aug | 0.951; 1.00 (0.95) | 0.829; 1.21 (0.89) | 0.834; 1.23 (0.90) | 0.951; 1.00 (0.95) | 0.868; 1.11 (0.91) |
+| native_plain (NaN, trained complete) | 0.722; 2.26 (0.91) | 0.457; 9.21 (0.90) | 0.556; 5.57 (0.90) | 0.685; 2.44 (0.90) | 0.599; 6.44 (0.91) |
+| **native_aug** (NaN, masked copies) | **0.955; 1.00 (0.96)** | **0.843; 1.16 (0.89)** | **0.847; 1.17 (0.90)** | **0.964; 1.00 (0.96)** | **0.874; 1.08 (0.90)** |
+
+Paired against the baseline (native_aug − impute_mean, mean [95 % CI] over 10 repeats): set size at MCAR 40 % **−2.80 [−3.00, −2.59]**,
+MNAR 40 % −2.36 [−2.66, −2.07], mixed −1.49 [−1.65, −1.33], block −0.49 [−0.62, −0.37], MCAR 20 % −0.31 [−0.36, −0.26];
+accuracy +0.24 [+0.22, +0.25] (MCAR 40 %), +0.23 (MNAR), +0.17 (mixed), +0.16 (block), +0.14 (MCAR 20 %). Coverage differences ≈ 0.
+Random forest shows the same direction: MCAR 40 % set size 5.12 → 1.26 (accuracy 0.583 → 0.829).
+**Non-obvious points**
+* Augmentation is what matters; *impute_aug*, *indicator_aug* and *native_aug* are within ~0.02 accuracy of each other at 40 % MCAR (native_aug highest). I have not run a paired test *between* the augmented variants, so no ranking among them is claimed.
+* **Native NaN handling without exposure to missingness is model-dependent.** For XGBoost it is *worse* than mean imputation (accuracy 0.457 vs 0.606; set size 9.21 vs 3.96 at MCAR 40 %); for the random forest it is *better* (0.741 vs 0.583; 2.13 vs 5.12). This does not contradict the "native handling wins" literature, which assumes missing values are present at training time (our `native_aug`).
+* The improvement persists under MNAR, block and mixed masks, which are partly outside the augmentation family (MCAR, ≤ 0.5), though `mixed` (≤ 0.6) and MNAR were not used in training.
+
+**Generalisation check (digits, 10 classes, 64 features, 5 repeats, XGBoost):** MCAR 40 % — impute_mean accuracy 0.688, set size 2.35 → native_aug 0.890, 1.03; paired set size −1.32 [−1.58, −1.05], accuracy +0.20 [+0.17, +0.23]. Again native_plain is worse than mean imputation for XGBoost (0.606; 3.19) and better for the forest (0.863 vs 0.756 accuracy).
+
+## Result 2 — marginal calibration hides a mask-conditional coverage deficit; bucket calibration and CP-MDA-Exact repair it
+Kaggle, XGBoost, 10 repeats. "Worst bucket" = lowest coverage over missing-count buckets {0,1,2,3,4+} with ≥ 15 test rows (target 0.90):
+
+| scenario | pipeline | method | coverage | mean set size | worst bucket |
+|---|---|---|---|---|---|
+| MCAR 40 % | impute_mean | clean-calibrated | 0.606 | 1.00 | 0.341 |
+| | | marginal (matched) | 0.891 | 3.96 | 0.768 |
+| | | bucket (matched) | 0.904 | 4.93 | 0.867 |
+| | | CP-MDA-Exact | 0.911 | 5.10 | 0.881 |
+| | native_aug | clean-calibrated | 0.843 | 1.00 | 0.650 |
+| | | marginal (matched) | 0.894 | 1.16 | 0.749 |
+| | | bucket (matched) | 0.917 | 1.54 | 0.868 |
+| | | CP-MDA-Exact | 0.929 | 1.54 | 0.893 |
+| mixed ≤ 60 % | native_aug | marginal (matched) | 0.903 | 1.08 | 0.655 |
+| | | bucket (matched) | 0.955 | 1.50 | 0.914 |
+| | | CP-MDA-Exact | 0.947 | 1.51 | 0.888 |
+
+For `native_aug` under mixed missingness the per-bucket coverage of marginal calibration is 1.00, 0.99, 0.97, 0.93, **0.66** for 0, 1, 2, 3, 4+ missing features:
+easy rows over-cover and pay for the hard ones, so the *average* looks fine. Bucket calibration removes the deficit at a size cost of ~0.4 crops (1.08 → 1.50);
+**CP-MDA-Exact gives the same sizes without needing corrupted calibration data** (it re-masks complete calibration rows per test pattern) but requires a complete calibration set and the MCAR assumption.
+Paired set-size reduction of masked training under bucket calibration at MCAR 40 %: −3.39 [−3.64, −3.14]; under CP-MDA-Exact −3.56 [−3.72, −3.41].
+On digits (fraction buckets; buckets hold only 20–65 rows, so noisy) the same pattern appears: worst bucket 0.771 → 0.866 (impute_mean, mixed) and 0.849 → 0.886 (native_aug, mixed) with a set-size increase of 1.86 → 2.06 and 1.02 → 1.05.
+
+## How to read the first-pass numbers now
+* Docs 10's "4.4–5.4 crops at 40 % missing" describes a model never trained on missing inputs. With masked training the same matched-coverage target costs ≈ 1.2 crops (marginal) or ≈ 1.5 crops (bucket-conditional) on this dataset.
+* The "silent failure" finding stands and is *stronger* in one respect: even the best pipeline, if calibrated on complete data, reaches only 0.843 coverage at MCAR 40 % with a worst bucket of 0.650 while the set size stays 1.00.
+
+## Honest status against the "research-level" bar
+Compared with the reviewer-bar table in the research report (which is inference, not a venue checklist):
+
+| Element | Now |
+|---|---|
+| Datasets | Kaggle crops + one non-agricultural bundled set (digits). Still **no real field data and no non-random (spatial/temporal) split**. |
+| Missingness | MCAR, MNAR, block, mixed. **MAR is not in this grid** (it was in the first pass). |
+| Baselines | impute-then-calibrate, bucket-Mondrian, a **reconstruction** of CP-MDA-Exact (check against the paper). **No CP-MDA-Nested\*, no Fan et al. weighted/mask-conditional method, no non-conformal UQ baseline.** |
+| Metrics | Marginal and worst-bucket coverage, set size, singleton share, accuracy; repeats with t-intervals and paired differences. No worst-*mask* (pattern-level) coverage; no accuracy-at-fixed-coverage curve. |
+| Ablations | Training strategy done. Not done: score function (LAC vs APS), calibration-set size, augmentation rate range. |
+| Novelty | **Limited:** "train on masked data" is established; the contribution is the quantified effect on conformal set size, the mask-conditional diagnostic and honest negative findings. The literature search found no published multi-class set-size numbers under missingness to compare against. |
+
+**Verdict: still groundwork, now with a credible method comparison.** To reach the bar: a real or spatially-split dataset, MAR in the grid, CP-MDA-Nested\* and the weighted method as baselines, pattern-level coverage, and the ablations above.
+
+## Caveats
+Simulated missingness only; train-mean imputation for imputed variants; one untuned XGBoost preset and one RF preset; augmentation range chosen once (≤ 0.5), not tuned; ten (Kaggle) / five (digits) repeats; no multiple-comparison correction across the many cells; `bucket_matched` over-covers somewhat (0.917–0.955) because small groups get conservative thresholds; CP-MDA-Exact's guarantee needs MCAR and was only run for MCAR 40 % and mixed.
