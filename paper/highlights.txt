@@ -1,0 +1,5 @@
+Kaggle crop benchmark saturates: top models are statistically indistinguishable
+AgriField-Manipur is simulated; the crop is not recoverable from sensor features
+Independent agronomic knowledge does not beat its shuffled control
+Hard feasibility masks from independent sources cost up to 33 accuracy points
+Class-prior correction raises few-shot rare-crop recall by about 15 points
