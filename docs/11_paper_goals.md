@@ -1,0 +1,84 @@
+# Goals for every paper (living document)
+
+*Status as of 2026-12-01, branch `claude/festive-gauss-18ymqe`. "Evidence" points at committed `results/*/metrics.json`
+(each run records git SHA, data hash, config, seed). Venue ideas come from `docs/research/reports/` and are **unverified**.
+Numbering follows `docs/02_roadmap_and_papers.md`; note that the separate repo `tannirutarunkumar27/agriculture-` uses
+"Paper 2" for a different (cereal-legume regression) paper.*
+
+Legend — **Done**: code + tests + a committed result. **Groundwork**: code + result, claim not yet testable on real data.
+**Not started**: no code. **Blocked**: needs something only the owner can supply (see `docs/research/reports/Research plan inputs and data access.md`).
+
+| # | Paper | Status |
+|---|---|---|
+| 1 | Benchmark audit + evaluation protocol | **Groundwork** (two evidence runs) |
+| 2 | Knowledge under shift | **Groundwork** (hypothesis not supported on Kaggle) |
+| 3 | Conformal sets + missing data | **Groundwork** (strongest evidence so far) |
+| 4 | Risk-aware economic ranking | **Not started**; real claim **blocked** (no cost series) |
+| 5 | Verifiable explanations + farmer study | **Not started**; farmer study **blocked** (ethics) |
+| 6 | Federated benchmark | **Not started**; Flower needs WSL2 / Python ≥ 3.11 |
+
+---
+
+## Paper 1 — Benchmark audit and evaluation protocol
+**Goal.** Show how much the Kaggle crop-recommendation protocol overstates progress and publish a protocol that can rank models.
+**Falsifiable claims.**
+* C1: on Kaggle, strong models are not separable within noise. *Evidence so far:* RF 99.51 %, XGB 99.45 % (Nadeau–Bengio p = 0.75); best baseline leaves ≈ 0.5 pp headroom (`results/kaggle_audit_*`).
+* C2: no near-duplicate leakage inflates it. *Evidence:* 0 duplicates, test→train distance equals train→train (same run).
+* C3: AgriField-Manipur is not a crop-selection or spatial-shift benchmark, its label ignores N, P, K, rainfall, and the shipped rules reproduce only 70.8 % of its labels (`results/agrifield_audit_*`).
+**Success criteria.** C1–C3 hold across ≥ 10 seeds with CIs (C1–C2 done; C3 single seed, stride 3) **and** a literature census shows the ≥ 99 % claim is common; KG-Hybrid is evaluated under the same protocol.
+**Kill / re-scope.** If the census finds an existing audit of this dataset, re-position as a protocol/benchmark-resource paper.
+**Still needed (code).** Run KG-Hybrid (needs torch, retraining — your machine/WSL); duplicate audit of CTGAN-derived copies; literature census (needs full-text access).
+**Needs from you.** Nothing blocking for the Kaggle part; a real-label anchor for the "credible protocol" half (inputs report §A).
+**Venue ideas (unverified).** workshop track (next CCAI cycle) or an applied-agriculture journal.
+
+## Paper 2 — Does crop-requirement knowledge help under shift?
+**Goal.** Test, with provenance and shuffled controls, whether independent crop-requirement knowledge improves recommendation under shift or with little data.
+**Hypothesis (H2).** Independent sourced envelopes improve accuracy/rare-crop recall beyond a shuffled-prior control.
+**Evidence so far (`results/knowledge_kaggle_*`).** **H2 not supported on Kaggle:** feature gains match their shuffled controls; hard masks from EcoCrop (−5.2 pp) and the AgriField table (−32.9 pp) hurt because they conflict with the labels (AgriField violated by the labelled crop in 73.7 % of rows, EcoCrop in 5.5 %, mostly 5 crops); only a *leaky oracle* mask helps (+5.2 pp at 5 shots, +0.8 at 20, 0 iid) — an upper bound.
+**Success criteria for a positive paper.** Independent envelopes for the *discriminating* features (rainfall in the right unit, humidity, N, P, K) beat the shuffled control with a CI excluding 0 on a real region/year shift. **Otherwise** the paper is the negative/diagnostic one: label-violation audit + provenance-controlled comparison + ceiling analysis.
+**Kill / re-scope.** If the oracle ceiling is ≈ 0 on real data, drop the "knowledge helps" framing entirely.
+**Still needed (code).** Soft (down-weighting) prior; few-shot sweep over more shots/crops; per-crop mapping sensitivity; cited N/P/K/humidity envelopes.
+**Needs from you.** Agronomist reviewer for the EcoCrop mapping and rule table; cited literature envelopes; real shifted data (inputs report §B, §C). EcoCrop table licence unresolved (not committed).
+**Venue ideas (unverified).** applied-agriculture / knowledge-systems journals; negative-results track.
+
+## Paper 3 — Conformal crop sets with missing data
+**Goal.** Calibrated set-valued recommendations that stay valid, and expose their cost, under realistic missing sensors.
+**Claims.**
+* C1: split conformal holds on clean data but gives empty sets with forest probabilities (9.2 % at α = 0.10) — fix: add the arg-max.
+* C2: with a clean-calibrated threshold, missing inputs silently break coverage (0.60–0.86 vs 0.90 promised) while the set stays a singleton.
+* C3: calibrating under the deployment missingness restores marginal coverage (0.90–0.92) at set size 1.4–5.4 of 22 crops → size is the abstention signal.
+* C4: marginal coverage hides under-covered crops (below the 0.77 binomial noise floor); class-conditional conformal repairs it at a size cost.
+*Evidence:* `results/conformal_kaggle_*` (20 repeats, RF+XGB, MCAR/MAR/MNAR/block).
+**Success criteria.** C1–C4 replicate on a non-saturated real dataset; native-missing GBDT and mask-aware models are compared with imputation; abstention curves (coverage–size policy) reported.
+**Kill / re-scope.** If mask-aware models make set sizes under missingness ≈ clean, the missingness-cost claim shrinks to "imputation baselines".
+**Still needed (code).** Mask-aware / native-missing models; weighted conformal under covariate shift; selective-risk curves; MC-dropout critique baseline.
+**Needs from you.** Real multi-region data (inputs report §A) for the shift claims; nothing blocking for the Kaggle part.
+**Venue ideas (unverified).** ML-methods journal (TMLR-style) or applied-agriculture journal.
+
+## Paper 4 — Risk-aware, forecast-conditioned economic ranking
+**Goal.** Show that mean–CVaR ranking inside a conformal set lowers net-return regret versus accuracy-only recommendation.
+**Hypothesis.** Regret(mean–CVaR within set) < Regret(top-1 classifier) out-of-sample over ≥ 10 seasons.
+**Evidence.** None yet (design only: `docs/04_system_design.md`).
+**Success criteria.** Positive regret difference with CI on a real district-year panel with prices and costs.
+**Kill.** If no cost series exists for Manipur and a proxy changes the ranking (sensitivity analysis), restrict to a synthetic-economics *method* paper.
+**Still needed (code).** `economics.py` (CVaR, regret), synthetic price/yield generators, tests. **Blocked on:** Manipur cost-of-cultivation (none found), price history (start Agmarknet snapshots now) — inputs report §A.
+
+## Paper 5 — Verifiable explanations + farmer study
+**Goal.** Explanations that are computed, traceable and faithful; test whether set + rule trace helps extension officers.
+**Evidence.** Primitive only: `KnowledgeBase.rule_trace` (computed, with provenance).
+**Success criteria.** Faithfulness metrics (additivity, deletion curves) pass on the served model; numeric-literal lint clean; a within-subject study shows a benefit (needs ethics + partners).
+**Kill.** If no ethics route/partners, the paper shrinks to computed-explanation fidelity.
+**Still needed (code).** TreeSHAP/KernelSHAP wrappers with provenance, counterfactuals respecting `HARD_BOUNDS`, faithfulness tests. **Blocked on:** ethics route, extension partners, agronomist review of wording — inputs report §C.
+
+## Paper 6 — Federated benchmark with natural clients
+**Goal.** Compare local / central / FedAvg / FedProx / personalised / clustered / federated-GBDT under agro-zone heterogeneity, with a privacy audit.
+**Evidence.** None yet. Environment finding: flwr 1.45.0 needs Python ≥ 3.11 and its simulation extra pins ray 2.56.0, which excludes native Windows on Python 3.13/3.14 → use WSL2 + Python 3.12 (inputs report §D).
+**Success criteria.** Natural clients (districts/organisations, not random Kaggle splits), leave-zone-out and cold-start, ε accounting and an attack audit.
+**Kill.** If no genuinely distinct clients exist, drop the "natural clients" claim and do not publish a FedAvg-on-Kaggle paper.
+**Still needed (code).** Partition generators from real zones, Flower baselines, DP accounting, membership/attribute-inference audit.
+
+---
+
+## Cross-cutting decisions that gate several papers (owner)
+1. **Real-data anchor and label target** (Papers 1–4, 6). 2. **Agronomist reviewer** (2, 5). 3. **Ethics route** (5). 4. **Where KG-Hybrid fits** (baseline only, per `docs/06_architecture_decisions.md` ADR-001).
+5. **Which repo is canonical** (`Agriculture_App` vs `agriculture-`) — the latter has its own Paper-2 ledger and was not updated from here (push attach was denied).
