@@ -79,3 +79,34 @@ def test_label_audit_breakdown_localises_the_conflict():
     assert a["per_crop_label_violation_rate"]["a"] < 0.05 and a["per_crop_label_violation_rate"]["b"] == 1.0
     assert a["per_feature_label_violation_rate"]["temperature"] < 0.05 and a["per_feature_label_violation_rate"]["ph"] > 0.45
     assert set(a["per_feature_label_violation_rate"]) == {"temperature", "ph"}
+
+
+def test_label_audit_matches_a_brute_force_reference_with_fractional_means():
+    """Regression: an object-dtype np.mean truncated each row's mean to an integer, so rare violations
+    (true mean 1/21 = 0.048) became 0 and the wrong-crop violation rate was understated ~50x."""
+    from cropdss.knowledge import Envelope, KnowledgeBase
+    rng = np.random.default_rng(3)
+    crops = [f"c{i}" for i in range(8)]
+    feats = ek.FEATURES
+    X = rng.normal(0, 1, (300, 7)); y = rng.integers(0, 8, 300)
+    envs = []
+    for c in crops[:6]:                                                     # 6 covered, 2 uncovered crops
+        for f in ("temperature", "ph", "humidity"):
+            mid = rng.normal(0, 0.3); w = rng.uniform(1.8, 3.0)             # wide boxes -> violations are RARE
+            envs.append(Envelope(c, f, mid - w, mid - w / 2, mid + w / 2, mid + w, "t"))
+    kb = KnowledgeBase(envs, crops, feats)
+    got = ek.label_audit(X, y, {"kb": kb}, crops)["kb"]
+
+    lo = {(e.crop, e.feature): (e.vmin, e.vmax) for e in envs}
+    covered = [c for c in crops if any((c, f) in lo for f in feats)]
+    def viol(i, c):
+        return sum(1 for fi, f in enumerate(feats) if (c, f) in lo and not (lo[(c, f)][0] <= X[i, fi] <= lo[(c, f)][1]))
+    true_v, wrong_m = [], []
+    for i in range(len(y)):
+        tc = crops[y[i]]
+        if tc in covered:
+            true_v.append(viol(i, tc)); wrong_m.append(np.mean([viol(i, c) for c in covered if c != tc]))
+    assert 0 < np.mean(wrong_m) < 1                                         # fractional, i.e. the truncation case
+    assert got["label_mean_violations"] == np.float64(np.mean(true_v)) or abs(got["label_mean_violations"] - np.mean(true_v)) < 1e-12
+    assert abs(got["wrong_crop_mean_violations"] - np.mean(wrong_m)) < 1e-12
+    assert abs(got["discrimination_ratio_wrong_over_true"] - np.mean(wrong_m) / np.mean(true_v)) < 1e-9
