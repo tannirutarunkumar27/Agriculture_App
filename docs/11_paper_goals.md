@@ -12,7 +12,7 @@ Legend — **Done**: code + tests + a committed result. **Groundwork**: code + r
 |---|---|---|
 | 1 | Benchmark audit + evaluation protocol | **Groundwork** (two evidence runs) |
 | 2 | Knowledge under shift | **Groundwork** (hypothesis not supported on Kaggle) |
-| 3 | Conformal sets + missing data | **Groundwork** (strongest evidence so far) |
+| 3 | Conformal sets + missing data | **Groundwork, improved** (method comparison done; still Kaggle + digits only) |
 | 4 | Risk-aware economic ranking | **Not started**; real claim **blocked** (no cost series) |
 | 5 | Verifiable explanations + farmer study | **Not started**; farmer study **blocked** (ethics) |
 | 6 | Federated benchmark | **Not started**; Flower needs WSL2 / Python ≥ 3.11 |
@@ -48,10 +48,12 @@ Legend — **Done**: code + tests + a committed result. **Groundwork**: code + r
 * C2: with a clean-calibrated threshold, missing inputs silently break coverage (0.60–0.86 vs 0.90 promised) while the set stays a singleton.
 * C3: calibrating under the deployment missingness restores marginal coverage (0.90–0.92) at set size 1.4–5.4 of 22 crops → size is the abstention signal.
 * C4: marginal coverage hides under-covered crops (below the 0.77 binomial noise floor); class-conditional conformal repairs it at a size cost.
-*Evidence:* `results/conformal_kaggle_*` (20 repeats, RF+XGB, MCAR/MAR/MNAR/block).
+* C5 (new): masked-augmentation training removes most of the cost — at MCAR 40 % set size 3.96 → 1.16 (XGB, paired −2.80 [−3.00, −2.59]) at equal coverage; replicated on digits.
+* C6 (new): marginal calibration hides a mask-conditional deficit (worst missing-count bucket 0.66–0.77 vs 0.90); bucket-Mondrian and CP-MDA-Exact restore 0.87–0.91 at ~0.4 crops extra.
+*Evidence:* `results/conformal_kaggle_*` (first pass: 20 repeats, MCAR/MAR/MNAR/block) and `results/missing_conformal_*` (model-side x conformal grid; `docs/14_paper3_improvement_results.md`).
 **Success criteria.** C1–C4 replicate on a non-saturated real dataset; native-missing GBDT and mask-aware models are compared with imputation; abstention curves (coverage–size policy) reported.
 **Kill / re-scope.** If mask-aware models make set sizes under missingness ≈ clean, the missingness-cost claim shrinks to "imputation baselines".
-**Still needed (code).** Mask-aware / native-missing models; weighted conformal under covariate shift; selective-risk curves; MC-dropout critique baseline.
+**Still needed (code).** CP-MDA-Nested* and Fan et al. weighted conformal as baselines; MAR in the improved grid; pattern-level (worst-mask) coverage; LAC-vs-APS and calibration-size ablations; selective-risk/abstention curves; MC-dropout critique baseline; a real or spatially-split dataset.
 **Needs from you.** Real multi-region data (inputs report §A) for the shift claims; nothing blocking for the Kaggle part.
 **Venue ideas (unverified).** ML-methods journal (TMLR-style) or applied-agriculture journal.
 

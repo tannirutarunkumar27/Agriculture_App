@@ -14,5 +14,6 @@
 | `10_paper3_conformal_results.md` | First Paper 3 results: conformal crop sets under missing sensors (and two artefacts fixed). |
 | `11_paper_goals.md` | Falsifiable goals, evidence, status, kill criteria and blockers for all six papers (living). |
 | `12_paper2_knowledge_results.md` | First Paper 2 results: does crop-requirement knowledge help? (and a corrected audit bug). |
+| `14_paper3_improvement_results.md` | Paper 3 improvement: masked training x conformal calibration methods, mask-conditional diagnostics, generalisation check. |
 | `research/reports/…` | Deep-research report (citations **unverified**, see its Appendix A). |
 | `research/research_notes/…` | The six underlying notes. |
