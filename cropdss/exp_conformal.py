@@ -14,15 +14,14 @@ import warnings
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
-from xgboost import XGBClassifier
 
 from . import stats
-from .constants import FEATURES
-from .models import factories
 from .conformal import ClassConditionalConformal, SplitConformal, evaluate
+from .constants import FEATURES
+from .missingness import apply_mask, mcar
+from .models import factories
 
 
 def make_cp(name: str, seed: int):
@@ -48,8 +47,6 @@ def make_mask(kind: str, X: np.ndarray, rate: float, rng) -> np.ndarray:
     if kind == "block":
         return block_missing(X, [[FEATURES.index("N"), FEATURES.index("P"), FEATURES.index("K")]], rate, rng)
     raise ValueError(f"unknown missingness kind {kind!r}")
-from .missingness import apply_mask, mcar
-
 
 
 def _models(seed: int) -> dict:

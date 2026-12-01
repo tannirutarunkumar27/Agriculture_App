@@ -12,11 +12,11 @@ from cropdss import lint_numbers, missingness, runlog, splits, stats
 def test_repeated_stratified_kfold_disjoint_and_complete():
     y = np.repeat(np.arange(4), 25)
     seen = {}
-    for rep, fold, tr, te in splits.repeated_stratified_kfold(y, 5, 3, seed=1):
+    for rep, _fold, tr, te in splits.repeated_stratified_kfold(y, 5, 3, seed=1):
         splits.assert_disjoint_rows(tr, te)
         assert len(tr) + len(te) == len(y)
         seen.setdefault(rep, []).append(te)
-    for rep, tests in seen.items():                       # each repeat covers every row exactly once
+    for tests in seen.values():                           # each repeat covers every row exactly once
         assert sorted(np.concatenate(tests)) == list(range(len(y)))
 
 

@@ -19,3 +19,14 @@ packages = ["cropdss"]
 [tool.pytest.ini_options]
 testpaths = ["tests", "KG-Hybrid/tests"]
 markers = ["slow: long-running (full experiment runs)", "integration: trains small models"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E501"]          # long lines are tolerated in dense experiment code
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E702", "E731"]   # compact test setup (semicolons / small lambdas) is fine
