@@ -63,3 +63,19 @@ def test_masking_with_correct_knowledge_reduces_violations(tmp_path, monkeypatch
     none_v = iid["none"]["violation_top1"]["advisory"]["mean"]
     mask_v = iid["mask0:advisory"]["violation_top1"]["advisory"]["mean"]
     assert mask_v <= none_v + 1e-9                                  # a hard mask cannot add violations
+
+
+def test_label_audit_breakdown_localises_the_conflict():
+    """A rule table that is wrong for exactly one crop/feature must be traced to that crop and feature."""
+    from cropdss.knowledge import Envelope, KnowledgeBase
+    crops, feats = ["a", "b"], ek.FEATURES
+    rng = np.random.default_rng(0)
+    X = np.vstack([rng.normal(20, 1, (200, 7)), rng.normal(5, 1, (200, 7))]); y = np.repeat([0, 1], 200)
+    ft = feats.index("temperature"); fp = feats.index("ph")
+    envs = [Envelope("a", "temperature", 15, 18, 22, 25, "t"), Envelope("a", "ph", 15, 18, 22, 25, "t"),
+            Envelope("b", "temperature", 0, 3, 7, 10, "t"), Envelope("b", "ph", 100, 101, 102, 103, "t")]   # b/ph is wrong
+    kb = KnowledgeBase(envs, crops, feats)
+    a = ek.label_audit(X, y, {"kb": kb}, crops)["kb"]
+    assert a["per_crop_label_violation_rate"]["a"] < 0.05 and a["per_crop_label_violation_rate"]["b"] == 1.0
+    assert a["per_feature_label_violation_rate"]["temperature"] < 0.05 and a["per_feature_label_violation_rate"]["ph"] > 0.45
+    assert set(a["per_feature_label_violation_rate"]) == {"temperature", "ph"}
