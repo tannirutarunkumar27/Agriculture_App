@@ -1,0 +1,15 @@
+# docs/
+
+| File | What it is |
+|---|---|
+| `01_audit_research_level.md` | Is the current work a research-level problem? Evidence from the repo. |
+| `02_roadmap_and_papers.md` | Reframing + six-paper plan and blocking decisions. |
+| `03_code_review.md` | Code review of `KG-Hybrid/src` (19 findings). |
+| `04_system_design.md` | Target system: conformal, knowledge-filtered, risk-aware recommender + experiment platform. |
+| `05_sprint_plan.md` | Sprint 0–3 in detail, 4–8 outline. |
+| `06_architecture_decisions.md` | ADR-001…007 (all Proposed). |
+| `07_testing_strategy.md` | Test pyramid, ML-specific tests, CI, what can't be tested yet. |
+| `08_design_system.md` | UI/figure design system proposal (needs farmer research). |
+| `09_debug_report_scaler_mismatch.md` | Root cause + fix of the missing-scaler bug. |
+| `research/reports/…` | Deep-research report (citations **unverified**, see its Appendix A). |
+| `research/research_notes/…` | The six underlying notes. |
