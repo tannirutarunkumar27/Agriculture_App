@@ -11,19 +11,14 @@ import warnings
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import NearestNeighbors
-from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import LabelEncoder, StandardScaler
 from sklearn.tree import DecisionTreeClassifier
-from xgboost import XGBClassifier
 
 from . import stats
 from .constants import FEATURES
 from .models import factories
 from .splits import assert_disjoint_rows, repeated_stratified_kfold
-
 
 
 def _models(seed: int) -> dict:

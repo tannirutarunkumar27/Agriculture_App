@@ -120,9 +120,9 @@ def run(csv_path=None, dataset: str = "kaggle", seed: int = 0, n_repeats: int = 
                     if base_ms is None:
                         continue
                     paired.setdefault(b, {}).setdefault(st, {}).setdefault(sc, {})[me] = {
-                        "d_set_size": stats.mean_ci([a["mean_set_size"] - c["mean_set_size"] for a, c in zip(ms, base_ms)]),
-                        "d_coverage": stats.mean_ci([a["coverage"] - c["coverage"] for a, c in zip(ms, base_ms)]),
-                        "d_accuracy": stats.mean_ci([a["accuracy"] - c["accuracy"] for a, c in zip(ms, base_ms)])}
+                        "d_set_size": stats.mean_ci([a["mean_set_size"] - c["mean_set_size"] for a, c in zip(ms, base_ms, strict=True)]),
+                        "d_coverage": stats.mean_ci([a["coverage"] - c["coverage"] for a, c in zip(ms, base_ms, strict=True)]),
+                        "d_accuracy": stats.mean_ci([a["accuracy"] - c["accuracy"] for a, c in zip(ms, base_ms, strict=True)])}
     return {"protocol": {"dataset": dataset, "n_classes": n_classes, "split": "50/25/25 stratified", "repeats": n_repeats,
                          "alpha": alpha, "scenarios": [list(s) for s in scenarios], "strategies": list(strategies),
                          "bases": list(bases), "exact_scenarios": [list(s) for s in exact_scenarios],

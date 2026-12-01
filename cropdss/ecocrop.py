@@ -19,7 +19,6 @@ from __future__ import annotations
 import urllib.request
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 from .knowledge import Envelope, KnowledgeBase

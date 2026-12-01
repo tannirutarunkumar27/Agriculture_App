@@ -1,7 +1,6 @@
 """Tests for the AgriField audit helpers on a tiny synthetic frame (fast, no real data)."""
 import numpy as np
 import pandas as pd
-import pytest
 
 from cropdss import audit_agrifield as aa
 

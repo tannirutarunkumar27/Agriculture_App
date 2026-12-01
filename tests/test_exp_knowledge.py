@@ -71,7 +71,6 @@ def test_label_audit_breakdown_localises_the_conflict():
     crops, feats = ["a", "b"], ek.FEATURES
     rng = np.random.default_rng(0)
     X = np.vstack([rng.normal(20, 1, (200, 7)), rng.normal(5, 1, (200, 7))]); y = np.repeat([0, 1], 200)
-    ft = feats.index("temperature"); fp = feats.index("ph")
     envs = [Envelope("a", "temperature", 15, 18, 22, 25, "t"), Envelope("a", "ph", 15, 18, 22, 25, "t"),
             Envelope("b", "temperature", 0, 3, 7, 10, "t"), Envelope("b", "ph", 100, 101, 102, 103, "t")]   # b/ph is wrong
     kb = KnowledgeBase(envs, crops, feats)

@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import csv
 from dataclasses import dataclass, replace
-from pathlib import Path
 from typing import Iterable, Mapping, Sequence
 
 import numpy as np
@@ -245,7 +244,8 @@ class KnowledgeBase:
     def to_csv(self, path) -> None:
         cols = ["crop", "feature", "vmin", "opt_lo", "opt_hi", "vmax", "source", "source_version", "licence"]
         with open(path, "w", newline="") as fh:
-            w = csv.writer(fh); w.writerow(cols)
+            w = csv.writer(fh)
+            w.writerow(cols)
             for e in sorted(self.env.values(), key=lambda e: (e.crop, e.feature)):
                 w.writerow([getattr(e, c) for c in cols])
 

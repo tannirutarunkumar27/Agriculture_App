@@ -28,8 +28,8 @@ from sklearn.preprocessing import LabelEncoder
 
 from . import stats
 from .constants import FEATURES
-from .models import xgboost_small
 from .knowledge import KnowledgeBase
+from .models import xgboost_small
 
 ADVISORY_CROP_MAP = {"rice": "Rice", "maize": "Maize", "banana": "Banana", "chickpea": "Chickpea",
                      "blackgram": "Black gram", "lentil": "Lentil", "mango": "Mango", "orange": "Orange",
