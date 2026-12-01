@@ -1,0 +1,13 @@
+# Safe continual learning (contextual bandit, delayed feedback) on the SYNTHETIC economy
+experiment: bandit_synthetic
+seed: 0
+n_repeats: 20
+k: 8
+d: 6
+horizon: 2000
+season: 50          # fields per season; feedback committed at the season's end
+alpha: 0.1
+beta: 1.0
+ts_v: 0.3
+tau: 0.3
+out_dir: results

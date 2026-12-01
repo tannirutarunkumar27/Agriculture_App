@@ -86,7 +86,26 @@ def _fewshot_priors(cfg: dict):
     return metrics, [csv] + [p for p in (rules, eco) if p is not None and p.exists()]
 
 
-EXPERIMENTS = {"fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
+def _economics_synthetic(cfg: dict):
+    from . import exp_economics
+
+    keys = ("k", "d", "alpha", "tail", "rho", "n_scen")
+    kw = {k: cfg[k] for k in keys if k in cfg}
+    for k in ("lams", "history", "cost_errors"):
+        if k in cfg:
+            kw[k] = tuple(cfg[k])
+    return exp_economics.run(seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 10), **kw), []
+
+
+def _bandit_synthetic(cfg: dict):
+    from . import exp_bandit
+
+    keys = ("k", "d", "horizon", "season", "alpha", "beta", "ts_v", "tau", "rho")
+    kw = {k: cfg[k] for k in keys if k in cfg}
+    return exp_bandit.run(seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 10), **kw), []
+
+
+EXPERIMENTS = {"economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
                "conformal_kaggle": _conformal_kaggle, "knowledge_kaggle": _knowledge_kaggle}
 
 

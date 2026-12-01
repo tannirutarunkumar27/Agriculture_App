@@ -1,0 +1,14 @@
+# Paper 4 mechanics on a SYNTHETIC economy (no Manipur cost/price series exists; see docs/research/reports)
+experiment: economics_synthetic
+seed: 0
+n_repeats: 20
+k: 8
+d: 6
+alpha: 0.1
+lams: [0.0, 0.5, 1.0]
+tail: 0.1
+history: [5, 20, 80]          # seasons of price history the adviser sees
+cost_errors: [1.0, 0.7, 1.4]  # multiplier on the believed cost (proxy-cost misspecification)
+rho: 0.5
+n_scen: 400
+out_dir: results
