@@ -95,3 +95,31 @@ def test_missing_fraction_bucket_bins():
     m[5, :] = True       # 1.0         -> bin 4
     assert cf.missing_fraction_bucket(m, 4).tolist() == [0, 1, 1, 2, 3, 4]
     assert cf.missing_fraction_bucket(np.zeros((3, 64), dtype=bool)).tolist() == [0, 0, 0]
+
+
+def test_cp_mda_nested_is_valid_and_conservative_relative_to_exact_when_the_sampler_matches():
+    from cropdss.missingness import mcar
+    alpha = 0.1
+    Xtr, ytr = blobs(1500, noise=1.4, seed=1); Xc, yc = blobs(700, noise=1.4, seed=2); Xt, yt = blobs(3000, noise=1.4, seed=3)
+    pipe = mm.MissingPipeline("native_aug", "rf", seed=0).fit(Xtr, ytr)
+    mask = mcar(Xt, 0.4, rng=4)
+    nested = mc.cp_mda_nested_sets(pipe.predict_proba, Xc, yc, Xt, mask, alpha, lambda X, g: mcar(X, 0.4, g), n_aug=15, rng=0)
+    exact = mc.cp_mda_exact_sets(pipe.predict_proba, Xc, yc, Xt, mask, alpha)
+    bucket = cf.missing_count_bucket(mask, cap=5)
+    cov = lambda S, b: S[bucket == b][np.arange((bucket == b).sum()), yt[bucket == b]].mean()
+    big = [b for b in np.unique(bucket) if (bucket == b).sum() >= 150]
+    assert len(big) >= 3
+    assert all(cov(nested, b) >= 1 - alpha - 0.04 for b in big)                 # valid in every missing-count bucket
+    assert nested.sum() >= exact.sum() * 0.95                                    # conservative: not smaller than Exact (up to noise)
+    assert nested.any(axis=1).all()
+
+
+def test_cp_mda_nested_uses_only_superset_masks_and_falls_back_to_full_sets():
+    Xtr, ytr = blobs(500, seed=1); Xc, yc = blobs(8, seed=2); Xt, yt = blobs(60, seed=3)
+    pipe = mm.MissingPipeline("native_aug", "rf").fit(Xtr, ytr)
+    mask = mcar_heterogeneous(Xt, 0.6, rng=0)
+    s = mc.cp_mda_nested_sets(pipe.predict_proba, Xc, yc, Xt, mask, 0.05, lambda X, g: mcar_heterogeneous(X, 0.5, g), n_aug=2, rng=0)
+    assert s.shape == (60, 5)
+    # a pattern with MANY missing features has few superset masks among 16 augmented rows -> infinite threshold -> full set
+    heavy = mask.sum(axis=1) >= 4
+    assert heavy.any() and s[heavy].all()

@@ -6,8 +6,9 @@ n_repeats: 10
 alpha: 0.1
 bases: [xgb, rf]
 strategies: [impute_mean, impute_aug, indicator_aug, native_plain, native_aug]
-scenarios: [[mcar, 0.2], [mcar, 0.4], [mnar, 0.4], [block, 0.4], [mixed, 0.6]]
+scenarios: [[mcar, 0.2], [mcar, 0.4], [mnar, 0.4], [block, 0.4], [mixed, 0.6], [mar, 0.4]]   # MAR last: keeps earlier mask draws identical
 exact_scenarios: [[mcar, 0.4], [mixed, 0.6]]
 exact_strategies: [impute_mean, native_aug]
+nested_aug: 20
 data: KG-Hybrid/data/raw/Crop_recommendation.csv
 out_dir: results

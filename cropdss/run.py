@@ -70,7 +70,8 @@ def _missing_conformal(cfg: dict):
                               alpha=cfg.get("alpha", 0.1), strategies=tuple(cfg.get("strategies", exp_missing.STRATEGIES)),
                               bases=tuple(cfg.get("bases", ("xgb", "rf"))),
                               exact_strategies=tuple(cfg.get("exact_strategies", ("impute_mean", "native_aug"))),
-                              bucket_mode=cfg.get("bucket_mode", "count"), **kw)
+                              bucket_mode=cfg.get("bucket_mode", "count"), cal_size=cfg.get("cal_size"),
+                              nested_aug=cfg.get("nested_aug", 20), **kw)
     return metrics, ([csv] if csv else [])
 
 
