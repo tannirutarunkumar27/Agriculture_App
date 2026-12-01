@@ -32,7 +32,18 @@ def _agrifield_audit(cfg: dict):
     return metrics, [csv] + ([rules] if rules else [])
 
 
-EXPERIMENTS = {"kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit}
+def _conformal_kaggle(cfg: dict):
+    from . import exp_conformal
+
+    csv = REPO_ROOT / cfg["data"]
+    metrics = exp_conformal.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 20),
+                                alphas=tuple(cfg.get("alphas", (0.01, 0.05, 0.10))),
+                                miss_rates=tuple(cfg.get("miss_rates", (0.2, 0.4))))
+    return metrics, [csv]
+
+
+EXPERIMENTS = {"kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
+               "conformal_kaggle": _conformal_kaggle}
 
 
 def main(argv: list[str] | None = None) -> Path:
