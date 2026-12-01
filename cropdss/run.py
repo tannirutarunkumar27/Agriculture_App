@@ -74,7 +74,18 @@ def _missing_conformal(cfg: dict):
     return metrics, ([csv] if csv else [])
 
 
-EXPERIMENTS = {"missing_conformal": _missing_conformal, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
+def _fewshot_priors(cfg: dict):
+    from . import exp_fewshot
+
+    csv = REPO_ROOT / cfg["data"]
+    rules = REPO_ROOT / cfg["rules"] if cfg.get("rules") else None
+    eco = REPO_ROOT / cfg["ecocrop"] if cfg.get("ecocrop") else None
+    metrics = exp_fewshot.run(csv, rules_path=rules, ecocrop_path=eco, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 10),
+                              shots=tuple(cfg.get("shots", (5, 20))), n_rare=cfg.get("n_rare", 5))
+    return metrics, [csv] + [p for p in (rules, eco) if p is not None and p.exists()]
+
+
+EXPERIMENTS = {"fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
                "conformal_kaggle": _conformal_kaggle, "knowledge_kaggle": _knowledge_kaggle}
 
 
