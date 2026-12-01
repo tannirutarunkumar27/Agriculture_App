@@ -53,7 +53,9 @@ def _xgb(seed: int) -> XGBClassifier:
 
 
 def label_audit(X: np.ndarray, y: np.ndarray, kbs: dict[str, KnowledgeBase], crops: list[str]) -> dict:
-    """Per knowledge source: violation rate of true labels, and mean violation under WRONG covered crops."""
+    """Per knowledge source: violation rate of true labels (overall, per crop, per feature) and the mean
+    violation under WRONG covered crops (does the right crop's envelope fit better than a wrong one?)."""
+    X = np.asarray(X, dtype=float)
     out = {}
     for name, kb in kbs.items():
         v = kb.violation_counts(X)                                  # (n, C)
@@ -63,13 +65,20 @@ def label_audit(X: np.ndarray, y: np.ndarray, kbs: dict[str, KnowledgeBase], cro
             out[name] = {"rows_with_rules": 0}
             continue
         true_v = v[np.arange(len(y)), y][rows]
-        wrong = np.array([[v[i, j] for j in np.flatnonzero(covered) if j != y[i]] for i in np.flatnonzero(rows)], dtype=object)
-        wrong_mean = float(np.mean([np.mean(w) for w in wrong]))
+        wrong_mean = float(np.mean([np.mean([v[i, j] for j in np.flatnonzero(covered) if j != y[i]])
+                                    for i in np.flatnonzero(rows)]))
+        lo, hi = kb._bounds()                                        # (C, F) hard bounds, NaN = no rule
+        outside = (X < lo[y]) | (X > hi[y])                          # (n, F) outside the TRUE crop's range
+        has_rule = ~np.isnan(lo[y])
+        per_feature = {f: float(outside[has_rule[:, fi], fi].mean()) for fi, f in enumerate(kb.features) if has_rule[:, fi].any()}
+        per_crop = {crops[c]: float((v[y == c, c] > 0).mean()) for c in np.flatnonzero(covered)}
         out[name] = {"rows_with_rules": int(rows.sum()), "covered_crops": int(covered.sum()),
                      "label_any_violation_rate": float((true_v > 0).mean()),
                      "label_mean_violations": float(true_v.mean()),
                      "wrong_crop_mean_violations": wrong_mean,
-                     "discrimination_ratio_wrong_over_true": float(wrong_mean / max(true_v.mean(), 1e-9))}
+                     "discrimination_ratio_wrong_over_true": float(wrong_mean / max(true_v.mean(), 1e-9)),
+                     "per_feature_label_violation_rate": per_feature,
+                     "per_crop_label_violation_rate": per_crop}
     return out
 
 
