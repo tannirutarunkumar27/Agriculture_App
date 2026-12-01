@@ -54,7 +54,7 @@ Legend — **Done**: code + tests + a committed result. **Groundwork**: code + r
 *Evidence:* `results/conformal_kaggle_*` (first pass: 20 repeats, MCAR/MAR/MNAR/block) and `results/missing_conformal_*` (model-side x conformal grid; `docs/14_paper3_improvement_results.md`).
 **Success criteria.** C1–C4 replicate on a non-saturated real dataset; native-missing GBDT and mask-aware models are compared with imputation; abstention curves (coverage–size policy) reported.
 **Kill / re-scope.** If mask-aware models make set sizes under missingness ≈ clean, the missingness-cost claim shrinks to "imputation baselines".
-**Still needed (code).** CP-MDA-Nested* and Fan et al. weighted conformal as baselines; MAR in the improved grid; pattern-level (worst-mask) coverage; LAC-vs-APS and calibration-size ablations; selective-risk/abstention curves; MC-dropout critique baseline; a real or spatially-split dataset.
+**Done since:** MAR in the grid, CP-MDA-Nested reconstruction, frequent-pattern coverage, LAC-vs-APS ablation (`docs/14` Result 3). **Still needed (code).** Fan et al. weighted conformal baseline; both CP-MDA reconstructions verified against the papers; calibration-size ablation (option exists, not run); selective-risk/abstention curves; MC-dropout critique baseline; a real or spatially-split dataset.
 **Needs from you.** Real multi-region data (inputs report §A) for the shift claims; nothing blocking for the Kaggle part.
 **Venue ideas (unverified).** ML-methods journal (TMLR-style) or applied-agriculture journal.
 
