@@ -21,6 +21,12 @@ from xgboost import XGBClassifier
 
 from . import stats
 from .conformal import SplitConformal, evaluate
+
+
+def make_cp(name: str, seed: int) -> SplitConformal:
+    """'lac', 'lac_nonempty', 'aps_rand', 'aps_rand_nonempty' ..."""
+    nonempty = name.endswith("_nonempty")
+    return SplitConformal(name[: -len("_nonempty")] if nonempty else name, ensure_nonempty=nonempty, seed=seed)
 from .missingness import apply_mask, mcar
 
 FEATURES = ["N", "P", "K", "temperature", "humidity", "ph", "rainfall"]
@@ -45,7 +51,7 @@ def _summ(vals) -> dict:
 
 
 def run(csv_path, seed: int = 0, n_repeats: int = 20, alphas=(0.01, 0.05, 0.10), miss_rates=(0.2, 0.4),
-        scores=("lac", "aps")) -> dict:
+        scores=("lac", "lac_nonempty", "aps_rand_nonempty")) -> dict:
     warnings.filterwarnings("ignore")
     df = pd.read_csv(csv_path)
     X = df[FEATURES].to_numpy(float)
@@ -73,7 +79,7 @@ def run(csv_path, seed: int = 0, n_repeats: int = 20, alphas=(0.01, 0.05, 0.10),
             p_cal, p_te = model.predict_proba(Xcal), model.predict_proba(Xte)
             point_acc.setdefault(name, {}).setdefault("clean", []).append(float((p_te.argmax(1) == yte).mean()))
             for score in scores:
-                cp_clean = SplitConformal(score).calibrate(p_cal, ycal)
+                cp_clean = make_cp(score, s).calibrate(p_cal, ycal)
                 for a in alphas:
                     put(name, "clean", score, a, evaluate(cp_clean.predict_sets(p_te, a), yte, n_classes))
                 for r in miss_rates:
@@ -81,7 +87,7 @@ def run(csv_path, seed: int = 0, n_repeats: int = 20, alphas=(0.01, 0.05, 0.10),
                     p_cal_c, p_te_c = model.predict_proba(Xc_c), model.predict_proba(Xt_c)
                     if score == scores[0]:
                         point_acc[name].setdefault(f"mcar_{r}", []).append(float((p_te_c.argmax(1) == yte).mean()))
-                    cp_matched = SplitConformal(score).calibrate(p_cal_c, ycal)
+                    cp_matched = make_cp(score, s).calibrate(p_cal_c, ycal)
                     for a in alphas:
                         put(name, f"mismatched_mcar_{r}", score, a, evaluate(cp_clean.predict_sets(p_te_c, a), yte, n_classes))
                         put(name, f"matched_mcar_{r}", score, a, evaluate(cp_matched.predict_sets(p_te_c, a), yte, n_classes))

@@ -125,3 +125,72 @@ def test_input_validation():
         cf.lac_scores(np.array([[0.5, np.nan]]))
     with pytest.raises(RuntimeError):
         cf.SplitConformal().threshold(0.1)
+
+
+# ----------------------------------------------------------------------------- nonempty + randomised APS
+def test_ensure_nonempty_never_returns_empty_and_only_adds_the_argmax():
+    pc, yc, pt, yt = draw_probs(3)
+    plain = cf.SplitConformal("lac").calibrate(pc, yc)
+    fixed = cf.SplitConformal("lac", ensure_nonempty=True).calibrate(pc, yc)
+    for alpha in (0.01, 0.05, 0.2):
+        a, b = plain.predict_sets(pt, alpha), fixed.predict_sets(pt, alpha)
+        assert b.any(axis=1).all()                                  # no empty answers
+        assert (b >= a).all()                                       # superset: coverage can only rise
+        added = b & ~a
+        assert (added.sum(axis=1) <= 1).all()                       # at most one class added ...
+        assert (pt.argmax(1)[added.any(axis=1)] == added[added.any(axis=1)].argmax(1)).all()   # ... the argmax
+        assert cf.evaluate(b, yt)["coverage"] >= cf.evaluate(a, yt)["coverage"]
+
+
+def test_empty_sets_occur_with_saturated_probabilities_without_the_fix():
+    """Mechanism seen with random forests: >90 % of calibration samples have p_y == 1.0 exactly, so the
+    LAC threshold is 0 and any test sample whose top probability is < 1.0 receives an EMPTY set."""
+    rng = np.random.default_rng(0)
+    n, k = 4000, 6
+    y = rng.integers(0, k, n)
+    probs = np.full((n, k), 0.0); probs[np.arange(n), y] = 1.0              # saturated and right
+    unsure = rng.random(n) < 0.06                                          # 6 % less confident (still right)
+    probs[unsure] = 0.06; probs[np.flatnonzero(unsure), y[unsure]] = 0.70
+    probs /= probs.sum(1, keepdims=True)
+    half = n // 2
+    cp = cf.SplitConformal("lac").calibrate(probs[:half], y[:half])
+    assert cp.threshold(0.10) == 0.0                                       # threshold collapses to 0
+    plain = cp.predict_sets(probs[half:], 0.10)
+    fixed = cf.SplitConformal("lac", ensure_nonempty=True).calibrate(probs[:half], y[:half]).predict_sets(probs[half:], 0.10)
+    assert (~plain.any(axis=1)).mean() > 0.03                              # empty answers exist
+    assert fixed.any(axis=1).all()                                         # and the fix removes them
+    assert cf.evaluate(fixed, y[half:])["coverage"] > cf.evaluate(plain, y[half:])["coverage"]
+
+
+def test_nonrandomised_aps_is_degenerate_on_saturated_probabilities():
+    """Documents why plain APS is not used in the experiments: every score ties at 1.0."""
+    y = np.repeat(np.arange(5), 40)
+    probs = np.eye(5)[y]
+    sets = cf.SplitConformal("aps").calibrate(probs, y).predict_sets(probs, 0.1)
+    assert sets.all()                                                     # the full set for everyone
+
+
+@pytest.mark.parametrize("alpha", [0.05, 0.1, 0.2])
+def test_randomised_aps_has_near_exact_marginal_coverage(alpha):
+    covs = []
+    for seed in range(40):
+        pc, yc, pt, yt = draw_probs(seed)
+        cp = cf.SplitConformal("aps_rand", seed=seed).calibrate(pc, yc)
+        covs.append(cf.evaluate(cp.predict_sets(pt, alpha), yt)["coverage"])
+    mean = float(np.mean(covs))
+    assert 1 - alpha - 0.012 <= mean <= 1 - alpha + 1 / 301 + 0.03        # exact, unlike non-randomised APS
+
+
+def test_randomised_aps_on_saturated_probs_is_not_degenerate_with_nonempty():
+    y = np.repeat(np.arange(5), 60)
+    probs = np.eye(5)[y]
+    cp = cf.SplitConformal("aps_rand", ensure_nonempty=True, seed=0).calibrate(probs, y)
+    m = cf.evaluate(cp.predict_sets(probs, 0.1), y)
+    assert m["coverage"] == 1.0 and m["mean_set_size"] == pytest.approx(1.0)
+
+
+def test_randomised_scores_are_reproducible_by_seed():
+    pc, yc, pt, _ = draw_probs(1)
+    a = cf.SplitConformal("aps_rand", seed=7).calibrate(pc, yc).predict_sets(pt, 0.1)
+    b = cf.SplitConformal("aps_rand", seed=7).calibrate(pc, yc).predict_sets(pt, 0.1)
+    assert (a == b).all()

@@ -4,5 +4,6 @@ seed: 0
 n_repeats: 20
 alphas: [0.01, 0.05, 0.10]
 miss_rates: [0.2, 0.4]
+scores: [lac, lac_nonempty, aps_rand_nonempty]   # plain aps is degenerate on saturated probs (see tests)
 data: KG-Hybrid/data/raw/Crop_recommendation.csv
 out_dir: results
