@@ -107,13 +107,21 @@ of the model, which would help any model and is not a property of KG-Hybrid.
    row for a crop that is not in the dataset), not derived from FAO/ICAR tables as the
    comment claims.
 
-### 2.5 Figures were drawn from hard-coded numbers
-`generate_all_paper_figures.py` / `generate_light_paper_figures.py` contain literal arrays
-that do not match the result files, e.g. the "Full model" bar in Fig. 2 is 97.88 (JSON:
-99.09), Fig. 3 plots `raw_kg=[97.88, 71.88, 48.24, 27.52]` (JSON: 99.09/69.15/44.30/24.67),
-and the "SHAP feature importance" of Fig. 6 is a typed list — **SHAP is never computed
-anywhere in the repo**. These figures and generators were removed in commit `57d8359`.
-They must not appear in a paper.
+### 2.5 Figures were drawn from typed-in numbers (corrected 2026-12-01)
+> **Correction.** An earlier version of this section called these figures "fabricated" and said
+> they "contradict the result files". That was **wrong** and I retract it. I had compared them
+> with only some of the saved files. Checked against everything saved at the original commit:
+> * Fig. 2 ablation bars A1–A7: all seven match `outputs/ablation/a*_results.json` to two decimals.
+> * Fig. 3 / Fig. 4 series (`[97.88, 71.88, 48.24, 27.52]`, early-exit sweep): match `outputs/tables/production_readiness_results.json` and `realworld_*.csv`.
+> * Fig. 5 noise values and Fig. 8 parameters/latency: match `noise_results.json`, `comprehensive_comparison.csv`, `inference_params.json` (15 526 022 params).
+> * **Only Fig. 6 ("SHAP importance" `[0.245, 0.198, …]`) has no matching saved artifact** I could find at that commit (a later repo, `tannirutarunkumar27/agriculture-`, stores real saved SHAP values).
+
+What *is* a real problem:
+1. **Traceability.** `generate_all_paper_figures.py` / `generate_light_paper_figures.py` contain literal arrays instead of reading the saved files, so a figure can drift from its source without anyone noticing (the reason for the numeric-literal lint).
+2. **Saved runs disagree with each other about the same model.** KG-Hybrid "clean accuracy" is 97.88 % (`production_readiness_results.json`), 99.09 % (`cross_dataset_results.json`), 99.55 % (README, no file). Figures that mix files therefore mix runs. One canonical run per number is needed.
+3. Fig. 6's SHAP values are unsupported by a saved artifact.
+
+The figures and generators were removed in commit `57d8359`; they are recoverable from git history (`40f20cb`) and can be regenerated from the saved JSON/CSV once point 2 is resolved. Do not describe them as fabricated.
 
 ### 2.6 Other inconsistencies
 * Test accuracy of the lightweight model: 99.32 % (README), 99.70 % (`lightweight_kg_hybrid_results.json`), 99.39 % (`production_pipeline_results.json`).

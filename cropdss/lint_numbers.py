@@ -1,7 +1,8 @@
 """Numeric-literal lint for plotting/report code (ADR-004, docs/07_testing_strategy.md §4.10).
 
 Why: the original paper figures were drawn from typed-in arrays such as
-``accs = [97.88, 99.39, 99.70, ...]`` that contradicted the result files.
+``accs = [97.88, 99.39, 99.70, ...]``. Most matched saved results, but nothing tied a figure to
+its source file, so figures could drift or mix different runs unnoticed.
 
 Rules (AST based):
   R1  a list/tuple/set literal with >= 3 numeric constants is data -> violation

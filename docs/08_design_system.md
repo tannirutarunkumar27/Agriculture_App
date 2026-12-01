@@ -10,7 +10,7 @@
 |---|---|
 | UI code / components | None. |
 | Tokens | None. |
-| Visual assets | Only paper figures. The figures built from hard-coded numbers (fig2–fig8) were deleted in `57d8359`; remaining figures (architecture, confusion matrices) use ad-hoc colours and dark/light variants with no shared tokens. |
+| Visual assets | Only paper figures. The figures typed in from saved results (fig2–fig8; see audit §2.5 correction) were removed in `57d8359` and are recoverable from git history; remaining figures (architecture, confusion matrices) use ad-hoc colours and dark/light variants with no shared tokens. |
 | Accessibility | Not assessed — nothing to assess. |
 | **Score** | n/a. This is a greenfield definition; start with §2–§5 and the figure rules in §8 (they apply immediately to Paper 1). |
 
