@@ -1,0 +1,12 @@
+# Generalisation check of the Paper 3 model-side result on a bundled NON-agricultural dataset (sklearn digits: 10 classes, 64 features)
+experiment: missing_conformal
+dataset: digits
+seed: 0
+n_repeats: 5
+alpha: 0.1
+bases: [xgb, rf]
+strategies: [impute_mean, impute_aug, indicator_aug, native_plain, native_aug]
+scenarios: [[mcar, 0.2], [mcar, 0.4], [mnar, 0.4], [mixed, 0.6]]
+exact_scenarios: []
+exact_strategies: []
+out_dir: results
