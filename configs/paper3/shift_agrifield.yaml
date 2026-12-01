@@ -1,0 +1,11 @@
+# Paper 3: conformal crop sets under spatial/temporal shift on the SIMULATED AgriField-Manipur v2025.3 panel
+experiment: shift_panel
+seed: 0
+n_repeats: 5
+alpha: 0.1
+stride: 5
+model: random_forest_100
+train_end: 6        # months 0..6 (Dec 2024 - Jun 2025) train; months 9..11 (Sep - Nov 2025) test
+test_start: 9
+data: KG-Hybrid/data/raw/AgriField-Manipur_v2025.3/AgriField-Manipur_v2.csv
+out_dir: results

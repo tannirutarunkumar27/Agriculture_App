@@ -105,7 +105,17 @@ def _bandit_synthetic(cfg: dict):
     return exp_bandit.run(seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 10), **kw), []
 
 
-EXPERIMENTS = {"economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
+def _shift_panel(cfg: dict):
+    from . import exp_shift
+
+    csv = REPO_ROOT / cfg["data"]
+    kw = {k: cfg[k] for k in ("alpha", "stride", "model", "train_end", "test_start") if k in cfg}
+    if "features" in cfg:
+        kw["features"] = list(cfg["features"])
+    return exp_shift.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 5), **kw), [csv]
+
+
+EXPERIMENTS = {"shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
                "conformal_kaggle": _conformal_kaggle, "knowledge_kaggle": _knowledge_kaggle}
 
 
