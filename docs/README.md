@@ -11,5 +11,6 @@
 | `07_testing_strategy.md` | Test pyramid, ML-specific tests, CI, what can't be tested yet. |
 | `08_design_system.md` | UI/figure design system proposal (needs farmer research). |
 | `09_debug_report_scaler_mismatch.md` | Root cause + fix of the missing-scaler bug. |
+| `10_paper3_conformal_results.md` | First Paper 3 results: conformal crop sets under missing sensors (and two artefacts fixed). |
 | `research/reports/…` | Deep-research report (citations **unverified**, see its Appendix A). |
 | `research/research_notes/…` | The six underlying notes. |
