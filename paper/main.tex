@@ -116,7 +116,8 @@ which motivates our linear-pooling prior. We use these tools both as a compariso
 generated from agronomic rules plus stochastic variability, and we analyse it as such.
 \paragraph{Evaluation.} For the Kaggle audit we use 10 repeats of stratified 5-fold cross-validation (50 partitions of \KagNTrain{} training and \KagNTest{} test rows) and report means with 95\% $t$-intervals.
 Pairwise model differences use the corrected resampled $t$-test \citep{nadeau2003inference}; on a single fixed split we use McNemar's exact test. Models are a full-depth decision tree, a 100-tree random forest, a 100-tree XGBoost model and logistic regression
-with frozen hyper-parameters. All experiments are seeded, and each run record stores the code revision, a hash of the data, the configuration and the seed.
+with frozen hyper-parameters. The AgriField audit is repeated over \AgSeeds{} seeds (fold shuffling and forest randomness); for leave-district-out the five districts, not the seeds, are the sampling units. The knowledge experiments use \KnowRepeats{} repeats (soft priors: \FewRepeats{}), and
+significance of each paired contrast is judged after Holm correction within each regime (\HolmM{} contrasts per column of Table~\ref{tab:know}, \HolmMfew{} per column of Table~\ref{tab:few}). All experiments are seeded, and each run record stores the code revision, a hash of the data, the configuration and the seed.
 
 %==============================================================================
 \section{Audit results}\label{sec:audit}
@@ -151,7 +152,7 @@ it carries no crop-selection information; the shipped rules reproduce only \AgRu
 \caption{\textbf{The suitability label does not depend on N, P, K or rainfall.} Accuracy of predicting \texttt{crop\_suitable} from different feature sets under leave-district-out validation (majority rate \AgSuitCropOnly{}). Adding N, P, K and rainfall to the other features changes nothing.}\label{tab:aglabel}
 \input{generated/tab_agrifield_label.tex}
 \end{table}
-\paragraph{The crop cannot be recovered.} Predicting the crop from the seven Kaggle-style features gives \AgCropRandom{} accuracy on random rows against \AgChance{} chance, \AgCropLDO{} when a whole district is held out and \AgCropTemporal{}
+\paragraph{The crop cannot be recovered.} Predicting the crop from the seven Kaggle-style features gives \AgCropRandom{} accuracy on random rows (mean over \AgSeeds{} seeds) against \AgChance{} chance, \AgCropLDO{} when a whole district is held out and \AgCropTemporal{}
 for the last three months; adding soil moisture lifts the random-row figure only to \AgCropRandomSM{}. Leaving a district out changes nothing because the generator applies the same rules in every district: the data contain
 \emph{no} spatial shift. They also contain no real sensor noise, no farmer decisions and no yields. They are suitable for exercising a pipeline, not for evaluating crop recommendation or spatial generalisation.
 \begin{figure}[t]\centering
@@ -184,16 +185,16 @@ which the independent sources do not provide (EcoCrop here covers temperature an
 \subsection{Margin features and hard masks}
 We now test whether the knowledge improves accuracy. Table~\ref{tab:know} and Figure~\ref{fig:arms} report the paired change in accuracy relative to the model without knowledge, for each source, its shuffled control and the leaky ceiling.
 \begin{table}[t]\centering\small
-\caption{\textbf{Independent knowledge gives no gain over its shuffled control, and hard masks hurt.} Paired accuracy change in points against the model without knowledge, over \KnowRepeats{} repeats (i.i.d.\ base accuracy \NoneIID{}, shifted-input base accuracy \NoneShift{}). Only the leaky oracle mask (last row) helps, and only with few shots.}\label{tab:know}
+\caption{\textbf{Independent knowledge gives no gain over its shuffled control, and hard masks hurt.} Paired accuracy change in points against the model without knowledge, over \KnowRepeats{} repeats (i.i.d.\ base accuracy \NoneIID{}, shifted-input base accuracy \NoneShift{}). Bold entries are significant after Holm correction over the \HolmM{} contrasts in each column. Only the leaky oracle mask (last row) helps, and only with few shots.}\label{tab:know}
 \resizebox{\linewidth}{!}{\input{generated/tab_knowledge.tex}}
 \end{table}
 \begin{figure}[t]\centering
 \includegraphics[width=0.95\linewidth]{figures/knowledge_arms.pdf}
-\caption{\textbf{Shuffled controls track the real sources; hard masks from independent sources hurt.} Paired accuracy change against no knowledge with 95\% intervals, i.i.d.\ and five-shot. Shuffled controls (grey) match the real sources (blue); hard masks from independent sources (red) lose accuracy; only the leaky oracle (orange) helps, and only with few shots.}\label{fig:arms}
+\caption{\textbf{Shuffled controls track the real sources; hard masks from independent sources hurt.} Paired accuracy change against no knowledge with unadjusted 95\% intervals, i.i.d.\ and five-shot. Shuffled controls (grey) match the real sources (blue); hard masks from independent sources (red) lose accuracy; only the leaky oracle (orange) helps, and only with few shots.}\label{fig:arms}
 \end{figure}
-Margin features give no measurable gain i.i.d.\ and a small one with five shots. The five-shot gain from the rule-table features (\AdvFeatFive{} points) is matched by its shuffled control (\AdvFeatShufFive{}),
+No margin-feature contrast from an independent source is significant after Holm correction in the i.i.d.\ or few-shot regimes. The largest, the five-shot rule-table features (\AdvFeatFive{} points), is matched by its shuffled control (\AdvFeatShufFive{}) and does not survive the correction,
 so it is a feature-augmentation artefact and not knowledge. Hard masks from independent sources hurt because they delete the true crop wherever the data conflict with the envelope:
-\EcoMaskIID{} points for EcoCrop and \AdvMaskIID{} points for the rule table i.i.d. Only the leaky oracle mask helps (\OracleMaskFive{} points at five shots; no gain i.i.d.), which bounds what perfect envelope knowledge could add: headroom exists only in the few-shot regime and
+\EcoMaskIID{} points for EcoCrop and \AdvMaskIID{} points for the rule table i.i.d. Only the leaky oracle mask helps (\OracleMaskFive{} points at five shots and a negligible \OracleMaskIID{} i.i.d.), which bounds what perfect envelope knowledge could add: headroom exists only in the few-shot regime and
 independent sources are nowhere near it. Under the shifted inputs, base accuracy falls to \NoneShift{} and envelope-based methods do not recover it, because the shift moves test inputs outside every crop's envelope. This is a label-preserving perturbation of inputs
 and not a climate-change scenario, so it shows that hard envelopes are the wrong tool for input perturbation, not that knowledge is useless under real climate shift.
 
@@ -203,14 +204,14 @@ Strengths ($\lambda$, $w$) are chosen on five-fold out-of-fold probabilities by 
 We compare them with class-balanced weights with relaxed leaf limits and with \emph{logit adjustment} of the class prior, $\log p - \tau\log\pi$ \citep{menon2021longtail}, with $\tau$ chosen the same way. The base model has rare-crop recall \BaseRareFive{} at five shots and \BaseRareTwenty{} at twenty.
 Table~\ref{tab:few} and Figure~\ref{fig:few} show whether any of these improves rare-crop recall without harming common crops.
 \begin{table}[t]\centering\small
-\caption{\textbf{Soft priors are harmless but match their shuffled controls; the class-prior correction gives the large gain.} Change against the base model in rare-crop recall (5 and 20 shots) and in common-class accuracy (5 shots), paired over \FewRepeats{} repeats.}\label{tab:few}
+\caption{\textbf{Soft priors are harmless but match their shuffled controls; the class-prior correction gives the large gain.} Change against the base model in rare-crop recall (5 and 20 shots) and in common-class accuracy (5 shots), paired over \FewRepeats{} repeats. Bold entries are significant after Holm correction over the \HolmMfew{} arms in each column.}\label{tab:few}
 \resizebox{\linewidth}{!}{\input{generated/tab_fewshot.tex}}
 \end{table}
 \begin{figure}[t]\centering
 \includegraphics[width=0.8\linewidth]{figures/fewshot_priors.pdf}
 \caption{\textbf{Logit adjustment of the class prior dominates every knowledge prior.} Rare-crop recall change at five shots with 95\% intervals for each arm; shuffled controls in grey, the leaky oracle in orange.}\label{fig:few}
 \end{figure}
-Independent knowledge still adds nothing, but the soft forms do no harm: soft priors match their shuffled controls, the out-of-fold choice picks ``no prior'' in a majority of repeats, and linear pooling selects $w=0$ in \PoolZeroShare{} of repeats.
+Independent knowledge still adds nothing, but the soft forms do no harm: none of the soft priors is significant after correction, they match their shuffled controls, the out-of-fold choice picks ``no prior'' in a majority of repeats, and linear pooling selects $w=0$ in \PoolZeroShare{} of repeats.
 The lever that works is the class prior: logit adjustment raises five-shot rare recall by \LogitGainFive{} points ($\tau\approx\LogitTau$ on average, never zero) at a cost of 0.2 points on common classes. This must be read carefully:
 the few-shot setting is \emph{induced}, five random crops are cut to $k$ training rows while the test set stays balanced, so correcting the training class prior is exactly the textbook remedy for that prior shift \citep{saerens2002adjusting}.
 It demonstrates the method and the size of the effect, not agronomic value; the real deployment class prior is unknown.
@@ -220,8 +221,8 @@ It demonstrates the method and the size of the effect, not agronomic value; the 
 %==============================================================================
 \paragraph{What the evidence supports.} (1)~Kaggle Crop Recommendation cannot rank strong models, and its remaining headroom is below the size of differences that noise produces; (2)~AgriField-Manipur is a simulator whose labels and crops carry no recoverable crop-selection
 signal; (3)~independent EcoCrop and rule-table knowledge does not improve recommendation on the Kaggle benchmark beyond a shuffled control, and hard use of it is harmful; (4)~a class-prior correction is the dominant lever for rare crops in the induced few-shot setting.
-\paragraph{Limitations.} The Kaggle table is itself augmented and saturated, which limits what any arm could show. We ran five (knowledge) and twenty (soft priors) repeats, one small XGBoost configuration, one induced shift magnitude and one few-shot design, with no
-multiple-comparison correction across roughly a dozen arms. EcoCrop provides temperature and pH only, and our species mapping has not been reviewed by an agronomist; the rule table's agronomic sourcing is unverified. The envelopes that would matter most
+\paragraph{Limitations.} The Kaggle table is itself augmented and saturated, which limits what any arm could show. We ran twenty repeats for both the knowledge and the soft-prior experiments, one small XGBoost configuration, one induced shift magnitude and one few-shot design. Holm correction is applied within each regime, not across regimes or experiments,
+and the intervals in the figures are unadjusted. EcoCrop provides temperature and pH only, and our species mapping has not been reviewed by an agronomist; the rule table's agronomic sourcing is unverified. The envelopes that would matter most
 (rainfall in the right unit, humidity, N, P, K) from cited literature are exactly what is missing, so \emph{this study cannot exclude that better-sourced knowledge would help}. The shift experiment perturbs inputs while holding labels fixed. The AgriField data are simulated, so none of our
 statements about them concerns real fields. TabPFN-style foundation models were not evaluated, the exact McNemar test we use on the fixed split is conservative \citep{fagerland2013mcnemar}, and we did not carry out a systematic literature search, so our statements of novelty are
 limited to ``to our knowledge''.

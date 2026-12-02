@@ -1,7 +1,7 @@
 # Paper 2 groundwork — does crop-requirement knowledge help? (first results)
 
 *Run:* `python -m cropdss.run configs/paper2/knowledge_kaggle.yaml` →
-`results/knowledge_kaggle_s0_1c2d84c8_92891350/metrics.json` (git SHA `fc32ec87`, clean tree).
+`results/knowledge_kaggle_s0_52268929_92891350/metrics.json` (**20 repeats**, git SHA `fcddd83`, clean tree; it supersedes the original 5-repeat run `…1c2d84c8…`, whose folder was removed).
 *Protocol:* Kaggle Crop_recommendation (2 200 rows, 22 crops); 5 repeats of a 70 / 30 stratified split; XGBoost
 (60 trees, depth 4); 95 % t-intervals over repeats are in the file. Knowledge sources: **EcoCrop** (FAO-derived
 Recocrop table, temperature + pH only, 22 crops, needs `cropdss.ecocrop.fetch`; not committed), the **AgriField
@@ -15,6 +15,18 @@ wrong crops).
 > (EcoCrop 0.001 instead of the true 0.071). I told you at the time that EcoCrop's "wrong crops are almost never
 > violated" — **that was wrong**. The corrected finding is the opposite: independent envelopes barely tell crops
 > apart. A brute-force regression test now guards this (`tests/test_exp_knowledge.py`; it fails on the old code).
+
+> **Update 2026-12-02 — 20 repeats and Holm correction (`configs/paper2/knowledge_kaggle.yaml`, `n_repeats: 20`).** The qualitative findings below hold; several *numbers* in the sections that follow came from the superseded 5-repeat run and are replaced by these (paired accuracy change in points vs no knowledge; **bold** = significant after Holm correction over 21 contrasts per regime):
+>
+> | contrast | i.i.d. | 5 shots | 20 shots | shifted inputs |
+> |---|---|---|---|---|
+> | EcoCrop hard mask | **−5.2** | **−4.4** | **−5.0** | **−3.0** |
+> | AgriField rule-table hard mask | **−32.8** | **−30.0** | **−32.3** | **−20.0** |
+> | leaky oracle hard mask (ceiling) | **+0.2** | **+4.9** | **+0.9** | +0.0 |
+> | rule-table margin features / shuffled control | +0.1 / +0.0 | +0.6 / +0.5 | +0.2 / +0.2 | **−4.6 / −4.2** |
+> | EcoCrop margin features / shuffled control | −0.0 / −0.0 | −0.3 / −0.3 | −0.0 / −0.0 | −1.2 / −1.3 |
+>
+> Base accuracy i.i.d. 99.17 % (was 99.42 %), shifted inputs 66.5 %. **Changed headline:** the five-shot gain of the rule-table margin features shrank from +1.3 to +0.6 points and, like its shuffled control (+0.5), does not survive correction; the leaky oracle's *margin features* at five shots (+1.1) are also not significant, and only its hard mask helps (+4.9). No margin-feature contrast from an independent source is significant after correction in the i.i.d. or few-shot regimes (asserted in `paper/make_assets.py`).
 
 ## What was found
 

@@ -18,6 +18,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from cropdss import stats as cst  # noqa: E402
+
 GEN, FIG = ROOT / "paper" / "generated", ROOT / "paper" / "figures"
 GEN.mkdir(exist_ok=True)
 FIG.mkdir(exist_ok=True)
@@ -125,33 +128,76 @@ write("tab_violations.tex", "\\begin{tabular}{lccccc}\n\\toprule\nSource & Crops
 
 # ------------------------------------------------------------------ Table 4: paired accuracy change vs base, per arm
 P = kno["paired_accuracy_vs_none"]
+HOLM = {}
+for reg in P:                                                    # one Holm family per regime: all contrasts against "no knowledge"
+    ks = list(P[reg])
+    HOLM[reg] = dict(zip(ks, cst.holm_adjust([cst.p_value_from_ci(P[reg][k]) for k in ks]), strict=True))
+HOLM_M = len(P["iid"])
+
+
+def sig(reg, key):
+    return bool(HOLM[reg][key] < 0.05)
+
+
+# --- the claims made in main.tex are asserted here: if new data break one, the build stops instead of the text lying
+for reg in ("iid", "fewshot_5", "fewshot_20"):
+    for k in ("feat:advisory", "feat:ecocrop", "feat:advisory_shuffled", "feat:ecocrop_shuffled"):
+        assert not sig(reg, k), f"claim 'no independent margin-feature gain survives Holm' fails for {reg} {k}"
+for reg in P:
+    for k in ("mask0:advisory", "mask0:ecocrop"):
+        assert sig(reg, k) and P[reg][k]["mean"] < 0, f"claim 'hard masks from independent sources hurt' fails for {reg} {k}"
+for reg in ("fewshot_5", "fewshot_20"):
+    assert sig(reg, "mask0:oracle_env") and P[reg]["mask0:oracle_env"]["mean"] > 0, "claim 'oracle mask helps few-shot' fails"
+
+
 def prow(label, key):
     cells = []
     for reg in ("iid", "fewshot_5", "fewshot_20", "shift"):
         v = P[reg].get(key)
-        cells.append(tm(f"{100 * v['mean']:+.1f}") if v else "--")
+        c = tm(f"{100 * v['mean']:+.1f}") if v else "--"
+        cells.append(f"\\textbf{{{c}}}" if v and sig(reg, key) else c)
     return f"{label} & " + " & ".join(cells) + " \\\\"
 rows = [prow("EcoCrop, margin features", "feat:ecocrop"), prow("EcoCrop, margin features (shuffled control)", "feat:ecocrop_shuffled"),
         prow("AgriField rules, margin features", "feat:advisory"), prow("AgriField rules, margin features (shuffled control)", "feat:advisory_shuffled"),
         prow("EcoCrop, hard mask (0 violations allowed)", "mask0:ecocrop"), prow("AgriField rules, hard mask (0 allowed)", "mask0:advisory"),
         prow("Envelopes from all rows, margin features (leaky)", "feat:oracle_env"), prow("Envelopes from all rows, hard mask (leaky ceiling)", "mask0:oracle_env")]
 write("tab_knowledge.tex", "\\begin{tabular}{lcccc}\n\\toprule\nArm & i.i.d. & 5 shots & 20 shots & Shifted inputs \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
-M2 = {"NoneIID": pct(kno["arms"]["iid"]["none"]["accuracy"]["mean"], 1), "NoneShift": pct(kno["arms"]["shift"]["none"]["accuracy"]["mean"], 1)}
+M2 = {"NoneIID": pct(kno["arms"]["iid"]["none"]["accuracy"]["mean"], 1), "NoneShift": pct(kno["arms"]["shift"]["none"]["accuracy"]["mean"], 1),
+      "HolmM": str(HOLM_M), "AgSeeds": str(agr.get("n_seeds", 1))}
 for k, v in {"AdvMaskIID": P["iid"]["mask0:advisory"], "EcoMaskIID": P["iid"]["mask0:ecocrop"], "OracleMaskFive": P["fewshot_5"]["mask0:oracle_env"],
-             "EcoFeatFive": P["fewshot_5"]["feat:ecocrop"], "AdvFeatFive": P["fewshot_5"]["feat:advisory"], "AdvFeatShufFive": P["fewshot_5"]["feat:advisory_shuffled"]}.items():
+             "EcoFeatFive": P["fewshot_5"]["feat:ecocrop"], "AdvFeatFive": P["fewshot_5"]["feat:advisory"], "AdvFeatShufFive": P["fewshot_5"]["feat:advisory_shuffled"], "OracleMaskIID": P["iid"]["mask0:oracle_env"]}.items():
     M2[k] = tm(f"{100 * v['mean']:+.1f}" + f" [{100 * v['lo']:+.1f}, {100 * v['hi']:+.1f}]")
 with open(GEN / "macros.tex", "a") as fh:
     fh.write("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in M2.items()))
 
 # ------------------------------------------------------------------ Table 5: safe priors
 Pf = few["paired_vs_base"]
+HOLM_F = {}
+for sh in ("fewshot_5", "fewshot_20"):
+    ks = list(Pf[sh])
+    HOLM_F[sh] = dict(zip(ks, cst.holm_adjust([cst.p_value_from_ci(Pf[sh][k]["rare_recall"]) for k in ks]), strict=True))
+
+
+def sigf(sh, key):
+    return bool(HOLM_F[sh][key] < 0.05)
+
+
+assert sigf("fewshot_5", "logit_adjust") and Pf["fewshot_5"]["logit_adjust"]["rare_recall"]["mean"] > 0, "claim 'logit adjustment helps at 5 shots' fails"
+for sh in ("fewshot_5", "fewshot_20"):
+    for k in ("soft:ecocrop", "soft:advisory", "soft:ecocrop_shuffled", "soft:advisory_shuffled"):
+        assert not sigf(sh, k), f"claim 'independent soft priors give no significant gain' fails for {sh} {k}"
 arms = [("balanced_relaxed", "Balanced weights, relaxed leaves"), ("logit_adjust", "Class-prior logit adjustment"), ("soft:ecocrop", "Soft prior, EcoCrop"),
         ("soft:ecocrop_shuffled", "Soft prior, EcoCrop (shuffled)"), ("soft:advisory", "Soft prior, AgriField rules"), ("soft:advisory_shuffled", "Soft prior, AgriField rules (shuffled)"),
         ("pool:ecocrop", "Linear pooling, EcoCrop"), ("soft:oracle_env", "Soft prior, leaky oracle (ceiling)")]
 def frow(label, key):
     a, b, c = Pf["fewshot_5"][key], Pf["fewshot_20"][key], Pf["fewshot_5"][key]["common_accuracy"]
     nums = tm(f"{a['rare_recall']['mean']:+.3f} [{a['rare_recall']['lo']:+.3f}, {a['rare_recall']['hi']:+.3f}]")
-    return f"{label} & {nums} & {tm(format(b['rare_recall']['mean'], '+.3f'))} & {tm(format(c['mean'], '+.3f'))} \\\\"
+    n20 = tm(format(b['rare_recall']['mean'], '+.3f'))
+    if sigf("fewshot_5", key):
+        nums = f"\\textbf{{{nums}}}"
+    if sigf("fewshot_20", key):
+        n20 = f"\\textbf{{{n20}}}"
+    return f"{label} & {nums} & {n20} & {tm(format(c['mean'], '+.3f'))} \\\\"
 
 
 write("tab_fewshot.tex", "\\begin{tabular}{lccc}\n\\toprule\nArm & $\\Delta$ rare recall, 5 shots [95\\% CI] & $\\Delta$ rare recall, 20 shots & $\\Delta$ common-class accuracy, 5 shots \\\\\n\\midrule\n"
@@ -161,6 +207,7 @@ cs = few["chosen_strength"]["fewshot_5"]
 with open(GEN / "macros.tex", "a") as fh:
     fh.write(f"\\newcommand{{\\BaseRareFive}}{{{base5['rare_recall']['mean']:.3f}}}\n\\newcommand{{\\BaseRareTwenty}}{{{base20['rare_recall']['mean']:.3f}}}\n")
     fh.write(f"\\newcommand{{\\LogitGainFive}}{{{100 * Pf['fewshot_5']['logit_adjust']['rare_recall']['mean']:.1f}}}\n")
+    fh.write(f"\\newcommand{{\\HolmMfew}}{{{len(Pf['fewshot_5'])}}}\n")
     fh.write(f"\\newcommand{{\\LogitTau}}{{{cs['logit_adjust']['mean']:.2f}}}\n")
     fh.write(f"\\newcommand{{\\PoolZeroShare}}{{{pct(cs['pool:advisory']['share_zero'], 0)}}}\n")
 
@@ -224,6 +271,7 @@ fig.tight_layout()
 fig.savefig(FIG / "fewshot_priors.pdf")
 plt.close(fig)
 import os
+
 if os.environ.get("PAPER_PNG_DIR"):
     pass
 print("generated:", sorted(p.name for p in list(GEN.glob("*")) + list(FIG.glob("*"))))

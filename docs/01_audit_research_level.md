@@ -48,7 +48,7 @@ What this does and does not show:
 
 #### 2.1c What the simulated AgriField-Manipur file can and cannot support
 `python -m cropdss.run configs/paper1/agrifield_audit.yaml` →
-`results/agrifield_audit_s0_bcb828de_a7cc9213/metrics.json` (clean git SHA; every 3rd day per field).
+`results/agrifield_audit_s0_49bc2bcc_a7cc9213/metrics.json` (clean git SHA; every 3rd day per field; **10 seeds** as of 2026-12-02: crop recovery 15.1 % random rows, 15.1 % leave-district-out, 10.9 % last three months; suitability-label findings unchanged).
 
 | Finding | Evidence |
 |---|---|
