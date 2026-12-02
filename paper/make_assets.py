@@ -243,7 +243,7 @@ order = [("feat:ecocrop", "EcoCrop features"), ("feat:ecocrop_shuffled", "EcoCro
          ("mask0:oracle_env", "Leaky oracle mask (ceiling)")]
 fig, axes = plt.subplots(1, 2, figsize=(6.8, 2.7), sharey=True)
 for ax, reg, ttl in zip(axes, ("iid", "fewshot_5"), ("i.i.d. split", "5-shot rare crops"), strict=True):
-    for i, (k, lab) in enumerate(order):
+    for i, (k, _lab) in enumerate(order):
         v = P[reg][k]
         col = GREY if "shuffled" in k else (RED if k.startswith("mask0") and "oracle" not in k else (ORANGE if "oracle" in k else BLUE))
         ax.errorbar(100 * v["mean"], len(order) - 1 - i, xerr=[[100 * (v["mean"] - v["lo"])], [100 * (v["hi"] - v["mean"])]], fmt="o", color=col, ms=3.5, capsize=2, lw=1)
@@ -259,7 +259,7 @@ plt.close(fig)
 order2 = [("logit_adjust", "Class-prior logit adjustment"), ("balanced_relaxed", "Balanced weights"), ("soft:oracle_env", "Soft prior, leaky oracle"), ("soft:ecocrop", "Soft prior, EcoCrop"),
           ("soft:ecocrop_shuffled", "Soft prior, EcoCrop (shuffled)"), ("soft:advisory", "Soft prior, rule table"), ("soft:advisory_shuffled", "Soft prior, rule table (shuffled)")]
 fig, ax = plt.subplots(figsize=(4.6, 2.6))
-for i, (k, lab) in enumerate(order2):
+for i, (k, _lab) in enumerate(order2):
     v = Pf["fewshot_5"][k]["rare_recall"]
     col = GREY if "shuffled" in k else (ORANGE if "oracle" in k else BLUE)
     ax.errorbar(100 * v["mean"], len(order2) - 1 - i, xerr=[[100 * (v["mean"] - v["lo"])], [100 * (v["hi"] - v["mean"])]], fmt="o", color=col, ms=3.5, capsize=2, lw=1)
@@ -270,8 +270,4 @@ ax.set_xlabel("Rare-crop recall change at 5 shots (points)")
 fig.tight_layout()
 fig.savefig(FIG / "fewshot_priors.pdf")
 plt.close(fig)
-import os
-
-if os.environ.get("PAPER_PNG_DIR"):
-    pass
 print("generated:", sorted(p.name for p in list(GEN.glob("*")) + list(FIG.glob("*"))))
