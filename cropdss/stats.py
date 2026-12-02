@@ -61,3 +61,43 @@ def nadeau_bengio(diffs, n_train: int, n_test: int) -> dict:
     t = float(d.mean() / se)
     p = float(2 * stats.t.sf(abs(t), j - 1))
     return {"mean_diff": float(d.mean()), "t": t, "p": p, "df": j - 1}
+
+
+def se_from_ci(d: dict, level: float = 0.95) -> float:
+    """Standard error of the mean recovered from a ``mean_ci`` dict (t-interval over ``n`` repeats)."""
+    n = int(d["n"])
+    if n < 2:
+        return float("nan")
+    return float((d["hi"] - d["lo"]) / (2 * stats.t.ppf((1 + level) / 2, n - 1)))
+
+
+def p_value_from_ci(d: dict, level: float = 0.95) -> float:
+    """Two-sided one-sample t-test p-value of H0: mean = 0, from a ``mean_ci`` dict of paired differences."""
+    se = se_from_ci(d, level)
+    if not np.isfinite(se):
+        return float("nan")
+    if se == 0.0:
+        return 0.0 if d["mean"] != 0 else 1.0
+    return float(2 * stats.t.sf(abs(d["mean"] / se), int(d["n"]) - 1))
+
+
+def holm_adjust(pvals) -> np.ndarray:
+    """Holm-Bonferroni step-down adjusted p-values (monotone, capped at 1); NaN inputs stay NaN."""
+    p = np.asarray(pvals, dtype=float)
+    out = np.full(p.shape, np.nan)
+    ok = np.flatnonzero(np.isfinite(p))
+    order = ok[np.argsort(p[ok])]
+    m = len(order)
+    running = 0.0
+    for rank, i in enumerate(order):
+        running = max(running, (m - rank) * p[i])
+        out[i] = min(1.0, running)
+    return out
+
+
+def widen_interval(d: dict, m: int, level: float = 0.95) -> dict:
+    """Bonferroni-widened interval: the ``level`` t-interval for each of ``m`` simultaneous contrasts."""
+    se = se_from_ci(d, level)
+    n = int(d["n"])
+    half = float(stats.t.ppf(1 - (1 - level) / (2 * m), n - 1) * se)
+    return {"mean": d["mean"], "lo": d["mean"] - half, "hi": d["mean"] + half, "n": n, "m": m}

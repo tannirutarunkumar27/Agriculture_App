@@ -208,3 +208,23 @@ def test_set_seed_is_deterministic():
     runlog.set_seed(3); a = np.random.rand(3)
     runlog.set_seed(3); b = np.random.rand(3)
     assert (a == b).all()
+
+
+def test_holm_adjust_matches_a_hand_computation_and_is_monotone():
+    from cropdss import stats as st
+    adj = st.holm_adjust([0.01, 0.04, 0.03, 0.005])
+    # sorted: 0.005*4=0.02, 0.01*3=0.03, 0.03*2=0.06, 0.04*1=0.04 -> running max -> 0.02, 0.03, 0.06, 0.06
+    assert np.allclose(adj, [0.03, 0.06, 0.06, 0.02])
+    assert np.isnan(st.holm_adjust([0.5, float("nan")])[1]) and st.holm_adjust([0.9, 0.99]).max() <= 1.0
+
+
+def test_ci_helpers_roundtrip_and_widening():
+    from cropdss import stats as st
+    x = np.array([0.5, 0.7, 0.2, 0.9, 0.4, 0.6])
+    d = st.mean_ci(x)
+    assert abs(st.se_from_ci(d) - x.std(ddof=1) / np.sqrt(len(x))) < 1e-12
+    from scipy import stats as sp
+    assert abs(st.p_value_from_ci(d) - sp.ttest_1samp(x, 0).pvalue) < 1e-12
+    w = st.widen_interval(d, m=10)
+    assert w["lo"] < d["lo"] and w["hi"] > d["hi"] and w["m"] == 10
+    assert abs(st.widen_interval(d, m=1)["lo"] - d["lo"]) < 1e-12

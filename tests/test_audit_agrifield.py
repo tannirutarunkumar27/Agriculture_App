@@ -76,3 +76,18 @@ def test_suitability_dependence_finds_the_driving_features():
     assert rule_inputs > maj + 0.15
     assert rule_inputs > irrelevant + 0.15
     assert abs(out["crop+climate_soil+npk_rain"]["mean"] - rule_inputs) < 0.08   # adding irrelevant cols ~ no gain
+
+
+def test_multi_seed_audit_pools_seeds_and_keeps_the_result_schema():
+    df = make_df(n_days=30)
+    df["date"] = df["date"] + pd.Timedelta(days=226)                                 # straddle the 2025-09-01 temporal cut
+    feats = ["temperature", "humidity", "ph", "soil_moisture", "N", "P", "K", "rainfall"]
+    runs = [aa.crop_id_cv(df, feats, s) for s in (0, 1, 2)]
+    pooled = aa._pool_crop_id(runs)
+    assert pooled["n_seeds"] == 3 and pooled["random_rows"]["n"] == 3 and len(pooled["random_rows"]["folds"]) == 15
+    assert pooled["leave_district_out"]["n"] == 3                                  # the 3 districts are the sampling units
+    assert abs(pooled["random_rows"]["mean"] - np.mean([np.mean(r["random_rows"]["folds"]) for r in runs])) < 1e-12
+    assert set(pooled) >= {"random_rows", "leave_district_out", "temporal_last_3_months", "chance", "features"}
+    suit = aa._pool_suitability([aa.suitability_dependence(df, s) for s in (0, 1)])
+    assert suit["n_seeds"] == 2 and "crop only" in suit["leave_district_out_accuracy"]
+    assert 0.0 <= suit["leave_district_out_accuracy"]["crop only"]["mean"] <= 1.0

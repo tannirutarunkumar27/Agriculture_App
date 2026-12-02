@@ -111,7 +111,7 @@ def suitability_dependence(df: pd.DataFrame, seed: int) -> dict:
             te, tr = np.flatnonzero(groups == d), np.flatnonzero(groups != d)
             m = random_forest_100(seed).fit(X[tr], y[tr])
             accs.append(float((m.predict(X[te]) == y[te]).mean()))
-        res[name] = {"features": feats, **stats.mean_ci(accs)}
+        res[name] = {"features": feats, "raw": accs, **stats.mean_ci(accs)}
     return {"majority_baseline": majority, "leave_district_out_accuracy": res}
 
 
@@ -147,15 +147,45 @@ def rules_vs_labels(df: pd.DataFrame, rules_path) -> dict:
             "false_yes": int((pred & ~truth).sum()), "false_no": int((~pred & truth).sum())}
 
 
-def run_audit(csv_path, seed: int = 0, stride: int = 3, rules_path=None) -> dict:
+def _pool_crop_id(runs: list[dict]) -> dict:
+    """Aggregate ``crop_id_cv`` results over seeds. Intervals: random rows over per-seed means (n = #seeds);
+    leave-district-out over the 5 districts (each averaged over seeds): the districts, not the seeds, are the sampling
+    units there; temporal over seeds (only the forest's randomness varies)."""
+    k = len(runs)
+    out = {"features": runs[0]["features"], "chance": runs[0]["chance"], "n_seeds": k}
+    seed_means = [float(np.mean(r["random_rows"]["folds"])) for r in runs]
+    out["random_rows"] = {"folds": [a for r in runs for a in r["random_rows"]["folds"]], "seed_means": seed_means,
+                          **stats.mean_ci(seed_means)}
+    per_d = np.mean([r["leave_district_out"]["folds"] for r in runs], axis=0)
+    out["leave_district_out"] = {"held_out": runs[0]["leave_district_out"]["held_out"], "folds": [float(a) for a in per_d],
+                                 **stats.mean_ci(per_d)}
+    t = [r["temporal_last_3_months"]["accuracy"] for r in runs]
+    out["temporal_last_3_months"] = {**runs[0]["temporal_last_3_months"], "accuracy": float(np.mean(t)),
+                                     "seed_accuracies": t, "ci": stats.mean_ci(t)}
+    return out
+
+
+def _pool_suitability(runs: list[dict]) -> dict:
+    res = {}
+    for name in runs[0]["leave_district_out_accuracy"]:
+        per_d = np.mean([r["leave_district_out_accuracy"][name]["raw"] for r in runs], axis=0)
+        res[name] = {"features": runs[0]["leave_district_out_accuracy"][name]["features"], **stats.mean_ci(per_d)}
+    return {"majority_baseline": runs[0]["majority_baseline"], "leave_district_out_accuracy": res, "n_seeds": len(runs)}
+
+
+def run_audit(csv_path, seed: int = 0, stride: int = 3, rules_path=None, n_seeds: int = 1) -> dict:
     warnings.filterwarnings("ignore")
     full = load(csv_path, stride=1)
     df = load(csv_path, stride=stride)
+    seeds = [seed + i for i in range(n_seeds)]
+    crop7 = [crop_id_cv(df, KAGGLE7, s) for s in seeds]
+    crop8 = [crop_id_cv(df, KAGGLE7 + ["soil_moisture"], s) for s in seeds]
+    suit = [suitability_dependence(df, s) for s in seeds]
     return {
         "rules_v2025_1_vs_labels_v2025_3": rules_vs_labels(df, rules_path) if rules_path else None,
         "structure": structure_audit(full),
-        "stride": stride, "rows_used": int(len(df)),
-        "crop_id_kaggle7": crop_id_cv(df, KAGGLE7, seed),
-        "crop_id_kaggle7_plus_soil_moisture": crop_id_cv(df, KAGGLE7 + ["soil_moisture"], seed),
-        "suitability_label": suitability_dependence(df, seed),
+        "stride": stride, "rows_used": int(len(df)), "n_seeds": n_seeds,
+        "crop_id_kaggle7": crop7[0] if n_seeds == 1 else _pool_crop_id(crop7),
+        "crop_id_kaggle7_plus_soil_moisture": crop8[0] if n_seeds == 1 else _pool_crop_id(crop8),
+        "suitability_label": suit[0] if n_seeds == 1 else _pool_suitability(suit),
     }

@@ -28,7 +28,7 @@ def _agrifield_audit(cfg: dict):
 
     csv = REPO_ROOT / cfg["data"]
     rules = REPO_ROOT / cfg["rules"] if cfg.get("rules") else None
-    metrics = audit_agrifield.run_audit(csv, seed=cfg["seed"], stride=cfg.get("stride", 3), rules_path=rules)
+    metrics = audit_agrifield.run_audit(csv, seed=cfg["seed"], stride=cfg.get("stride", 3), rules_path=rules, n_seeds=cfg.get("n_seeds", 1))
     return metrics, [csv] + ([rules] if rules else [])
 
 

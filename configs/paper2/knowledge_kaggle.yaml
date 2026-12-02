@@ -1,7 +1,7 @@
 # Paper 2 - does crop-requirement knowledge help, and where? (iid, induced shift, few-shot rare crops)
 experiment: knowledge_kaggle
 seed: 0
-n_repeats: 5
+n_repeats: 20
 shots: [5, 20]
 n_rare: 5
 data: KG-Hybrid/data/raw/Crop_recommendation.csv
