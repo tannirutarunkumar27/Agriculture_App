@@ -60,3 +60,6 @@ Rewrote for a natural academic voice: shorter sentences, active verbs, concrete 
 
 ## 5. Not verified
 I could not recompute any KG-Hybrid result (torch cannot be installed here), and I did not see your figures or `.bib`. Numbers are copied from your draft.
+
+## 6. Generative-AI declaration (added 2026-12-02)
+Because the text was rewritten and restructured with an AI assistant (more than copy-editing), `main.tex` now has a "Use of generative AI" item in the Declarations. Springer Nature requires AI use beyond copy-editing to be documented (it asks for it in the Methods or a suitable alternative). Edit or delete the sentence so it matches what you actually did and what the journal's current policy asks.
