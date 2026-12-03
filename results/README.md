@@ -17,6 +17,7 @@ config, the seed and every metric; **papers must quote numbers only from these f
 | `economics_synthetic_*` | `configs/paper4/economics_synthetic.yaml` | Synthetic economy: mean–CVaR ranking in the conformal set vs accuracy-only advice | `docs/15_paper4_and_bandit_synthetic_results.md` |
 | `bandit_synthetic_*` | `configs/paper4/bandit_synthetic.yaml` | Synthetic delayed-feedback bandit, with/without conformal-set restriction | `docs/15_paper4_and_bandit_synthetic_results.md` |
 | `shift_panel_*` | `configs/paper3/shift_agrifield.yaml` | Conformal sets under spatial/temporal shift on the simulated AgriField panel | `docs/14_paper3_improvement_results.md` Result 5 |
+| `ope_synthetic_*` | `configs/paper4/ope_synthetic.yaml` | Synthetic off-policy evaluation: estimator bias/RMSE, coverage, ESS, positivity gap | `docs/15_paper4_and_bandit_synthetic_results.md` Study C |
 
 Reproduce a run: `pip install -r requirements-lock.txt`, then `python -m cropdss.run configs/<paper>/<name>.yaml`
 (`knowledge_kaggle` also needs `data/external/ecocrop.rds`, fetched with `cropdss.ecocrop.fetch`; the table is not committed).

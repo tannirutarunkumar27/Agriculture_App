@@ -18,7 +18,7 @@ Test status: 180 tests pass, ruff clean. CI workflow is pushed but has **never r
 | KG-Hybrid manuscript | Draft revised; corrections for 9 code/text mismatches; no TODO markers | the five figures and `sn-bibliography.bib` live in the owner's Overleaf; confirm statements in `paper/kg_hybrid/KG_HYBRID_REVISION_NOTES.md` §3; the cv-vs-test gap (92.7 % vs 99 %); retrain with repeated seeds and an input-dependent knowledge mechanism needs torch |
 | Audit + negative-result paper | LaTeX draft complete, generated from run records, 44 references from search snippets | compile once; author names, repository URL, competing interests/funding/CRediT; verify every reference at its DOI; read two nearby prior audits (see `docs/research/reports/Paper related work and venue format.md`); port to the venue template |
 | Paper 3 | Groundwork, method comparison done: masked training cuts set size 3.96 → 1.16; reference-faithful CP-MDA analogues; calibration-size ablation; shift study | a real dataset with genuine regional/seasonal shift; read the CP-MDA/Fan papers (PDFs unreachable); Fan et al. weighted baseline |
-| Paper 4 | Groundwork, **synthetic only**: mean–CVaR in the conformal set; bandit with set-restricted exploration | Manipur price/yield/cost data (no cost series exists); off-policy evaluation for logged farm data |
+| Paper 4 | Groundwork, **synthetic only**: mean–CVaR in the conformal set; bandit with set-restricted exploration; off-policy evaluation with a support-gap gate | Manipur price/yield/cost data (no cost series exists); propensity estimation and compliance for real logs |
 | Papers 5, 6 | Not started | ethics route, extension partners; Python 3.12/WSL2 for Flower |
 
 ## 3. Submission plan (Papers "1" and "2")
@@ -34,7 +34,7 @@ Test status: 180 tests pass, ruff clean. CI workflow is pushed but has **never r
 5. Delete the old remote branch `claude/festive-gauss-18ymqe` if you want the Contributors graph to show only you (it still holds Claude-authored commits; `main` is clean).
 
 ## 5. Next engineering steps (assistant)
-* Off-policy evaluation (IPS/doubly robust) for the bandit; non-stationary variants; compliance model.
+* ~~Off-policy evaluation~~ done (`docs/15` Study C). Next: propensity estimation for logs without recorded propensities, non-stationary bandits, compliance model.
 * Implement the input-dependent knowledge mechanism for KG-Hybrid (needs torch to validate) or document the knowledge-biased-fusion framing.
 * Convert either manuscript to a chosen venue's template once the venue is fixed.
 * Paper 6 groundwork with natural region clients (numpy FedAvg first, Flower under WSL2 later).

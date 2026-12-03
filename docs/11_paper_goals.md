@@ -64,7 +64,7 @@ Legend — **Done**: code + tests + a committed result. **Groundwork**: code + r
 **Evidence.** Synthetic only (`docs/15_paper4_and_bandit_synthetic_results.md`): economics-aware choice inside the set cuts mean regret 3.58 → 0.89; λ = 0.5 mean–CVaR trades expected return for a better tail; pure CVaR hurts; the set matters mainly under extreme risk ranking with wrong cost beliefs. A delayed-feedback contextual bandit restricted to the conformal set cuts early regret and loss rounds 3× vs menu exploration (owner's RL direction for real data).
 **Success criteria.** Positive regret difference with CI on a real district-year panel with prices and costs.
 **Kill.** If no cost series exists for Manipur and a proxy changes the ranking (sensitivity analysis), restrict to a synthetic-economics *method* paper.
-**Still needed (code).** off-policy evaluation (IPS/DR) for logged farm data, non-stationary bandits, compliance model, cost-multiplier rank-stability report. **Blocked on:** Manipur cost-of-cultivation (none found), price history (start Agmarknet snapshots now) — inputs report §A.
+**Done since:** off-policy evaluation (DM/IPS/SNIPS/DR, support-gap gate, season-clustered intervals; `docs/15` Study C). **Still needed (code).** propensity estimation for logs without recorded propensities, non-stationary bandits, compliance model, cost-multiplier rank-stability report. **Blocked on:** Manipur cost-of-cultivation (none found), price history (start Agmarknet snapshots now) — inputs report §A.
 
 ## Paper 5 — Verifiable explanations + farmer study
 **Goal.** Explanations that are computed, traceable and faithful; test whether set + rule trace helps extension officers.
