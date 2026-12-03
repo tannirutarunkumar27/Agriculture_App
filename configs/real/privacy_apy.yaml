@@ -1,0 +1,19 @@
+# Paper 6 privacy groundwork on REAL data: client-level DP-FedAvg (RDP accountant) and a loss-threshold membership audit with a positive control.
+experiment: privacy_apy
+seed: 0
+n_repeats: 10
+state: Manipur
+era: [2008, 2018]
+train_end: 2014
+member_share: 0.5
+test_years: [2017, 2018]
+rounds: 30
+epochs: 2
+lr: 0.05
+lam: 0.01
+batch: 32
+delta: 1.0e-5
+epsilons: [2, 8, 32]
+clip_quantile: 0.9
+data: data/external/crop-wise-area-production-yield.csv
+out_dir: results
