@@ -1,0 +1,12 @@
+# Paper 4 / RL direction: off-policy evaluation of recommendation policies from logged data (SYNTHETIC economy, known truth)
+experiment: ope_synthetic
+seed: 0
+n_repeats: 20
+k: 8
+d: 6
+eps: 0.1
+log_sizes: [1000, 4000, 16000]
+temps: [0.05, 0.01]            # logging temperature: lower = more deterministic logging = less overlap
+reward_models: [ridge, constant]
+season: 50                     # decisions per season (shared market draw); intervals are clustered by season
+out_dir: results

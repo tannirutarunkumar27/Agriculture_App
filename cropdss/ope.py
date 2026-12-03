@@ -1,0 +1,98 @@
+"""Off-policy evaluation (OPE) for logged recommendation data.
+
+Question answered: before a new recommendation policy touches real farmers, can its value be estimated from the data logged under
+the OLD policy? Estimators take, for each logged decision i: the context, the logged action ``a_i``, the realised reward ``r_i``, the
+logging propensity ``b(a_i|x_i)`` and the evaluated policy's action probabilities ``pi(.|x_i)`` (an (n, K) matrix).
+
+  dm       direct method: mean_i sum_a pi(a|x_i) qhat(x_i, a)                      (biased if the reward model is wrong)
+  ips      inverse-propensity: mean_i pi(a_i|x_i)/b(a_i|x_i) * r_i                 (unbiased under positivity; high variance)
+  snips    self-normalised IPS                                                     (small bias, much lower variance)
+  ips_clip IPS with weights clipped at ``clip``                                    (bias-variance trade-off)
+  dr       doubly robust: dm + mean_i w_i (r_i - qhat(x_i, a_i))                   (unbiased if EITHER qhat or b is right)
+
+Positivity is the safety-critical condition: if the evaluated policy puts probability on an action the logging policy never took
+(``support_gap``), no estimator can see that mass; only the (extrapolating) direct method returns a number. The conformal set
+used for safe exploration in ``cropdss.bandit`` fixes the logging support inside the set, so policies that stay in the set are evaluable.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+
+def importance_weights(pi: np.ndarray, b_logged: np.ndarray, actions: np.ndarray) -> np.ndarray:
+    """w_i = pi(a_i | x_i) / b(a_i | x_i); a zero logging propensity with positive target mass gives +inf."""
+    pi, b_logged, actions = np.asarray(pi, dtype=float), np.asarray(b_logged, dtype=float), np.asarray(actions)
+    num = pi[np.arange(len(actions)), actions]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        w = np.where(num == 0.0, 0.0, num / b_logged)
+    return w
+
+
+def support_gap(pi: np.ndarray, b_probs: np.ndarray) -> float:
+    """Mean probability mass the evaluated policy puts on actions the logging policy gives probability 0 (positivity violation)."""
+    pi, b_probs = np.asarray(pi, dtype=float), np.asarray(b_probs, dtype=float)
+    return float((pi * (b_probs == 0.0)).sum(axis=1).mean())
+
+
+def effective_sample_size(w: np.ndarray) -> float:
+    """Kish effective sample size of the importance weights: (sum w)^2 / sum w^2."""
+    w = np.asarray(w, dtype=float)
+    s2 = float((w ** 2).sum())
+    return float(w.sum() ** 2 / s2) if s2 > 0 else 0.0
+
+
+def direct_method(pi: np.ndarray, qhat: np.ndarray) -> float:
+    return float((np.asarray(pi) * np.asarray(qhat)).sum(axis=1).mean())
+
+
+def ips(rewards, w) -> float:
+    return float(np.mean(np.asarray(w) * np.asarray(rewards)))
+
+
+def snips(rewards, w) -> float:
+    w = np.asarray(w, dtype=float)
+    return float((w * np.asarray(rewards)).sum() / w.sum()) if w.sum() > 0 else float("nan")
+
+
+def ips_clipped(rewards, w, clip: float) -> float:
+    return float(np.mean(np.minimum(np.asarray(w), clip) * np.asarray(rewards)))
+
+
+def doubly_robust(pi: np.ndarray, qhat: np.ndarray, rewards, actions, w) -> float:
+    """DM plus the importance-weighted residual of the reward model on the logged action."""
+    qa = np.asarray(qhat)[np.arange(len(actions)), np.asarray(actions)]
+    return float(direct_method(pi, qhat) + np.mean(np.asarray(w) * (np.asarray(rewards) - qa)))
+
+
+def estimate_all(pi, qhat, rewards, actions, b_logged, clip: float = 20.0) -> dict:
+    """All estimators for one evaluated policy, plus diagnostics (ESS of the weights, positivity gap handled by the caller)."""
+    w = importance_weights(pi, b_logged, actions)
+    finite = np.isfinite(w)
+    if not finite.all():                      # target mass on an action with zero logging propensity: IPS-type estimators undefined
+        nan = float("nan")
+        return {"dm": direct_method(pi, qhat), "ips": nan, "snips": nan, "ips_clip": nan, "dr": nan, "ess": 0.0, "max_w": float("inf")}
+    return {"dm": direct_method(pi, qhat), "ips": ips(rewards, w), "snips": snips(rewards, w), "ips_clip": ips_clipped(rewards, w, clip),
+            "dr": doubly_robust(pi, qhat, rewards, actions, w), "ess": effective_sample_size(w), "max_w": float(np.max(w))}
+
+
+def interval(values: np.ndarray, level: float = 0.95, clusters: np.ndarray | None = None) -> tuple[float, float]:
+    """Normal-approximation interval for the mean of per-decision contributions. With ``clusters`` (e.g. the season id) the
+    contributions are first averaged within a cluster and the interval treats clusters as the independent units: decisions in the
+    same season share one market draw, so treating them as independent understates the uncertainty."""
+    v = np.asarray(values, dtype=float)
+    z = 1.959963984540054 if level == 0.95 else None
+    if z is None:
+        raise ValueError("only the 95 % level is implemented")
+    if clusters is not None:
+        c = np.asarray(clusters)
+        ids = np.unique(c)
+        v = np.array([v[c == u].mean() for u in ids])
+    m, se = float(v.mean()), float(v.std(ddof=1) / np.sqrt(len(v)))
+    return m - z * se, m + z * se
+
+
+def evaluable(pi: np.ndarray, b_probs: np.ndarray, max_gap: float = 0.05) -> bool:
+    """Gate to apply before trusting any off-policy number: refuse to evaluate a policy that puts more than ``max_gap`` of its
+    probability mass on actions the logging policy never takes (estimates then silently miss that mass)."""
+    return support_gap(pi, b_probs) <= max_gap

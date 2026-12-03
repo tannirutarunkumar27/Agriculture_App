@@ -115,7 +115,17 @@ def _shift_panel(cfg: dict):
     return exp_shift.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 5), **kw), [csv]
 
 
-EXPERIMENTS = {"shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
+def _ope_synthetic(cfg: dict):
+    from . import exp_ope
+
+    kw = {k: cfg[k] for k in ("k", "d", "eps", "history", "alpha", "scale", "rho", "clip", "season") if k in cfg}
+    for k in ("log_sizes", "temps", "reward_models"):
+        if k in cfg:
+            kw[k] = tuple(cfg[k])
+    return exp_ope.run(seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 20), **kw), []
+
+
+EXPERIMENTS = {"ope_synthetic": _ope_synthetic, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
                "conformal_kaggle": _conformal_kaggle, "knowledge_kaggle": _knowledge_kaggle}
 
 
