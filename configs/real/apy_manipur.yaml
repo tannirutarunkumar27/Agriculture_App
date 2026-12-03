@@ -19,3 +19,5 @@ crosscheck:
   - {label: "Total maize 2019-20", year0: 2019, crops: [Maize], area_kha: 21.07, production_kt: 43.61}
   - {label: "Wheat 2018-19", year0: 2018, crops: [Wheat], area_kha: 2.29, production_kt: 5.73}
   - {label: "Wheat 2019-20", year0: 2019, crops: [Wheat], area_kha: 1.99, production_kt: 4.86}
+# weather: after running scripts/download_nasa_power_manipur.py on your machine, uncomment to add the paired lag+weather comparison
+# weather_csv: data/external/nasa_power_manipur_seasons.csv

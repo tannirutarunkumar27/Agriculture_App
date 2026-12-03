@@ -18,14 +18,15 @@ from __future__ import annotations
 import warnings
 
 import numpy as np
+import pandas as pd
 
-from . import real_apy, stats
+from . import real_apy, stats, weather
 from .conformal import conformal_quantile
 from .models import random_forest_reg_100
 
 
-def _fit_predict(df, fit_idx, idx_sets, seed):
-    X = df[real_apy.FEATURES].to_numpy(float)
+def _fit_predict(df, fit_idx, idx_sets, seed, feats=None):
+    X = df[feats or real_apy.FEATURES].to_numpy(float)
     y = df["log_y"].to_numpy(float)
     m = random_forest_reg_100(seed).fit(X[fit_idx], y[fit_idx])
     return [m.predict(X[i]) for i in idx_sets]
@@ -49,14 +50,7 @@ def _evaluate(df, pred_cal, cal_idx, pred_te, te_idx, alpha):
             "n_test": int(len(te_idx)), "cover_flags": cover.astype(int).tolist()}
 
 
-def run(csv_path, state: str = "Manipur", seed: int = 0, n_repeats: int = 20, alpha: float = 0.1, era=(2008, 2018), train_end: int = 2014,
-        cal_years=(2015, 2016), test_years=(2017, 2018), crosscheck=None) -> dict:
-    warnings.filterwarnings("ignore")
-    raw = real_apy.load_panel(csv_path, state)
-    audit = real_apy.audit_panel(raw, era)
-    panel = real_apy.clean_panel(raw)
-    full = real_apy.encode(real_apy.add_lag_features(panel))
-    df = full[(full["year0"] >= era[0]) & (full["year0"] <= era[1])].reset_index(drop=True)
+def _conditions(df, feats, seed, n_repeats, alpha, train_end, cal_years, test_years):
     n = len(df)
     yr = df["year0"].to_numpy()
     out: dict = {}
@@ -66,7 +60,7 @@ def run(csv_path, state: str = "Manipur", seed: int = 0, n_repeats: int = 20, al
         g = np.random.default_rng(seed + rep)
         p = g.permutation(n)
         tr, ca, te = p[: n // 2], p[n // 2: 3 * n // 4], p[3 * n // 4:]
-        pc, pt = _fit_predict(df, tr, [ca, te], seed + rep)
+        pc, pt = _fit_predict(df, tr, [ca, te], seed + rep, feats)
         rs.append(_evaluate(df, pc, ca, pt, te, alpha))
     out["random_rows"] = rs
     # 2) leave-district-out
@@ -75,7 +69,7 @@ def run(csv_path, state: str = "Manipur", seed: int = 0, n_repeats: int = 20, al
         te = np.flatnonzero(df["district"] == d)
         rest = np.random.default_rng(seed).permutation(np.flatnonzero(df["district"] != d))
         tr, ca = rest[: 2 * len(rest) // 3], rest[2 * len(rest) // 3:]
-        pc, pt = _fit_predict(df, tr, [ca, te], seed)
+        pc, pt = _fit_predict(df, tr, [ca, te], seed, feats)
         ld.append({"district": d, **_evaluate(df, pc, ca, pt, te, alpha)})
     out["leave_district"] = ld
     # 3) temporal
@@ -87,9 +81,9 @@ def run(csv_path, state: str = "Manipur", seed: int = 0, n_repeats: int = 20, al
         g = np.random.default_rng(seed + rep)
         p = g.permutation(early)
         fit, cal = p[: len(p) // 2], p[len(p) // 2:]
-        pc, pt = _fit_predict(df, fit, [cal, te], seed + rep)
+        pc, pt = _fit_predict(df, fit, [cal, te], seed + rep, feats)
         st.append(_evaluate(df, pc, cal, pt, te, alpha))
-        pc2, pt2 = _fit_predict(df, early, [cal_recent, te], seed + rep)
+        pc2, pt2 = _fit_predict(df, early, [cal_recent, te], seed + rep, feats)
         rc.append(_evaluate(df, pc2, cal_recent, pt2, te, alpha))
     out["temporal_stale"], out["temporal_recent"] = st, rc
     # summary
@@ -103,9 +97,30 @@ def run(csv_path, state: str = "Manipur", seed: int = 0, n_repeats: int = 20, al
         flat = np.mean([r["cover_flags"] for r in out[c]], axis=0)
         summary[c]["n_test"] = int(out[c][0]["n_test"])
         summary[c]["coverage_by_test_year"] = {int(y): float(flat[yr[te] == y].mean()) for y in test_years}
+    return summary
+
+
+def run(csv_path, state: str = "Manipur", seed: int = 0, n_repeats: int = 20, alpha: float = 0.1, era=(2008, 2018), train_end: int = 2014,
+        cal_years=(2015, 2016), test_years=(2017, 2018), crosscheck=None, weather_csv=None) -> dict:
+    """With ``weather_csv`` (output of scripts/download_nasa_power_manipur.py) every condition is run twice on the SAME rows: lag features only
+    and lag features + the target season's weather, so the paired difference isolates what weather adds."""
+    warnings.filterwarnings("ignore")
+    raw = real_apy.load_panel(csv_path, state)
+    audit = real_apy.audit_panel(raw, era)
+    panel = real_apy.clean_panel(raw)
+    full = real_apy.encode(real_apy.add_lag_features(panel))
+    df = full[(full["year0"] >= era[0]) & (full["year0"] <= era[1])].reset_index(drop=True)
+    wfeats = None
+    if weather_csv is not None:
+        wdf = pd.read_csv(weather_csv)
+        df = weather.join_weather(df, wdf).reset_index(drop=True)
+        wfeats = [f for f in weather.WEATHER_FEATURES if f in df.columns and df[f].notna().all()]
+    n = len(df)
+    results = _conditions(df, real_apy.FEATURES, seed, n_repeats, alpha, train_end, cal_years, test_years)
+    results_w = _conditions(df, real_apy.FEATURES + wfeats, seed, n_repeats, alpha, train_end, cal_years, test_years) if wfeats else None
     return {"protocol": {"state": state, "era": list(era), "n_rows_modelled": int(n), "n_keys": int(df.groupby(["district", "crop", "season"]).ngroups),
                          "districts": sorted(df["district"].unique().tolist()), "alpha": alpha, "repeats": n_repeats, "train_end": train_end,
                          "cal_years": list(cal_years), "test_years": list(test_years), "model": "random_forest_100 on lag features",
                          "features": real_apy.FEATURES, "target": "log yield (t/ha)",
                          "data_note": "observed-practice statistics; yield = production/area; no weather/soil/price covariates"},
-            "audit": audit, "crosscheck": crosscheck or {}, "results": summary}
+            "audit": audit, "crosscheck": crosscheck or {}, "results": results, **({"results_with_weather": results_w, "weather_features": wfeats} if results_w else {})}

@@ -136,8 +136,9 @@ def _apy_forecast(cfg: dict):
     cc = None
     if cfg.get("crosscheck"):
         cc = real_apy.crosscheck(real_apy.load_panel(csv, cfg.get("state", "Manipur")), cfg["crosscheck"])
-    metrics = exp_apy_forecast.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 20), crosscheck=cc, **kw)
-    return metrics, [csv]
+    wcsv = REPO_ROOT / cfg["weather_csv"] if cfg.get("weather_csv") else None
+    metrics = exp_apy_forecast.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 20), crosscheck=cc, weather_csv=wcsv, **kw)
+    return metrics, [csv] + ([wcsv] if wcsv else [])
 
 
 EXPERIMENTS = {"apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,

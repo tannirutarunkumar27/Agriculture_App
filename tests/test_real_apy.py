@@ -76,3 +76,28 @@ def test_experiment_covers_in_exchangeable_splits_and_temporal_drift_breaks_stal
     assert set(r) == {"random_rows", "leave_district", "temporal_stale", "temporal_recent"}
     assert m["protocol"]["n_rows_modelled"] > 0 and "carry_forward_by_year" in m["audit"]
     assert r["temporal_stale"]["coverage"]["mean"] < r["random_rows"]["coverage"]["mean"] - 0.05          # drift breaks stale calibration
+
+
+def test_weather_mode_runs_paired_feature_sets_and_weather_helps_when_it_drives_yield(tmp_path):
+    g = np.random.default_rng(3)
+    rows, wrows, i = [], [], 0
+    for d in ["A", "B", "C", "D"]:
+        for crop, base in (("Rice", 2.0), ("Maize", 1.5)):
+            for season in ("Kharif", "Rabi"):
+                for y in range(2005, 2019):
+                    rain = g.normal(1000, 200) if season == "Kharif" else g.normal(100, 30)
+                    z = (rain - (1000 if season == "Kharif" else 100)) / (200 if season == "Kharif" else 30)
+                    area = float(g.integers(100, 5000))
+                    yld = base * np.exp(0.35 * z + g.normal(0, 0.03))
+                    i += 1
+                    rows.append((i, f"{y}-{y + 1}", "Manipur", d, crop, season, area, area * yld, yld))
+                    wrows.append((d, y, season, 153 if season == "Kharif" else 151, rain))
+    pcsv, wcsv = tmp_path / "apy.csv", tmp_path / "w.csv"
+    pd.DataFrame(rows, columns=["id", "year", "state_name", "district_name", "crop_name", "season", "area", "production", "yield"]).to_csv(pcsv, index=False)
+    w = pd.DataFrame(wrows, columns=["district", "year0", "season_class", "n_days", "rain_total_mm"]).drop_duplicates(["district", "year0", "season_class"])
+    w.to_csv(wcsv, index=False)
+    m = ex.run(pcsv, era=(2005, 2018), train_end=2013, cal_years=(2014, 2015), test_years=(2017, 2018), n_repeats=4, weather_csv=wcsv)
+    assert m["weather_features"] == ["rain_total_mm"] and "results_with_weather" in m
+    base, with_w = m["results"]["random_rows"], m["results_with_weather"]["random_rows"]
+    assert with_w["mae_log_model_fresh"]["mean"] < 0.9 * base["mae_log_model_fresh"]["mean"]           # weather drives yield here: a clear gain even with ~200 rows
+    assert 0.8 <= with_w["coverage"]["mean"] <= 0.97
