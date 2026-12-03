@@ -15,7 +15,7 @@ Legend — **Done**: code + tests + a committed result. **Groundwork**: code + r
 | 3 | Conformal sets + missing data | **Groundwork, improved** (method comparison done; still Kaggle + digits only) |
 | 4 | Risk-aware economic ranking (+ safe continual learning) | **Groundwork, synthetic only** (`docs/15`); real claim **blocked** (no cost series) |
 | 5 | Verifiable explanations + farmer study | **Not started**; farmer study **blocked** (ethics) |
-| 6 | Federated benchmark | **Not started**; Flower needs WSL2 / Python ≥ 3.11 |
+| 6 | Federated benchmark | **Groundwork** (numpy simulator, real natural clients, `docs/18`); no federated benefit shown; privacy not implemented |
 
 ---
 
@@ -75,7 +75,7 @@ Legend — **Done**: code + tests + a committed result. **Groundwork**: code + r
 
 ## Paper 6 — Federated benchmark with natural clients
 **Goal.** Compare local / central / FedAvg / FedProx / personalised / clustered / federated-GBDT under agro-zone heterogeneity, with a privacy audit.
-**Evidence.** None yet. Environment finding: flwr 1.45.0 needs Python ≥ 3.11 and its simulation extra pins ray 2.56.0, which excludes native Windows on Python 3.13/3.14 → use WSL2 + Python 3.12 (inputs report §D).
+**Evidence (2026-12-03).** `docs/18`: numpy FedAvg/FedProx/personalised with the 9 Manipur districts as clients on real data; no learned model beats persistence, federation mainly protects the worst-served district. Environment finding: flwr 1.45.0 needs Python ≥ 3.11 and its simulation extra pins ray 2.56.0, which excludes native Windows on Python 3.13/3.14 → use WSL2 + Python 3.12 (inputs report §D).
 **Success criteria.** Natural clients (districts/organisations, not random Kaggle splits), leave-zone-out and cold-start, ε accounting and an attack audit.
 **Kill.** If no genuinely distinct clients exist, drop the "natural clients" claim and do not publish a FedAvg-on-Kaggle paper.
 **Still needed (code).** Partition generators from real zones, Flower baselines, DP accounting, membership/attribute-inference audit.
