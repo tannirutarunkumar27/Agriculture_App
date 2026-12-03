@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Callable
 
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -18,6 +18,11 @@ from xgboost import XGBClassifier
 
 def random_forest_100(seed: int) -> RandomForestClassifier:
     return RandomForestClassifier(n_estimators=100, random_state=seed, n_jobs=-1)
+
+
+def random_forest_reg_100(seed: int) -> RandomForestRegressor:
+    """Regression counterpart of ``random_forest_100`` (new name: yield forecasting on the real panel)."""
+    return RandomForestRegressor(n_estimators=100, min_samples_leaf=2, random_state=seed, n_jobs=-1)
 
 
 def xgboost_100(seed: int) -> XGBClassifier:
@@ -42,6 +47,7 @@ def logistic_regression(seed: int):
 PRESETS: dict[str, Callable[[int], object]] = {
     "decision_tree_full": decision_tree_full,
     "random_forest_100": random_forest_100,
+    "random_forest_reg_100": random_forest_reg_100,
     "xgboost_100": xgboost_100,
     "xgboost_small": xgboost_small,
     "logistic_regression": logistic_regression,

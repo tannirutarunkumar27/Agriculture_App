@@ -125,7 +125,22 @@ def _ope_synthetic(cfg: dict):
     return exp_ope.run(seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 20), **kw), []
 
 
-EXPERIMENTS = {"ope_synthetic": _ope_synthetic, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
+def _apy_forecast(cfg: dict):
+    from . import exp_apy_forecast, real_apy
+
+    csv = REPO_ROOT / cfg["data"]
+    kw = {k: cfg[k] for k in ("state", "alpha", "train_end") if k in cfg}
+    for k in ("era", "cal_years", "test_years"):
+        if k in cfg:
+            kw[k] = tuple(cfg[k])
+    cc = None
+    if cfg.get("crosscheck"):
+        cc = real_apy.crosscheck(real_apy.load_panel(csv, cfg.get("state", "Manipur")), cfg["crosscheck"])
+    metrics = exp_apy_forecast.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 20), crosscheck=cc, **kw)
+    return metrics, [csv]
+
+
+EXPERIMENTS = {"apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
                "conformal_kaggle": _conformal_kaggle, "knowledge_kaggle": _knowledge_kaggle}
 
 

@@ -1,0 +1,21 @@
+# REAL data: conformal yield intervals on the Manipur district x crop x season panel (DES / UPAg crop-wise area-production-yield).
+# The CSV is NOT committed (gitignored data/external/; licence terms to be confirmed): download it from the UPAg/DES portal and place it there.
+experiment: apy_forecast
+seed: 0
+n_repeats: 20
+alpha: 0.1
+state: Manipur
+era: [2008, 2018]            # complete-panel years (1997-2007 sparse; 2019-2022 only 2-8 crops)
+train_end: 2014
+cal_years: [2015, 2016]
+test_years: [2017, 2018]
+data: data/external/crop-wise-area-production-yield.csv
+out_dir: results
+# figures typed from the Manipur Agriculture Department area-production-yield tables (PDF, '000 ha / '000 t):
+crosscheck:
+  - {label: "Total paddy 2018-19", year0: 2018, crops: [Rice], area_kha: 233.50, production_kt: 602.43}
+  - {label: "Total paddy 2019-20", year0: 2019, crops: [Rice], area_kha: 189.87, production_kt: 445.55}
+  - {label: "Total maize 2018-19", year0: 2018, crops: [Maize], area_kha: 26.38, production_kt: 58.16}
+  - {label: "Total maize 2019-20", year0: 2019, crops: [Maize], area_kha: 21.07, production_kt: 43.61}
+  - {label: "Wheat 2018-19", year0: 2018, crops: [Wheat], area_kha: 2.29, production_kt: 5.73}
+  - {label: "Wheat 2019-20", year0: 2019, crops: [Wheat], area_kha: 1.99, production_kt: 4.86}
