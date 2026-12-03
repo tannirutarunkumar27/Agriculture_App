@@ -141,7 +141,18 @@ def _apy_forecast(cfg: dict):
     return metrics, [csv] + ([wcsv] if wcsv else [])
 
 
-EXPERIMENTS = {"apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
+def _federated_apy(cfg: dict):
+    from . import exp_federated
+
+    csv = REPO_ROOT / cfg["data"]
+    kw = {k: cfg[k] for k in ("state", "train_end", "early_train_end", "rounds", "epochs", "lr", "lam", "mu", "batch", "finetune_epochs") if k in cfg}
+    for k in ("era", "test_years", "early_test_years"):
+        if k in cfg:
+            kw[k] = tuple(cfg[k])
+    return exp_federated.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 10), **kw), [csv]
+
+
+EXPERIMENTS = {"federated_apy": _federated_apy, "apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
                "conformal_kaggle": _conformal_kaggle, "knowledge_kaggle": _knowledge_kaggle}
 
 
