@@ -1,0 +1,391 @@
+{
+  "generated_from": "IBM HR Analytics Employee Attrition dataset",
+  "kpis": {
+    "total_employees": 1470,
+    "attrition_count": 237,
+    "attrition_rate": 16.1,
+    "avg_monthly_income": 6502,
+    "avg_age": 36.9,
+    "overtime_share": 28.3
+  },
+  "by_department": [
+    {
+      "label": "Human Resources",
+      "rate": 19.0,
+      "count": 63
+    },
+    {
+      "label": "Research & Development",
+      "rate": 13.8,
+      "count": 961
+    },
+    {
+      "label": "Sales",
+      "rate": 20.6,
+      "count": 446
+    }
+  ],
+  "by_jobrole": [
+    {
+      "label": "Healthcare Representative",
+      "rate": 6.9,
+      "count": 131
+    },
+    {
+      "label": "Human Resources",
+      "rate": 23.1,
+      "count": 52
+    },
+    {
+      "label": "Laboratory Technician",
+      "rate": 23.9,
+      "count": 259
+    },
+    {
+      "label": "Manager",
+      "rate": 4.9,
+      "count": 102
+    },
+    {
+      "label": "Manufacturing Director",
+      "rate": 6.9,
+      "count": 145
+    },
+    {
+      "label": "Research Director",
+      "rate": 2.5,
+      "count": 80
+    },
+    {
+      "label": "Research Scientist",
+      "rate": 16.1,
+      "count": 292
+    },
+    {
+      "label": "Sales Executive",
+      "rate": 17.5,
+      "count": 326
+    },
+    {
+      "label": "Sales Representative",
+      "rate": 39.8,
+      "count": 83
+    }
+  ],
+  "by_overtime": [
+    {
+      "label": "No",
+      "rate": 10.4,
+      "count": 1054
+    },
+    {
+      "label": "Yes",
+      "rate": 30.5,
+      "count": 416
+    }
+  ],
+  "by_maritalstatus": [
+    {
+      "label": "Divorced",
+      "rate": 10.1,
+      "count": 327
+    },
+    {
+      "label": "Married",
+      "rate": 12.5,
+      "count": 673
+    },
+    {
+      "label": "Single",
+      "rate": 25.5,
+      "count": 470
+    }
+  ],
+  "by_businesstravel": [
+    {
+      "label": "Non-Travel",
+      "rate": 8.0,
+      "count": 150
+    },
+    {
+      "label": "Travel_Frequently",
+      "rate": 24.9,
+      "count": 277
+    },
+    {
+      "label": "Travel_Rarely",
+      "rate": 15.0,
+      "count": 1043
+    }
+  ],
+  "by_gender": [
+    {
+      "label": "Female",
+      "rate": 14.8,
+      "count": 588
+    },
+    {
+      "label": "Male",
+      "rate": 17.0,
+      "count": 882
+    }
+  ],
+  "by_jobsatisfaction": [
+    {
+      "label": "1",
+      "rate": 22.8,
+      "count": 289
+    },
+    {
+      "label": "2",
+      "rate": 16.4,
+      "count": 280
+    },
+    {
+      "label": "3",
+      "rate": 16.5,
+      "count": 442
+    },
+    {
+      "label": "4",
+      "rate": 11.3,
+      "count": 459
+    }
+  ],
+  "by_income_band": [
+    {
+      "label": "<3k",
+      "rate": 28.6
+    },
+    {
+      "label": "3-5k",
+      "rate": 14.1
+    },
+    {
+      "label": "5-7.5k",
+      "rate": 9.7
+    },
+    {
+      "label": "7.5-10k",
+      "rate": 14.6
+    },
+    {
+      "label": "10k+",
+      "rate": 8.9
+    }
+  ],
+  "by_age_band": [
+    {
+      "label": "18-25",
+      "rate": 35.8
+    },
+    {
+      "label": "26-30",
+      "rate": 21.3
+    },
+    {
+      "label": "31-35",
+      "rate": 17.5
+    },
+    {
+      "label": "36-40",
+      "rate": 9.1
+    },
+    {
+      "label": "41-45",
+      "rate": 9.4
+    },
+    {
+      "label": "46+",
+      "rate": 12.5
+    }
+  ],
+  "model_results": [
+    {
+      "model": "Logistic Regression",
+      "accuracy": 0.7517,
+      "precision": 0.3488,
+      "recall": 0.6383,
+      "f1": 0.4511,
+      "roc_auc": 0.8032,
+      "confusion_matrix": [
+        [
+          191,
+          56
+        ],
+        [
+          17,
+          30
+        ]
+      ],
+      "cv_f1": 0.4925
+    },
+    {
+      "model": "Decision Tree",
+      "accuracy": 0.7857,
+      "precision": 0.3788,
+      "recall": 0.5319,
+      "f1": 0.4425,
+      "roc_auc": 0.6527,
+      "confusion_matrix": [
+        [
+          206,
+          41
+        ],
+        [
+          22,
+          25
+        ]
+      ],
+      "cv_f1": 0.3315
+    },
+    {
+      "model": "Random Forest",
+      "accuracy": 0.8367,
+      "precision": 0.4848,
+      "recall": 0.3404,
+      "f1": 0.4,
+      "roc_auc": 0.7912,
+      "confusion_matrix": [
+        [
+          230,
+          17
+        ],
+        [
+          31,
+          16
+        ]
+      ],
+      "cv_f1": 0.4616
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "MonthlyIncome",
+      "importance": 0.0714
+    },
+    {
+      "feature": "Age",
+      "importance": 0.0587
+    },
+    {
+      "feature": "TotalWorkingYears",
+      "importance": 0.0544
+    },
+    {
+      "feature": "DailyRate",
+      "importance": 0.0496
+    },
+    {
+      "feature": "YearsAtCompany",
+      "importance": 0.0458
+    },
+    {
+      "feature": "DistanceFromHome",
+      "importance": 0.0412
+    },
+    {
+      "feature": "HourlyRate",
+      "importance": 0.0409
+    },
+    {
+      "feature": "MonthlyRate",
+      "importance": 0.0405
+    },
+    {
+      "feature": "YearsWithCurrManager",
+      "importance": 0.038
+    },
+    {
+      "feature": "NumCompaniesWorked",
+      "importance": 0.0373
+    },
+    {
+      "feature": "OverTime_Yes",
+      "importance": 0.0334
+    },
+    {
+      "feature": "PercentSalaryHike",
+      "importance": 0.0299
+    },
+    {
+      "feature": "YearsInCurrentRole",
+      "importance": 0.0296
+    },
+    {
+      "feature": "StockOptionLevel",
+      "importance": 0.0291
+    },
+    {
+      "feature": "OverTime_No",
+      "importance": 0.029
+    }
+  ],
+  "predictor": {
+    "features": [
+      "Age",
+      "MonthlyIncome",
+      "JobSatisfaction",
+      "OverTime_bin",
+      "YearsAtCompany",
+      "JobLevel",
+      "DistanceFromHome",
+      "WorkLifeBalance",
+      "EnvironmentSatisfaction",
+      "TotalWorkingYears",
+      "StockOptionLevel",
+      "JobInvolvement",
+      "NumCompaniesWorked",
+      "YearsSinceLastPromotion"
+    ],
+    "means": [
+      36.92381,
+      6502.931293,
+      2.728571,
+      0.282993,
+      7.008163,
+      2.063946,
+      9.192517,
+      2.761224,
+      2.721769,
+      11.279592,
+      0.793878,
+      2.729932,
+      2.693197,
+      2.187755
+    ],
+    "stds": [
+      9.132266,
+      4706.355165,
+      1.102471,
+      0.450453,
+      6.124441,
+      1.106563,
+      8.104107,
+      0.706235,
+      1.09271,
+      7.778135,
+      0.851787,
+      0.711319,
+      2.497159,
+      3.221334
+    ],
+    "coef": [
+      -0.217718,
+      -0.397335,
+      -0.332341,
+      0.704683,
+      -0.062564,
+      0.0322,
+      0.239014,
+      -0.146254,
+      -0.380499,
+      -0.391423,
+      -0.396904,
+      -0.366131,
+      0.352486,
+      0.3623
+    ],
+    "intercept": -0.523488
+  }
+}
