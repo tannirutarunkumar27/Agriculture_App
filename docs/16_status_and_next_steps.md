@@ -21,6 +21,9 @@ Test status: 180 tests pass, ruff clean. CI workflow is pushed but has **never r
 | Paper 4 | Groundwork, **synthetic only**: mean–CVaR in the conformal set; bandit with set-restricted exploration; off-policy evaluation with a support-gap gate | Manipur price/yield/cost data (no cost series exists); propensity estimation and compliance for real logs |
 | Papers 5, 6 | Not started | ethics route, extension partners; Python 3.12/WSL2 for Flower |
 
+## 2b. Real data in hand (2026-12-03)
+The owner supplied the DES crop-wise area-production-yield export (1997-2023), the UPAg export (2013-2025) and two Department PDFs. Audit and a first real-data experiment: `docs/17_real_manipur_apy_results.md`. **Still needed** for crop recommendation / Paper 4: weather, soil, elevation, boundaries/crosswalk, prices, MSP, costs (download recipes: `docs/research/reports/Manipur covariates and price download recipes.md`).
+
 ## 3. Submission plan (Papers "1" and "2")
 * **KG-Hybrid manuscript:** Springer Nature journal, `sn-jnl` template (already in the owner's Overleaf). Before submitting, a reviewer-proof evaluation is advisable: repeated seeds/CV with paired tests, a mechanism that really changes predictions, documented provenance of the knowledge table.
 * **Audit + negative-result paper:** first choice TMLR (double-blind, reproducibility in scope; needs its own style file and an evaluation-protocol framing), backup Artificial Intelligence in Agriculture or Smart Agricultural Technology (Elsevier `elsarticle`). All venue metrics and deadlines are unconfirmed (publisher pages were unreachable).

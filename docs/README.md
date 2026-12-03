@@ -17,6 +17,7 @@
 | `13_tech_debt.md` | Tech-debt audit: scored items, what was fixed, what is deferred or blocked. |
 | `14_paper3_improvement_results.md` | Paper 3 improvement: masked training x conformal calibration methods, mask-conditional diagnostics, generalisation check. |
 | `15_paper4_and_bandit_synthetic_results.md` | Paper 4 on a synthetic economy (mean–CVaR inside the conformal set) and safe bandit continual learning. |
+| `17_real_manipur_apy_results.md` | First real-data results: Manipur DES/UPAg panel audit (carry-forward, cross-source gaps) and conformal yield intervals under shift. |
 | `16_status_and_next_steps.md` | **Current plan:** status of every paper and manuscript as of 2026-12-02, numbering map, submission checklist, next steps. |
 | `research/reports/…` | Deep-research report (citations **unverified**, see its Appendix A). |
 | `research/research_notes/…` | The underlying notes for each research report. |

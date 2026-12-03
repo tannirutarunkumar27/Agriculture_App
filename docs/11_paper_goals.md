@@ -55,7 +55,7 @@ Legend — **Done**: code + tests + a committed result. **Groundwork**: code + r
 **Success criteria.** C1–C4 replicate on a non-saturated real dataset; native-missing GBDT and mask-aware models are compared with imputation; abstention curves (coverage–size policy) reported.
 **Kill / re-scope.** If mask-aware models make set sizes under missingness ≈ clean, the missingness-cost claim shrinks to "imputation baselines".
 **Done since:** MAR in the grid, a superset-augmentation baseline (**not** the reference CP-MDA-Nested), frequent-pattern coverage, LAC-vs-APS ablation (`docs/14` Result 3). **Still needed (code).** (faithful Exact/Nested analogues done, docs/14 Result 3b; PDFs unread); Fan et al. (arXiv 2512.14221) weighted baseline;  selective-risk/abstention curves; MC-dropout critique baseline; a real or spatially-split dataset.
-**Needs from you.** Real multi-region data (inputs report §A) for the shift claims; nothing blocking for the Kaggle part.
+**Real-data check (2026-12-03):** conformal yield intervals on the Manipur DES panel hold under random and leave-district-out splits and fail in either direction under temporal splits depending on the calibration years (`docs/17`). **Needs from you.** Weather/soil covariates and real sensor missingness for the classification-with-missing-inputs claims.
 **Venue ideas (unverified).** ML-methods journal (TMLR-style) or applied-agriculture journal.
 
 ## Paper 4 — Risk-aware, forecast-conditioned economic ranking
