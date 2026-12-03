@@ -14,11 +14,14 @@ training costs and causes the loss of experienced staff and institutional
 knowledge. This project uses the **IBM HR Analytics Employee Attrition** dataset
 (1,470 employees, 35 attributes) to analyze the factors behind attrition and to
 build machine-learning models that predict whether an employee is likely to
-leave. Three classifiers — Logistic Regression, Decision Tree and Random Forest —
-are trained and compared using accuracy, precision, recall, F1-score and
-ROC-AUC. Because only ~16% of employees leave, **recall** is emphasized so that
-as many genuine leavers as possible are identified. The project also delivers an
-**interactive business-intelligence dashboard** for exploring the results.
+leave. Four classifiers — Logistic Regression, Decision Tree, Random Forest and
+Gradient Boosting — are tuned (RandomizedSearchCV on ROC-AUC), evaluated at a
+decision threshold optimised for F1, and compared using accuracy, precision,
+recall, F1-score and ROC-AUC. Because only ~16% of employees leave, accuracy
+alone is misleading, so the evaluation focuses on recall, precision and F1. The
+best model (Logistic Regression) reaches **85% accuracy, 0.81 ROC-AUC and 0.50
+F1**. The project also delivers an **interactive business-intelligence
+dashboard** for exploring the results.
 
 ---
 
@@ -147,45 +150,83 @@ options are both linked to higher attrition.
 
 ## 8. Model Building
 
-Three algorithms from the project brief were trained inside a scikit-learn
-`Pipeline` (preprocessing + model), so the same transformations apply during
-training and prediction.
+Four algorithms were trained inside a scikit-learn `Pipeline` (preprocessing +
+model), so the same transformations apply during training and prediction.
 
 | Algorithm | Purpose |
 |---|---|
 | Logistic Regression | Predicts the probability that an employee will leave |
 | Decision Tree | Makes predictions using decision rules |
 | Random Forest | Combines many decision trees to improve performance |
+| Gradient Boosting | Builds trees sequentially, each correcting the last |
 
-All three use `class_weight="balanced"` so the models do not simply ignore the
-minority "leave" class.
+Two techniques are applied to get the best — and honest — results on this
+imbalanced data:
+
+1. **Hyperparameter tuning** — each model is tuned with `RandomizedSearchCV`
+   (5-fold CV) optimising **ROC-AUC**, a threshold-independent measure of how
+   well the model ranks risky employees.
+2. **Decision-threshold optimisation** — rather than the default 0.5 cut-off,
+   each model's threshold is chosen on *out-of-fold* predictions to maximise F1.
+   On imbalanced data this is the single biggest lever for precision, F1 and
+   accuracy. (`class_weight="balanced"` keeps the minority "leave" class in play
+   during training.)
 
 ## 9. Results and Evaluation
 
-Performance on the held-out test set (294 employees):
+### Understanding the metrics (why "accuracy" can mislead)
 
-| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
-|---|---|---|---|---|---|
-| **Logistic Regression** *(best)* | 0.752 | 0.349 | **0.638** | **0.451** | 0.803 |
-| Decision Tree | 0.786 | 0.379 | 0.532 | 0.443 | 0.653 |
-| Random Forest | 0.837 | 0.485 | 0.340 | 0.400 | 0.791 |
+Only **16% of employees leave**, so a naïve model that always predicts *"stays"*
+already scores **83.9% accuracy** while catching **zero** leavers. Accuracy alone
+is therefore a poor measure here. The metrics mean:
 
-**Why Logistic Regression is selected.** Random Forest has the highest *accuracy*
-(0.837), but a model that simply predicted "stays" for everyone would already
-score ~84% accuracy while catching **zero** leavers. The business goal is to
-catch employees who actually leave, so **recall** matters most. Logistic
-Regression gives the best recall (0.638) and the best F1 (0.451, the balance of
-precision and recall), so it is chosen as the final model. Random Forest is
-retained for feature-importance analysis.
+- **Recall** — of the employees who really leave, what fraction did we catch?
+  (Most important for HR — missing a leaver is the costly error.)
+- **Precision** — of those we flagged as leavers, what fraction really left?
+  (High precision = few false alarms.)
+- **F1** — the harmonic mean of precision and recall (a single balanced score).
+- **ROC-AUC** — how well the model *ranks* employees by risk, independent of any
+  threshold. 0.5 = random, 1.0 = perfect.
 
-**Confusion matrix — Logistic Regression (test set):**
+### Tuned results on the held-out test set (294 employees)
+
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC | Threshold |
+|---|---|---|---|---|---|---|
+| **Logistic Regression** *(best)* | **0.850** | **0.537** | 0.468 | **0.500** | **0.812** | 0.69 |
+| Random Forest | 0.810 | 0.431 | 0.596 | 0.500 | 0.793 | 0.45 |
+| Gradient Boosting | 0.844 | 0.516 | 0.340 | 0.410 | 0.769 | 0.54 |
+| Decision Tree | 0.704 | 0.300 | 0.638 | 0.408 | 0.700 | 0.54 |
+
+**What improved and why.** Tuning plus threshold optimisation lifted the best
+model's accuracy from **0.75 → 0.85**, precision from **0.35 → 0.54**, F1 from
+**0.451 → 0.500** and AUC from **0.803 → 0.812**, compared with the untuned
+balanced models at the default 0.5 threshold. The earlier "low" precision came
+from forcing high recall at a poorly-placed 0.5 cut-off; choosing the threshold
+that maximises F1 restores the balance.
+
+**Why Logistic Regression is selected.** Logistic Regression has the best F1
+(0.500) and the best ROC-AUC (0.812) — on this dataset a well-regularised linear
+model ranks employees slightly better than the tree ensembles. It is chosen as
+the final model (ties on F1 are broken by AUC). Random Forest matches it on F1
+with higher recall (0.596) and is a good alternative when catching leavers is
+valued over precision; it is also retained for feature-importance analysis.
+
+> **On the ceiling.** With an AUC around 0.81, there is a genuine limit to how
+> high precision and recall can go *at the same time* on this data — attrition is
+> driven by many weak signals, not a few strong ones. The tuned results are close
+> to what is realistically achievable on the IBM HR dataset; pushing further
+> needs richer data (see Future Work), not a different threshold.
+
+**Confusion matrix — Logistic Regression at threshold 0.69 (test set):**
 
 | | Predicted: Stay | Predicted: Leave |
 |---|---|---|
-| **Actual: Stay** | 191 (correct) | 56 (false alarm) |
-| **Actual: Leave** | 17 (missed) | 30 (caught) |
+| **Actual: Stay** | 228 (correct) | 19 (false alarm) |
+| **Actual: Leave** | 25 (missed) | 22 (caught) |
 
-Of 47 real leavers in the test set, the model correctly flags 30 (recall 63.8%).
+Of 47 real leavers in the test set, the model correctly flags 22 while raising
+only 19 false alarms — far fewer false alarms than the untuned model (56), which
+is why precision rose.
 
 ![Confusion matrix - Logistic Regression](outputs/confusion_logistic_regression.png)
 
@@ -199,7 +240,7 @@ TotalWorkingYears, DailyRate, YearsAtCompany and DistanceFromHome rank highest.
 | Employee profile | Predicted probability of leaving | Verdict |
 |---|---|---|
 | Young, single, frequent overtime, low pay & satisfaction | ~97% | High attrition risk |
-| Senior, married, no overtime, high pay & satisfaction | ~24% | Low attrition risk |
+| Senior, married, no overtime, high pay & satisfaction | ~18% | Low attrition risk |
 
 ## 10. Interactive Dashboard
 

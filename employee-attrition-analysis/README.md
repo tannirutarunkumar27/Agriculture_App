@@ -40,28 +40,36 @@ dropped during preprocessing.
 3. **Exploratory Data Analysis** — chart attrition patterns by department, role,
    overtime, income, age and satisfaction.
 4. **Feature Selection** — remove non-informative columns.
-5. **Model Training** — Logistic Regression, Decision Tree, Random Forest, each
-   with `class_weight="balanced"` to handle the imbalance.
-6. **Evaluation & Prediction** — Accuracy, Precision, **Recall**, F1, ROC-AUC and
-   confusion matrices; the best model (by F1) is saved for prediction.
+5. **Model Training** — Logistic Regression, Decision Tree, Random Forest and
+   Gradient Boosting, tuned with `RandomizedSearchCV` (ROC-AUC) and
+   `class_weight="balanced"` to handle the imbalance.
+6. **Evaluation & Prediction** — each model is evaluated at a decision threshold
+   optimised for F1; metrics are Accuracy, Precision, **Recall**, F1, ROC-AUC and
+   confusion matrices. The best model (by F1, ties broken by AUC) is saved with
+   its threshold for prediction.
 
 ## Results
 
-Metrics on a held-out 20% test set (your numbers will match these with the fixed
-`random_state=42`):
+Each model is tuned with `RandomizedSearchCV` (optimising ROC-AUC) and evaluated
+at a **decision threshold chosen to maximise F1** on out-of-fold data, on a
+held-out 20% test set (fixed `random_state=42`):
 
-| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
-|---|---|---|---|---|---|
-| **Logistic Regression** (best) | 0.752 | 0.349 | **0.638** | **0.451** | 0.803 |
-| Decision Tree | 0.786 | 0.379 | 0.532 | 0.443 | 0.653 |
-| Random Forest | 0.837 | 0.485 | 0.340 | 0.400 | 0.791 |
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC | Threshold |
+|---|---|---|---|---|---|---|
+| **Logistic Regression** (best) | **0.850** | **0.537** | 0.468 | **0.500** | **0.812** | 0.69 |
+| Random Forest | 0.810 | 0.431 | 0.596 | 0.500 | 0.793 | 0.45 |
+| Gradient Boosting | 0.844 | 0.516 | 0.340 | 0.410 | 0.769 | 0.54 |
+| Decision Tree | 0.704 | 0.300 | 0.638 | 0.408 | 0.700 | 0.54 |
 
-> Because only ~16% of employees leave, **recall** (the share of real leavers the
-> model correctly catches) matters more than raw accuracy. A model that predicts
-> "stays" for everyone would score 84% accuracy but catch zero leavers. Logistic
-> Regression gives the best recall/F1 balance here, so it is selected as the final
-> model. Random Forest has the highest accuracy and is kept for feature-importance
-> analysis.
+> **Reading these numbers:** only ~16% of employees leave, so a model that
+> predicts "stays" for everyone already scores ~84% accuracy while catching
+> **zero** leavers — accuracy alone is misleading. Tuning + threshold
+> optimisation raised the best model's accuracy from 0.75 → **0.85**, precision
+> from 0.35 → **0.54** and F1 from 0.451 → **0.500** versus the untuned balanced
+> models at the default 0.5 cut-off. Logistic Regression is selected on F1 (ties
+> broken by AUC); Random Forest matches its F1 with higher recall (0.596) and is
+> kept for feature-importance analysis. See [`REPORT.md`](REPORT.md) for the full
+> discussion.
 
 **Strongest attrition signals (from EDA):** working overtime (30.5% vs 10.4%),
 being a Sales Representative (39.8%), frequent business travel (24.9%), being

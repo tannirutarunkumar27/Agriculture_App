@@ -257,11 +257,11 @@ footer{border-top:1px solid var(--border);background:var(--surface)}
     <!-- PAGE: MODEL -->
     <section id="page-model" role="tabpanel" aria-labelledby="tab-model" tabindex="0" hidden>
       <h2 class="page-title">Model &amp; prediction</h2>
-      <p class="page-sub">Three classifiers compared on a held-out 20% test set. Recall = share of real leavers correctly caught.</p>
+      <p class="page-sub">Four classifiers, each tuned for ROC-AUC and evaluated at a decision threshold chosen to maximise F1, on a held-out 20% test set. Recall = share of real leavers correctly caught.</p>
       <div class="grid">
         <div class="card" style="overflow-x:auto">
-          <h3>Model comparison</h3><div class="c-sub">All metrics as percentages</div>
-          <table class="mtable" id="mtable"><thead><tr><th>Model</th><th>Acc.</th><th>Prec.</th><th>Recall</th><th>F1</th><th>AUC</th></tr></thead><tbody></tbody></table>
+          <h3>Model comparison</h3><div class="c-sub">Metrics as percentages, each at the model's tuned threshold</div>
+          <table class="mtable" id="mtable"><thead><tr><th>Model</th><th>Acc.</th><th>Prec.</th><th>Recall</th><th>F1</th><th>AUC</th><th>Thr.</th></tr></thead><tbody></tbody></table>
         </div>
         <div class="card"><h3>Metric comparison</h3><div class="c-sub">Higher is better</div><div class="chart-box tall" data-viz="models"><canvas id="c-models"></canvas></div></div>
         <div class="card"><h3>Confusion matrix</h3><div class="c-sub" id="cm-sub">Best model on the test set</div><div id="cm"></div></div>
@@ -270,6 +270,7 @@ footer{border-top:1px solid var(--border);background:var(--surface)}
             <li><b style="color:var(--good)">True positives</b>: real leavers the model caught — the ones HR can act on early.</li>
             <li><b style="color:var(--crit)">False negatives</b>: leavers the model missed — the cost recall minimises.</li>
             <li>With ~16% attrition, a "predict everyone stays" model scores 84% accuracy but zero recall.</li>
+            <li>Each model uses a decision threshold <b>tuned to maximise F1</b> (not the default 0.5), which lifts precision and accuracy on this imbalanced data.</li>
           </ul></div>
       </div>
       <h3 style="margin:22px 0 3px;font-size:.95rem">Attrition risk predictor</h3>
@@ -297,6 +298,7 @@ footer{border-top:1px solid var(--border);background:var(--surface)}
 
 <script id="dash-data" type="application/json">{
   "generated_from": "IBM HR Analytics Employee Attrition dataset",
+  "best_model": "Logistic Regression",
   "kpis": {
     "total_employees": 1470,
     "attrition_count": 237,
@@ -500,122 +502,145 @@ footer{border-top:1px solid var(--border);background:var(--surface)}
   "model_results": [
     {
       "model": "Logistic Regression",
-      "accuracy": 0.7517,
-      "precision": 0.3488,
-      "recall": 0.6383,
-      "f1": 0.4511,
-      "roc_auc": 0.8032,
+      "cv_auc": 0.8312,
+      "accuracy": 0.8503,
+      "precision": 0.5366,
+      "recall": 0.4681,
+      "f1": 0.5,
+      "roc_auc": 0.8124,
+      "threshold": 0.692,
       "confusion_matrix": [
         [
-          191,
-          56
+          228,
+          19
+        ],
+        [
+          25,
+          22
+        ]
+      ]
+    },
+    {
+      "model": "Decision Tree",
+      "cv_auc": 0.7219,
+      "accuracy": 0.7041,
+      "precision": 0.3,
+      "recall": 0.6383,
+      "f1": 0.4082,
+      "roc_auc": 0.6996,
+      "threshold": 0.541,
+      "confusion_matrix": [
+        [
+          177,
+          70
         ],
         [
           17,
           30
         ]
-      ],
-      "cv_f1": 0.4925
-    },
-    {
-      "model": "Decision Tree",
-      "accuracy": 0.7857,
-      "precision": 0.3788,
-      "recall": 0.5319,
-      "f1": 0.4425,
-      "roc_auc": 0.6527,
-      "confusion_matrix": [
-        [
-          206,
-          41
-        ],
-        [
-          22,
-          25
-        ]
-      ],
-      "cv_f1": 0.3315
+      ]
     },
     {
       "model": "Random Forest",
-      "accuracy": 0.8367,
-      "precision": 0.4848,
-      "recall": 0.3404,
-      "f1": 0.4,
-      "roc_auc": 0.7912,
+      "cv_auc": 0.8056,
+      "accuracy": 0.8095,
+      "precision": 0.4308,
+      "recall": 0.5957,
+      "f1": 0.5,
+      "roc_auc": 0.7926,
+      "threshold": 0.446,
       "confusion_matrix": [
         [
-          230,
-          17
+          210,
+          37
+        ],
+        [
+          19,
+          28
+        ]
+      ]
+    },
+    {
+      "model": "Gradient Boosting",
+      "cv_auc": 0.8094,
+      "accuracy": 0.8435,
+      "precision": 0.5161,
+      "recall": 0.3404,
+      "f1": 0.4103,
+      "roc_auc": 0.7691,
+      "threshold": 0.538,
+      "confusion_matrix": [
+        [
+          232,
+          15
         ],
         [
           31,
           16
         ]
-      ],
-      "cv_f1": 0.4616
+      ]
     }
   ],
   "feature_importance": [
     {
       "feature": "MonthlyIncome",
-      "importance": 0.0714
-    },
-    {
-      "feature": "Age",
-      "importance": 0.0587
+      "importance": 0.0774
     },
     {
       "feature": "TotalWorkingYears",
-      "importance": 0.0544
+      "importance": 0.0625
     },
     {
-      "feature": "DailyRate",
-      "importance": 0.0496
+      "feature": "Age",
+      "importance": 0.0605
     },
     {
       "feature": "YearsAtCompany",
-      "importance": 0.0458
+      "importance": 0.0476
     },
     {
-      "feature": "DistanceFromHome",
-      "importance": 0.0412
-    },
-    {
-      "feature": "HourlyRate",
-      "importance": 0.0409
-    },
-    {
-      "feature": "MonthlyRate",
-      "importance": 0.0405
-    },
-    {
-      "feature": "YearsWithCurrManager",
-      "importance": 0.038
-    },
-    {
-      "feature": "NumCompaniesWorked",
-      "importance": 0.0373
-    },
-    {
-      "feature": "OverTime_Yes",
-      "importance": 0.0334
-    },
-    {
-      "feature": "PercentSalaryHike",
-      "importance": 0.0299
-    },
-    {
-      "feature": "YearsInCurrentRole",
-      "importance": 0.0296
-    },
-    {
-      "feature": "StockOptionLevel",
-      "importance": 0.0291
+      "feature": "DailyRate",
+      "importance": 0.0459
     },
     {
       "feature": "OverTime_No",
-      "importance": 0.029
+      "importance": 0.0447
+    },
+    {
+      "feature": "YearsWithCurrManager",
+      "importance": 0.0443
+    },
+    {
+      "feature": "OverTime_Yes",
+      "importance": 0.0408
+    },
+    {
+      "feature": "DistanceFromHome",
+      "importance": 0.0384
+    },
+    {
+      "feature": "NumCompaniesWorked",
+      "importance": 0.038
+    },
+    {
+      "feature": "MonthlyRate",
+      "importance": 0.0357
+    },
+    {
+      "feature": "StockOptionLevel",
+      "importance": 0.0342
+    },
+    {
+      "feature": "HourlyRate",
+      "importance": 0.0341
+    },
+    {
+      "feature": "JobLevel",
+      "importance": 0.0334
+    },
+    {
+      "feature": "JobSatisfaction",
+      "importance": 0.0272
     }
   ],
   "predictor": {
@@ -842,7 +867,7 @@ function renderModelStatic(){
   const pc=v=>v>=.75?[css("--good"),css("--good-bg")]:v>=.5?[css("--warn"),css("--warn-bg")]:[css("--crit"),css("--crit-bg")];
   document.querySelector("#mtable tbody").innerHTML=DASH.model_results.map(m=>{
     const cell=v=>{const[c,bg]=pc(v);return `<td><span class="metric-pill tnum" style="background:${bg};color:${c}">${(v*100).toFixed(1)}</span></td>`;};
-    return `<tr class="${m.model===best.model?"best":""}"><td>${m.model}${m.model===best.model?'<span class="badge">BEST</span>':""}</td>${cell(m.accuracy)}${cell(m.precision)}${cell(m.recall)}${cell(m.f1)}${cell(m.roc_auc)}</tr>`;}).join("");
+    return `<tr class="${m.model===best.model?"best":""}"><td>${m.model}${m.model===best.model?'<span class="badge">BEST</span>':""}</td>${cell(m.accuracy)}${cell(m.precision)}${cell(m.recall)}${cell(m.f1)}${cell(m.roc_auc)}<td class="tnum" style="color:var(--fg-muted)">${(m.threshold??0.5).toFixed(2)}</td></tr>`;}).join("");
   const metrics=["accuracy","precision","recall","f1"],pal=[css("--accent"),css("--stay"),css("--leave"),css("--good")];
   draw("c-models",{type:"bar",data:{labels:DASH.model_results.map(m=>m.model),
       datasets:metrics.map((mt,i)=>({label:mt[0].toUpperCase()+mt.slice(1),data:DASH.model_results.map(m=>+(m[mt]*100).toFixed(1)),backgroundColor:pal[i],borderRadius:4}))},
@@ -852,7 +877,7 @@ function renderModelStatic(){
     `Model metric comparison. Best model ${best.model} by F1.`);
   // confusion matrix of best
   const cm=best.confusion_matrix,[tn,fp]=cm[0],[fn,tp]=cm[1];
-  document.getElementById("cm-sub").textContent=`${best.model} on the test set`;
+  document.getElementById("cm-sub").textContent=`${best.model} at threshold ${(best.threshold??0.5).toFixed(2)} on the test set`;
   document.getElementById("cm").innerHTML=
     `<div class="cm" role="group" aria-label="Confusion matrix for ${best.model}: true negatives ${tn}, false positives ${fp}, false negatives ${fn}, true positives ${tp}">
       <div class="h"></div><div class="h">Pred. stay</div><div class="h">Pred. leave</div>

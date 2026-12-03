@@ -28,7 +28,9 @@ def load_model():
         raise FileNotFoundError(
             "best_model.joblib not found. Run `python src/train_models.py` first."
         )
-    return joblib.load(MODEL_PATH)
+    bundle = joblib.load(MODEL_PATH)
+    # bundle = {"pipeline", "threshold", "model"}
+    return bundle["pipeline"], bundle["threshold"], bundle["model"]
 
 
 def describe(proba: float) -> str:
@@ -39,12 +41,12 @@ def describe(proba: float) -> str:
     return "LOW attrition risk"
 
 
-def predict_frame(model, X: pd.DataFrame):
+def predict_frame(model, thr, X: pd.DataFrame):
     proba = model.predict_proba(X)[:, 1]
-    pred = model.predict(X)
     for i in range(len(X)):
         p = proba[i]
-        label = "Yes (likely to LEAVE)" if pred[i] == 1 else "No (likely to STAY)"
+        leaves = p >= thr
+        label = "Yes (likely to LEAVE)" if leaves else "No (likely to STAY)"
         print(f"  Employee {i + 1}: Attrition={label}  "
               f"P(leave)={p*100:5.1f}%  -> {describe(p)}")
 
@@ -76,14 +78,15 @@ def main():
                     help="score N random rows from the real dataset instead")
     args = ap.parse_args()
 
-    model = load_model()
+    model, thr, name = load_model()
     df = clean_data(load_data())
+    print(f"Model: {name}  (decision threshold = {thr:.2f})\n")
 
     if args.from_data > 0:
         sample = df.sample(args.from_data, random_state=1)
         X, y = split_features_target(sample)
         print(f"Scoring {args.from_data} random employees from the dataset:")
-        predict_frame(model, X)
+        predict_frame(model, thr, X)
         print("\n  (actual labels:",
               ", ".join("Leave" if v else "Stay" for v in y.tolist()), ")")
     else:
@@ -91,7 +94,7 @@ def main():
         X = built_in_examples(df)
         print("Profile 1: young, single, overtime, low pay & satisfaction")
         print("Profile 2: senior, married, no overtime, high pay & satisfaction\n")
-        predict_frame(model, X)
+        predict_frame(model, thr, X)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 {
   "generated_from": "IBM HR Analytics Employee Attrition dataset",
+  "best_model": "Logistic Regression",
   "kpis": {
     "total_employees": 1470,
     "attrition_count": 237,
@@ -203,122 +204,145 @@
   "model_results": [
     {
       "model": "Logistic Regression",
-      "accuracy": 0.7517,
-      "precision": 0.3488,
-      "recall": 0.6383,
-      "f1": 0.4511,
-      "roc_auc": 0.8032,
+      "cv_auc": 0.8312,
+      "accuracy": 0.8503,
+      "precision": 0.5366,
+      "recall": 0.4681,
+      "f1": 0.5,
+      "roc_auc": 0.8124,
+      "threshold": 0.692,
       "confusion_matrix": [
         [
-          191,
-          56
+          228,
+          19
+        ],
+        [
+          25,
+          22
+        ]
+      ]
+    },
+    {
+      "model": "Decision Tree",
+      "cv_auc": 0.7219,
+      "accuracy": 0.7041,
+      "precision": 0.3,
+      "recall": 0.6383,
+      "f1": 0.4082,
+      "roc_auc": 0.6996,
+      "threshold": 0.541,
+      "confusion_matrix": [
+        [
+          177,
+          70
         ],
         [
           17,
           30
         ]
-      ],
-      "cv_f1": 0.4925
-    },
-    {
-      "model": "Decision Tree",
-      "accuracy": 0.7857,
-      "precision": 0.3788,
-      "recall": 0.5319,
-      "f1": 0.4425,
-      "roc_auc": 0.6527,
-      "confusion_matrix": [
-        [
-          206,
-          41
-        ],
-        [
-          22,
-          25
-        ]
-      ],
-      "cv_f1": 0.3315
+      ]
     },
     {
       "model": "Random Forest",
-      "accuracy": 0.8367,
-      "precision": 0.4848,
-      "recall": 0.3404,
-      "f1": 0.4,
-      "roc_auc": 0.7912,
+      "cv_auc": 0.8056,
+      "accuracy": 0.8095,
+      "precision": 0.4308,
+      "recall": 0.5957,
+      "f1": 0.5,
+      "roc_auc": 0.7926,
+      "threshold": 0.446,
       "confusion_matrix": [
         [
-          230,
-          17
+          210,
+          37
+        ],
+        [
+          19,
+          28
+        ]
+      ]
+    },
+    {
+      "model": "Gradient Boosting",
+      "cv_auc": 0.8094,
+      "accuracy": 0.8435,
+      "precision": 0.5161,
+      "recall": 0.3404,
+      "f1": 0.4103,
+      "roc_auc": 0.7691,
+      "threshold": 0.538,
+      "confusion_matrix": [
+        [
+          232,
+          15
         ],
         [
           31,
           16
         ]
-      ],
-      "cv_f1": 0.4616
+      ]
     }
   ],
   "feature_importance": [
     {
       "feature": "MonthlyIncome",
-      "importance": 0.0714
-    },
-    {
-      "feature": "Age",
-      "importance": 0.0587
+      "importance": 0.0774
     },
     {
       "feature": "TotalWorkingYears",
-      "importance": 0.0544
+      "importance": 0.0625
     },
     {
-      "feature": "DailyRate",
-      "importance": 0.0496
+      "feature": "Age",
+      "importance": 0.0605
     },
     {
       "feature": "YearsAtCompany",
-      "importance": 0.0458
+      "importance": 0.0476
     },
     {
-      "feature": "DistanceFromHome",
-      "importance": 0.0412
-    },
-    {
-      "feature": "HourlyRate",
-      "importance": 0.0409
-    },
-    {
-      "feature": "MonthlyRate",
-      "importance": 0.0405
-    },
-    {
-      "feature": "YearsWithCurrManager",
-      "importance": 0.038
-    },
-    {
-      "feature": "NumCompaniesWorked",
-      "importance": 0.0373
-    },
-    {
-      "feature": "OverTime_Yes",
-      "importance": 0.0334
-    },
-    {
-      "feature": "PercentSalaryHike",
-      "importance": 0.0299
-    },
-    {
-      "feature": "YearsInCurrentRole",
-      "importance": 0.0296
-    },
-    {
-      "feature": "StockOptionLevel",
-      "importance": 0.0291
+      "feature": "DailyRate",
+      "importance": 0.0459
     },
     {
       "feature": "OverTime_No",
-      "importance": 0.029
+      "importance": 0.0447
+    },
+    {
+      "feature": "YearsWithCurrManager",
+      "importance": 0.0443
+    },
+    {
+      "feature": "OverTime_Yes",
+      "importance": 0.0408
+    },
+    {
+      "feature": "DistanceFromHome",
+      "importance": 0.0384
+    },
+    {
+      "feature": "NumCompaniesWorked",
+      "importance": 0.038
+    },
+    {
+      "feature": "MonthlyRate",
+      "importance": 0.0357
+    },
+    {
+      "feature": "StockOptionLevel",
+      "importance": 0.0342
+    },
+    {
+      "feature": "HourlyRate",
+      "importance": 0.0341
+    },
+    {
+      "feature": "JobLevel",
+      "importance": 0.0334
+    },
+    {
+      "feature": "JobSatisfaction",
+      "importance": 0.0272
     }
   ],
   "predictor": {
