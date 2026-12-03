@@ -192,7 +192,7 @@ RECORD_COLUMNS = [
     "Age", "Department", "JobRole", "OverTime", "MonthlyIncome",
     "MaritalStatus", "Gender", "BusinessTravel", "JobSatisfaction",
     "WorkLifeBalance", "JobLevel", "YearsAtCompany", "EnvironmentSatisfaction",
-    "EducationField", "Attrition",
+    "EducationField", "StockOptionLevel", "TotalWorkingYears", "Attrition",
 ]
 
 

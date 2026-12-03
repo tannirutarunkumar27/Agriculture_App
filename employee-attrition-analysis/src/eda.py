@@ -103,6 +103,82 @@ def plot_correlation(df):
     _save(fig, "04_numeric_correlation.png")
 
 
+def plot_corr_heatmap(df):
+    """Correlation heatmap across the main numeric drivers."""
+    cols = ["Attrition", "Age", "MonthlyIncome", "JobLevel", "TotalWorkingYears",
+            "YearsAtCompany", "YearsInCurrentRole", "YearsWithCurrManager",
+            "JobSatisfaction", "WorkLifeBalance", "EnvironmentSatisfaction",
+            "StockOptionLevel", "DistanceFromHome"]
+    corr = df[cols].corr()
+    fig, ax = plt.subplots(figsize=(9, 7.5))
+    sns.heatmap(corr, annot=True, fmt=".2f", cmap="RdBu_r", center=0,
+                vmin=-1, vmax=1, square=False, linewidths=.5,
+                annot_kws={"size": 7}, cbar_kws={"shrink": .8}, ax=ax)
+    ax.set_title("Correlation Heatmap of Key Numeric Features")
+    _save(fig, "05_correlation_heatmap.png")
+
+
+def plot_tenure_curve(df):
+    """Attrition rate as a function of years at the company."""
+    g = df[df["YearsAtCompany"] <= 20].groupby("YearsAtCompany")["Attrition"]
+    rate = g.mean().mul(100)
+    counts = g.size()
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.plot(rate.index, rate.values, marker="o", color="#ef4444", lw=2)
+    ax.fill_between(rate.index, rate.values, color="#ef4444", alpha=0.1)
+    ax.axhline(df["Attrition"].mean() * 100, color="#111827", ls="--", lw=1,
+               label=f"overall {df['Attrition'].mean()*100:.1f}%")
+    ax.set_title("Attrition Rate by Years at Company")
+    ax.set_xlabel("Years at company"); ax.set_ylabel("Attrition rate (%)")
+    ax.legend()
+    _save(fig, "06_tenure_curve.png")
+
+
+def plot_gender_stacked(df):
+    """Stacked stay/leave counts by gender."""
+    ct = df.groupby(["Gender", "Attrition"]).size().unstack(fill_value=0)
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.bar(ct.index, ct[0], label="Stay", color="#2563eb")
+    ax.bar(ct.index, ct[1], bottom=ct[0], label="Leave", color="#ef4444")
+    for i, g in enumerate(ct.index):
+        r = ct.loc[g, 1] / (ct.loc[g, 0] + ct.loc[g, 1]) * 100
+        ax.text(i, ct.loc[g].sum() + 10, f"{r:.1f}%", ha="center", fontweight="bold")
+    ax.set_title("Attrition by Gender (count, % = attrition rate)")
+    ax.set_ylabel("Employees"); ax.legend()
+    _save(fig, "07_gender_stacked.png")
+
+
+def plot_satisfaction_grid(df):
+    """Attrition rate across the four satisfaction / balance scales."""
+    scales = ["JobSatisfaction", "EnvironmentSatisfaction",
+              "WorkLifeBalance", "JobInvolvement"]
+    fig, axes = plt.subplots(2, 2, figsize=(9, 7))
+    for ax, col in zip(axes.ravel(), scales):
+        rate = df.groupby(col)["Attrition"].mean().mul(100)
+        ax.bar(rate.index.astype(str), rate.values, color="#d97706")
+        ax.axhline(df["Attrition"].mean() * 100, color="#111827", ls="--", lw=.8)
+        ax.set_title(col, fontsize=10)
+        ax.set_ylabel("Attrition %"); ax.set_xlabel("rating (1=low)")
+    fig.suptitle("Attrition Rate by Satisfaction & Balance Ratings", y=1.01)
+    fig.tight_layout()
+    _save(fig, "08_satisfaction_grid.png")
+
+
+def plot_education_income(df):
+    """Attrition rate by education field and by stock option level."""
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
+    ef = df.groupby("EducationField")["Attrition"].mean().mul(100).sort_values()
+    axes[0].barh(ef.index, ef.values, color="#6366f1")
+    axes[0].set_title("Attrition Rate by Education Field")
+    axes[0].set_xlabel("Attrition rate (%)")
+    so = df.groupby("StockOptionLevel")["Attrition"].mean().mul(100)
+    axes[1].bar(so.index.astype(str), so.values, color="#16a34a")
+    axes[1].set_title("Attrition Rate by Stock Option Level")
+    axes[1].set_xlabel("Stock option level"); axes[1].set_ylabel("Attrition rate (%)")
+    fig.tight_layout()
+    _save(fig, "09_education_stock.png")
+
+
 def text_summary(df):
     print("\n--- EDA summary ----------------------------------------------")
     overall = df["Attrition"].mean() * 100
@@ -129,6 +205,11 @@ def main():
     plot_income_by_attrition(df)
     plot_age_by_attrition(df)
     plot_correlation(df)
+    plot_corr_heatmap(df)
+    plot_tenure_curve(df)
+    plot_gender_stacked(df)
+    plot_satisfaction_grid(df)
+    plot_education_income(df)
 
     text_summary(df)
     print(f"All figures written to {os.path.join('outputs', 'figures')}/")

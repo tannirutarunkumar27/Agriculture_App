@@ -67,20 +67,32 @@ Metrics on a held-out 20% test set (your numbers will match these with the fixed
 being a Sales Representative (39.8%), frequent business travel (24.9%), being
 single (25.5%), low job satisfaction, low income and younger age.
 
-## Interactive dashboard
+## Interactive dashboard (Power BI–style BI report)
 
 `dashboard/index.html` is a **single self-contained file** — just open it in any
 browser (the chart library loads from a CDN, so an internet connection is needed
-for the charts). It provides:
+for the charts). It is laid out like a Power BI report: a persistent **slicer
+rail** on the left and five pages via the top tab strip.
 
-- **KPI cards** and **live filters** (department, overtime, gender, marital status,
-  business travel) that recompute every metric and chart on the fly;
-- attrition-rate charts by department, role, age, income and satisfaction;
-- a **model-comparison** table and chart;
-- a **feature-importance** ranking;
-- an **in-browser risk predictor** — adjust an employee profile and see the
-  predicted probability of leaving (a logistic model exported from Python runs
-  directly in the page).
+- **Slicers** (department, overtime, gender, marital status, business travel)
+  recompute every KPI and chart on the fly.
+- **Overview** — KPI cards, attrition split (donut), and attrition by department
+  and job role.
+- **Workforce** — attrition by age, gender, marital status, business travel and
+  education field.
+- **Compensation & Work** — income band, job level, tenure curve, stock options
+  and job satisfaction.
+- **Attrition Drivers** — Random Forest feature importance and a ranked
+  "highest-risk segments" table.
+- **Model & Predict** — model comparison table + chart, the best model's
+  confusion matrix, and an **in-browser risk predictor** (a logistic model
+  exported from Python runs directly in the page).
+
+The dashboard supports light/dark themes and is accessible: ARIA roles on tabs,
+slicers, charts and predictor controls; keyboard navigation; a skip link; live
+regions; and visible focus states.
+
+A written **project report** is in [`REPORT.md`](REPORT.md).
 
 ## Project structure
 
@@ -105,6 +117,7 @@ employee-attrition-analysis/
 │   ├── dashboard_data.json           # aggregates + model results + predictor
 │   └── employees.json                # row-level data for live filtering
 ├── requirements.txt
+├── REPORT.md                         # written project report (with figures)
 └── README.md
 ```
 
