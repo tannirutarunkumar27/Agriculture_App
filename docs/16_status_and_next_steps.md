@@ -20,7 +20,7 @@ Test status: 180 tests pass, ruff clean. CI workflow is pushed but has **never r
 | Paper 3 | Groundwork, method comparison done: masked training cuts set size 3.96 → 1.16; reference-faithful CP-MDA analogues; calibration-size ablation; shift study | a real dataset with genuine regional/seasonal shift; read the CP-MDA/Fan papers (PDFs unreachable); Fan et al. weighted baseline |
 | Paper 4 | Groundwork, **synthetic only**: mean–CVaR in the conformal set; bandit with set-restricted exploration; off-policy evaluation with a support-gap gate | Manipur price/yield/cost data (no cost series exists); propensity estimation and compliance for real logs |
 | Paper 5 | Not started | ethics route, extension partners |
-| Paper 6 | Groundwork on real data (`docs/18`): numpy federated simulator, nine natural clients; honest null vs persistence | covariates; DP accounting and membership-inference audit; Python 3.12/WSL2 if Flower is wanted |
+| Paper 6 | Groundwork on real data (`docs/18`, `docs/19`): numpy federated simulator, nine natural clients, DP-FedAvg with RDP accountant, membership audit; honest null vs persistence | covariates; larger federation; sampling-amplified / record-level DP; Python 3.12/WSL2 if Flower is wanted |
 
 ## 2b. Real data in hand (2026-12-03)
 The owner supplied the DES crop-wise area-production-yield export (1997-2023), the UPAg export (2013-2025) and two Department PDFs. Audit and a first real-data experiment: `docs/17_real_manipur_apy_results.md`. **Still needed** for crop recommendation / Paper 4: weather, soil, elevation, boundaries/crosswalk, prices, MSP, costs (download recipes: `docs/research/reports/Manipur covariates and price download recipes.md`).
@@ -41,4 +41,4 @@ The owner supplied the DES crop-wise area-production-yield export (1997-2023), t
 * ~~Off-policy evaluation~~ done (`docs/15` Study C). Next: propensity estimation for logs without recorded propensities, non-stationary bandits, compliance model.
 * Implement the input-dependent knowledge mechanism for KG-Hybrid (needs torch to validate) or document the knowledge-biased-fusion framing.
 * Convert either manuscript to a chosen venue's template once the venue is fixed.
-* ~~Paper 6 groundwork (numpy FedAvg, natural clients)~~ done (`docs/18`). Next: DP-FedAvg with an accountant, membership-inference audit, re-run with weather covariates.
+* ~~Paper 6 groundwork (numpy FedAvg, natural clients)~~ done (`docs/18`). DP-FedAvg + audit done too (`docs/19`). Next: re-run with weather covariates; a larger natural federation.

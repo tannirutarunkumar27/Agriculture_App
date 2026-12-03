@@ -19,6 +19,7 @@
 | `15_paper4_and_bandit_synthetic_results.md` | Paper 4 on a synthetic economy (mean–CVaR inside the conformal set) and safe bandit continual learning. |
 | `17_real_manipur_apy_results.md` | First real-data results: Manipur DES/UPAg panel audit (carry-forward, cross-source gaps) and conformal yield intervals under shift. |
 | `18_paper6_federated_real_groundwork.md` | Paper 6 groundwork: numpy federated learning with the nine Manipur districts as natural clients (real data); honest null vs persistence. |
+| `19_paper6_privacy_groundwork.md` | Paper 6 privacy: client-level DP-FedAvg with an RDP accountant and a membership audit with positive control (real data). |
 | `16_status_and_next_steps.md` | **Current plan:** status of every paper and manuscript as of 2026-12-02, numbering map, submission checklist, next steps. |
 | `research/reports/…` | Deep-research report (citations **unverified**, see its Appendix A). |
 | `research/research_notes/…` | The underlying notes for each research report. |

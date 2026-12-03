@@ -20,6 +20,7 @@ config, the seed and every metric; **papers must quote numbers only from these f
 | `ope_synthetic_*` | `configs/paper4/ope_synthetic.yaml` | Synthetic off-policy evaluation: estimator bias/RMSE, coverage, ESS, positivity gap | `docs/15_paper4_and_bandit_synthetic_results.md` Study C |
 | `apy_forecast_*` | `configs/real/apy_manipur.yaml` | REAL Manipur DES/UPAg panel: data audit and conformal yield intervals under spatial/temporal shift (CSV not committed) | `docs/17_real_manipur_apy_results.md` |
 | `federated_apy_*` | `configs/real/federated_apy.yaml` | REAL Manipur panel, nine districts as natural clients: local / central / FedAvg / FedProx / personalised vs persistence | `docs/18_paper6_federated_real_groundwork.md` |
+| `privacy_apy_*` | `configs/real/privacy_apy.yaml` | REAL panel: DP-FedAvg (RDP accounting) and loss-threshold membership audit with positive control | `docs/19_paper6_privacy_groundwork.md` |
 
 Reproduce a run: `pip install -r requirements-lock.txt`, then `python -m cropdss.run configs/<paper>/<name>.yaml`
 (`knowledge_kaggle` also needs `data/external/ecocrop.rds`, fetched with `cropdss.ecocrop.fetch`; the table is not committed).
