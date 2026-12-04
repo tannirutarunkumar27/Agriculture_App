@@ -24,6 +24,8 @@
 | `21_paper3_mask_shift_abstention_augmentation.md` | Paper 3 extras: mask-shift weighted conformal baseline, abstention curves vs non-conformal scores, masked-training range ablation. |
 | `22_paper4_propensity_drift_compliance.md` | Paper 4 extras (synthetic): estimated-propensity OPE, price drift with discounted bandit, farmer compliance, cost-error rank stability. |
 | `23_paper6_national_federation_and_subsampled_dp.md` | Paper 6 extras: ~630 district clients, client sampling, subsampled-Gaussian DP accountant and DP-FedAvg at several epsilons, transfer to Manipur. |
+| `24_paper5_real_model_explanations_and_feasibility.md` | Paper 5 extras: explanation audit on the real Manipur yield model, support-constrained counterfactuals. |
+| `25_user_study_protocol.md` | Draft user-study protocol for Paper 5 (design, measures, power, ethics checklist); nothing has been run. |
 | `16_status_and_next_steps.md` | **Current plan:** status of every paper and manuscript as of 2026-12-02, numbering map, submission checklist, next steps. |
 | `research/reports/…` | Deep-research report (citations **unverified**, see its Appendix A). |
 | `research/research_notes/…` | The underlying notes for each research report. |

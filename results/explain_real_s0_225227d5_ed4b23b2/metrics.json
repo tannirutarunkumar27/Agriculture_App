@@ -1,0 +1,301 @@
+{
+  "run_id": "explain_real_s0_225227d5_ed4b23b2",
+  "experiment": "explain_real",
+  "seed": 0,
+  "config": {
+    "experiment": "explain_real",
+    "seed": 0,
+    "n_repeats": 5,
+    "state": "Manipur",
+    "era": [
+      2008,
+      2018
+    ],
+    "train_end": 2014,
+    "test_years": [
+      2017,
+      2018
+    ],
+    "n_rows": 30,
+    "n_perm": 60,
+    "noise_frac": 0.01,
+    "cf_rows": 20,
+    "support_k": 5,
+    "support_quantiles": [
+      0.99,
+      0.9,
+      0.7
+    ],
+    "panel_data": "data/external/crop-wise-area-production-yield.csv",
+    "kaggle_data": "KG-Hybrid/data/raw/Crop_recommendation.csv",
+    "out_dir": "results"
+  },
+  "data_hash": "ed4b23b2b496d3bb5b2dc2cfc04a302df8cc31d1ee2d2000014681e11a7369ae",
+  "git_sha": "cd40a0faf70284829e4f7f7a8717be3f96c00e8b",
+  "git_dirty": false,
+  "created_utc": "2026-12-04T11:42:36+00:00",
+  "metrics": {
+    "protocol": {
+      "parts": [
+        "yield_model",
+        "feasibility"
+      ],
+      "repeats": 5,
+      "state": "Manipur",
+      "train_end": 2014,
+      "test_years": [
+        2017,
+        2018
+      ],
+      "n_perm": 60,
+      "rows_explained": 30,
+      "cf_rows": 20,
+      "support": {
+        "k": 5,
+        "quantiles": [
+          0.99,
+          0.9,
+          0.7
+        ]
+      },
+      "yield_model": "random_forest_reg_100 on real_apy.FEATURES (integer codes for crop/season/district), target log yield",
+      "note": "support test = resemblance to observed training conditions, not agronomic feasibility or actionability"
+    },
+    "results": {
+      "yield_model/shapley:gain_deletion": {
+        "mean": 0.295091657996129,
+        "lo": 0.2703235216863557,
+        "hi": 0.31985979430590233,
+        "n": 5
+      },
+      "yield_model/shapley:gain_insertion": {
+        "mean": 0.25316848173267453,
+        "lo": 0.2021766293967657,
+        "hi": 0.30416033406858334,
+        "n": 5
+      },
+      "yield_model/perm_global:gain_deletion": {
+        "mean": 0.27438709695015107,
+        "lo": 0.23992232479722952,
+        "hi": 0.3088518691030726,
+        "n": 5
+      },
+      "yield_model/perm_global:gain_insertion": {
+        "mean": 0.2262372102279671,
+        "lo": 0.1914673956421206,
+        "hi": 0.26100702481381366,
+        "n": 5
+      },
+      "yield_model/additivity_gap": {
+        "mean": 1.6974847453591715e-16,
+        "lo": 1.2218056272350004e-16,
+        "hi": 2.1731638634833426e-16,
+        "n": 5
+      },
+      "yield_model/stability_noise_spearman": {
+        "mean": 0.990909090909091,
+        "lo": 0.986172075663941,
+        "hi": 0.9956461061542409,
+        "n": 5
+      },
+      "yield_model/stability_seed_spearman": {
+        "mean": 0.9058181818181819,
+        "lo": 0.8940471388966048,
+        "hi": 0.9175892247397589,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:year0": {
+        "mean": 0.029714506501181286,
+        "lo": 0.026285699540969886,
+        "hi": 0.03314331346139269,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:crop_code": {
+        "mean": 0.09778791078236593,
+        "lo": 0.07484493691103328,
+        "hi": 0.12073088465369858,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:season_code": {
+        "mean": 0.21515721556275752,
+        "lo": 0.20151779315945603,
+        "hi": 0.228796637966059,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:district_code": {
+        "mean": 0.0020091355803349446,
+        "lo": 0.001619024489290276,
+        "hi": 0.002399246671379613,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:lag1": {
+        "mean": 0.34273828487606084,
+        "lo": 0.3169242776395412,
+        "hi": 0.3685522921125805,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:lag2": {
+        "mean": 0.016512797937108577,
+        "lo": 0.012834206597444758,
+        "hi": 0.020191389276772397,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:hist_mean": {
+        "mean": 0.027622543973161544,
+        "lo": 0.013629271044041954,
+        "hi": 0.04161581690228113,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:last3_mean": {
+        "mean": 0.058757074277250486,
+        "lo": 0.04376192993087423,
+        "hi": 0.07375221862362674,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:area_lag1": {
+        "mean": 0.004683316253398987,
+        "lo": 0.0038991872132184743,
+        "hi": 0.005467445293579501,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:peer_lag1": {
+        "mean": 0.20114825044088286,
+        "lo": 0.17011374550789493,
+        "hi": 0.23218275537387079,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:hist_n": {
+        "mean": 0.0038689638154970145,
+        "lo": 0.0021619505564709424,
+        "hi": 0.005575977074523087,
+        "n": 5
+      },
+      "yield_model/test_rmse": {
+        "mean": 0.17593806206138066,
+        "lo": 0.175189187791549,
+        "hi": 0.17668693633121232,
+        "n": 5
+      },
+      "yield_model/persistence_rmse": {
+        "mean": 0.09499162115457728,
+        "lo": 0.09499162115457728,
+        "hi": 0.09499162115457728,
+        "n": 5
+      },
+      "feasibility/unconstrained:success_rate": {
+        "mean": 0.9199999999999999,
+        "lo": 0.8258461655825781,
+        "hi": 1.0141538344174217,
+        "n": 5
+      },
+      "feasibility/unconstrained:mean_cost": {
+        "mean": 0.2806707197399865,
+        "lo": 0.24457269094429757,
+        "hi": 0.3167687485356754,
+        "n": 5
+      },
+      "feasibility/unconstrained:mean_changed_features": {
+        "mean": 1.9261403508771928,
+        "lo": 1.77532465617136,
+        "hi": 2.0769560455830254,
+        "n": 5
+      },
+      "feasibility/unconstrained:successful_cf_passes_tightest_support_test": {
+        "mean": 0.6531286549707602,
+        "lo": 0.5576072543461777,
+        "hi": 0.7486500555953427,
+        "n": 5
+      },
+      "feasibility/support_q0.99:success_rate": {
+        "mean": 0.9099999999999999,
+        "lo": 0.8179157333504009,
+        "hi": 1.002084266649599,
+        "n": 5
+      },
+      "feasibility/support_q0.99:mean_cost": {
+        "mean": 0.2856952333833739,
+        "lo": 0.25115555878150986,
+        "hi": 0.3202349079852379,
+        "n": 5
+      },
+      "feasibility/support_q0.99:mean_changed_features": {
+        "mean": 1.947105263157895,
+        "lo": 1.6730615850482056,
+        "hi": 2.221148941267584,
+        "n": 5
+      },
+      "feasibility/support_q0.99:successful_cf_passes_tightest_support_test": {
+        "mean": 0.6613157894736842,
+        "lo": 0.5504884792121416,
+        "hi": 0.7721430997352268,
+        "n": 5
+      },
+      "feasibility/support_q0.9:success_rate": {
+        "mean": 0.8299999999999998,
+        "lo": 0.7261149366316431,
+        "hi": 0.9338850633683566,
+        "n": 5
+      },
+      "feasibility/support_q0.9:mean_cost": {
+        "mean": 0.27368501533535905,
+        "lo": 0.26101670593635357,
+        "hi": 0.28635332473436453,
+        "n": 5
+      },
+      "feasibility/support_q0.9:mean_changed_features": {
+        "mean": 1.8824463118580763,
+        "lo": 1.739012512601171,
+        "hi": 2.0258801111149816,
+        "n": 5
+      },
+      "feasibility/support_q0.9:successful_cf_passes_tightest_support_test": {
+        "mean": 0.7242296918767508,
+        "lo": 0.6292134503998811,
+        "hi": 0.8192459333536205,
+        "n": 5
+      },
+      "feasibility/support_q0.7:success_rate": {
+        "mean": 0.6500000000000001,
+        "lo": 0.5044019903604925,
+        "hi": 0.7955980096395078,
+        "n": 5
+      },
+      "feasibility/support_q0.7:mean_cost": {
+        "mean": 0.2860850131833699,
+        "lo": 0.20072231643731395,
+        "hi": 0.3714477099294258,
+        "n": 5
+      },
+      "feasibility/support_q0.7:mean_changed_features": {
+        "mean": 1.999835458658988,
+        "lo": 1.685801028577012,
+        "hi": 2.313869888740964,
+        "n": 5
+      },
+      "feasibility/support_q0.7:successful_cf_passes_tightest_support_test": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 5
+      },
+      "feasibility/test_rows_passing_support_q0.99": {
+        "mean": 0.9848484848484848,
+        "lo": 0.9818738739977612,
+        "hi": 0.9878230956992083,
+        "n": 5
+      },
+      "feasibility/test_rows_passing_support_q0.9": {
+        "mean": 0.8996969696969697,
+        "lo": 0.8871894473312041,
+        "hi": 0.9122044920627352,
+        "n": 5
+      },
+      "feasibility/test_rows_passing_support_q0.7": {
+        "mean": 0.7096969696969697,
+        "lo": 0.6947882628450442,
+        "hi": 0.7246056765488952,
+        "n": 5
+      }
+    }
+  }
+}
