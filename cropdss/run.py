@@ -85,6 +85,13 @@ def _missing_extras(cfg: dict):
     return metrics, [csv]
 
 
+def _paper4_extras(cfg: dict):
+    from . import exp_paper4_extras
+
+    kw = {k: (tuple(v) if isinstance(v, list) else v) for k, v in cfg.items() if k not in ("experiment", "out_dir")}
+    return exp_paper4_extras.run(**kw), []
+
+
 def _fewshot_priors(cfg: dict):
     from . import exp_fewshot
 
@@ -181,7 +188,7 @@ def _explain_kaggle(cfg: dict):
     return exp_explain.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 5), **kw), [csv]
 
 
-EXPERIMENTS = {"explain_kaggle": _explain_kaggle, "privacy_apy": _privacy_apy, "federated_apy": _federated_apy, "apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "missing_extras": _missing_extras, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
+EXPERIMENTS = {"explain_kaggle": _explain_kaggle, "privacy_apy": _privacy_apy, "federated_apy": _federated_apy, "apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "missing_extras": _missing_extras, "paper4_extras": _paper4_extras, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
                "conformal_kaggle": _conformal_kaggle, "knowledge_kaggle": _knowledge_kaggle}
 
 

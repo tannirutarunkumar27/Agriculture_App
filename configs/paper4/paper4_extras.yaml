@@ -1,0 +1,13 @@
+# Paper 4 extras (SYNTHETIC): OPE with estimated propensities, price drift, farmer compliance, cost-multiplier rank stability
+experiment: paper4_extras
+seed: 0
+n_repeats: 10
+parts: [propensity, drift, compliance, cost_rank]
+temps: [0.05]
+log_sizes: [2000, 8000]
+horizon: 3000
+season: 50
+discounts: [1.0, 0.9, 0.7]
+compliances: [1.0, 0.6, 0.3]
+multipliers: [0.6, 0.8, 1.0, 1.2, 1.6]
+out_dir: results

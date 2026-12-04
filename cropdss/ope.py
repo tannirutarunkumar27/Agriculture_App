@@ -96,3 +96,21 @@ def evaluable(pi: np.ndarray, b_probs: np.ndarray, max_gap: float = 0.05) -> boo
     """Gate to apply before trusting any off-policy number: refuse to evaluate a policy that puts more than ``max_gap`` of its
     probability mass on actions the logging policy never takes (estimates then silently miss that mass)."""
     return support_gap(pi, b_probs) <= max_gap
+
+
+def estimate_propensities(feat_fit: np.ndarray, actions_fit: np.ndarray, feat_eval: np.ndarray, allowed_eval: np.ndarray | None, n_actions: int,
+                          min_prob: float = 0.02, c: float = 10.0) -> np.ndarray:
+    """Estimated logging propensities b_hat(.|x) when the log did not record them: multinomial logistic regression on ``feat_fit``/``actions_fit``,
+    predicted on ``feat_eval`` (cross-fit by passing different rows), zeroed outside ``allowed_eval`` (the conformal set, known at decision time), floored at
+    ``min_prob`` inside it and renormalised. A wrong propensity model biases every IPS-type estimator, so compare against the true propensities in simulation."""
+    from sklearn.linear_model import LogisticRegression
+
+    clf = LogisticRegression(C=c, max_iter=3000).fit(feat_fit, actions_fit)
+    P = np.zeros((len(feat_eval), n_actions))
+    P[:, clf.classes_] = clf.predict_proba(feat_eval)
+    if allowed_eval is not None:
+        allowed = np.asarray(allowed_eval, dtype=bool)
+        P = np.where(allowed, np.maximum(P, min_prob), 0.0)
+    else:
+        P = np.maximum(P, min_prob)
+    return P / P.sum(axis=1, keepdims=True)

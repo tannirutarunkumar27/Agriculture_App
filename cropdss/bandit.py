@@ -16,8 +16,9 @@ class ArmwiseRidge:
     """K independent ridge regressions r ~ theta_k . phi_k(x); statistics refreshed only when ``flush`` is called
     (batch / season updates: feedback is delayed)."""
 
-    def __init__(self, n_arms: int, dim: int, ridge: float = 1.0):
+    def __init__(self, n_arms: int, dim: int, ridge: float = 1.0, discount: float = 1.0):
         self.K, self.d = n_arms, dim
+        self.ridge, self.discount = ridge, discount                    # discount < 1: old seasons are forgotten at every flush (non-stationary prices)
         self.A = np.tile(ridge * np.eye(dim), (n_arms, 1, 1))          # committed statistics
         self.b = np.zeros((n_arms, dim))
         self._pend: list = []                                         # (arm, phi, reward) not yet committed
@@ -27,6 +28,10 @@ class ArmwiseRidge:
         self._pend.append((int(arm), np.asarray(phi, dtype=float), float(reward)))
 
     def flush(self) -> None:
+        if self.discount < 1.0:                                       # exponential forgetting of the data part; the ridge prior is kept
+            eye = self.ridge * np.eye(self.d)
+            self.A = eye + self.discount * (self.A - eye)
+            self.b = self.discount * self.b
         for arm, phi, r in self._pend:
             self.A[arm] += np.outer(phi, phi)
             self.b[arm] += r * phi
