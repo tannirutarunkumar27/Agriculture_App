@@ -23,6 +23,7 @@ config, the seed and every metric; **papers must quote numbers only from these f
 | `privacy_apy_*` | `configs/real/privacy_apy.yaml` | REAL panel: DP-FedAvg (RDP accounting) and loss-threshold membership audit with positive control | `docs/19_paper6_privacy_groundwork.md` |
 | `explain_kaggle_*` | `configs/paper5/explain_kaggle.yaml` | Explanation audit: faithfulness, stability, counterfactuals, record verification (Kaggle XGBoost) | `docs/20_paper5_explanations_kernel.md` |
 | `missing_extras_*` | `configs/paper3/missing_extras_kaggle.yaml` | Mask-shift weighted conformal, abstention, masked-training range (Kaggle XGBoost) | `docs/21_paper3_mask_shift_abstention_augmentation.md` |
+| `paper4_extras_*` | `configs/paper4/paper4_extras.yaml` | Estimated-propensity OPE, price drift, compliance, cost-rank stability (synthetic) | `docs/22_paper4_propensity_drift_compliance.md` |
 
 Reproduce a run: `pip install -r requirements-lock.txt`, then `python -m cropdss.run configs/<paper>/<name>.yaml`
 (`knowledge_kaggle` also needs `data/external/ecocrop.rds`, fetched with `cropdss.ecocrop.fetch`; the table is not committed).
