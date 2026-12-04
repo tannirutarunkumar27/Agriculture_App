@@ -89,11 +89,13 @@ def spearman(a: np.ndarray, b: np.ndarray) -> float:
 
 
 def counterfactual(proba_fn, x: np.ndarray, target: int, bounds: list[tuple[float, float]], scales: np.ndarray, margin: float = 0.0,
-                   max_iter: int = 60, step_frac: float = 0.05, success=None) -> dict:
+                   max_iter: int = 60, step_frac: float = 0.05, success=None, feasible=None) -> dict:
     """Smallest-change input (greedy, then pruned) inside ``bounds`` for which crop ``target`` is recommended.
     Cost = sum_i |change_i| / scale_i (L1 in units of each feature's scale). Greedy: try moving each feature up/down by 1, 2, 4, 8 steps of
     ``step_frac * scale`` and take the move with the largest gain in (p_target - best other) per unit cost; then pull each changed feature back toward its
-    original value by bisection while the target stays recommended. Returns success=False (and the best effort) when no in-bounds change works."""
+    original value by bisection while the target stays recommended. Returns success=False (and the best effort) when no in-bounds change works.
+    ``feasible`` (optional callable (n, d) -> bool (n,), e.g. ``support_checker``) restricts every candidate AND every pruned point to plausible inputs, so a
+    counterfactual cannot be a physically allowed but never-observed combination of conditions."""
     x = np.asarray(x, dtype=float)
     scales = np.asarray(scales, dtype=float)
     lo = np.array([b[0] for b in bounds])
@@ -107,7 +109,13 @@ def counterfactual(proba_fn, x: np.ndarray, target: int, bounds: list[tuple[floa
     def gap(z):
         return float(gaps(z[None])[0])
 
-    ok = success or (lambda z: gap(z) > margin)
+    ok_target = success or (lambda z: gap(z) > margin)
+
+    def ok(z):
+        return ok_target(z)
+
+    def plausible(Z):
+        return np.ones(len(Z), dtype=bool) if feasible is None else np.asarray(feasible(Z), dtype=bool)
     z = x.copy()
     n_iter = 0
     for _ in range(max_iter):
@@ -125,8 +133,12 @@ def counterfactual(proba_fn, x: np.ndarray, target: int, bounds: list[tuple[floa
                         costs.append(abs(cand[i] - z[i]) / scales[i])
         if not cands:
             break
-        C = np.array(cands)
-        score = (gaps(C) - gap(z)) / np.array(costs)                              # one batched model call per greedy step
+        C, costs = np.array(cands), np.array(costs)
+        keep = plausible(C)
+        if not keep.any():
+            break
+        C, costs = C[keep], costs[keep]
+        score = (gaps(C) - gap(z)) / costs                                        # one batched model call per greedy step
         j = int(np.argmax(score))
         if score[j] <= 0.0:
             break
@@ -141,14 +153,37 @@ def counterfactual(proba_fn, x: np.ndarray, target: int, bounds: list[tuple[floa
                 m = (a + b) / 2
                 t = z.copy()
                 t[i] = x[i] + m * (z[i] - x[i])
-                if ok(t):
+                if ok(t) and plausible(t[None])[0]:
                     b = m
                 else:
                     a = m
             z[i] = x[i] + b * (z[i] - x[i])
     changes = [{"feature_index": int(i), "from": float(x[i]), "to": float(z[i])} for i in range(len(x)) if z[i] != x[i]]
     return {"success": success_flag, "x_cf": z, "changes": changes, "cost": float(np.sum(np.abs(z - x) / scales)), "n_iter": n_iter,
-            "n_changed": len(changes), "gap": gap(z)}
+            "n_changed": len(changes), "gap": gap(z), "plausible": bool(plausible(z[None])[0])}
+
+
+def support_checker(X_train: np.ndarray, k: int = 5, quantile: float = 0.99):
+    """Plausibility test from data support: a point is plausible if its distance (feature-wise standardised) to its k-th nearest training row is at most the
+    ``quantile`` of the training rows' own leave-one-out k-th-neighbour distances. Returns a callable (n, d) -> bool (n,). It encodes 'resembles observed
+    conditions', which is weaker than agronomic feasibility (soil pH cannot be changed by a farmer in a season) and says nothing about which features are actionable."""
+    X = np.asarray(X_train, dtype=float)
+    mu, sd = X.mean(axis=0), X.std(axis=0)
+    sd[sd == 0] = 1.0
+    Z = (X - mu) / sd
+
+    def kth_dist(A, skip_self):
+        d2 = ((A ** 2).sum(1)[:, None] - 2 * A @ Z.T + (Z ** 2).sum(1)[None, :]).clip(min=0)
+        d2.sort(axis=1)
+        return np.sqrt(d2[:, k if skip_self else k - 1])
+    ref = np.concatenate([kth_dist(Z[i: i + 500], True) for i in range(0, len(Z), 500)])
+    thr = float(np.quantile(ref, quantile))
+
+    def feasible(Q):
+        A = (np.asarray(Q, dtype=float) - mu) / sd
+        return np.concatenate([kth_dist(A[i: i + 500], False) for i in range(0, len(A), 500)]) <= thr
+    feasible.threshold = thr
+    return feasible
 
 
 def explanation_record(model_proba, x: np.ndarray, features: list[str], crops: list[str], background: np.ndarray, conformal_set: np.ndarray,

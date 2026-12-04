@@ -1,0 +1,17 @@
+# Paper 5 extras: explanation audit on the REAL Manipur yield model + support-constrained counterfactuals on the Kaggle crop model
+experiment: explain_real
+seed: 0
+n_repeats: 5
+state: Manipur
+era: [2008, 2018]
+train_end: 2014
+test_years: [2017, 2018]
+n_rows: 30
+n_perm: 60
+noise_frac: 0.01
+cf_rows: 20
+support_k: 5
+support_quantiles: [0.99, 0.9, 0.7]
+panel_data: data/external/crop-wise-area-production-yield.csv
+kaggle_data: KG-Hybrid/data/raw/Crop_recommendation.csv
+out_dir: results
