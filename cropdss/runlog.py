@@ -39,11 +39,13 @@ def data_hash(paths: Iterable[str | Path]) -> str:
 
 
 def git_state(cwd: Path = REPO_ROOT) -> dict:
+    """HEAD sha and whether CODE is dirty. Files under ``results/`` are excluded: run records written by earlier runs must not make the
+    next run look dirty (found when a sequential rerun flagged its own predecessor's output as uncommitted changes)."""
     def run(*args: str) -> str:
         return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
 
     try:
-        return {"git_sha": run("rev-parse", "HEAD"), "git_dirty": bool(run("status", "--porcelain"))}
+        return {"git_sha": run("rev-parse", "HEAD"), "git_dirty": bool(run("status", "--porcelain", "--", ".", ":(exclude)results"))}
     except Exception:  # not a git checkout
         return {"git_sha": None, "git_dirty": None}
 
