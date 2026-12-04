@@ -1,0 +1,10 @@
+# Paper 5 kernel: faithfulness / stability / counterfactual / verification audit of explanations for the Kaggle XGBoost crop model
+experiment: explain_kaggle
+seed: 0
+n_repeats: 10
+n_rows: 40
+n_perm: 100
+alpha: 0.1
+noise_frac: 0.01
+data: KG-Hybrid/data/raw/Crop_recommendation.csv
+out_dir: results

@@ -1,0 +1,205 @@
+"""Verifiable explanations (Paper 5 kernel): attributions with checked properties, faithfulness metrics, bound-respecting counterfactuals,
+and an explanation record whose every claim can be re-computed by ``verify_record``.
+
+Nothing in an explanation is typed by hand: numbers come from the model, the conformal set and the knowledge base (``KnowledgeBase.rule_trace`` carries
+the source and licence of each rule). This module covers the COMPUTATIONAL half of Paper 5; whether explanations help extension officers needs a
+user study (ethics approval, partners) and is NOT addressed here.
+
+Attribution = permutation-sampling Shapley values for any black-box scalar function f (e.g. the predicted-class probability). For each sampled
+permutation a baseline row is drawn from the background set and features are switched from baseline to x one at a time; the marginal contributions
+telescope, so efficiency (sum phi = f(x) - E f(baseline)) holds EXACTLY for every sample size.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+from .constants import HARD_BOUNDS
+
+
+def shapley_sampling(f, x: np.ndarray, background: np.ndarray, n_perm: int = 100, seed: int = 0):
+    """phi (d,) and the baseline value E f(b); f maps an (n, d) array to (n,)."""
+    x = np.asarray(x, dtype=float)
+    bg = np.asarray(background, dtype=float)
+    d = len(x)
+    g = np.random.default_rng(seed)
+    perms = np.array([g.permutation(d) for _ in range(n_perm)])
+    bases = bg[g.integers(0, len(bg), n_perm)]
+    steps = np.repeat(bases[:, None, :], d + 1, axis=1)                     # (n_perm, d+1, d): step 0 = baseline
+    for k in range(d):
+        for p in range(n_perm):
+            steps[p, k + 1:, perms[p, k]] = x[perms[p, k]]                  # feature perms[p, k] switches on at step k+1
+    vals = np.asarray(f(steps.reshape(-1, d)), dtype=np.float64).reshape(n_perm, d + 1)      # float64: models such as XGBoost return float32
+    contrib = np.diff(vals, axis=1)                                         # (n_perm, d)
+    phi = np.zeros(d)
+    for p in range(n_perm):
+        phi[perms[p]] += contrib[p]
+    return phi / n_perm, float(vals[:, 0].mean())
+
+
+def exact_linear_shapley(w: np.ndarray, x: np.ndarray, background_mean: np.ndarray) -> np.ndarray:
+    """Closed form for f(x) = w.x + b with a fixed baseline: phi_i = w_i (x_i - baseline_i)."""
+    return np.asarray(w, dtype=float) * (np.asarray(x, dtype=float) - np.asarray(background_mean, dtype=float))
+
+
+def additivity_gap(phi: np.ndarray, base: float, fx: float) -> float:
+    return float(abs(np.sum(phi) + base - fx))
+
+
+def _auc(curve: np.ndarray) -> float:
+    c = np.asarray(curve, dtype=float)
+    return float(np.sum((c[1:] + c[:-1]) / 2.0) / (len(c) - 1))
+
+
+def deletion_insertion(f, x: np.ndarray, order: np.ndarray, baseline: np.ndarray) -> tuple[float, float]:
+    """Area under f along 'delete features in this order (replace by baseline)' and 'insert features in this order starting from baseline'.
+    A faithful ranking makes the deletion area SMALL and the insertion area LARGE (f falls fast / rises fast)."""
+    d = len(x)
+    z_del = np.tile(np.asarray(x, dtype=float), (d + 1, 1))
+    z_ins = np.tile(np.asarray(baseline, dtype=float), (d + 1, 1))
+    for k in range(d):
+        z_del[k + 1:, order[k]] = baseline[order[k]]
+        z_ins[k + 1:, order[k]] = x[order[k]]
+    return _auc(f(z_del)), _auc(f(z_ins))
+
+
+def faithfulness(f, X: np.ndarray, attributions: np.ndarray, baseline: np.ndarray, n_random: int = 20, seed: int = 0) -> dict:
+    """Mean deletion/insertion areas for the attribution ranking (|phi| descending) vs random rankings, over the rows of X.
+    ``gain_*`` > 0 means the attribution beats random ordering."""
+    g = np.random.default_rng(seed)
+    d = X.shape[1]
+    dels, inss, rdel, rins = [], [], [], []
+    for x, phi in zip(X, attributions, strict=True):
+        a, b = deletion_insertion(f, x, np.argsort(-np.abs(phi)), baseline)
+        dels.append(a)
+        inss.append(b)
+        rr = [deletion_insertion(f, x, g.permutation(d), baseline) for _ in range(n_random)]
+        rdel.append(np.mean([r[0] for r in rr]))
+        rins.append(np.mean([r[1] for r in rr]))
+    return {"deletion_auc": float(np.mean(dels)), "random_deletion_auc": float(np.mean(rdel)), "insertion_auc": float(np.mean(inss)),
+            "random_insertion_auc": float(np.mean(rins)), "gain_deletion": float(np.mean(rdel) - np.mean(dels)),
+            "gain_insertion": float(np.mean(inss) - np.mean(rins)), "n_rows": int(len(X))}
+
+
+def spearman(a: np.ndarray, b: np.ndarray) -> float:
+    ra, rb = np.argsort(np.argsort(a)).astype(float), np.argsort(np.argsort(b)).astype(float)
+    if ra.std() == 0 or rb.std() == 0:
+        return float("nan")
+    return float(np.corrcoef(ra, rb)[0, 1])
+
+
+def counterfactual(proba_fn, x: np.ndarray, target: int, bounds: list[tuple[float, float]], scales: np.ndarray, margin: float = 0.0,
+                   max_iter: int = 60, step_frac: float = 0.05, success=None) -> dict:
+    """Smallest-change input (greedy, then pruned) inside ``bounds`` for which crop ``target`` is recommended.
+    Cost = sum_i |change_i| / scale_i (L1 in units of each feature's scale). Greedy: try moving each feature up/down by 1, 2, 4, 8 steps of
+    ``step_frac * scale`` and take the move with the largest gain in (p_target - best other) per unit cost; then pull each changed feature back toward its
+    original value by bisection while the target stays recommended. Returns success=False (and the best effort) when no in-bounds change works."""
+    x = np.asarray(x, dtype=float)
+    scales = np.asarray(scales, dtype=float)
+    lo = np.array([b[0] for b in bounds])
+    hi = np.array([b[1] for b in bounds])
+
+    def gaps(Z):
+        P = proba_fn(Z)
+        other = np.where(np.arange(P.shape[1]) == target, -np.inf, P)
+        return P[:, target] - other.max(axis=1)
+
+    def gap(z):
+        return float(gaps(z[None])[0])
+
+    ok = success or (lambda z: gap(z) > margin)
+    z = x.copy()
+    n_iter = 0
+    for _ in range(max_iter):
+        if ok(z):
+            break
+        n_iter += 1
+        cands, costs = [], []
+        for i in range(len(x)):
+            for mult in (1, 2, 4, 8):
+                for sgn in (1.0, -1.0):
+                    cand = z.copy()
+                    cand[i] = np.clip(cand[i] + sgn * mult * step_frac * scales[i], lo[i], hi[i])
+                    if cand[i] != z[i]:
+                        cands.append(cand)
+                        costs.append(abs(cand[i] - z[i]) / scales[i])
+        if not cands:
+            break
+        C = np.array(cands)
+        score = (gaps(C) - gap(z)) / np.array(costs)                              # one batched model call per greedy step
+        j = int(np.argmax(score))
+        if score[j] <= 0.0:
+            break
+        z = C[j]
+    success_flag = bool(ok(z))
+    if success_flag:                                                              # prune: shrink every change as far as the target stays recommended
+        for i in np.argsort(-np.abs((z - x) / scales)):
+            if z[i] == x[i]:
+                continue
+            a, b = 0.0, 1.0                                                       # fraction of the change to keep
+            for _ in range(20):
+                m = (a + b) / 2
+                t = z.copy()
+                t[i] = x[i] + m * (z[i] - x[i])
+                if ok(t):
+                    b = m
+                else:
+                    a = m
+            z[i] = x[i] + b * (z[i] - x[i])
+    changes = [{"feature_index": int(i), "from": float(x[i]), "to": float(z[i])} for i in range(len(x)) if z[i] != x[i]]
+    return {"success": success_flag, "x_cf": z, "changes": changes, "cost": float(np.sum(np.abs(z - x) / scales)), "n_iter": n_iter,
+            "n_changed": len(changes), "gap": gap(z)}
+
+
+def explanation_record(model_proba, x: np.ndarray, features: list[str], crops: list[str], background: np.ndarray, conformal_set: np.ndarray,
+                       kb=None, n_perm: int = 100, seed: int = 0, bounds=None, scales=None, top_k: int = 3) -> dict:
+    """Everything shown to the user for one recommendation, each part recomputable by ``verify_record``."""
+    x = np.asarray(x, dtype=float)
+    p = model_proba(x[None])[0]
+    pred = int(np.argmax(p))
+    phi, base = shapley_sampling(lambda Z: model_proba(Z)[:, pred], x, background, n_perm, seed)
+    bounds = bounds or [HARD_BOUNDS[f] for f in features]
+    scales = scales if scales is not None else np.maximum(background.std(axis=0), 1e-9)
+    alt = int(np.argsort(-p)[1])
+    cf = counterfactual(model_proba, x, alt, bounds, scales)
+    order = np.argsort(-np.abs(phi))
+    rec = {"input": {f: float(v) for f, v in zip(features, x, strict=True)}, "recommended": crops[pred], "probability": float(p[pred]),
+           "conformal_set": [crops[i] for i in np.flatnonzero(conformal_set)],
+           "attribution": {"method": f"permutation-sampling Shapley, {n_perm} permutations, seed {seed}", "base_value": base,
+                           "phi": {features[i]: float(phi[i]) for i in range(len(features))},
+                           "top": [{"feature": features[i], "phi": float(phi[i])} for i in order[:top_k]]},
+           "counterfactual": {"target": crops[alt], "success": cf["success"], "cost": cf["cost"],
+                              "changes": [{"feature": features[c["feature_index"]], "from": c["from"], "to": c["to"]} for c in cf["changes"]]}}
+    if kb is not None:
+        rec["rule_trace"] = kb.rule_trace(x, crops[pred])
+    return rec
+
+
+def verify_record(rec: dict, model_proba, features: list[str], crops: list[str], background: np.ndarray, kb=None, tol: float = 1e-9) -> list[str]:
+    """Recompute every checkable claim of an explanation record; returns the list of FAILED checks (empty = verified)."""
+    fails = []
+    x = np.array([rec["input"][f] for f in features])
+    p = model_proba(x[None])[0]
+    if crops[int(np.argmax(p))] != rec["recommended"] or abs(float(np.max(p)) - rec["probability"]) > tol:
+        fails.append("recommendation or probability does not match the model")
+    phi = np.array([rec["attribution"]["phi"][f] for f in features])
+    pred = crops.index(rec["recommended"])
+    if additivity_gap(phi, rec["attribution"]["base_value"], float(p[pred])) > 1e-8:
+        fails.append("attributions are not additive (sum phi + base != f(x))")
+    cf = rec["counterfactual"]
+    xc = x.copy()
+    for c in cf["changes"]:
+        i = features.index(c["feature"])
+        if abs(c["from"] - x[i]) > tol:
+            fails.append(f"counterfactual 'from' of {c['feature']} differs from the input")
+        xc[i] = c["to"]
+        lo, hi = HARD_BOUNDS[c["feature"]]
+        if not lo <= c["to"] <= hi:
+            fails.append(f"counterfactual violates the hard bounds of {c['feature']}")
+    pc = model_proba(xc[None])[0]
+    reached = crops[int(np.argmax(pc))] == cf["target"]
+    if cf["success"] != reached:
+        fails.append("counterfactual success flag does not match the model")
+    if kb is not None and "rule_trace" in rec and kb.rule_trace(x, rec["recommended"]) != rec["rule_trace"]:
+        fails.append("rule trace does not match the knowledge base")
+    return fails
