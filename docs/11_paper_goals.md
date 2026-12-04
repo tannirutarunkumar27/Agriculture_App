@@ -14,7 +14,7 @@ Legend — **Done**: code + tests + a committed result. **Groundwork**: code + r
 | 2 | Knowledge under shift | **Groundwork** (hypothesis not supported on Kaggle) |
 | 3 | Conformal sets + missing data | **Groundwork, improved** (method comparison done; still Kaggle + digits only) |
 | 4 | Risk-aware economic ranking (+ safe continual learning) | **Groundwork, synthetic only** (`docs/15`); real claim **blocked** (no cost series) |
-| 5 | Verifiable explanations + farmer study | **Not started**; farmer study **blocked** (ethics) |
+| 5 | Verifiable explanations + farmer study | **Groundwork** (computational kernel, `docs/20`); farmer study **blocked** (ethics) |
 | 6 | Federated benchmark | **Groundwork** (numpy simulator, real natural clients, `docs/18`; DP-FedAvg + membership audit, `docs/19`); no federated benefit shown |
 
 ---
@@ -68,10 +68,10 @@ Legend — **Done**: code + tests + a committed result. **Groundwork**: code + r
 
 ## Paper 5 — Verifiable explanations + farmer study
 **Goal.** Explanations that are computed, traceable and faithful; test whether set + rule trace helps extension officers.
-**Evidence.** Primitive only: `KnowledgeBase.rule_trace` (computed, with provenance).
+**Evidence (2026-12-04).** `docs/20`: exact-additive sampling Shapley, deletion/insertion faithfulness (local Shapley deletion area 0.149 vs 0.398 random, global rankings 0.27-0.30), stability (Spearman 0.98 under 1 % noise), counterfactuals inside HARD_BOUNDS (88.5 % found, 1.9 features changed), 100 % of explanation records verified. Plus `KnowledgeBase.rule_trace` (computed, with provenance).
 **Success criteria.** Faithfulness metrics (additivity, deletion curves) pass on the served model; numeric-literal lint clean; a within-subject study shows a benefit (needs ethics + partners).
 **Kill.** If no ethics route/partners, the paper shrinks to computed-explanation fidelity.
-**Still needed (code).** TreeSHAP/KernelSHAP wrappers with provenance, counterfactuals respecting `HARD_BOUNDS`, faithfulness tests. **Blocked on:** ethics route, extension partners, agronomist review of wording — inputs report §C.
+**Still needed (code).** real-data (Manipur) audit, feasibility rules in counterfactuals, user-study protocol and instruments. **Blocked on:** ethics route, extension partners, agronomist review of wording — inputs report §C.
 
 ## Paper 6 — Federated benchmark with natural clients
 **Goal.** Compare local / central / FedAvg / FedProx / personalised / clustered / federated-GBDT under agro-zone heterogeneity, with a privacy audit.

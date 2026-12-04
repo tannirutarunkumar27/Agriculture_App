@@ -1,0 +1,216 @@
+{
+  "run_id": "explain_kaggle_s0_64422bb9_4a7d3874",
+  "experiment": "explain_kaggle",
+  "seed": 0,
+  "config": {
+    "experiment": "explain_kaggle",
+    "seed": 0,
+    "n_repeats": 10,
+    "n_rows": 40,
+    "n_perm": 100,
+    "alpha": 0.1,
+    "noise_frac": 0.01,
+    "data": "KG-Hybrid/data/raw/Crop_recommendation.csv",
+    "out_dir": "results"
+  },
+  "data_hash": "4a7d387494ded2fbda068573e5df2b9bb4e1332731cb2d835ad0540d2f890ee7",
+  "git_sha": "2ae328c5d0067044f64424a1c95fbfbc6c058f08",
+  "git_dirty": false,
+  "created_utc": "2026-12-04T11:16:19+00:00",
+  "metrics": {
+    "protocol": {
+      "dataset": "kaggle",
+      "model": "xgboost_small",
+      "repeats": 10,
+      "rows_explained_per_repeat": 40,
+      "n_perm": 100,
+      "noise_frac": 0.01,
+      "alpha": 0.1,
+      "background": "training rows",
+      "baseline_for_deletion": "training mean",
+      "knowledge_base": "data-derived envelopes (NOT independent knowledge; used only to exercise the rule-trace verification)"
+    },
+    "results": {
+      "additivity_gap": {
+        "mean": 4.919675777870225e-17,
+        "lo": 4.3063678854722414e-17,
+        "hi": 5.532983670268208e-17,
+        "n": 400
+      },
+      "shapley:gain_deletion": {
+        "mean": 0.24841088385699242,
+        "lo": 0.23728571019084654,
+        "hi": 0.2595360575231383,
+        "n": 10
+      },
+      "shapley:gain_insertion": {
+        "mean": 0.3250231152438688,
+        "lo": 0.3061569258441553,
+        "hi": 0.34388930464358225,
+        "n": 10
+      },
+      "shapley:deletion_auc": {
+        "mean": 0.1492330268175283,
+        "lo": 0.14323748869901404,
+        "hi": 0.1552285649360426,
+        "n": 10
+      },
+      "shapley:random_deletion_auc": {
+        "mean": 0.3976439106745207,
+        "lo": 0.3888988848072677,
+        "hi": 0.4063889365417737,
+        "n": 10
+      },
+      "shapley:insertion_auc": {
+        "mean": 0.7234774509890641,
+        "lo": 0.7094575914142502,
+        "hi": 0.737497310563878,
+        "n": 10
+      },
+      "shapley:random_insertion_auc": {
+        "mean": 0.3984543357451954,
+        "lo": 0.36948655109381956,
+        "hi": 0.42742212039657124,
+        "n": 10
+      },
+      "perm_global:gain_deletion": {
+        "mean": 0.1241604063159913,
+        "lo": 0.10898294932844659,
+        "hi": 0.13933786330353604,
+        "n": 10
+      },
+      "perm_global:gain_insertion": {
+        "mean": 0.15942297174960757,
+        "lo": 0.14345170368833615,
+        "hi": 0.17539423981087898,
+        "n": 10
+      },
+      "perm_global:deletion_auc": {
+        "mean": 0.27348350435852936,
+        "lo": 0.26308620273628536,
+        "hi": 0.28388080598077337,
+        "n": 10
+      },
+      "perm_global:random_deletion_auc": {
+        "mean": 0.3976439106745207,
+        "lo": 0.3888988848072677,
+        "hi": 0.4063889365417737,
+        "n": 10
+      },
+      "perm_global:insertion_auc": {
+        "mean": 0.5578773074948029,
+        "lo": 0.5425221561977543,
+        "hi": 0.5732324587918515,
+        "n": 10
+      },
+      "perm_global:random_insertion_auc": {
+        "mean": 0.3984543357451954,
+        "lo": 0.36948655109381956,
+        "hi": 0.42742212039657124,
+        "n": 10
+      },
+      "gain_global:gain_deletion": {
+        "mean": 0.09976987368462245,
+        "lo": 0.08180076681359398,
+        "hi": 0.11773898055565092,
+        "n": 10
+      },
+      "gain_global:gain_insertion": {
+        "mean": 0.1372385667990353,
+        "lo": 0.11103313997175451,
+        "hi": 0.16344399362631606,
+        "n": 10
+      },
+      "gain_global:deletion_auc": {
+        "mean": 0.29787403698989817,
+        "lo": 0.28424658905959904,
+        "hi": 0.3115014849201973,
+        "n": 10
+      },
+      "gain_global:random_deletion_auc": {
+        "mean": 0.3976439106745207,
+        "lo": 0.3888988848072677,
+        "hi": 0.4063889365417737,
+        "n": 10
+      },
+      "gain_global:insertion_auc": {
+        "mean": 0.5356929025442307,
+        "lo": 0.5103559919054947,
+        "hi": 0.5610298131829667,
+        "n": 10
+      },
+      "gain_global:random_insertion_auc": {
+        "mean": 0.3984543357451954,
+        "lo": 0.36948655109381956,
+        "hi": 0.42742212039657124,
+        "n": 10
+      },
+      "stability_noise_spearman": {
+        "mean": 0.9812499999999998,
+        "lo": 0.9793220737217883,
+        "hi": 0.9831779262782114,
+        "n": 10
+      },
+      "stability_seed_spearman": {
+        "mean": 0.9435714285714287,
+        "lo": 0.9357442077140075,
+        "hi": 0.95139864942885,
+        "n": 10
+      },
+      "cf_hard_bounds:success_rate": {
+        "mean": 0.8846153846153847,
+        "lo": 0.8197649077973739,
+        "hi": 0.9494658614333955,
+        "n": 10
+      },
+      "cf_hard_bounds:mean_cost": {
+        "mean": 0.29178538080306604,
+        "lo": 0.24704787636987147,
+        "hi": 0.3365228852362606,
+        "n": 10
+      },
+      "cf_hard_bounds:mean_changed_features": {
+        "mean": 1.9291958041958044,
+        "lo": 1.7027286417886662,
+        "hi": 2.1556629666029425,
+        "n": 10
+      },
+      "cf_hard_bounds:in_bounds_rate": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 10
+      },
+      "cf_train_range:success_rate": {
+        "mean": 0.8846153846153847,
+        "lo": 0.8197649077973739,
+        "hi": 0.9494658614333955,
+        "n": 10
+      },
+      "cf_train_range:mean_cost": {
+        "mean": 0.29178538080306604,
+        "lo": 0.24704787636987147,
+        "hi": 0.3365228852362606,
+        "n": 10
+      },
+      "cf_train_range:mean_changed_features": {
+        "mean": 1.9291958041958044,
+        "lo": 1.7027286417886662,
+        "hi": 2.1556629666029425,
+        "n": 10
+      },
+      "cf_train_range:in_bounds_rate": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 10
+      },
+      "record_verification_pass_rate": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 10
+      }
+    }
+  }
+}
