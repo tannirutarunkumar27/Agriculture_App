@@ -75,6 +75,16 @@ def _missing_conformal(cfg: dict):
     return metrics, ([csv] if csv else [])
 
 
+def _missing_extras(cfg: dict):
+    from . import exp_missing_extras
+
+    csv = REPO_ROOT / cfg["data"]
+    metrics = exp_missing_extras.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 8), alpha=cfg.get("alpha", 0.1),
+                                     cal_rate=cfg.get("cal_rate", 0.2), parts=tuple(cfg.get("parts", ("mask_shift", "abstention", "aug_range"))),
+                                     ensemble=cfg.get("ensemble", 5), max_rates=tuple(cfg.get("max_rates", (0.25, 0.5, 0.75))))
+    return metrics, [csv]
+
+
 def _fewshot_priors(cfg: dict):
     from . import exp_fewshot
 
@@ -171,7 +181,7 @@ def _explain_kaggle(cfg: dict):
     return exp_explain.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 5), **kw), [csv]
 
 
-EXPERIMENTS = {"explain_kaggle": _explain_kaggle, "privacy_apy": _privacy_apy, "federated_apy": _federated_apy, "apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
+EXPERIMENTS = {"explain_kaggle": _explain_kaggle, "privacy_apy": _privacy_apy, "federated_apy": _federated_apy, "apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "missing_extras": _missing_extras, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
                "conformal_kaggle": _conformal_kaggle, "knowledge_kaggle": _knowledge_kaggle}
 
 

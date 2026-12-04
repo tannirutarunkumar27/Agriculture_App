@@ -1,0 +1,10 @@
+# Paper 3 extras: mask-shift weighted conformal, abstention curves, masked-training range ablation
+experiment: missing_extras
+seed: 0
+n_repeats: 10
+alpha: 0.1
+cal_rate: 0.2
+ensemble: 5
+max_rates: [0.25, 0.5, 0.75]
+data: KG-Hybrid/data/raw/Crop_recommendation.csv
+out_dir: results
