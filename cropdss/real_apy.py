@@ -16,16 +16,20 @@ import pandas as pd
 RENAME = {"state_name": "state", "district_name": "district", "crop_name": "crop"}
 
 
-def load_panel(path, state: str = "Manipur") -> pd.DataFrame:
-    """Normalised rows for one state: year0 (start year), district, crop, season, area_ha, production_t, yield_t_ha."""
+def load_panel(path, state: str | None = "Manipur") -> pd.DataFrame:
+    """Normalised rows for one state: year0 (start year), district, crop, season, area_ha, production_t, yield_t_ha.
+    ``state=None`` returns the whole country with an extra ``state`` column and district names made unique as ``State|District``."""
     raw = pd.read_csv(path, low_memory=False).rename(columns=RENAME)
-    df = raw[raw["state"].str.casefold() == state.casefold()].copy()
+    df = raw[raw["state"].str.casefold() == state.casefold()].copy() if state is not None else raw.copy()
+    if state is None:
+        df["district"] = df["state"].astype(str) + "|" + df["district"].astype(str)
     df["year0"] = df["year"].str.slice(0, 4).astype(int)
     df = df.rename(columns={"area": "area_ha", "production": "production_t", "yield": "yield_raw"})
     ok = df["yield_raw"].notna() & (df["yield_raw"] > 0)
     unit_kg = bool(ok.any() and df.loc[ok, "yield_raw"].median() > 50)               # UPAg exports kg/ha, DES exports t/ha
     df["yield_t_ha"] = df["yield_raw"] / 1000.0 if unit_kg else df["yield_raw"]
-    return df[["year0", "year", "district", "crop", "season", "area_ha", "production_t", "yield_t_ha"]].reset_index(drop=True)
+    cols = ["year0", "year", "district", "crop", "season", "area_ha", "production_t", "yield_t_ha"] + (["state"] if state is None else [])
+    return df[cols].reset_index(drop=True)
 
 
 def clean_panel(df: pd.DataFrame) -> pd.DataFrame:

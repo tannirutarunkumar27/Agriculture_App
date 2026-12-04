@@ -1,0 +1,24 @@
+# Paper 6 on REAL data at scale: ~630 district clients (DES national panel), FedAvg with client sampling, DP-FedAvg with a subsampled-Gaussian accountant,
+# and transfer to Manipur from the other states. The CSV is not committed (data/external/): see docs/17.
+experiment: federated_national
+seed: 0
+n_repeats: 3
+era: [2008, 2018]
+train_end: 2014
+test_years: [2017, 2018]
+min_crop_rows: 1500
+min_client_rows: 30
+min_test_rows: 5
+rounds: 60
+epochs: 2
+lr: 0.05
+lam: 0.01
+batch: 32
+client_frac: 0.1
+finetune_epochs: 3
+epsilons: [1.0, 4.0, 16.0]
+delta: 0.00001
+clip_quantile: 0.9
+target_state: Manipur
+data: data/external/crop-wise-area-production-yield.csv
+out_dir: results

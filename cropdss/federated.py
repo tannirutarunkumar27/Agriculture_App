@@ -48,17 +48,20 @@ def local_sgd(w0, X, y, epochs: int, lr: float, lam: float, batch: int, rng, pro
 
 
 def fedavg(clients: list[tuple[np.ndarray, np.ndarray]], rounds: int, epochs: int, lr: float, lam: float, batch: int = 32, mu: float = 0.0,
-           seed: int = 0, track=None) -> np.ndarray:
+           seed: int = 0, track=None, client_frac: float = 1.0) -> np.ndarray:
     """FedAvg (mu = 0) / FedProx (mu > 0). ``clients`` = [(X_k, y_k)] intercept-augmented; the aggregate is weighted by n_k. ``track`` (optional
-    callable w -> value) is evaluated after every round and the list of values is returned as the second result."""
+    callable w -> value) is evaluated after every round and the list of values is returned as the second result.
+    ``client_frac`` < 1: each round a uniform random subset of round(client_frac * K) clients takes part (weights n_k among them)."""
     rng = np.random.default_rng(seed)
     p = clients[0][0].shape[1]
     w = np.zeros(p)
     sizes = np.array([len(y) for _, y in clients], dtype=float)
     hist = []
+    pick = np.random.default_rng(seed + 30_000)
     for _ in range(rounds):
-        locals_ = [local_sgd(w, X, y, epochs, lr, lam, batch, rng, prox_center=w if mu > 0 else None, mu=mu) for X, y in clients]
-        w = np.sum([wk * sk for wk, sk in zip(locals_, sizes, strict=True)], axis=0) / sizes.sum()
+        idx = np.arange(len(clients)) if client_frac >= 1.0 else np.sort(pick.choice(len(clients), size=max(1, round(client_frac * len(clients))), replace=False))
+        locals_ = [local_sgd(w, clients[i][0], clients[i][1], epochs, lr, lam, batch, rng, prox_center=w if mu > 0 else None, mu=mu) for i in idx]
+        w = np.sum([wk * sizes[i] for wk, i in zip(locals_, idx, strict=True)], axis=0) / sizes[idx].sum()
         if track is not None:
             hist.append(track(w))
     return (w, hist) if track is not None else w
