@@ -80,7 +80,7 @@ def _missing_extras(cfg: dict):
 
     csv = REPO_ROOT / cfg["data"]
     metrics = exp_missing_extras.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 8), alpha=cfg.get("alpha", 0.1),
-                                     cal_rate=cfg.get("cal_rate", 0.2), parts=tuple(cfg.get("parts", ("mask_shift", "abstention", "aug_range"))),
+                                     cal_rate=cfg.get("cal_rate", 0.2), parts=tuple(cfg.get("parts", exp_missing_extras.ALL_PARTS)),
                                      ensemble=cfg.get("ensemble", 5), max_rates=tuple(cfg.get("max_rates", (0.25, 0.5, 0.75))))
     return metrics, [csv]
 

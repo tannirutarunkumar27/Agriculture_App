@@ -61,7 +61,10 @@ def _row(sets, y, mask, k, seconds=None):
     return out
 
 
-def run(csv_path, seed: int = 0, n_repeats: int = 8, alpha: float = 0.1, cal_rate: float = 0.2, parts=("mask_shift", "abstention", "aug_range", "pattern_mondrian", "label_mask"),
+ALL_PARTS = ("mask_shift", "abstention", "aug_range", "pattern_mondrian", "label_mask")
+
+
+def run(csv_path, seed: int = 0, n_repeats: int = 8, alpha: float = 0.1, cal_rate: float = 0.2, parts=ALL_PARTS,
         ensemble: int = 5, max_rates=(0.25, 0.5, 0.75)) -> dict:
     warnings.filterwarnings("ignore")
     df = pd.read_csv(csv_path)
