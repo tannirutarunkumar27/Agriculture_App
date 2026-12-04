@@ -2,7 +2,7 @@
 
 Seasons follow the agricultural calendar used in the DES panel: Kharif of year Y = 1 Jun .. 31 Oct of Y; Rabi of year Y = 1 Nov Y .. 31 Mar Y+1;
 every other season label ('Whole Year', 'Summer', 'Autumn', 'Winter') gets the agricultural-year aggregate Jun Y .. May Y+1.
-Features: total rainfall, rainy days (>= 1 mm), longest dry spell (< 1 mm), mean/max/min temperature, mean relative humidity, number of valid days.
+Features: total rainfall, rainy days (>= 1 mm), longest dry spell (< 1 mm), mean/max/min temperature, mean relative humidity, number of days with a valid rainfall value (``n_days``).
 POWER marks missing values as -999. The weather of the TARGET season is used (a "nowcast"); a planning-time recommender would need forecasts instead.
 """
 
@@ -22,7 +22,9 @@ def read_power_csv(source) -> pd.DataFrame:
     lines = text.splitlines()
     start = next((i + 1 for i, ln in enumerate(lines) if ln.strip() == "-END HEADER-"), None)
     if start is None:
-        start = next(i for i, ln in enumerate(lines) if ln.startswith("YEAR"))
+        start = next((i for i, ln in enumerate(lines) if ln.startswith("YEAR")), None)
+        if start is None:
+            raise ValueError("not a POWER CSV: no '-END HEADER-' line and no YEAR header (error page or truncated download?)")
     df = pd.read_csv(io.StringIO("\n".join(lines[start:])))
     df = df.replace(-999, np.nan).replace(-999.0, np.nan)
     if "DOY" in df.columns and "MO" not in df.columns:
@@ -43,10 +45,10 @@ def _longest_run(mask: np.ndarray) -> int:
 
 def _features(d: pd.DataFrame) -> dict:
     rain = d["rain_mm"].to_numpy(float) if "rain_mm" in d else np.array([])
-    out = {"n_days": int(len(d))}
+    out = {"n_days": int(d["rain_mm"].notna().sum()) if "rain_mm" in d else int(len(d))}          # days with a VALID rainfall value, not merely rows
     if len(rain):
         ok = ~np.isnan(rain)
-        out.update({"rain_total_mm": float(np.nansum(rain)), "rainy_days": int(np.sum(rain[ok] >= 1.0)), "dry_spell_max": _longest_run(ok & (rain < 1.0))})
+        out.update({"rain_total_mm": float(np.nansum(rain)) if ok.any() else float("nan"), "rainy_days": int(np.sum(rain[ok] >= 1.0)), "dry_spell_max": _longest_run(ok & (rain < 1.0))})
     for k in ("t_mean", "t_max", "t_min", "rh"):
         if k in d:
             out[k] = float(d[k].mean())

@@ -120,11 +120,15 @@ def rdp_subsampled_gaussian(sigma: float, q: float, alpha: int) -> float:
     return (m + math.log(float(np.exp(terms - m).sum()))) / (alpha - 1)
 
 
-def epsilon_subsampled(sigma: float, q: float, rounds: int, delta: float, max_alpha: int = 256) -> float:
+def epsilon_subsampled(sigma: float, q: float, rounds: int, delta: float, max_alpha: int = 256, tight: bool = False) -> float:
     """(epsilon, delta)-DP of ``rounds`` rounds of the subsampled Gaussian mechanism: min over integer orders of rounds * RDP(alpha) + log(1/delta)/(alpha-1).
-    The standard RDP-to-DP conversion is used (not the tighter Balle et al. 2020 one), so the value is a valid but slightly conservative bound."""
+    ``tight=False``: the classical conversion eps = RDP + log(1/delta)/(alpha-1) (valid, conservative). ``tight=True``: the improved conversion of Balle et al. (2020),
+    eps = RDP + log((alpha-1)/alpha) - (log(delta) + log(alpha))/(alpha-1), also valid and never larger (used to report how conservative the classical bound is)."""
     if sigma <= 0:
         return float("inf")
+    if tight:
+        return float(min(rounds * rdp_subsampled_gaussian(sigma, q, a) + math.log((a - 1.0) / a) - (math.log(delta) + math.log(a)) / (a - 1.0)
+                         for a in range(2, max_alpha + 1)))
     return float(min(rounds * rdp_subsampled_gaussian(sigma, q, a) + math.log(1.0 / delta) / (a - 1.0) for a in range(2, max_alpha + 1)))
 
 

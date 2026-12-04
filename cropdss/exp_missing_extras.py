@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import time
 import warnings
 
 import numpy as np
@@ -27,7 +28,7 @@ from .conformal import (
 )
 from .constants import FEATURES
 from .exp_conformal import make_mask
-from .mask_conformal import cp_mda_exact_ref_sets
+from .mask_conformal import PatternMondrianConformal, cp_mda_exact_ref_sets
 from .missing_models import MissingPipeline
 from .weighted_conformal import mask_density_ratio, weighted_conformal_sets
 
@@ -40,15 +41,27 @@ def _split(X, y, s):
     return Xtr, ytr, Xc, yc, Xt, yt
 
 
-def _row(sets, y, mask, k):
+def _label_dependent_mask(y, k, rng):
+    """Stress test: crops in the upper half of the label order lose sensor 6 (rainfall) with probability 0.8, the others 0.05; the other sensors are MCAR 0.2."""
+    m = rng.random((len(y), len(FEATURES))) < 0.2
+    m[:, 6] = rng.random(len(y)) < np.where(y >= k // 2, 0.8, 0.05)
+    return m
+
+
+def _row(sets, y, mask, k, seconds=None):
     m = evaluate(sets, y, k)
     b = missing_count_bucket(mask, BUCKET_CAP)
     cov = sets[np.arange(len(y)), y]
     per = [float(cov[b == i].mean()) for i in range(BUCKET_CAP + 1) if (b == i).sum() >= 15]
-    return {"coverage": m["coverage"], "size": m["mean_set_size"], "worst_bucket": float(min(per)) if per else float("nan")}
+    size = sets.sum(axis=1)
+    out = {"coverage": m["coverage"], "size": m["mean_set_size"], "worst_bucket": float(min(per)) if per else float("nan"),
+           "singleton_share": float((size == 1).mean()), "full_set_share": float((size == k).mean())}
+    if seconds is not None:
+        out["seconds"] = float(seconds)
+    return out
 
 
-def run(csv_path, seed: int = 0, n_repeats: int = 8, alpha: float = 0.1, cal_rate: float = 0.2, parts=("mask_shift", "abstention", "aug_range"),
+def run(csv_path, seed: int = 0, n_repeats: int = 8, alpha: float = 0.1, cal_rate: float = 0.2, parts=("mask_shift", "abstention", "aug_range", "pattern_mondrian", "label_mask"),
         ensemble: int = 5, max_rates=(0.25, 0.5, 0.75)) -> dict:
     warnings.filterwarnings("ignore")
     df = pd.read_csv(csv_path)
@@ -99,6 +112,44 @@ def run(csv_path, seed: int = 0, n_repeats: int = 8, alpha: float = 0.1, cal_rat
             for name, (u, tb) in scores.items():
                 rc = selective.risk_coverage(u, err, tie_break=tb)
                 put(f"abstention/{name}", {"aurc": rc["aurc"], "risk_at_50": rc["risk_at_50"], "risk_at_80": rc["risk_at_80"], "risk_full": rc["risk_full"]})
+        if "pattern_mondrian" in parts:
+            for kind, rate in (("mcar", 0.4), ("mixed", 0.6)):
+                mcal = make_mask(kind, Xc, rate, rng)
+                mte = make_mask(kind, Xt, rate, rng)
+                pc, pt = pipe.predict_proba(Xc, mcal), pipe.predict_proba(Xt, mte)
+                tag = f"pattern_mondrian/{kind}{rate}"
+                t0 = time.perf_counter()
+                sets = SplitConformal("lac", ensure_nonempty=True).calibrate(pc, yc).predict_sets(pt, alpha)
+                put(f"{tag}/marginal", _row(sets, yt, mte, k, time.perf_counter() - t0))
+                t0 = time.perf_counter()
+                sets = GroupConditionalConformal(ensure_nonempty=True).calibrate(pc, yc, missing_count_bucket(mcal, BUCKET_CAP)).predict_sets(
+                    pt, missing_count_bucket(mte, BUCKET_CAP), alpha)
+                put(f"{tag}/bucket", _row(sets, yt, mte, k, time.perf_counter() - t0))
+                for n_min in (15, 30):
+                    t0 = time.perf_counter()
+                    pm = PatternMondrianConformal(n_min=n_min, cap=BUCKET_CAP).calibrate(pc, yc, mcal)
+                    sets = pm.predict_sets(pt, mte, alpha)
+                    r = _row(sets, yt, mte, k, time.perf_counter() - t0)
+                    r["fallback_share"] = pm.fallback_share_
+                    put(f"{tag}/exact_pattern_nmin{n_min}", r)
+                t0 = time.perf_counter()
+                sets = cp_mda_exact_ref_sets(pipe.predict_proba, Xc, np.zeros(Xc.shape, dtype=bool), yc, Xt, mte, alpha)
+                put(f"{tag}/cp_mda_exact_ref_complete_cal_rows", _row(sets, yt, mte, k, time.perf_counter() - t0))
+        if "label_mask" in parts:
+            # label-dependent missingness (a stress test: CP-MDA/bucket/weighted assume the mask is independent of Y given X): crops in the upper half of the label
+            # order lose the rainfall sensor (feature 6) with probability 0.8, the rest with probability 0.05; other features MCAR 0.2. Calibration: MCAR 0.2 everywhere.
+            mcal = make_mask("mcar", Xc, 0.2, rng)
+            mte = _label_dependent_mask(yt, k, rng)
+            pc, pt = pipe.predict_proba(Xc, mcal), pipe.predict_proba(Xt, mte)
+            put("label_mask/marginal_calibrated_mcar0.2", _row(SplitConformal("lac", ensure_nonempty=True).calibrate(pc, yc).predict_sets(pt, alpha), yt, mte, k))
+            grp = GroupConditionalConformal(ensure_nonempty=True).calibrate(pc, yc, missing_count_bucket(mcal, BUCKET_CAP))
+            put("label_mask/bucket_calibrated_mcar0.2", _row(grp.predict_sets(pt, missing_count_bucket(mte, BUCKET_CAP), alpha), yt, mte, k))
+            put("label_mask/cp_mda_exact_ref", _row(cp_mda_exact_ref_sets(pipe.predict_proba, Xc, np.zeros(Xc.shape, dtype=bool), yc, Xt, mte, alpha), yt, mte, k))
+            hi = yt >= k // 2
+            sets = SplitConformal("lac", ensure_nonempty=True).calibrate(pc, yc).predict_sets(pt, alpha)
+            cov = sets[np.arange(len(yt)), yt]
+            put("label_mask/coverage_by_label_half/marginal_upper_half", {"v": float(cov[hi].mean())})
+            put("label_mask/coverage_by_label_half/marginal_lower_half", {"v": float(cov[~hi].mean())})
         if "aug_range" in parts:
             for mr in max_rates:
                 p2 = MissingPipeline("native_aug", "xgb", seed=s, max_rate=mr).fit(Xtr, ytr)

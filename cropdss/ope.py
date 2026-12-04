@@ -99,13 +99,15 @@ def evaluable(pi: np.ndarray, b_probs: np.ndarray, max_gap: float = 0.05) -> boo
 
 
 def estimate_propensities(feat_fit: np.ndarray, actions_fit: np.ndarray, feat_eval: np.ndarray, allowed_eval: np.ndarray | None, n_actions: int,
-                          min_prob: float = 0.02, c: float = 10.0) -> np.ndarray:
+                          min_prob: float = 0.02, c: float = 10.0, model: str = "logit") -> np.ndarray:
     """Estimated logging propensities b_hat(.|x) when the log did not record them: multinomial logistic regression on ``feat_fit``/``actions_fit``,
-    predicted on ``feat_eval`` (cross-fit by passing different rows), zeroed outside ``allowed_eval`` (the conformal set, known at decision time), floored at
+    predicted on ``feat_eval`` (cross-fit by passing different rows; ``model='gbt'`` = a flexible gradient-boosting learner), zeroed outside ``allowed_eval`` (the conformal set, known at decision time), floored at
     ``min_prob`` inside it and renormalised. A wrong propensity model biases every IPS-type estimator, so compare against the true propensities in simulation."""
+    from sklearn.ensemble import HistGradientBoostingClassifier
     from sklearn.linear_model import LogisticRegression
 
-    clf = LogisticRegression(C=c, max_iter=3000).fit(feat_fit, actions_fit)
+    clf = (HistGradientBoostingClassifier(max_iter=150, learning_rate=0.1, random_state=0) if model == "gbt"
+           else LogisticRegression(C=c, max_iter=3000)).fit(feat_fit, actions_fit)
     P = np.zeros((len(feat_eval), n_actions))
     P[:, clf.classes_] = clf.predict_proba(feat_eval)
     if allowed_eval is not None:

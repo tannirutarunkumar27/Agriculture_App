@@ -3,7 +3,7 @@ experiment: paper4_extras
 seed: 0
 n_repeats: 10
 parts: [propensity, drift, compliance, cost_rank]
-temps: [0.05]
+temps: [0.05, 0.01]
 log_sizes: [2000, 8000]
 horizon: 3000
 season: 50

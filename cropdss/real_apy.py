@@ -93,6 +93,7 @@ def add_lag_features(df: pd.DataFrame) -> pd.DataFrame:
     d["log_y"] = np.log(d["yield_t_ha"])
     d["prev_year0"] = g["year0"].shift(1)
     d["carry"] = (d["yield_t_ha"] == g["yield_t_ha"].shift(1)) & (d["year0"] == d["prev_year0"] + 1)          # reported yield identical to last year's
+    d["prev_carry"] = g["carry"].shift(1, fill_value=False).astype(bool)         # last year's reported yield was itself a copy of the year before: known at forecast time
     d["lag1"] = g["log_y"].shift(1)
     d["lag2"] = g["log_y"].shift(2)
     d["hist_mean"] = g["log_y"].transform(lambda s: s.shift(1).expanding().mean())

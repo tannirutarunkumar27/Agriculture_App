@@ -57,7 +57,7 @@ def _part_propensity(raw, s, cfg):
             folds = [(np.arange(half), np.arange(half, n_log)), (np.arange(half, n_log), np.arange(half))]
             pol = _policies(world, pbar_hat, P, belief, sets, k)
             ph = _phi(shat)
-            est = {t: {(e, pm): [] for e in ("ips", "snips", "dr") for pm in ("true", "estimated", "uniform_in_set")} for t in targets}
+            est = {t: {(e, pm): [] for e in ("ips", "snips", "dr") for pm in ("true", "estimated", "estimated_flexible", "uniform_in_set")} for t in targets}
             for fit_idx, ev_idx in folds:
                 model = ArmwiseRidge(k, ph.shape[-1], 1.0)
                 for i in fit_idx:
@@ -65,8 +65,9 @@ def _part_propensity(raw, s, cfg):
                 model.flush()
                 qhat = np.einsum("nkd,kd->nk", ph[ev_idx], model.theta())
                 b_est = ope.estimate_propensities(belief[fit_idx], actions[fit_idx], belief[ev_idx], sets[ev_idx], k, min_prob=cfg["min_prob"])
+                b_flex = ope.estimate_propensities(belief[fit_idx], actions[fit_idx], belief[ev_idx], sets[ev_idx], k, min_prob=cfg["min_prob"], model="gbt")
                 b_uni = sets[ev_idx] / sets[ev_idx].sum(axis=1, keepdims=True)
-                for pm, B in (("true", b_true[ev_idx]), ("estimated", b_est), ("uniform_in_set", b_uni)):
+                for pm, B in (("true", b_true[ev_idx]), ("estimated", b_est), ("estimated_flexible", b_flex), ("uniform_in_set", b_uni)):
                     bl = B[np.arange(len(ev_idx)), actions[ev_idx]]
                     for t in targets:
                         e_ = ope.estimate_all(pol[t][ev_idx], qhat, r[ev_idx], actions[ev_idx], bl, clip=cfg["clip"])
@@ -108,7 +109,9 @@ def _part_bandit(raw, s, cfg, mode):
     best = true_mean.max(axis=1)
     if mode == "drift":
         specs = {f"linucb_set_discount{dc}": (dc, "taken") for dc in cfg["discounts"]}
+        specs.update({f"linucb_menu_discount{dc}": (dc, "menu") for dc in cfg["discounts"] if dc < 1.0})              # forgetting WITHOUT the conformal restriction
         specs["static_top1"] = None
+        specs["static_price_only"] = "price_only"
         comps = [1.0]
     else:
         specs = {"linucb_set_naive_recommended": (1.0, "recommended"), "linucb_set_taken": (1.0, "taken"), "static_top1": None}
@@ -117,15 +120,19 @@ def _part_bandit(raw, s, cfg, mode):
         for name, spec in specs.items():
             if spec is None:
                 rec = P.argmax(axis=1)
+            elif spec == "price_only":                                    # a profit-aware recommender that ignores agronomic suitability (price x potential yield - cost)
+                rec = np.full(horizon, int(np.argmax(world["ymax"] * world["pbar"] - world["cost"])))
             else:
                 dc, attr = spec
+                use_set = attr != "menu"
+                attr = "taken" if attr == "menu" else attr
                 lrn = LinUCB(k, 3, cfg["beta"])
                 lrn.model.discount = dc
                 rec = np.empty(horizon, dtype=int)
                 gl = np.random.default_rng(173_000 + s)
                 for t in range(horizon):
                     phi = _features(shat[t])
-                    a = lrn.choose(phi, sets[t])
+                    a = lrn.choose(phi, sets[t] if use_set else None)
                     rec[t] = a
                     taken = a if (mode == "drift" or gl.random() < c) else int(gl.integers(k))
                     arm = a if attr == "recommended" else taken

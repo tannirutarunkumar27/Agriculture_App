@@ -45,12 +45,14 @@ def _yield_part(raw, rep_seed, panel_csv, state, era, train_end, test_years, n_r
     g = np.random.default_rng(300_000 + rep_seed)
     cand = np.flatnonzero(te)
     rows = g.choice(cand, size=min(n_rows, len(cand)), replace=False)
+    val = (df["year0"] > train_end).to_numpy() & (df["year0"] < min(test_years)).to_numpy()          # gap years: neither trained on nor explained
+    Xv, yv = (X[val], y[val]) if val.sum() >= 50 else (X[tr], y[tr])                                  # (fallback only if the panel has no gap years)
     perm_imp = np.zeros(len(feats))
-    ytr = y[tr]
+    base_err = float(np.mean((np.asarray(model.predict(Xv)) - yv) ** 2))
     for j in range(len(feats)):
-        Z = X[tr].copy()
+        Z = Xv.copy()
         Z[:, j] = g.permutation(Z[:, j])
-        perm_imp[j] = float(np.mean((np.asarray(model.predict(Z)) - ytr) ** 2) - np.mean((np.asarray(model.predict(X[tr])) - ytr) ** 2))
+        perm_imp[j] = float(np.mean((np.asarray(model.predict(Z)) - yv) ** 2) - base_err)
     phis, stab_n, stab_s, gaps = [], [], [], []
     for r in rows:
         x = X[r]
@@ -64,10 +66,23 @@ def _yield_part(raw, rep_seed, panel_csv, state, era, train_end, test_years, n_r
         stab_s.append(ex.spearman(np.abs(phi), np.abs(phi_s)))
     Phi = np.array(phis)
     Xr = X[rows]
+    bg_rows = X[tr][g.choice(int(tr.sum()), size=5, replace=False)]
     for name, att in (("shapley", Phi), ("perm_global", np.tile(perm_imp, (len(rows), 1)))):
         fa = ex.faithfulness(f, Xr, att, base, n_random=10, seed=rep_seed)
         for k in ("gain_deletion", "gain_insertion"):
             raw.setdefault(f"yield_model/{name}:{k}", []).append(fa[k])
+        # the same check with five RANDOM training rows as the 'removed' value instead of the mean row (the mean row is not a plausible field-crop)
+        alt = [ex.faithfulness(_dev_fn(model, b), Xr, att, b, n_random=10, seed=rep_seed) for b in bg_rows]
+        for k in ("gain_deletion", "gain_insertion"):
+            raw.setdefault(f"yield_model/{name}:{k}_random_row_baseline", []).append(float(np.mean([a[k] for a in alt])))
+    try:                                                                                           # independent implementation: interventional TreeSHAP
+        import shap
+        bg = X[tr][g.choice(int(tr.sum()), size=min(100, int(tr.sum())), replace=False)]
+        tsv = np.asarray(shap.TreeExplainer(model, bg, feature_perturbation="interventional").shap_values(Xr, check_additivity=False))
+        raw.setdefault("yield_model/treeshap_vs_sampling_spearman", []).append(float(np.nanmean([ex.spearman(np.abs(a), np.abs(b)) for a, b in zip(Phi, tsv, strict=True)])))
+        raw.setdefault("yield_model/treeshap_vs_sampling_rel_l1", []).append(float(np.abs(Phi - tsv).sum() / np.abs(tsv).sum()))
+    except Exception:                                                                              # shap not installed: the check is skipped, not faked
+        pass
     raw.setdefault("yield_model/additivity_gap", []).append(float(np.mean(gaps)))
     raw.setdefault("yield_model/stability_noise_spearman", []).append(float(np.nanmean(stab_n)))
     raw.setdefault("yield_model/stability_seed_spearman", []).append(float(np.nanmean(stab_s)))
@@ -128,5 +143,5 @@ def run(panel_csv, kaggle_csv, seed: int = 0, n_repeats: int = 5, state: str = "
     return {"protocol": {"parts": list(parts), "repeats": n_repeats, "state": state, "train_end": train_end, "test_years": list(test_years), "n_perm": n_perm,
                          "rows_explained": n_rows, "cf_rows": cf_rows, "support": {"k": support_k, "quantiles": list(support_quantiles)},
                          "yield_model": "random_forest_reg_100 on real_apy.FEATURES (integer codes for crop/season/district), target log yield",
-                         "note": "support test = resemblance to observed training conditions, not agronomic feasibility or actionability"},
+                         "note": "global permutation importance is computed on validation (gap) years; faithfulness is also checked with random-row baselines and TreeSHAP; support test = resemblance to observed training conditions, not agronomic feasibility or actionability"},
             "results": summary}

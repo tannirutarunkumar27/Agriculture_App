@@ -20,7 +20,7 @@ from typing import Callable
 
 import numpy as np
 
-from .conformal import conformal_quantile, lac_scores
+from .conformal import GroupConditionalConformal, conformal_quantile, lac_scores
 
 
 def cp_mda_exact_sets(predict_proba: Callable[[np.ndarray, np.ndarray], np.ndarray], X_cal: np.ndarray,
@@ -171,3 +171,37 @@ def cp_mda_nested_ref_sets(predict_proba: Callable[[np.ndarray, np.ndarray], np.
             sets = np.zeros((len(mask_test), s.shape[1]), dtype=bool)
         sets[rows] = s
     return sets
+
+
+def pattern_ids(mask: np.ndarray) -> np.ndarray:
+    """Integer id of the exact missingness pattern of each row (bit i = feature i missing)."""
+    m = np.asarray(mask, dtype=np.int64)
+    return (m << np.arange(m.shape[1])).sum(axis=1)
+
+
+class PatternMondrianConformal:
+    """Mondrian conformal by EXACT missingness pattern with a data-driven fallback: a pattern with at least ``n_min`` calibration rows gets its own LAC threshold;
+    every other pattern falls back to its missing-count bucket (capped at ``cap``). Valid conditionally on the group actually used, under exchangeability within it.
+    ``fallback_share_`` (set by ``predict_sets``) is the share of test rows served by the bucket fallback."""
+
+    def __init__(self, n_min: int = 30, cap: int = 4, ensure_nonempty: bool = True):
+        self.n_min, self.cap, self.ensure_nonempty = n_min, cap, ensure_nonempty
+
+    def _groups(self, mask, seen=None):
+        pid = pattern_ids(mask)
+        bucket = np.minimum(np.asarray(mask, dtype=int).sum(axis=1), self.cap)
+        if seen is None:
+            vals, cnt = np.unique(pid, return_counts=True)
+            seen = set(vals[cnt >= self.n_min].tolist())
+        use = np.array([int(p) in seen for p in pid])
+        return np.where(use, pid, -1000 - bucket), seen, use
+
+    def calibrate(self, cal_probs, cal_labels, cal_mask):
+        g, self._seen, _ = self._groups(cal_mask)
+        self._gcc = GroupConditionalConformal(ensure_nonempty=self.ensure_nonempty).calibrate(cal_probs, cal_labels, g)
+        return self
+
+    def predict_sets(self, probs, mask, alpha):
+        g, _, use = self._groups(mask, self._seen)
+        self.fallback_share_ = float((~use).mean())
+        return self._gcc.predict_sets(probs, g, alpha)

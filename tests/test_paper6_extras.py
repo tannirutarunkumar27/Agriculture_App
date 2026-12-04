@@ -90,3 +90,15 @@ def test_national_experiment_structure(tmp_path):
     assert {"persistence", "target_local_ridge", "others_central", "others_fedavg", "all_data_central", "others_fedavg_finetuned_on_target"} <= set(r["transfer"])
     assert r["national_temporal"]["dp_fedavg_sampled_eps4"]["sigma"]["mean"] < r["national_temporal"]["dp_fedavg_sampled_eps4"]["sigma_without_sampling"]["mean"]
     assert m["protocol"]["transfer"]["target_state"] == "Manipur"
+
+
+def test_accountant_is_a_valid_upper_bound_of_google_dp_accounting():
+    dpa = pytest.importorskip("dp_accounting")
+    for sigma, q, rounds in [(1.0, 0.1, 60), (1.4, 0.1, 60), (4.1, 0.1, 60), (2.0, 0.01, 1000)]:
+        acc = dpa.rdp.RdpAccountant()
+        acc.compose(dpa.PoissonSampledDpEvent(q, dpa.GaussianDpEvent(sigma)), rounds)
+        lib = acc.get_epsilon(1e-5)                                  # fractional + integer orders, tight conversion
+        classical = dp.epsilon_subsampled(sigma, q, rounds, 1e-5)
+        tight = dp.epsilon_subsampled(sigma, q, rounds, 1e-5, tight=True)
+        assert classical >= tight >= lib * (1 - 1e-6)                # never below the reference: our epsilons are conservative
+        assert tight <= lib * 1.2                                    # and within 20 % of it (integer orders only)

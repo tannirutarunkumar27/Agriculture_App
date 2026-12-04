@@ -49,3 +49,17 @@ def test_join_uses_the_right_season_and_drops_incomplete_ones():
     assert w.join_weather(late, wf).empty                                                              # no weather for that season: row dropped, not imputed
     part = w.season_features(daily[daily["date"] <= "2010-08-31"], "X", [2010])                         # Kharif 2010 only 92 of 153 days
     assert w.join_weather(panel[panel.year0 == 2010], part).empty                                      # incomplete seasons are dropped by min_days_share
+
+
+def test_n_days_counts_only_valid_rainfall_days():
+    import numpy as np
+    import pandas as pd
+
+    from cropdss import weather as w
+    dates = pd.date_range("2010-06-01", "2010-10-31")
+    rain = np.full(len(dates), 2.0)
+    rain[:50] = np.nan                                                          # 50 days POWER marked missing (-999)
+    daily = pd.DataFrame({"date": dates, "rain_mm": rain})
+    k = w.season_features(daily, "D", [2010]).query("season_class == 'Kharif'").iloc[0]
+    assert k["n_days"] == len(dates) - 50
+    assert w.join_weather(pd.DataFrame({"district": ["D"], "year0": [2010], "season": ["Kharif"]}), w.season_features(daily, "D", [2010]), min_days_share=0.9).empty
