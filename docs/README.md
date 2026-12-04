@@ -21,6 +21,7 @@
 | `18_paper6_federated_real_groundwork.md` | Paper 6 groundwork: numpy federated learning with the nine Manipur districts as natural clients (real data); honest null vs persistence. |
 | `19_paper6_privacy_groundwork.md` | Paper 6 privacy: client-level DP-FedAvg with an RDP accountant and a membership audit with positive control (real data). |
 | `20_paper5_explanations_kernel.md` | Paper 5 computational kernel: exact-additive Shapley, faithfulness, bound-respecting counterfactuals and verified explanation records (Kaggle audit). |
+| `21_paper3_mask_shift_abstention_augmentation.md` | Paper 3 extras: mask-shift weighted conformal baseline, abstention curves vs non-conformal scores, masked-training range ablation. |
 | `16_status_and_next_steps.md` | **Current plan:** status of every paper and manuscript as of 2026-12-02, numbering map, submission checklist, next steps. |
 | `research/reports/…` | Deep-research report (citations **unverified**, see its Appendix A). |
 | `research/research_notes/…` | The underlying notes for each research report. |
