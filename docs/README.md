@@ -21,11 +21,13 @@
 | `18_paper6_federated_real_groundwork.md` | Paper 6 groundwork: numpy federated learning with the nine Manipur districts as natural clients (real data); honest null vs persistence. |
 | `19_paper6_privacy_groundwork.md` | Paper 6 privacy: client-level DP-FedAvg with an RDP accountant and a membership audit with positive control (real data). |
 | `20_paper5_explanations_kernel.md` | Paper 5 computational kernel: exact-additive Shapley, faithfulness, bound-respecting counterfactuals and verified explanation records (Kaggle audit). |
-| `21_paper3_mask_shift_abstention_augmentation.md` | Paper 3 extras: mask-shift weighted conformal baseline, abstention curves vs non-conformal scores, masked-training range ablation. |
+| `21_paper3_mask_shift_abstention_augmentation.md` | Paper 3 extras: mask-shift weighted conformal baseline, abstention curves vs non-conformal scores, masked-training range ablation, exact-pattern Mondrian, label-dependent-mask stress test. |
 | `22_paper4_propensity_drift_compliance.md` | Paper 4 extras (synthetic): estimated-propensity OPE, price drift with discounted bandit, farmer compliance, cost-error rank stability. |
 | `23_paper6_national_federation_and_subsampled_dp.md` | Paper 6 extras: ~630 district clients, client sampling, subsampled-Gaussian DP accountant and DP-FedAvg at several epsilons, transfer to Manipur. |
 | `24_paper5_real_model_explanations_and_feasibility.md` | Paper 5 extras: explanation audit on the real Manipur yield model, support-constrained counterfactuals. |
 | `25_user_study_protocol.md` | Draft user-study protocol for Paper 5 (design, measures, power, ethics checklist); nothing has been run. |
+| `26_code_verification_issues.md` | Code audit: every issue found, fixed (with test/rerun), mitigated or open. |
+| `27_novelty_and_remaining_work_per_paper.md` | Per paper: results vs published, novelty (provisional), risks, what remains (owner vs buildable); claims retracted this session. |
 | `16_status_and_next_steps.md` | **Current plan:** status of every paper and manuscript as of 2026-12-02, numbering map, submission checklist, next steps. |
 | `research/reports/…` | Deep-research report (citations **unverified**, see its Appendix A). |
 | `research/research_notes/…` | The underlying notes for each research report. |

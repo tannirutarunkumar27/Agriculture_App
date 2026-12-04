@@ -1,5 +1,7 @@
 # Paper 6 groundwork on real data: federated yield-change forecasting with the nine Manipur districts as natural clients
 
+> **Correction (see docs/26 A1):** "fresh rows" in this document means rows whose yield differs from last year's — a subset selected on the OUTCOME, which penalises persistence by construction. Conclusions about persistence being hard to beat are unaffected in direction, but any "model beats persistence on fresh rows" statement should be read as a sensitivity result. Current headline metrics (all rows and ex-ante rows) are in docs/23.
+
 *Run: `python -m cropdss.run configs/real/federated_apy.yaml` → `results/federated_apy_s0_5b5f8af3_4e8c1c0b/metrics.json` (clean SHA `3068699`, 10 repeats for the stochastic arms).
 Code: `cropdss/federated.py`, `cropdss/exp_federated.py`, 7 tests. Data: the real DES/UPAg Manipur panel (not committed; `docs/17`). Everything is a **single-machine simulation in numpy**:
 no secure aggregation, no differential privacy, no communication, standardisation pooled over training clients. (Flower needs Python ≥ 3.11 and a ray pin that excludes native Windows; a numpy reference is also what a framework run would be checked against.)*

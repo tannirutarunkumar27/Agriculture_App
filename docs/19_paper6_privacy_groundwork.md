@@ -1,5 +1,7 @@
 # Paper 6 privacy groundwork: client-level DP-FedAvg and a membership-inference audit (real Manipur panel)
 
+> **Correction (see docs/26 A1):** "fresh rows" in this document means rows whose yield differs from last year's — a subset selected on the OUTCOME, which penalises persistence by construction. Conclusions about persistence being hard to beat are unaffected in direction, but any "model beats persistence on fresh rows" statement should be read as a sensitivity result. Current headline metrics (all rows and ex-ante rows) are in docs/23.
+
 *Run: `python -m cropdss.run configs/real/privacy_apy.yaml` → `results/privacy_apy_s0_739432a0_4e8c1c0b/metrics.json` (clean SHA `cdb500f`, 10 repeats = 10 random member/non-member partitions).
 Code: `cropdss/dp.py`, `cropdss/exp_privacy.py`, 7 tests. Same simulation setting as `docs/18` (nine districts as clients, linear yield-change model, train ≤ 2014, test 2017-18); data not committed (`docs/17`).*
 

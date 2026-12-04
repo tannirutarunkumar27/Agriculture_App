@@ -22,11 +22,13 @@ config, the seed and every metric; **papers must quote numbers only from these f
 | `federated_apy_*` | `configs/real/federated_apy.yaml` | REAL Manipur panel, nine districts as natural clients: local / central / FedAvg / FedProx / personalised vs persistence | `docs/18_paper6_federated_real_groundwork.md` |
 | `privacy_apy_*` | `configs/real/privacy_apy.yaml` | REAL panel: DP-FedAvg (RDP accounting) and loss-threshold membership audit with positive control | `docs/19_paper6_privacy_groundwork.md` |
 | `explain_kaggle_*` | `configs/paper5/explain_kaggle.yaml` | Explanation audit: faithfulness, stability, counterfactuals, record verification (Kaggle XGBoost) | `docs/20_paper5_explanations_kernel.md` |
-| `missing_extras_*` | `configs/paper3/missing_extras_kaggle.yaml` | Mask-shift weighted conformal, abstention, masked-training range (Kaggle XGBoost) | `docs/21_paper3_mask_shift_abstention_augmentation.md` |
+| `missing_extras_*` | `configs/paper3/missing_extras_kaggle.yaml` | Mask-shift weighted conformal, abstention, masked-training range, exact-pattern Mondrian, label-dependent-mask stress (Kaggle XGBoost) | `docs/21_paper3_mask_shift_abstention_augmentation.md` |
 | `paper4_extras_*` | `configs/paper4/paper4_extras.yaml` | Estimated-propensity OPE, price drift, compliance, cost-rank stability (synthetic) | `docs/22_paper4_propensity_drift_compliance.md` |
 | `federated_national_*` | `configs/real/federated_national.yaml` | National federation (629 districts), sampled DP-FedAvg, Manipur transfer | `docs/23_paper6_national_federation_and_subsampled_dp.md` |
 | `explain_real_*` | `configs/paper5/explain_real.yaml` | Real Manipur yield-model explanation audit; support-constrained counterfactuals | `docs/24_paper5_real_model_explanations_and_feasibility.md` |
 
 Reproduce a run: `pip install -r requirements-lock.txt`, then `python -m cropdss.run configs/<paper>/<name>.yaml`
 (`knowledge_kaggle` also needs `data/external/ecocrop.rds`, fetched with `cropdss.ecocrop.fetch`; the table is not committed).
-Re-running writes to the same folder when config and data are unchanged. `git_dirty: false` means the run was made from a clean tree.
+Re-running writes to the same folder when config and data are unchanged. `git_dirty: false` means no tracked CODE file differed from HEAD when the record was written (files under `results/` are ignored, so a rerun is not flagged by the previous run's output).
+
+**Superseded records (removed from the tree, still in git history):** `missing_extras_s0_6ebe3058_4a7d3874` (wrapper ran 3 of 5 parts), `paper4_extras_s0_ae84722d_e3b0c442` (no flexible-propensity / menu / price-only arms). `federated_national_*` and `explain_real_*` were rerun in place after the ex-ante metric and validation-year importance fixes; earlier commits hold the older numbers.

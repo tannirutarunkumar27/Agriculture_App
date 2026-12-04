@@ -1,5 +1,7 @@
 # First real-data results: the Manipur district x crop panel (DES / UPAg)
 
+> **Correction (see docs/26 A1):** "fresh rows" in this document means rows whose yield differs from last year's — a subset selected on the OUTCOME, which penalises persistence by construction. Conclusions about persistence being hard to beat are unaffected in direction, but any "model beats persistence on fresh rows" statement should be read as a sensitivity result. Current headline metrics (all rows and ex-ante rows) are in docs/23.
+
 *Run: `python -m cropdss.run configs/real/apy_manipur.yaml` → `results/apy_forecast_s0_0887283f_4e8c1c0b/metrics.json` (clean SHA `4c188ef`, 20 repeats).
 Inputs: the DES crop-wise area-production-yield export (1997-98..2022-23, 3 813 Manipur rows, nine legacy districts, 49 crops), the UPAg export
 (2013-14..2024-25, cross-checked, not modelled) and two Manipur Agriculture Department tables (2018-19, 2019-20, PDF). The CSVs are **not committed**

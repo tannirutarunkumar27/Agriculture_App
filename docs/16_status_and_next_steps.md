@@ -1,7 +1,7 @@
-# Status and next steps (current plan, 2026-12-02)
+# Status and next steps (current plan, updated 2026-12-04)
 
 *Branch: `main` (all work is pushed there, authored as the owner only). Evidence is in `results/*/metrics.json` (git SHA, data hash, config, seed).
-Test status: 180 tests pass, ruff clean. CI workflow is pushed but has **never run**.*
+Test status: 251 tests pass, `ruff check cropdss tests scripts` clean (whole-repo ruff is not: KG-Hybrid and paper directories). CI workflow is pushed but has **never run**. Code audit: `docs/26`; novelty and per-paper remaining work: `docs/27`.*
 
 ## 1. Which "paper" is which (three numbering schemes are in use)
 | Name used in conversation | Roadmap number (`docs/02`) | What it is | Files |
@@ -10,17 +10,17 @@ Test status: 180 tests pass, ruff clean. CI workflow is pushed but has **never r
 | **Paper 2** (the owner's) | roadmap Papers 1 + 2 combined | Benchmark audit + negative result for independent agronomic knowledge | `paper/` (`main.tex`, `refs.bib`, `figures/`, `generated/`) |
 | Paper 3 | roadmap Paper 3 | Conformal crop sets with missing data | `docs/14`, `results/missing_conformal_*`, `results/shift_panel_*` |
 | Paper 4 | roadmap Paper 4 | Risk-aware economic ranking + safe continual learning (bandit) | `docs/15`, `results/economics_synthetic_*`, `results/bandit_synthetic_*` |
-| Papers 5, 6 | roadmap 5, 6 | Verifiable explanations + farmer study; federated benchmark | not started |
+| Papers 5, 6 | roadmap 5, 6 | Verifiable explanations + farmer study; federated benchmark | `docs/20`, `docs/24`, `docs/25`; `docs/18`, `docs/19`, `docs/23` |
 
 ## 2. Where each stands
 | Item | Status | What is missing |
 |---|---|---|
 | KG-Hybrid manuscript | Draft revised; corrections for 9 code/text mismatches; no TODO markers | the five figures and `sn-bibliography.bib` live in the owner's Overleaf; confirm statements in `paper/kg_hybrid/KG_HYBRID_REVISION_NOTES.md` §3; the cv-vs-test gap (92.7 % vs 99 %); retrain with repeated seeds and an input-dependent knowledge mechanism needs torch |
 | Audit + negative-result paper | LaTeX draft complete, generated from run records, 44 references from search snippets | compile once; author names, repository URL, competing interests/funding/CRediT; verify every reference at its DOI; read two nearby prior audits (see `docs/research/reports/Paper related work and venue format.md`); port to the venue template |
-| Paper 3 | Groundwork, method comparison done: masked training cuts set size 3.96 → 1.16; reference-faithful CP-MDA analogues; calibration-size ablation; shift study | a real dataset with genuine regional/seasonal shift; read the CP-MDA/Fan papers (PDFs unreachable). Done since: mask-shift weighted baseline (analogue), abstention curves, masked-training range ablation (`docs/21`) |
-| Paper 4 | Groundwork, **synthetic only**: mean–CVaR in the conformal set; bandit with set-restricted exploration; off-policy evaluation with a support-gap gate | Manipur price/yield/cost data (no cost series exists); real logs. Done since (synthetic): estimated-propensity OPE, price drift, compliance, cost-rank stability (`docs/22`) |
-| Paper 5 | Groundwork: computational kernel done (`docs/20`); real-model audit, plausibility-constrained counterfactuals (`docs/24`); user-study toolkit and draft protocol (`docs/25`) | the farmer / extension-officer study itself: ethics route, partners, agronomist review of wording and per-feature actionability |
-| Paper 6 | Groundwork on real data (`docs/18`, `docs/19`): numpy federated simulator, nine natural clients, DP-FedAvg with RDP accountant, membership audit; honest null vs persistence | covariates; secure aggregation / Flower (Python 3.12/WSL2); membership audit at scale. Done since: 629-client national federation, sampling-amplified DP accountant, transfer test (`docs/23`) |
+| Paper 3 | Groundwork, method comparison done: masked training cuts set size 3.96 → 1.16; reference-faithful CP-MDA analogues; calibration-size ablation; shift study | a real dataset with genuine regional/seasonal shift; read the CP-MDA/Fan papers (PDFs unreachable). Done since: mask-shift weighted baseline (analogue), abstention curves, masked-training range ablation, exact-pattern Mondrian (indistinguishable from buckets at n = 2 200), label-dependent-mask stress (`docs/21`) |
+| Paper 4 | Groundwork, **synthetic only**: mean–CVaR in the conformal set; bandit with set-restricted exploration; off-policy evaluation with a support-gap gate | Manipur price/yield/cost data (no cost series exists); real logs. Done since (synthetic): estimated-propensity OPE (boosted propensity breaks IPS; DR robust), near-deterministic logger, price drift incl. menu-LinUCB and price-only baselines, compliance, cost-rank stability (`docs/22`); one all-India price snapshot received (level check only) |
+| Paper 5 | Groundwork: computational kernel done (`docs/20`); real-model audit, plausibility-constrained counterfactuals (`docs/24`); user-study toolkit and draft protocol (`docs/25`) | the farmer / extension-officer study itself: ethics route (ICMR 2017 reviewed in docs/25; deception component needs full-committee review), partners, agronomist review of wording and per-feature actionability |
+| Paper 6 | Groundwork on real data (`docs/18`, `docs/19`): numpy federated simulator, nine natural clients, DP-FedAvg with RDP accountant, membership audit; honest null vs persistence | covariates; secure aggregation / Flower (Python 3.12/WSL2); membership audit at scale. Done since: 629-client national federation, sampling-amplified DP accountant (tight conversion, `dp_accounting` cross-check), rolling origin, shrinkage, clip sensitivity, transfer test (`docs/23`); **the learned model does not reliably beat persistence** |
 
 ## 2b. Real data in hand (2026-12-03)
 The owner supplied the DES crop-wise area-production-yield export (1997-2023), the UPAg export (2013-2025) and two Department PDFs. Audit and a first real-data experiment: `docs/17_real_manipur_apy_results.md`. **Still needed** for crop recommendation / Paper 4: weather, soil, elevation, boundaries/crosswalk, prices, MSP, costs (download recipes: `docs/research/reports/Manipur covariates and price download recipes.md`).

@@ -1,23 +1,29 @@
 # Paper 5 extras: explanations of the real yield model, support-constrained counterfactuals
 
-Run record: `results/explain_real_s0_225227d5_ed4b23b2/` (clean tree, git `cd40a0f`, 5 repeats). Code: `cropdss/exp_explain_real.py`, `explain.support_checker`, `explain.counterfactual(feasible=)`;
+Run record: `results/explain_real_s0_225227d5_ed4b23b2/` (clean tree, git `faaa5be`, 5 repeats; supersedes the earlier record under the same name, which used in-sample permutation importance and a single mean-row baseline). Code: `cropdss/exp_explain_real.py`, `explain.support_checker`, `explain.counterfactual(feasible=)`;
 config `configs/paper5/explain_real.yaml`; tests `tests/test_userstudy_explain_real.py`. Complements the Kaggle audit in docs/20.
 
 ## 1. Explanation audit on the real Manipur yield model
-Random forest (100 trees) on the lag features of the real panel, target log yield, train <= 2014, 30 test rows from 2017-18 per repeat explained with local sampling Shapley (60 permutations, training rows as background).
-Faithfulness uses f(z) = |model(z) - model(training-mean row)|; "gain" = improvement of the attribution ordering over random orderings (positive = better than random).
+Random forest (100 trees) on the lag features of the real panel, target log yield, train <= 2014, 30 test rows from 2017-18 per repeat explained with local sampling Shapley (60 permutations, training rows as background). Global permutation importance is now computed on the validation (gap) years, not in-sample.
+Faithfulness uses f(z) = |model(z) - model(baseline row)|; "gain" = (mean value under random orderings) - (value under the attribution ordering) for deletion, and the reverse sign for insertion, so positive = the attribution is better than random. Two baselines: the training-mean row and a randomly drawn training row.
 
-| measure | value (95 % interval over 5 repeats) |
+| measure | training-mean baseline | random-training-row baseline |
+|---|---|---|
+| deletion gain, local Shapley | 0.295 | 0.416 |
+| deletion gain, global permutation importance | 0.298 | 0.400 |
+| insertion gain, local Shapley | 0.253 | 0.482 |
+| insertion gain, global permutation importance | 0.259 | 0.475 |
+
+| other measure | value |
 |---|---|
-| Shapley additivity gap (efficiency) | 0.0 (exact) |
-| deletion gain, Shapley / global permutation importance | 0.295 [0.270, 0.320] / 0.274 [0.240, 0.309] |
-| insertion gain, Shapley / global permutation importance | 0.253 [0.202, 0.304] / 0.226 [0.192, 0.261] |
-| Spearman stability under 1 % input noise | 0.991 [0.986, 0.996] |
-| Spearman stability across Shapley sampling seeds | 0.906 [0.894, 0.918] |
+| Shapley additivity gap (efficiency) | 0.0 (exact; by construction of permutation sampling, a correctness check not a finding) |
+| agreement with interventional TreeSHAP (Spearman / relative L1) | 0.928 / 0.246 |
+| Spearman stability under 1 % input noise | 0.991 |
+| Spearman stability across Shapley sampling seeds | 0.906 |
 | model test RMSE (log yield) vs persistence RMSE | **0.176 vs 0.095** |
 
 Mean |Shapley| share: last year's yield 34 %, season 22 %, same-crop yield in other districts 20 %, crop 10 %, 3-year mean 6 %, trend 3 %, all other features < 3 % (district id 0.2 %).
-Reading: (i) the machinery works on a real regression model: exact additivity, local Shapley beats random orderings by a clear margin and beats global importance slightly (intervals of the two overlap for insertion), explanations are stable to input noise. (ii) The explanation is honest about a poor model: last year's yield dominates, and the model is WORSE than persistence (RMSE 0.176 vs 0.095), so a faithful explanation here explains a forecaster that should not be deployed. Faithful is not the same as useful. (iii) Season and crop enter as integer codes, so their Shapley values are attributions to an arbitrary ordinal coding; a categorical-aware method is required before presenting such explanations to users.
+Reading: (i) the machinery works on a real regression model: exact additivity, agreement with an independent TreeSHAP implementation (Spearman 0.93), stability to noise. (ii) **Local Shapley is not better than global permutation importance on deletion/insertion** (0.295 vs 0.298, 0.253 vs 0.259 with the mean-row baseline; the same under random-row baselines). The earlier reading "local Shapley beats global importance slightly" is retracted — the previous comparison used in-sample global importance. These metrics share a background-replacement value function with Shapley, so they are not independent evidence of faithfulness; ROAR-style retraining is still to do. (iii) The explanation is honest about a poor model: last year's yield dominates, and the model is WORSE than persistence (RMSE 0.176 vs 0.095), so a faithful explanation here explains a forecaster that should not be deployed. Faithful is not the same as useful. (iv) Season and crop enter as integer codes, so their Shapley values are attributions to an arbitrary ordinal coding (22 % + 10 % of total attribution); a categorical-aware method is required before presenting such explanations to users. Intervals over the five repeats are in the run record.
 
 ## 2. Counterfactuals constrained to plausible conditions (Kaggle XGBoost crop model)
 Counterfactual toward the second most probable crop; physical HARD_BOUNDS always applied; optional constraint = the counterfactual must lie within the q-quantile of training rows' own 5th-nearest-neighbour distance (standardised). 20 test rows x 5 repeats.
