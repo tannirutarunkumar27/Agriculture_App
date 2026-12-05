@@ -1,0 +1,26 @@
+# Paper 5, second batch: counterfactual comparators (greedy / nearest example / Growing Spheres), synthetic ground-truth attribution benchmark with exact Shapley references,
+# categorical-aware (grouped) attribution on the real Manipur yield panel.
+experiment: paper5_more
+seed: 0
+n_repeats: 5
+parts: [cf, synthetic, categorical]
+cf_rows: 30
+support_k: 5
+gs_samples: 400
+n_relevant: 4
+kinds: [additive, interaction]
+rhos: [0.0, 0.6]
+models: [rf, hgb]
+n_rows: 12
+n_background: 50
+n_perms: [10, 50, 200]
+state: Manipur
+era: [2008, 2018]
+train_end: 2014
+test_years: [2017, 2018]
+n_perm: 200
+cat_rows: 8
+cat_background: 10
+panel_data: data/external/crop-wise-area-production-yield.csv
+kaggle_data: KG-Hybrid/data/raw/Crop_recommendation.csv
+out_dir: results

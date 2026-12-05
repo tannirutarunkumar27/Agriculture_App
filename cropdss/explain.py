@@ -17,24 +17,64 @@ import numpy as np
 from .constants import HARD_BOUNDS
 
 
-def shapley_sampling(f, x: np.ndarray, background: np.ndarray, n_perm: int = 100, seed: int = 0):
-    """phi (d,) and the baseline value E f(b); f maps an (n, d) array to (n,)."""
+def shapley_sampling(f, x: np.ndarray, background: np.ndarray, n_perm: int = 100, seed: int = 0, groups: list | None = None):
+    """phi (n_players,) and the baseline value E f(b); f maps an (n, d) array to (n,). ``groups`` (list of column-index lists) makes each group ONE player that
+    switches from baseline to x as a block (e.g. all one-hot columns of a categorical variable); default = one player per column (unchanged behaviour)."""
     x = np.asarray(x, dtype=float)
     bg = np.asarray(background, dtype=float)
     d = len(x)
+    groups = [[j] for j in range(d)] if groups is None else [list(c) for c in groups]
+    n = len(groups)
     g = np.random.default_rng(seed)
-    perms = np.array([g.permutation(d) for _ in range(n_perm)])
+    perms = np.array([g.permutation(n) for _ in range(n_perm)])
     bases = bg[g.integers(0, len(bg), n_perm)]
-    steps = np.repeat(bases[:, None, :], d + 1, axis=1)                     # (n_perm, d+1, d): step 0 = baseline
-    for k in range(d):
+    steps = np.repeat(bases[:, None, :], n + 1, axis=1)                     # (n_perm, n+1, d): step 0 = baseline
+    for k in range(n):
         for p in range(n_perm):
-            steps[p, k + 1:, perms[p, k]] = x[perms[p, k]]                  # feature perms[p, k] switches on at step k+1
-    vals = np.asarray(f(steps.reshape(-1, d)), dtype=np.float64).reshape(n_perm, d + 1)      # float64: models such as XGBoost return float32
-    contrib = np.diff(vals, axis=1)                                         # (n_perm, d)
-    phi = np.zeros(d)
+            for c in groups[perms[p, k]]:
+                steps[p, k + 1:, c] = x[c]                                  # player perms[p, k] switches on at step k+1
+    vals = np.asarray(f(steps.reshape(-1, d)), dtype=np.float64).reshape(n_perm, n + 1)      # float64: models such as XGBoost return float32
+    contrib = np.diff(vals, axis=1)                                         # (n_perm, n)
+    phi = np.zeros(n)
     for p in range(n_perm):
         phi[perms[p]] += contrib[p]
     return phi / n_perm, float(vals[:, 0].mean())
+
+
+def exact_shapley(f, x: np.ndarray, background: np.ndarray, groups: list | None = None) -> tuple[np.ndarray, float]:
+    """Exact interventional Shapley values by enumerating all 2^n coalitions of players (columns, or column groups); v(S) = mean over the background rows of
+    f(x on S, background elsewhere). Feasible for n <= ~12 players. Returns (phi, v(empty set)); sum(phi) + v(empty) = f(x) up to float error."""
+    from math import factorial
+    x = np.asarray(x, dtype=float)
+    bg = np.asarray(background, dtype=float)
+    d = len(x)
+    groups = [[j] for j in range(d)] if groups is None else [list(c) for c in groups]
+    n = len(groups)
+    masks = ((np.arange(2 ** n)[:, None] >> np.arange(n)) & 1).astype(bool)             # row m: players present in coalition m (bit i of m)
+    colmask = np.zeros((2 ** n, d), dtype=bool)
+    for gi, cols in enumerate(groups):
+        colmask[:, cols] = masks[:, [gi]]
+    Z = np.where(colmask[:, None, :], x[None, None, :], bg[None, :, :])
+    v = np.asarray(f(Z.reshape(-1, d)), dtype=np.float64).reshape(2 ** n, len(bg)).mean(axis=1)
+    size = masks.sum(axis=1)
+    w = np.array([factorial(k) * factorial(n - k - 1) / factorial(n) for k in range(n)])
+    phi = np.zeros(n)
+    for i in range(n):
+        with_i = np.flatnonzero(masks[:, i])
+        without = with_i ^ (1 << i)
+        phi[i] = float(np.sum(w[size[without]] * (v[with_i] - v[without])))
+    return phi, float(v[0])
+
+
+def categorical_baseline(X: np.ndarray, cat_cols: list[int]) -> np.ndarray:
+    """Baseline row for deletion/insertion: column mean for numeric features, the MODE (an observed category code) for categorical ones. The plain mean row
+    contains codes such as 11.4 that are no category at all."""
+    X = np.asarray(X, dtype=float)
+    b = X.mean(axis=0)
+    for j in cat_cols:
+        vals, cnt = np.unique(X[:, j], return_counts=True)
+        b[j] = vals[int(np.argmax(cnt))]
+    return b
 
 
 def exact_linear_shapley(w: np.ndarray, x: np.ndarray, background_mean: np.ndarray) -> np.ndarray:
@@ -161,6 +201,74 @@ def counterfactual(proba_fn, x: np.ndarray, target: int, bounds: list[tuple[floa
     changes = [{"feature_index": int(i), "from": float(x[i]), "to": float(z[i])} for i in range(len(x)) if z[i] != x[i]]
     return {"success": success_flag, "x_cf": z, "changes": changes, "cost": float(np.sum(np.abs(z - x) / scales)), "n_iter": n_iter,
             "n_changed": len(changes), "gap": gap(z), "plausible": bool(plausible(z[None])[0])}
+
+
+def _cf_result(x, z, ok_fn, scales, success: bool, n_iter: int = 0) -> dict:
+    changes = [{"feature_index": int(i), "from": float(x[i]), "to": float(z[i])} for i in range(len(x)) if z[i] != x[i]]
+    return {"success": bool(success), "x_cf": z, "changes": changes, "cost": float(np.sum(np.abs(z - x) / scales)), "n_iter": n_iter, "n_changed": len(changes)}
+
+
+def nearest_example(X_ref: np.ndarray, ref_pred: np.ndarray, x: np.ndarray, target: int, scales: np.ndarray) -> dict:
+    """Counterfactual by retrieval: the closest (L1 in feature-scale units) reference row that the MODEL assigns to ``target`` (``ref_pred`` = model predictions on
+    ``X_ref``). It is always a real observed condition, so it is plausible by construction and needs no search, but it changes every feature that differs and
+    is typically not sparse. success=False if no reference row is predicted as the target."""
+    x = np.asarray(x, dtype=float)
+    scales = np.asarray(scales, dtype=float)
+    idx = np.flatnonzero(np.asarray(ref_pred) == target)
+    if len(idx) == 0:
+        return _cf_result(x, x.copy(), None, scales, False)
+    d = np.abs((np.asarray(X_ref, dtype=float)[idx] - x) / scales).sum(axis=1)
+    z = np.asarray(X_ref, dtype=float)[idx[int(np.argmin(d))]].copy()
+    return _cf_result(x, z, None, scales, True)
+
+
+def growing_spheres(proba_fn, x: np.ndarray, target: int, bounds: list[tuple[float, float]], scales: np.ndarray, n_samples: int = 400, seed: int = 0,
+                    max_layers: int = 60, sparsify: bool = True) -> dict:
+    """Growing Spheres (Laugel et al. 2017, re-implemented from the description, not their code; here targeted at a given class instead of 'any other class').
+    Work in scale units around x. (1) Generation: sample uniformly in a ball, halve the radius until no sample is predicted ``target`` (so the closest enemy is
+    approached from inside), then sample successive spherical layers of width radius/2 outward until some sample is predicted ``target``; keep the closest.
+    (2) Feature selection: move features back to their original value, smallest change first, as long as the target stays predicted. Samples are clipped to ``bounds``."""
+    x = np.asarray(x, dtype=float)
+    scales = np.asarray(scales, dtype=float)
+    lo, hi = np.array([b[0] for b in bounds]), np.array([b[1] for b in bounds])
+    d = len(x)
+    g = np.random.default_rng(seed)
+
+    def hit(Z):
+        P = proba_fn(Z)
+        return P.argmax(axis=1) == target
+
+    def layer(a, b):
+        dirs = g.normal(size=(n_samples, d))
+        dirs /= np.linalg.norm(dirs, axis=1, keepdims=True)
+        r = (a ** d + g.random(n_samples) * (b ** d - a ** d)) ** (1.0 / d)
+        return np.clip(x + dirs * r[:, None] * scales, lo, hi)
+
+    radius = 1.0
+    for _ in range(30):
+        if not hit(layer(0.0, radius)).any():
+            break
+        radius /= 2.0
+    a, step, best = radius, radius / 2.0, None
+    for _ in range(max_layers):
+        C = layer(a, a + step)
+        h = hit(C)
+        if h.any():
+            Ch = C[h]
+            best = Ch[int(np.argmin((np.abs((Ch - x) / scales)).sum(axis=1)))].copy()
+            break
+        a += step
+    if best is None:
+        return _cf_result(x, x.copy(), None, scales, False)
+    if sparsify:
+        for i in np.argsort(np.abs((best - x) / scales)):
+            if best[i] == x[i]:
+                continue
+            t = best.copy()
+            t[i] = x[i]
+            if hit(t[None])[0]:
+                best = t
+    return _cf_result(x, best, None, scales, True)
 
 
 def support_checker(X_train: np.ndarray, k: int = 5, quantile: float = 0.99):

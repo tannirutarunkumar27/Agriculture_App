@@ -138,6 +138,14 @@ def _paper4_more(cfg: dict):
     return exp_paper4_more.run(**kw), []
 
 
+def _paper5_more(cfg: dict):
+    from . import exp_paper5_more
+
+    kaggle, panel = REPO_ROOT / cfg["kaggle_data"], REPO_ROOT / cfg["panel_data"]
+    kw = {k: (tuple(v) if isinstance(v, list) else v) for k, v in cfg.items() if k not in ("experiment", "out_dir", "panel_data", "kaggle_data")}
+    return exp_paper5_more.run(kaggle, panel, **kw), [kaggle, panel]
+
+
 def _federated_national(cfg: dict):
     from . import exp_federated_national
 
@@ -292,7 +300,7 @@ def _explain_kaggle(cfg: dict):
     return exp_explain.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 5), **kw), [csv]
 
 
-EXPERIMENTS = {"explain_kaggle": _explain_kaggle, "privacy_apy": _privacy_apy, "federated_apy": _federated_apy, "apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "missing_extras": _missing_extras, "sensor_conformal": _sensor_conformal, "sensor_drift": _sensor_drift, "paper4_extras": _paper4_extras, "paper4_more": _paper4_more, "federated_national": _federated_national, "yield_baselines": _yield_baselines, "oneshot_dp": _oneshot_dp, "knowledge_controls": _knowledge_controls, "second_benchmark": _second_benchmark, "sensor_scores": _sensor_scores, "explain_real": _explain_real, "kaggle_audit": _kaggle_audit, "kaggle_forensics": _kaggle_forensics, "roar": _roar, "tamper": _tamper, "agrifield_audit": _agrifield_audit,
+EXPERIMENTS = {"explain_kaggle": _explain_kaggle, "privacy_apy": _privacy_apy, "federated_apy": _federated_apy, "apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "missing_extras": _missing_extras, "sensor_conformal": _sensor_conformal, "sensor_drift": _sensor_drift, "paper4_extras": _paper4_extras, "paper4_more": _paper4_more, "paper5_more": _paper5_more, "federated_national": _federated_national, "yield_baselines": _yield_baselines, "oneshot_dp": _oneshot_dp, "knowledge_controls": _knowledge_controls, "second_benchmark": _second_benchmark, "sensor_scores": _sensor_scores, "explain_real": _explain_real, "kaggle_audit": _kaggle_audit, "kaggle_forensics": _kaggle_forensics, "roar": _roar, "tamper": _tamper, "agrifield_audit": _agrifield_audit,
                "conformal_kaggle": _conformal_kaggle, "knowledge_kaggle": _knowledge_kaggle}
 
 
