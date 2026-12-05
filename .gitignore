@@ -64,3 +64,6 @@ scratch/
 # External tables with unresolved redistribution licence (fetch with cropdss.ecocrop.fetch)
 KG-Hybrid/data/external/
 data/external/
+
+# stray downloaded wheels
+*.whl
