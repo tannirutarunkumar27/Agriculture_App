@@ -60,6 +60,7 @@ python src/models/hybrid/train_kg_hybrid.py
 ```bash
 pip install -r requirements-lock.txt          # exact tested versions (Python 3.13)
 python -m pytest -q                           # 140+ tests, a few minutes at most
+scripts/ci_local.sh                           # BEFORE pushing: CI's exact environment (fresh clone, Python 3.12, requirements-lock.txt, ruff + pytest)
 python -m cropdss.run configs/paper1/kaggle_sanity.yaml        # Paper 1: repeated-CV audit
 python -m cropdss.run configs/paper3/conformal_kaggle.yaml     # Paper 3: conformal under missing inputs (first pass)
 python -m cropdss.run configs/paper3/missing_models_kaggle.yaml  # Paper 3: model-side handling x conformal methods
