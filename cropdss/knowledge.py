@@ -205,7 +205,8 @@ class KnowledgeBase:
             fi = self.features.index(e.feature)
             half = (e.vmax - e.vmin) / 2
             span = hi[fi] - lo[fi]
-            c_new = rng.uniform(lo[fi] + min(half, span / 2), hi[fi] - min(half, span / 2)) if span > 0 else (e.vmin + e.vmax) / 2
+            a, b = lo[fi] + min(half, span / 2), hi[fi] - min(half, span / 2)
+            c_new = rng.uniform(min(a, b), max(a, b)) if span > 0 else (e.vmin + e.vmax) / 2         # min/max: a and b can swap by one ulp when the envelope is as wide as the range
             d = c_new - (e.vmin + e.vmax) / 2
             new.append(replace(e, vmin=e.vmin + d, opt_lo=e.opt_lo + d, opt_hi=e.opt_hi + d, vmax=e.vmax + d,
                                source=f"RANGE_MATCHED_CONTROL | {e.source}"))

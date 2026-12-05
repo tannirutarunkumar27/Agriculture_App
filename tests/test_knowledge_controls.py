@@ -54,3 +54,9 @@ def test_dense_labels_and_fit_predict_handle_missing_classes():
     y = np.array([0, 2, 5] * 20)
     p = k._fit_predict(X, y, X[:4], seed=0, n_classes=7)
     assert p.shape == (4, 7) and np.allclose(p.sum(axis=1), 1.0) and p[:, [1, 3, 4, 6]].sum() == 0
+
+
+def test_range_matched_handles_envelope_as_wide_as_range():
+    kb = _kb()                                                           # hard width 3.0
+    rm = kb.range_matched(np.array([0.0, 0.0]), np.array([3.0, 3.0]), seed=0)
+    assert all(np.isfinite(e.vmin) for e in rm.env.values())
