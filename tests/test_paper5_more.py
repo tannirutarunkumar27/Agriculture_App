@@ -1,7 +1,12 @@
+from pathlib import Path
+
 import numpy as np
+import pytest
 
 from cropdss import exp_paper5_more as m
 from cropdss import explain as ex
+
+PANEL = Path(__file__).resolve().parents[1] / "data/external/crop-wise-area-production-yield.csv"
 
 
 def test_exact_shapley_is_efficient_and_matches_linear_closed_form():
@@ -72,10 +77,15 @@ def test_nearest_example_fails_cleanly_without_target_rows():
     assert r["success"] is False
 
 
-def test_tiny_run_has_all_parts():
-    out = m.run("KG-Hybrid/data/raw/Crop_recommendation.csv", "data/external/crop-wise-area-production-yield.csv", n_repeats=1, cf_rows=3, kinds=("interaction",),
-                rhos=(0.0,), models=("hgb",), n_rows=2, n_background=20, n_perms=(10,), cat_rows=1, n_perm=20)
+def test_tiny_run_cf_and_synthetic_parts():
+    out = m.run("KG-Hybrid/data/raw/Crop_recommendation.csv", "unused.csv", n_repeats=1, parts=("cf", "synthetic"), cf_rows=3, kinds=("interaction",),
+                rhos=(0.0,), models=("hgb",), n_rows=2, n_background=20, n_perms=(10,))
     r = out["results"]
     assert "cf/growing_spheres:success_rate" in r and "cf/nearest_example:mean_changed_features" in r
     assert "synthetic/interaction/rho0/hgb/sampling10:rel_l1_vs_model_exact" in r and "synthetic/interaction/rho0/hgb/true_f_exact:irrelevant_mass" in r
-    assert "categorical/onehot_grouped_sampling_rel_l1_vs_grouped_exact" in r
+
+
+@pytest.mark.skipif(not PANEL.exists(), reason="the DES panel is not committed to the repository")
+def test_tiny_run_categorical_part():
+    out = m.run("unused.csv", str(PANEL), n_repeats=1, parts=("categorical",), cat_rows=1, n_perm=20)
+    assert "categorical/onehot_grouped_sampling_rel_l1_vs_grouped_exact" in out["results"]
