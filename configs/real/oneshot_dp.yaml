@@ -1,0 +1,18 @@
+# Paper 6: one-shot client-level DP release of clipped ridge sufficient statistics vs DP-FedAvg (DES national panel; docs/34). The CSV is not committed (data/external/).
+experiment: oneshot_dp
+seed: 0
+n_repeats: 20
+era: [2008, 2018]
+origins: [2012, 2014]
+min_crop_rows: 1500
+min_client_rows: 30
+min_test_rows: 5
+lam: 0.01
+tau_mults: [0.0, 1.0, 2.0, 4.0]
+epsilons: [1.0, 4.0, 16.0]
+delta: 1.0e-5
+clip_quantile: 0.9
+clip_multipliers: [0.5, 1.0, 2.0]
+alpha_shrink: 0.7
+data: data/external/crop-wise-area-production-yield.csv
+out_dir: results
