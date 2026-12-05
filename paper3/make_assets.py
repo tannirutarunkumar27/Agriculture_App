@@ -307,7 +307,7 @@ PTS = {
     "tracker 0.10": (DR, "track_c0.1", BLUE, "o"),
     "constant, hindsight": (DR, "oracle", "black", "*"),
 }
-for ax, fc in zip(axs, FORECASTERS):
+for ax, fc in zip(axs, FORECASTERS, strict=True):
     for lab, (res, key, col, mk) in PTS.items():
         ax.scatter(A(res, fc, key, "width"), A(res, fc, key, "coverage"), c=col, marker=mk, s=34, label=lab, zorder=3)
     ax.axhline(0.90, color="black", lw=0.7, ls="--")
