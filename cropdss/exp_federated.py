@@ -31,8 +31,7 @@ def build_matrix(df, cols):
     return np.hstack([num, dummies]), (df["log_y"] - df["lag1"]).to_numpy(float)
 
 
-def _standardise(Xtr, Xte_list):
-    n_num = 6
+def _standardise(Xtr, Xte_list, n_num: int = 6):
     mu, sd = Xtr[:, :n_num].mean(0), Xtr[:, :n_num].std(0)
     sd[sd == 0] = 1.0
 

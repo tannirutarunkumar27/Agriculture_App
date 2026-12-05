@@ -50,7 +50,7 @@ def run(csv_path, seed: int = 0, n_repeats: int = 5, era=(2008, 2018), train_end
         min_client_rows: int = 30, min_test_rows: int = 5, rounds: int = 60, epochs: int = 2, lr: float = 0.05, lam: float = 0.01, batch: int = 32,
         client_frac: float = 0.1, finetune_epochs: int = 3, epsilons=(1.0, 4.0, 16.0), delta: float = 1e-5, clip_quantile: float = 0.9,
         target_state: str = "Manipur", clip_multipliers=(0.25, 0.5, 2.0), rolling_origins=(2010, 2011, 2012, 2013),
-        parts=("national_temporal", "rolling", "transfer")) -> dict:
+        parts=("national_temporal", "rolling", "transfer"), drop_year: bool = False) -> dict:
     warnings.filterwarnings("ignore")
     df = real_apy.encode(real_apy.add_lag_features(real_apy.clean_panel(real_apy.load_panel(csv_path, None))))
     df = df[(df["year0"] >= era[0]) & (df["year0"] <= era[1])]
@@ -58,12 +58,16 @@ def run(csv_path, seed: int = 0, n_repeats: int = 5, era=(2008, 2018), train_end
     df = df[df["crop"].isin(keep[keep >= min_crop_rows].index)].reset_index(drop=True)
     cols = {c: sorted(df[c].unique()) for c in CAT}
     X0, y0 = build_matrix(df, cols)
+    n_num = 6
+    if drop_year:                                          # the calendar year is a linear trend that cannot extrapolate (docs/30): remove it
+        X0, n_num = np.delete(X0, 5, axis=1), 5
+    _std = lambda Xtr, lst: _standardise(Xtr, lst, n_num)  # noqa: E731
     fresh_all = ~df["carry"].to_numpy(bool)
     ante_all = ~df["prev_carry"].to_numpy(bool)
     yr, dist, state = df["year0"].to_numpy(), df["district"].to_numpy(), df["state"].to_numpy()
     n_params = X0.shape[1] + 1
     out: dict = {}
-    info: dict = {"rows": int(len(df)), "districts": int(len(set(dist))), "crops": cols["crop"], "seasons": cols["season"], "n_params": int(n_params)}
+    info: dict = {"drop_year": bool(drop_year), "rows": int(len(df)), "districts": int(len(set(dist))), "crops": cols["crop"], "seasons": cols["season"], "n_params": int(n_params)}
 
     def add(proto, arm, d):
         out.setdefault(proto, {}).setdefault(arm, []).append(d)
@@ -76,7 +80,7 @@ def run(csv_path, seed: int = 0, n_repeats: int = 5, era=(2008, 2018), train_end
         clients_ids = sorted(d for d in n_tr if n_tr[d] >= min_client_rows and n_te[d] >= min_test_rows)
         cset = set(clients_ids)
         in_c = np.array([d in cset for d in dist])
-        Xs_tr, (Xs,) = _standardise(X0[tr & in_c], [X0])
+        Xs_tr, (Xs,) = _std(X0[tr & in_c], [X0])
         cl_idx = {d: np.flatnonzero(tr & (dist == d)) for d in clients_ids}
         test_idx = {d: np.flatnonzero(te & (dist == d)) for d in clients_ids}
         cl = [(Xs[cl_idx[d]], y0[cl_idx[d]]) for d in clients_ids]
@@ -130,7 +134,7 @@ def run(csv_path, seed: int = 0, n_repeats: int = 5, era=(2008, 2018), train_end
             n_te = {d: int((te_r & (dist == d)).sum()) for d in set(dist)}
             ids = sorted(d for d in n_tr if n_tr[d] >= min_client_rows and n_te[d] >= min_test_rows)
             inn = np.array([d in set(ids) for d in dist])
-            Xs_r_tr, (Xs_r,) = _standardise(X0[tr_r & inn], [X0])
+            Xs_r_tr, (Xs_r,) = _std(X0[tr_r & inn], [X0])
             tidx = {d: np.flatnonzero(te_r & (dist == d)) for d in ids}
             w_r = fl.ridge_fit(Xs_r[tr_r & inn], y0[tr_r & inn], lam)
             pers_r = _client_metrics(lambda c: np.zeros(n_params), Xs_r, y0, fresh_all, tidx, ante_all)
@@ -147,7 +151,7 @@ def run(csv_path, seed: int = 0, n_repeats: int = 5, era=(2008, 2018), train_end
         oth_set = set(oth_ids)
         oth_in = np.array([d in oth_set for d in dist]) & oth_mask
         tgt_tr, tgt_te = tr & tgt, te & tgt
-        Xs_tr, (Xs,) = _standardise(X0[oth_in | tgt_tr], [X0])
+        Xs_tr, (Xs,) = _std(X0[oth_in | tgt_tr], [X0])
         cl = [(Xs[oth_in & (dist == d)], y0[oth_in & (dist == d)]) for d in oth_ids]
         info["transfer"] = {"target_state": target_state, "other_clients": len(oth_ids), "target_train_rows": int(tgt_tr.sum()), "target_test_rows": int(tgt_te.sum())}
         test_idx = {target_state: np.flatnonzero(tgt_te)}
