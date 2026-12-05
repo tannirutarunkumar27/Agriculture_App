@@ -1,0 +1,409 @@
+{
+  "run_id": "tamper_s0_6895de1f_4a7d3874",
+  "experiment": "tamper",
+  "seed": 0,
+  "config": {
+    "experiment": "tamper",
+    "seed": 0,
+    "n_repeats": 3,
+    "n_rows": 25,
+    "n_perm": 40,
+    "alpha": 0.1,
+    "data": "KG-Hybrid/data/raw/Crop_recommendation.csv",
+    "out_dir": "results"
+  },
+  "data_hash": "4a7d387494ded2fbda068573e5df2b9bb4e1332731cb2d835ad0540d2f890ee7",
+  "git_sha": "4988df4625f3a479476117925f9a0be3fa38538e",
+  "git_dirty": false,
+  "created_utc": "2026-12-05T06:09:57+00:00",
+  "metrics": {
+    "protocol": {
+      "dataset": "kaggle (22 crops)",
+      "model": "xgboost_small",
+      "repeats": 3,
+      "records_per_repeat": 25,
+      "n_perm": 40,
+      "note": "values are detection rates (share of records flagged); 'clean' rows are false-positive rates; anchored_redigested_edit = the digest is rewritten by the editor but an external copy is kept"
+    },
+    "results": {
+      "clean/v0": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 75
+      },
+      "clean/recompute": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 75
+      },
+      "clean/conformal": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 75
+      },
+      "clean/anchored": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 75
+      },
+      "edit_input/v0": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "edit_input/recompute": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "edit_input/conformal": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "edit_input/anchored": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "edit_input/anchored_redigested_edit": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "edit_recommended/v0": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "edit_recommended/recompute": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "edit_recommended/conformal": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "edit_recommended/anchored": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "edit_recommended/anchored_redigested_edit": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "edit_probability/v0": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "edit_probability/recompute": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "edit_probability/conformal": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "edit_probability/anchored": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "edit_probability/anchored_redigested_edit": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "attr_scale/v0": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "attr_scale/recompute": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "attr_scale/conformal": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "attr_scale/anchored": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "attr_scale/anchored_redigested_edit": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "attr_swap/v0": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 75
+      },
+      "attr_swap/recompute": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "attr_swap/conformal": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "attr_swap/anchored": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "attr_swap/anchored_redigested_edit": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "attr_shift/v0": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 75
+      },
+      "attr_shift/recompute": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "attr_shift/conformal": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "attr_shift/anchored": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "attr_shift/anchored_redigested_edit": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "cf_drop_changes/v0": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "cf_drop_changes/recompute": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "cf_drop_changes/conformal": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "cf_drop_changes/anchored": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "cf_drop_changes/anchored_redigested_edit": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "cf_nudge/v0": {
+        "mean": 0.6533333333333333,
+        "lo": 0.543099375362696,
+        "hi": 0.7635672913039706,
+        "n": 75
+      },
+      "cf_nudge/recompute": {
+        "mean": 0.6533333333333333,
+        "lo": 0.543099375362696,
+        "hi": 0.7635672913039706,
+        "n": 75
+      },
+      "cf_nudge/conformal": {
+        "mean": 0.6533333333333333,
+        "lo": 0.543099375362696,
+        "hi": 0.7635672913039706,
+        "n": 75
+      },
+      "cf_nudge/anchored": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "cf_nudge/anchored_redigested_edit": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "set_add/v0": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 75
+      },
+      "set_add/recompute": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 75
+      },
+      "set_add/conformal": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "set_add/anchored": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "set_add/anchored_redigested_edit": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "set_remove/v0": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 75
+      },
+      "set_remove/recompute": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 75
+      },
+      "set_remove/conformal": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "set_remove/anchored": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "set_remove/anchored_redigested_edit": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "rule_trace_clear/v0": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "rule_trace_clear/recompute": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "rule_trace_clear/conformal": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "rule_trace_clear/anchored": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "rule_trace_clear/anchored_redigested_edit": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "model_swap/v0": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "model_swap/recompute": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "model_swap/conformal": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      },
+      "model_swap/anchored": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 75
+      }
+    }
+  }
+}
