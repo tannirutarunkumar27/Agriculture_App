@@ -1,0 +1,1483 @@
+{
+  "run_id": "paper5_more_s0_ad3c169e_ed4b23b2",
+  "experiment": "paper5_more",
+  "seed": 0,
+  "config": {
+    "experiment": "paper5_more",
+    "seed": 0,
+    "n_repeats": 5,
+    "parts": [
+      "cf",
+      "synthetic",
+      "categorical"
+    ],
+    "cf_rows": 30,
+    "support_k": 5,
+    "gs_samples": 400,
+    "n_relevant": 4,
+    "kinds": [
+      "additive",
+      "interaction"
+    ],
+    "rhos": [
+      0.0,
+      0.6
+    ],
+    "models": [
+      "rf",
+      "hgb"
+    ],
+    "n_rows": 12,
+    "n_background": 50,
+    "n_perms": [
+      10,
+      50,
+      200
+    ],
+    "state": "Manipur",
+    "era": [
+      2008,
+      2018
+    ],
+    "train_end": 2014,
+    "test_years": [
+      2017,
+      2018
+    ],
+    "n_perm": 200,
+    "cat_rows": 8,
+    "cat_background": 10,
+    "panel_data": "data/external/crop-wise-area-production-yield.csv",
+    "kaggle_data": "KG-Hybrid/data/raw/Crop_recommendation.csv",
+    "out_dir": "results"
+  },
+  "data_hash": "ed4b23b2b496d3bb5b2dc2cfc04a302df8cc31d1ee2d2000014681e11a7369ae",
+  "git_sha": "98a0e7b820398ae9598963fb12dce62ee8e156be",
+  "git_dirty": false,
+  "created_utc": "2026-12-05T09:49:18+00:00",
+  "metrics": {
+    "protocol": {
+      "parts": [
+        "cf",
+        "synthetic",
+        "categorical"
+      ],
+      "repeats": 5,
+      "cf_rows": 30,
+      "growing_spheres_samples": 400,
+      "synthetic": {
+        "d": 8,
+        "n_relevant": 4,
+        "kinds": [
+          "additive",
+          "interaction"
+        ],
+        "rhos": [
+          0.0,
+          0.6
+        ],
+        "models": [
+          "rf",
+          "hgb"
+        ],
+        "rows_per_repeat": 12,
+        "background": 50,
+        "n_perms": [
+          10,
+          50,
+          200
+        ]
+      },
+      "categorical": {
+        "state": "Manipur",
+        "players": 11,
+        "rows_per_repeat": 8,
+        "background": 10,
+        "n_perm": 200
+      },
+      "note": "references are exact interventional Shapley values (enumeration) against a fixed background sample; DiCE not run (not importable here); TreeSHAP arm needs shap"
+    },
+    "results": {
+      "cf/greedy_bounds:success_rate": {
+        "mean": 0.9199999999999999,
+        "lo": 0.8448135111233652,
+        "hi": 0.9951864888766346,
+        "n": 5
+      },
+      "cf/greedy_bounds:mean_l1_cost": {
+        "mean": 0.30447725660536024,
+        "lo": 0.23260103483785913,
+        "hi": 0.37635347837286137,
+        "n": 5
+      },
+      "cf/greedy_bounds:mean_l2_cost": {
+        "mean": 0.2517461762398095,
+        "lo": 0.19543324953849406,
+        "hi": 0.30805910294112493,
+        "n": 5
+      },
+      "cf/greedy_bounds:mean_changed_features": {
+        "mean": 1.9857671957671958,
+        "lo": 1.7040980248515134,
+        "hi": 2.2674363666828783,
+        "n": 5
+      },
+      "cf/greedy_bounds:plausible_lenient_q0.99": {
+        "mean": 0.9710476190476192,
+        "lo": 0.950730853173788,
+        "hi": 0.9913643849214503,
+        "n": 5
+      },
+      "cf/greedy_bounds:plausible_tight_q0.9": {
+        "mean": 0.8896825396825397,
+        "lo": 0.8120132617924887,
+        "hi": 0.9673518175725908,
+        "n": 5
+      },
+      "cf/greedy_bounds:robust_to_2pct_noise": {
+        "mean": 0.30681904761904766,
+        "lo": 0.27261472551075044,
+        "hi": 0.34102336972734487,
+        "n": 5
+      },
+      "cf/greedy_bounds:within_hard_bounds": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 5
+      },
+      "cf/greedy_support:success_rate": {
+        "mean": 0.9133333333333333,
+        "lo": 0.8326517090943645,
+        "hi": 0.9940149575723022,
+        "n": 5
+      },
+      "cf/greedy_support:mean_l1_cost": {
+        "mean": 0.300277331606547,
+        "lo": 0.23588440820612439,
+        "hi": 0.36467025500696965,
+        "n": 5
+      },
+      "cf/greedy_support:mean_l2_cost": {
+        "mean": 0.25021583679388343,
+        "lo": 0.1961901397226717,
+        "hi": 0.3042415338650951,
+        "n": 5
+      },
+      "cf/greedy_support:mean_changed_features": {
+        "mean": 1.9709523809523808,
+        "lo": 1.695295008715839,
+        "hi": 2.2466097531889226,
+        "n": 5
+      },
+      "cf/greedy_support:plausible_lenient_q0.99": {
+        "mean": 0.9710476190476192,
+        "lo": 0.950730853173788,
+        "hi": 0.9913643849214503,
+        "n": 5
+      },
+      "cf/greedy_support:plausible_tight_q0.9": {
+        "mean": 0.8965201465201466,
+        "lo": 0.8166953261522476,
+        "hi": 0.9763449668880455,
+        "n": 5
+      },
+      "cf/greedy_support:robust_to_2pct_noise": {
+        "mean": 0.3233142857142857,
+        "lo": 0.2591767480935585,
+        "hi": 0.38745182333501293,
+        "n": 5
+      },
+      "cf/greedy_support:within_hard_bounds": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 5
+      },
+      "cf/nearest_example:success_rate": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 5
+      },
+      "cf/nearest_example:mean_l1_cost": {
+        "mean": 2.6039199579607644,
+        "lo": 2.437424745778558,
+        "hi": 2.7704151701429707,
+        "n": 5
+      },
+      "cf/nearest_example:mean_l2_cost": {
+        "mean": 1.4156332815377142,
+        "lo": 1.3065997148050315,
+        "hi": 1.524666848270397,
+        "n": 5
+      },
+      "cf/nearest_example:mean_changed_features": {
+        "mean": 6.786666666666666,
+        "lo": 6.695988349245566,
+        "hi": 6.877344984087767,
+        "n": 5
+      },
+      "cf/nearest_example:plausible_lenient_q0.99": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 5
+      },
+      "cf/nearest_example:plausible_tight_q0.9": {
+        "mean": 0.9666666666666668,
+        "lo": 0.8949791623060658,
+        "hi": 1.0383541710272677,
+        "n": 5
+      },
+      "cf/nearest_example:robust_to_2pct_noise": {
+        "mean": 0.9666666666666666,
+        "lo": 0.9274018034371154,
+        "hi": 1.0059315298962177,
+        "n": 5
+      },
+      "cf/nearest_example:within_hard_bounds": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 5
+      },
+      "cf/growing_spheres:success_rate": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 5
+      },
+      "cf/growing_spheres:mean_l1_cost": {
+        "mean": 0.43014948169983336,
+        "lo": 0.30770805455887423,
+        "hi": 0.5525909088407924,
+        "n": 5
+      },
+      "cf/growing_spheres:mean_l2_cost": {
+        "mean": 0.3406880569521812,
+        "lo": 0.24549311854246855,
+        "hi": 0.4358829953618938,
+        "n": 5
+      },
+      "cf/growing_spheres:mean_changed_features": {
+        "mean": 1.8533333333333335,
+        "lo": 1.7580491603004327,
+        "hi": 1.9486175063662343,
+        "n": 5
+      },
+      "cf/growing_spheres:plausible_lenient_q0.99": {
+        "mean": 0.9666666666666666,
+        "lo": 0.9666666666666665,
+        "hi": 0.9666666666666667,
+        "n": 5
+      },
+      "cf/growing_spheres:plausible_tight_q0.9": {
+        "mean": 0.86,
+        "lo": 0.77027121992207,
+        "hi": 0.9497287800779299,
+        "n": 5
+      },
+      "cf/growing_spheres:robust_to_2pct_noise": {
+        "mean": 0.628,
+        "lo": 0.569937546791132,
+        "hi": 0.686062453208868,
+        "n": 5
+      },
+      "cf/growing_spheres:within_hard_bounds": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 5
+      },
+      "cf/test_rows_passing_lenient": {
+        "mean": 0.9906060606060606,
+        "lo": 0.9850569960180346,
+        "hi": 0.9961551251940866,
+        "n": 5
+      },
+      "cf/test_rows_passing_tight": {
+        "mean": 0.9036363636363637,
+        "lo": 0.8811155929398921,
+        "hi": 0.9261571343328353,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/model_exact:spearman_vs_truth": {
+        "mean": 0.8341269841269842,
+        "lo": 0.7924415598063861,
+        "hi": 0.8758124084475822,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/model_exact:top1_agrees_with_truth": {
+        "mean": 0.9166666666666666,
+        "lo": 0.8435009139095764,
+        "hi": 0.9898324194237569,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/model_exact:irrelevant_mass": {
+        "mean": 0.015300739409803943,
+        "lo": 0.009660032200938109,
+        "hi": 0.020941446618669778,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/global_perm:spearman_vs_truth": {
+        "mean": 0.7976190476190479,
+        "lo": 0.7092887704770405,
+        "hi": 0.8859493247610553,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/global_perm:top1_agrees_with_truth": {
+        "mean": 0.38333333333333325,
+        "lo": 0.07638577783466971,
+        "hi": 0.6902808888319968,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/global_perm:irrelevant_mass": {
+        "mean": 0.0007258222887694351,
+        "lo": 0.0005098457810021151,
+        "hi": 0.0009417987965367552,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/global_perm:rel_l1_vs_model_exact": {
+        "mean": 4.464484678402256,
+        "lo": 3.335775206809838,
+        "hi": 5.593194149994673,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/sampling10:spearman_vs_truth": {
+        "mean": 0.8194444444444444,
+        "lo": 0.7614577389680689,
+        "hi": 0.8774311499208199,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/sampling10:top1_agrees_with_truth": {
+        "mean": 0.75,
+        "lo": 0.5863964032102036,
+        "hi": 0.9136035967897964,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/sampling10:irrelevant_mass": {
+        "mean": 0.02178330320113964,
+        "lo": 0.014379791340370042,
+        "hi": 0.02918681506190924,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/sampling10:rel_l1_vs_model_exact": {
+        "mean": 0.3847900810390973,
+        "lo": 0.2506470646741784,
+        "hi": 0.5189330974040162,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/sampling50:spearman_vs_truth": {
+        "mean": 0.817063492063492,
+        "lo": 0.7892235067900891,
+        "hi": 0.844903477336895,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/sampling50:top1_agrees_with_truth": {
+        "mean": 0.9,
+        "lo": 0.7149036596534805,
+        "hi": 1.0850963403465195,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/sampling50:irrelevant_mass": {
+        "mean": 0.01671596371831939,
+        "lo": 0.010910507063743568,
+        "hi": 0.022521420372895215,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/sampling50:rel_l1_vs_model_exact": {
+        "mean": 0.16027528358951665,
+        "lo": 0.09502746175078837,
+        "hi": 0.22552310542824494,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/sampling200:spearman_vs_truth": {
+        "mean": 0.8365079365079368,
+        "lo": 0.7826565827655885,
+        "hi": 0.890359290250285,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/sampling200:top1_agrees_with_truth": {
+        "mean": 0.9,
+        "lo": 0.8134291138597027,
+        "hi": 0.9865708861402973,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/sampling200:irrelevant_mass": {
+        "mean": 0.014441262033491404,
+        "lo": 0.010018479346608631,
+        "hi": 0.018864044720374177,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/sampling200:rel_l1_vs_model_exact": {
+        "mean": 0.10396170736308089,
+        "lo": 0.06510446913650803,
+        "hi": 0.14281894558965375,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/treeshap:spearman_vs_truth": {
+        "mean": 0.8341269841269842,
+        "lo": 0.7924415598063861,
+        "hi": 0.8758124084475822,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/treeshap:top1_agrees_with_truth": {
+        "mean": 0.9166666666666666,
+        "lo": 0.8435009139095764,
+        "hi": 0.9898324194237569,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/treeshap:irrelevant_mass": {
+        "mean": 0.015300739448926098,
+        "lo": 0.009660032366879321,
+        "hi": 0.020941446530972876,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/treeshap:rel_l1_vs_model_exact": {
+        "mean": 1.8825796280678297e-08,
+        "lo": 1.747053683047309e-08,
+        "hi": 2.0181055730883503e-08,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/true_f_exact:irrelevant_mass": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 5
+      },
+      "synthetic/additive/rho0/rf/test_rmse_vs_truth": {
+        "mean": 0.4750161045396255,
+        "lo": 0.3603535421634565,
+        "hi": 0.5896786669157945,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/model_exact:spearman_vs_truth": {
+        "mean": 0.8583333333333336,
+        "lo": 0.8242587120539068,
+        "hi": 0.8924079546127605,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/model_exact:top1_agrees_with_truth": {
+        "mean": 0.95,
+        "lo": 0.8574518298267402,
+        "hi": 1.0425481701732597,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/model_exact:irrelevant_mass": {
+        "mean": 0.02320763345773583,
+        "lo": 0.014086213444177601,
+        "hi": 0.032329053471294056,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/global_perm:spearman_vs_truth": {
+        "mean": 0.8285714285714288,
+        "lo": 0.7053338261572144,
+        "hi": 0.9518090309856433,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/global_perm:top1_agrees_with_truth": {
+        "mean": 0.38333333333333325,
+        "lo": 0.07638577783466971,
+        "hi": 0.6902808888319968,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/global_perm:irrelevant_mass": {
+        "mean": 0.0008395941767298635,
+        "lo": 0.0004808321143077328,
+        "hi": 0.0011983562391519942,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/global_perm:rel_l1_vs_model_exact": {
+        "mean": 4.158821794646376,
+        "lo": 3.5035101693118613,
+        "hi": 4.81413341998089,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/sampling10:spearman_vs_truth": {
+        "mean": 0.8440476190476192,
+        "lo": 0.7906489959424334,
+        "hi": 0.8974462421528049,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/sampling10:top1_agrees_with_truth": {
+        "mean": 0.8,
+        "lo": 0.5854358943392437,
+        "hi": 1.0145641056607564,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/sampling10:irrelevant_mass": {
+        "mean": 0.024782850730070353,
+        "lo": 0.018058493648051566,
+        "hi": 0.03150720781208914,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/sampling10:rel_l1_vs_model_exact": {
+        "mean": 0.3566896398117944,
+        "lo": 0.2600834591594124,
+        "hi": 0.45329582046417644,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/sampling50:spearman_vs_truth": {
+        "mean": 0.8519841269841271,
+        "lo": 0.8143544125991617,
+        "hi": 0.8896138413690924,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/sampling50:top1_agrees_with_truth": {
+        "mean": 0.95,
+        "lo": 0.8111777447401103,
+        "hi": 1.0888222552598896,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/sampling50:irrelevant_mass": {
+        "mean": 0.022921055196959552,
+        "lo": 0.014633105448769517,
+        "hi": 0.03120900494514959,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/sampling50:rel_l1_vs_model_exact": {
+        "mean": 0.14651250035558785,
+        "lo": 0.10558005959291407,
+        "hi": 0.18744494111826165,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/sampling200:spearman_vs_truth": {
+        "mean": 0.8527777777777779,
+        "lo": 0.8147150628695778,
+        "hi": 0.8908404926859779,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/sampling200:top1_agrees_with_truth": {
+        "mean": 0.9,
+        "lo": 0.8134291138597027,
+        "hi": 0.9865708861402973,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/sampling200:irrelevant_mass": {
+        "mean": 0.023419333246603377,
+        "lo": 0.014945360048234128,
+        "hi": 0.031893306444972624,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/sampling200:rel_l1_vs_model_exact": {
+        "mean": 0.08963727642150075,
+        "lo": 0.07375462172721031,
+        "hi": 0.1055199311157912,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/true_f_exact:irrelevant_mass": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 5
+      },
+      "synthetic/additive/rho0/hgb/test_rmse_vs_truth": {
+        "mean": 0.3315726741401325,
+        "lo": 0.1999866794377071,
+        "hi": 0.46315866884255785,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/model_exact:spearman_vs_truth": {
+        "mean": 0.860714285714286,
+        "lo": 0.8195121445472741,
+        "hi": 0.9019164268812979,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/model_exact:top1_agrees_with_truth": {
+        "mean": 0.9,
+        "lo": 0.7866521032236241,
+        "hi": 1.013347896776376,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/model_exact:irrelevant_mass": {
+        "mean": 0.019228103934994162,
+        "lo": 0.01404330483467582,
+        "hi": 0.024412903035312503,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/global_perm:spearman_vs_truth": {
+        "mean": 0.8285714285714288,
+        "lo": 0.7057284558456913,
+        "hi": 0.9514144012971664,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/global_perm:top1_agrees_with_truth": {
+        "mean": 0.4,
+        "lo": 0.2299781548354361,
+        "hi": 0.570021845164564,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/global_perm:irrelevant_mass": {
+        "mean": 0.001986812688208558,
+        "lo": 0.0008578262265494499,
+        "hi": 0.003115799149867666,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/global_perm:rel_l1_vs_model_exact": {
+        "mean": 4.088729498928664,
+        "lo": 3.5785798217156035,
+        "hi": 4.598879176141725,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/sampling10:spearman_vs_truth": {
+        "mean": 0.8341269841269842,
+        "lo": 0.7953064137214951,
+        "hi": 0.8729475545324732,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/sampling10:top1_agrees_with_truth": {
+        "mean": 0.8,
+        "lo": 0.6820237685848107,
+        "hi": 0.9179762314151894,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/sampling10:irrelevant_mass": {
+        "mean": 0.025981952197051045,
+        "lo": 0.019126099710732262,
+        "hi": 0.03283780468336983,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/sampling10:rel_l1_vs_model_exact": {
+        "mean": 0.4088901143473012,
+        "lo": 0.28874435815862487,
+        "hi": 0.5290358705359776,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/sampling50:spearman_vs_truth": {
+        "mean": 0.8444444444444444,
+        "lo": 0.8156822855954694,
+        "hi": 0.8732066032934195,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/sampling50:top1_agrees_with_truth": {
+        "mean": 0.85,
+        "lo": 0.7634291138597027,
+        "hi": 0.9365708861402973,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/sampling50:irrelevant_mass": {
+        "mean": 0.020806851016752295,
+        "lo": 0.01777810483297077,
+        "hi": 0.02383559720053382,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/sampling50:rel_l1_vs_model_exact": {
+        "mean": 0.1802501106019572,
+        "lo": 0.15002950110735286,
+        "hi": 0.21047072009656154,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/sampling200:spearman_vs_truth": {
+        "mean": 0.8535714285714289,
+        "lo": 0.8204543034528814,
+        "hi": 0.8866885536899763,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/sampling200:top1_agrees_with_truth": {
+        "mean": 0.8833333333333334,
+        "lo": 0.7653571019181441,
+        "hi": 1.0013095647485228,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/sampling200:irrelevant_mass": {
+        "mean": 0.019922617069446598,
+        "lo": 0.015013356091687375,
+        "hi": 0.02483187804720582,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/sampling200:rel_l1_vs_model_exact": {
+        "mean": 0.08452758711963983,
+        "lo": 0.06511138796616883,
+        "hi": 0.10394378627311082,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/treeshap:spearman_vs_truth": {
+        "mean": 0.860714285714286,
+        "lo": 0.8195121445472741,
+        "hi": 0.9019164268812979,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/treeshap:top1_agrees_with_truth": {
+        "mean": 0.9,
+        "lo": 0.7866521032236241,
+        "hi": 1.013347896776376,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/treeshap:irrelevant_mass": {
+        "mean": 0.019228103971891387,
+        "lo": 0.014043304951527842,
+        "hi": 0.02441290299225493,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/treeshap:rel_l1_vs_model_exact": {
+        "mean": 1.972902694391588e-08,
+        "lo": 1.8884344017181123e-08,
+        "hi": 2.0573709870650637e-08,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/true_f_exact:irrelevant_mass": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/rf/test_rmse_vs_truth": {
+        "mean": 0.42808818312826047,
+        "lo": 0.24195865693883678,
+        "hi": 0.6142177093176842,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/model_exact:spearman_vs_truth": {
+        "mean": 0.8452380952380952,
+        "lo": 0.8154700730673545,
+        "hi": 0.8750061174088359,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/model_exact:top1_agrees_with_truth": {
+        "mean": 0.9333333333333333,
+        "lo": 0.8467624471930361,
+        "hi": 1.0199042194736307,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/model_exact:irrelevant_mass": {
+        "mean": 0.026411948566618115,
+        "lo": 0.019324317293131808,
+        "hi": 0.033499579840104425,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/global_perm:spearman_vs_truth": {
+        "mean": 0.8226190476190478,
+        "lo": 0.677583218745471,
+        "hi": 0.9676548764926246,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/global_perm:top1_agrees_with_truth": {
+        "mean": 0.4,
+        "lo": 0.2299781548354361,
+        "hi": 0.570021845164564,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/global_perm:irrelevant_mass": {
+        "mean": 0.0019180914143072966,
+        "lo": 0.00010818499054939955,
+        "hi": 0.003727997838065194,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/global_perm:rel_l1_vs_model_exact": {
+        "mean": 3.780044640358079,
+        "lo": 3.3916294652844377,
+        "hi": 4.168459815431721,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/sampling10:spearman_vs_truth": {
+        "mean": 0.8361111111111112,
+        "lo": 0.8083147622050841,
+        "hi": 0.8639074600171384,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/sampling10:top1_agrees_with_truth": {
+        "mean": 0.8166666666666667,
+        "lo": 0.681755684607608,
+        "hi": 0.9515776487257253,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/sampling10:irrelevant_mass": {
+        "mean": 0.03076225161055522,
+        "lo": 0.02172323469843782,
+        "hi": 0.039801268522672614,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/sampling10:rel_l1_vs_model_exact": {
+        "mean": 0.37546067590796545,
+        "lo": 0.2900704006389856,
+        "hi": 0.4608509511769453,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/sampling50:spearman_vs_truth": {
+        "mean": 0.8527777777777779,
+        "lo": 0.8095625008148235,
+        "hi": 0.8959930547407322,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/sampling50:top1_agrees_with_truth": {
+        "mean": 0.8833333333333334,
+        "lo": 0.7907851631600736,
+        "hi": 0.9758815035065932,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/sampling50:irrelevant_mass": {
+        "mean": 0.025864628539767297,
+        "lo": 0.019824913658029773,
+        "hi": 0.03190434342150482,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/sampling50:rel_l1_vs_model_exact": {
+        "mean": 0.17570655639338126,
+        "lo": 0.1432711596659791,
+        "hi": 0.20814195312078343,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/sampling200:spearman_vs_truth": {
+        "mean": 0.8484126984126984,
+        "lo": 0.8178598489457057,
+        "hi": 0.8789655478796911,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/sampling200:top1_agrees_with_truth": {
+        "mean": 0.9166666666666666,
+        "lo": 0.8435009139095764,
+        "hi": 0.9898324194237569,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/sampling200:irrelevant_mass": {
+        "mean": 0.02605484213307383,
+        "lo": 0.019267274906865365,
+        "hi": 0.0328424093592823,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/sampling200:rel_l1_vs_model_exact": {
+        "mean": 0.07791161179234782,
+        "lo": 0.061880823183234415,
+        "hi": 0.09394240040146122,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/true_f_exact:irrelevant_mass": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 5
+      },
+      "synthetic/additive/rho0.6/hgb/test_rmse_vs_truth": {
+        "mean": 0.3556583741753905,
+        "lo": 0.13110858070083226,
+        "hi": 0.5802081676499486,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/model_exact:spearman_vs_truth": {
+        "mean": 0.8484126984126986,
+        "lo": 0.8069828585022125,
+        "hi": 0.8898425383231847,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/model_exact:top1_agrees_with_truth": {
+        "mean": 0.9,
+        "lo": 0.7866521032236241,
+        "hi": 1.013347896776376,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/model_exact:irrelevant_mass": {
+        "mean": 0.017246450744390664,
+        "lo": 0.012807278079560804,
+        "hi": 0.021685623409220523,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/global_perm:spearman_vs_truth": {
+        "mean": 0.7694444444444446,
+        "lo": 0.7347170271144202,
+        "hi": 0.804171861774469,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/global_perm:top1_agrees_with_truth": {
+        "mean": 0.3,
+        "lo": 0.12685822771940536,
+        "hi": 0.4731417722805946,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/global_perm:irrelevant_mass": {
+        "mean": 0.0011095205914169672,
+        "lo": 0.0003994988293678155,
+        "hi": 0.0018195423534661187,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/global_perm:rel_l1_vs_model_exact": {
+        "mean": 8.693468876632295,
+        "lo": 7.5378526657404805,
+        "hi": 9.84908508752411,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/sampling10:spearman_vs_truth": {
+        "mean": 0.7742063492063493,
+        "lo": 0.7021397018427916,
+        "hi": 0.8462729965699071,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/sampling10:top1_agrees_with_truth": {
+        "mean": 0.65,
+        "lo": 0.38216936910566746,
+        "hi": 0.9178306308943326,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/sampling10:irrelevant_mass": {
+        "mean": 0.027651863555477718,
+        "lo": 0.021625598486767393,
+        "hi": 0.03367812862418804,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/sampling10:rel_l1_vs_model_exact": {
+        "mean": 0.6968737306049808,
+        "lo": 0.5247269012841962,
+        "hi": 0.8690205599257654,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/sampling50:spearman_vs_truth": {
+        "mean": 0.8583333333333334,
+        "lo": 0.8268992534247248,
+        "hi": 0.889767413241942,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/sampling50:top1_agrees_with_truth": {
+        "mean": 0.7833333333333333,
+        "lo": 0.6101915610527386,
+        "hi": 0.956475105613928,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/sampling50:irrelevant_mass": {
+        "mean": 0.01886652309514515,
+        "lo": 0.013364202301490232,
+        "hi": 0.024368843888800062,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/sampling50:rel_l1_vs_model_exact": {
+        "mean": 0.31132999257242566,
+        "lo": 0.2656706899521942,
+        "hi": 0.35698929519265715,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/sampling200:spearman_vs_truth": {
+        "mean": 0.8527777777777779,
+        "lo": 0.8159716060823633,
+        "hi": 0.8895839494731924,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/sampling200:top1_agrees_with_truth": {
+        "mean": 0.8666666666666666,
+        "lo": 0.7741184964934068,
+        "hi": 0.9592148368399264,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/sampling200:irrelevant_mass": {
+        "mean": 0.01796485801317751,
+        "lo": 0.014035969314854166,
+        "hi": 0.021893746711500857,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/sampling200:rel_l1_vs_model_exact": {
+        "mean": 0.16906704418342916,
+        "lo": 0.13977711902425916,
+        "hi": 0.19835696934259917,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/treeshap:spearman_vs_truth": {
+        "mean": 0.8484126984126986,
+        "lo": 0.8069828585022125,
+        "hi": 0.8898425383231847,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/treeshap:top1_agrees_with_truth": {
+        "mean": 0.9,
+        "lo": 0.7866521032236241,
+        "hi": 1.013347896776376,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/treeshap:irrelevant_mass": {
+        "mean": 0.017246450802118847,
+        "lo": 0.012807278344465961,
+        "hi": 0.021685623259771733,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/treeshap:rel_l1_vs_model_exact": {
+        "mean": 1.883481750806719e-08,
+        "lo": 1.8009628712840093e-08,
+        "hi": 1.966000630329429e-08,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/true_f_exact:irrelevant_mass": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/rf/test_rmse_vs_truth": {
+        "mean": 0.992814580960332,
+        "lo": 0.35608778417747977,
+        "hi": 1.6295413777431844,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/model_exact:spearman_vs_truth": {
+        "mean": 0.8388888888888889,
+        "lo": 0.812561571777167,
+        "hi": 0.8652162060006108,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/model_exact:top1_agrees_with_truth": {
+        "mean": 0.9333333333333332,
+        "lo": 0.8870592482467033,
+        "hi": 0.9796074184199631,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/model_exact:irrelevant_mass": {
+        "mean": 0.02763623586179287,
+        "lo": 0.02002012763997488,
+        "hi": 0.03525234408361086,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/global_perm:spearman_vs_truth": {
+        "mean": 0.7706349206349208,
+        "lo": 0.7073769740113033,
+        "hi": 0.8338928672585383,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/global_perm:top1_agrees_with_truth": {
+        "mean": 0.24999999999999994,
+        "lo": 0.12327319885069699,
+        "hi": 0.3767268011493029,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/global_perm:irrelevant_mass": {
+        "mean": 0.0006302561139620077,
+        "lo": 0.00022605831866381214,
+        "hi": 0.0010344539092602034,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/global_perm:rel_l1_vs_model_exact": {
+        "mean": 9.378693083082275,
+        "lo": 7.416141347834434,
+        "hi": 11.341244818330118,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/sampling10:spearman_vs_truth": {
+        "mean": 0.8083333333333336,
+        "lo": 0.7859157537101379,
+        "hi": 0.8307509129565293,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/sampling10:top1_agrees_with_truth": {
+        "mean": 0.6333333333333333,
+        "lo": 0.4764102759709634,
+        "hi": 0.7902563906957032,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/sampling10:irrelevant_mass": {
+        "mean": 0.03260774134360913,
+        "lo": 0.021628652855778974,
+        "hi": 0.043586829831439286,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/sampling10:rel_l1_vs_model_exact": {
+        "mean": 0.73453805052992,
+        "lo": 0.5485601619410446,
+        "hi": 0.9205159391187955,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/sampling50:spearman_vs_truth": {
+        "mean": 0.8134920634920636,
+        "lo": 0.7851336786608429,
+        "hi": 0.8418504483232843,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/sampling50:top1_agrees_with_truth": {
+        "mean": 0.8166666666666667,
+        "lo": 0.6631928889173349,
+        "hi": 0.9701404444159984,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/sampling50:irrelevant_mass": {
+        "mean": 0.02685030217302865,
+        "lo": 0.0219458787658829,
+        "hi": 0.0317547255801744,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/sampling50:rel_l1_vs_model_exact": {
+        "mean": 0.3090992257630378,
+        "lo": 0.2696979731381389,
+        "hi": 0.34850047838793663,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/sampling200:spearman_vs_truth": {
+        "mean": 0.8436507936507937,
+        "lo": 0.8090985914514371,
+        "hi": 0.8782029958501502,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/sampling200:top1_agrees_with_truth": {
+        "mean": 0.85,
+        "lo": 0.7634291138597027,
+        "hi": 0.9365708861402973,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/sampling200:irrelevant_mass": {
+        "mean": 0.027694307382017957,
+        "lo": 0.02020341919404244,
+        "hi": 0.03518519556999347,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/sampling200:rel_l1_vs_model_exact": {
+        "mean": 0.17553580516924747,
+        "lo": 0.13887306659390208,
+        "hi": 0.21219854374459285,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/true_f_exact:irrelevant_mass": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 5
+      },
+      "synthetic/interaction/rho0/hgb/test_rmse_vs_truth": {
+        "mean": 0.8742367249566445,
+        "lo": 0.2337359853471923,
+        "hi": 1.5147374645660967,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/model_exact:spearman_vs_truth": {
+        "mean": 0.859920634920635,
+        "lo": 0.8438032181179,
+        "hi": 0.8760380517233699,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/model_exact:top1_agrees_with_truth": {
+        "mean": 0.8166666666666667,
+        "lo": 0.7033187698902907,
+        "hi": 0.9300145634430426,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/model_exact:irrelevant_mass": {
+        "mean": 0.0264781012650185,
+        "lo": 0.021586306098347614,
+        "hi": 0.03136989643168939,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/global_perm:spearman_vs_truth": {
+        "mean": 0.8138888888888891,
+        "lo": 0.7518223108561157,
+        "hi": 0.8759554669216625,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/global_perm:top1_agrees_with_truth": {
+        "mean": 0.3333333333333333,
+        "lo": 0.16972973654353687,
+        "hi": 0.4969369301231298,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/global_perm:irrelevant_mass": {
+        "mean": 0.0077541423551459165,
+        "lo": 0.004713368299299528,
+        "hi": 0.010794916410992304,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/global_perm:rel_l1_vs_model_exact": {
+        "mean": 8.769509531614393,
+        "lo": 7.5557372717746,
+        "hi": 9.983281791454186,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/sampling10:spearman_vs_truth": {
+        "mean": 0.8162698412698415,
+        "lo": 0.7833733768547806,
+        "hi": 0.8491663056849024,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/sampling10:top1_agrees_with_truth": {
+        "mean": 0.5666666666666667,
+        "lo": 0.3966448215021028,
+        "hi": 0.7366885118312305,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/sampling10:irrelevant_mass": {
+        "mean": 0.032901525810870635,
+        "lo": 0.02664551055433973,
+        "hi": 0.03915754106740154,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/sampling10:rel_l1_vs_model_exact": {
+        "mean": 0.5362289867845622,
+        "lo": 0.4643962756376339,
+        "hi": 0.6080616979314906,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/sampling50:spearman_vs_truth": {
+        "mean": 0.854761904761905,
+        "lo": 0.8207407618642915,
+        "hi": 0.8887830476595184,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/sampling50:top1_agrees_with_truth": {
+        "mean": 0.7666666666666667,
+        "lo": 0.5966448215021027,
+        "hi": 0.9366885118312307,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/sampling50:irrelevant_mass": {
+        "mean": 0.026058858104537917,
+        "lo": 0.022093712630188292,
+        "hi": 0.030024003578887543,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/sampling50:rel_l1_vs_model_exact": {
+        "mean": 0.2559161536168748,
+        "lo": 0.18209252218821703,
+        "hi": 0.3297397850455326,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/sampling200:spearman_vs_truth": {
+        "mean": 0.8230158730158731,
+        "lo": 0.7891736017198834,
+        "hi": 0.8568581443118628,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/sampling200:top1_agrees_with_truth": {
+        "mean": 0.7833333333333333,
+        "lo": 0.665357101918144,
+        "hi": 0.9013095647485226,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/sampling200:irrelevant_mass": {
+        "mean": 0.028044750033114,
+        "lo": 0.021677149800015984,
+        "hi": 0.03441235026621202,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/sampling200:rel_l1_vs_model_exact": {
+        "mean": 0.12533222290992718,
+        "lo": 0.10588241704101982,
+        "hi": 0.14478202877883456,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/treeshap:spearman_vs_truth": {
+        "mean": 0.859920634920635,
+        "lo": 0.8438032181179,
+        "hi": 0.8760380517233699,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/treeshap:top1_agrees_with_truth": {
+        "mean": 0.8166666666666667,
+        "lo": 0.7033187698902907,
+        "hi": 0.9300145634430426,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/treeshap:irrelevant_mass": {
+        "mean": 0.026478101401945377,
+        "lo": 0.021586306016229375,
+        "hi": 0.031369896787661375,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/treeshap:rel_l1_vs_model_exact": {
+        "mean": 1.9254797598669537e-08,
+        "lo": 1.7074293623137045e-08,
+        "hi": 2.143530157420203e-08,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/true_f_exact:irrelevant_mass": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/rf/test_rmse_vs_truth": {
+        "mean": 0.9562661965081783,
+        "lo": 0.4630621486448937,
+        "hi": 1.4494702443714629,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/model_exact:spearman_vs_truth": {
+        "mean": 0.8555555555555557,
+        "lo": 0.8111625349049311,
+        "hi": 0.8999485762061804,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/model_exact:top1_agrees_with_truth": {
+        "mean": 0.8333333333333333,
+        "lo": 0.639754947051234,
+        "hi": 1.0269117196154325,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/model_exact:irrelevant_mass": {
+        "mean": 0.02680867008512927,
+        "lo": 0.017057632929486005,
+        "hi": 0.03655970724077254,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/global_perm:spearman_vs_truth": {
+        "mean": 0.8329365079365081,
+        "lo": 0.7432695738040327,
+        "hi": 0.9226034420689835,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/global_perm:top1_agrees_with_truth": {
+        "mean": 0.3333333333333333,
+        "lo": 0.16972973654353687,
+        "hi": 0.4969369301231298,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/global_perm:irrelevant_mass": {
+        "mean": 0.0036071284916017543,
+        "lo": 0.0007030418215474266,
+        "hi": 0.006511215161656082,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/global_perm:rel_l1_vs_model_exact": {
+        "mean": 7.9893386890460505,
+        "lo": 6.700513331653694,
+        "hi": 9.278164046438407,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/sampling10:spearman_vs_truth": {
+        "mean": 0.8174603174603176,
+        "lo": 0.7703285099553161,
+        "hi": 0.864592124965319,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/sampling10:top1_agrees_with_truth": {
+        "mean": 0.5833333333333334,
+        "lo": 0.36383607506206267,
+        "hi": 0.8028305916046041,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/sampling10:irrelevant_mass": {
+        "mean": 0.03600885402497879,
+        "lo": 0.02156428340157836,
+        "hi": 0.05045342464837922,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/sampling10:rel_l1_vs_model_exact": {
+        "mean": 0.5321937333457243,
+        "lo": 0.44885283675875476,
+        "hi": 0.6155346299326938,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/sampling50:spearman_vs_truth": {
+        "mean": 0.8611111111111113,
+        "lo": 0.8375452073586105,
+        "hi": 0.884677014863612,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/sampling50:top1_agrees_with_truth": {
+        "mean": 0.7833333333333333,
+        "lo": 0.665357101918144,
+        "hi": 0.9013095647485226,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/sampling50:irrelevant_mass": {
+        "mean": 0.028368702109225187,
+        "lo": 0.019103451540016934,
+        "hi": 0.03763395267843344,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/sampling50:rel_l1_vs_model_exact": {
+        "mean": 0.2478127729695212,
+        "lo": 0.18122419180319058,
+        "hi": 0.3144013541358518,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/sampling200:spearman_vs_truth": {
+        "mean": 0.8472222222222221,
+        "lo": 0.8133978901118533,
+        "hi": 0.8810465543325909,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/sampling200:top1_agrees_with_truth": {
+        "mean": 0.8,
+        "lo": 0.6268582277194055,
+        "hi": 0.9731417722805946,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/sampling200:irrelevant_mass": {
+        "mean": 0.027927179038800414,
+        "lo": 0.018692149912391463,
+        "hi": 0.03716220816520936,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/sampling200:rel_l1_vs_model_exact": {
+        "mean": 0.1246547334108499,
+        "lo": 0.10318853718014849,
+        "hi": 0.1461209296415513,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/true_f_exact:irrelevant_mass": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 5
+      },
+      "synthetic/interaction/rho0.6/hgb/test_rmse_vs_truth": {
+        "mean": 0.6981392657747312,
+        "lo": 0.3603082374590926,
+        "hi": 1.0359702940903697,
+        "n": 5
+      },
+      "categorical/integer_codes_sampling_rel_l1_vs_exact": {
+        "mean": 0.09941700031299623,
+        "lo": 0.0821499697020024,
+        "hi": 0.11668403092399006,
+        "n": 5
+      },
+      "categorical/onehot_columnwise_summed_rel_l1_vs_grouped_exact": {
+        "mean": 0.10349516221467663,
+        "lo": 0.08612809598022174,
+        "hi": 0.12086222844913151,
+        "n": 5
+      },
+      "categorical/onehot_grouped_sampling_rel_l1_vs_grouped_exact": {
+        "mean": 0.09613105770373634,
+        "lo": 0.08279751228341659,
+        "hi": 0.10946460312405609,
+        "n": 5
+      },
+      "categorical/onehot_columnwise_summed_spearman_vs_grouped_exact": {
+        "mean": 0.9590909090909092,
+        "lo": 0.9330928272728154,
+        "hi": 0.985088990909003,
+        "n": 5
+      },
+      "categorical/categorical_share_integer_codes_exact": {
+        "mean": 0.2725933418168941,
+        "lo": 0.22323725976011696,
+        "hi": 0.3219494238736712,
+        "n": 5
+      },
+      "categorical/categorical_share_onehot_grouped_exact": {
+        "mean": 0.23868729394324079,
+        "lo": 0.17116261275045436,
+        "hi": 0.3062119751360272,
+        "n": 5
+      },
+      "categorical/encoding_spearman_integer_vs_onehot_exact": {
+        "mean": 0.8661363636363637,
+        "lo": 0.7181466337594063,
+        "hi": 1.0141260935133212,
+        "n": 5
+      },
+      "categorical/mean_row_baseline_noninteger_category_codes": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 5
+      },
+      "categorical/baseline_mean_row:gain_deletion": {
+        "mean": 0.3138156890945351,
+        "lo": 0.2538899067164492,
+        "hi": 0.37374147147262105,
+        "n": 5
+      },
+      "categorical/baseline_mean_row:gain_insertion": {
+        "mean": 0.2816385758968026,
+        "lo": 0.18054200382501023,
+        "hi": 0.3827351479685949,
+        "n": 5
+      },
+      "categorical/baseline_modal_category:gain_deletion": {
+        "mean": 0.31010663629270996,
+        "lo": 0.24164596607998334,
+        "hi": 0.3785673065054366,
+        "n": 5
+      },
+      "categorical/baseline_modal_category:gain_insertion": {
+        "mean": 0.2751281426589195,
+        "lo": 0.17401563455689945,
+        "hi": 0.37624065076093954,
+        "n": 5
+      }
+    }
+  }
+}

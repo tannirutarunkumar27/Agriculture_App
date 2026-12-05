@@ -37,6 +37,7 @@
 | `36_papers1_2_second_benchmark.md` | Papers 1-2: second benchmark (soil + seasonal-weather table, 12 crops, 16 sites): best accuracy 50.8 % random / 39.6 % leave-site-out, weather columns only re-identify the site. |
 | `37_paper3_scores_trackers_decisions.md` | Paper 3 (real sensors): normalised / CQR scores help the unlearned forecaster only; aggregated trackers do not beat a single tracker; decision layer shows intervals pay off when misses cost >= 5x a false alarm. |
 | `38_paper4_drift_compliance_cvar_ope.md` | Paper 4: discounting vs sliding window with a stationary control, compliance with a hidden confounder (taken-arm vs ITT learning, crossover only at strong confounding), Switch-DR / DR-OS repair the boosted-propensity failure, CVaR off-policy evaluation. |
+| `39_paper5_cf_comparators_ground_truth_categorical.md` | Paper 5: counterfactual comparators (greedy / nearest example / Growing Spheres), exact-Shapley ground-truth attribution benchmark, categorical-aware attribution (the integer-code concern is not supported). |
 | `26_code_verification_issues.md` | Code audit: every issue found, fixed (with test/rerun), mitigated or open. |
 | `27_novelty_and_remaining_work_per_paper.md` | Per paper: results vs published, novelty (provisional), risks, what remains (owner vs buildable); claims retracted this session. |
 | `16_status_and_next_steps.md` | **Current plan:** status of every paper and manuscript as of 2026-12-02, numbering map, submission checklist, next steps. |
