@@ -49,6 +49,31 @@ class ArmwiseRidge:
         return mean, quad
 
 
+class SlidingWindowRidge(ArmwiseRidge):
+    """Sliding-window variant (SW-LinUCB style, Cheung et al. 2019 / Russac et al. 2019 in spirit): only the last ``window`` flushed seasons count; older seasons are
+    dropped exactly, instead of being down-weighted geometrically as with ``discount``. ``window=None`` keeps everything (identical to ``discount=1``)."""
+
+    def __init__(self, n_arms: int, dim: int, ridge: float = 1.0, window: int | None = None):
+        super().__init__(n_arms, dim, ridge, 1.0)
+        self.window = window
+        self._seasons: list = []                                       # per flushed season: (dA (K,d,d), db (K,d), dn (K,))
+
+    def flush(self) -> None:
+        dA, db, dn = np.zeros((self.K, self.d, self.d)), np.zeros((self.K, self.d)), np.zeros(self.K, dtype=int)
+        for arm, phi, r in self._pend:
+            dA[arm] += np.outer(phi, phi)
+            db[arm] += r * phi
+            dn[arm] += 1
+        self._pend = []
+        self._seasons.append((dA, db, dn))
+        if self.window is not None:
+            self._seasons = self._seasons[-self.window:]
+        eye = self.ridge * np.eye(self.d)
+        self.A = eye[None] + sum(x[0] for x in self._seasons)
+        self.b = sum(x[1] for x in self._seasons)
+        self.n_seen = sum(x[2] for x in self._seasons)
+
+
 def _pick(score: np.ndarray, allowed: np.ndarray | None) -> int:
     if allowed is None:
         return int(np.argmax(score))

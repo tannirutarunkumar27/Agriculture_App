@@ -1,0 +1,18 @@
+# Paper 4 (SYNTHETIC): sliding-window / discounted bandits vs drift AND a stationary control; compliance with a hidden confounder (taken-arm vs ITT learning);
+# more OPE estimators (Switch-DR, DR with optimistic shrinkage) and off-policy evaluation of the lower-tail CVaR.
+experiment: paper4_more
+seed: 0
+n_repeats: 20
+parts: [drift, confounded, ope_more]
+horizon: 3000
+season: 50
+discounts: [1.0, 0.95, 0.9, 0.8, 0.7]
+windows: [5, 10, 20]          # seasons (60 seasons in total; the price regime changes at season 30)
+hid: [0.0, 0.5, 1.0]
+compliances: [1.0, 0.6, 0.3]
+temps: [0.05]
+log_sizes: [2000, 8000]
+switch_taus: [5.0, 20.0]
+os_lams: [5.0, 20.0]
+cvar_level: 0.1
+out_dir: results

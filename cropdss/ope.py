@@ -65,6 +65,34 @@ def doubly_robust(pi: np.ndarray, qhat: np.ndarray, rewards, actions, w) -> floa
     return float(direct_method(pi, qhat) + np.mean(np.asarray(w) * (np.asarray(rewards) - qa)))
 
 
+def switch_dr(pi: np.ndarray, qhat: np.ndarray, rewards, actions, w, tau: float = 10.0) -> float:
+    """Switch-DR (Wang, Agarwal & Dudik 2017, in spirit): doubly robust where the importance weight is at most ``tau``, the direct method where it is larger."""
+    qa = np.asarray(qhat)[np.arange(len(actions)), np.asarray(actions)]
+    w = np.asarray(w, dtype=float)
+    dm = (np.asarray(pi) * np.asarray(qhat)).sum(axis=1)
+    return float(np.mean(dm + np.where(w <= tau, w * (np.asarray(rewards) - qa), 0.0)))
+
+
+def dr_os(pi: np.ndarray, qhat: np.ndarray, rewards, actions, w, lam: float = 10.0) -> float:
+    """DR with optimistic shrinkage (Su et al. 2020, in spirit): the weight w is replaced by lam * w / (w^2 + lam), which equals w for small w and decays for large w."""
+    qa = np.asarray(qhat)[np.arange(len(actions)), np.asarray(actions)]
+    w = np.asarray(w, dtype=float)
+    ws = lam * w / (w * w + lam)
+    dm = (np.asarray(pi) * np.asarray(qhat)).sum(axis=1)
+    return float(np.mean(dm + ws * (np.asarray(rewards) - qa)))
+
+
+def weighted_cvar(values, weights, tau: float = 0.1) -> float:
+    """CVaR of the LOWER tail (mean of the worst ``tau`` share) of ``values`` under normalised nonnegative ``weights`` (self-normalised importance weights for off-policy
+    evaluation; all ones for a plain sample)."""
+    v, w = np.asarray(values, dtype=float), np.asarray(weights, dtype=float)
+    o = np.argsort(v)
+    v, w = v[o], w[o] / w.sum()
+    before = np.concatenate([[0.0], np.cumsum(w)[:-1]])
+    mass = np.clip(np.minimum(w, tau - before), 0.0, None)
+    return float((mass * v).sum() / tau)
+
+
 def estimate_all(pi, qhat, rewards, actions, b_logged, clip: float = 20.0) -> dict:
     """All estimators for one evaluated policy, plus diagnostics (ESS of the weights, positivity gap handled by the caller)."""
     w = importance_weights(pi, b_logged, actions)
