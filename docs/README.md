@@ -33,6 +33,7 @@
 | `32_paper5_roar_faithfulness.md` | Paper 5: ROAR/KAR retraining check; local TreeSHAP beats global order on the Kaggle table (KAR top-1 0.72 vs 0.32), ties on the yield panel. |
 | `33_paper5_tamper_and_remaining_work.md` | Paper 5: tamper-detection experiment (arithmetic verifier misses sum-preserving attribution edits; recomputation catches them) and the per-paper remaining-work table with rough progress percentages. |
 | `34_paper6_oneshot_dp_release.md` | Paper 6: one-shot DP release of clipped ridge sufficient statistics with a noise-aware ridge; beats persistence at eps >= 4 once shrunk, where DP-FedAvg did not; regularisation vs privacy cost separated by noiseless controls. |
+| `35_papers1_2_knowledge_controls.md` | Papers 1-2: range-matched and jittered controls, a synthetic positive control, and five knowledge encodings under one protocol; the null survives, the positive control shows the harness can detect a benefit. |
 | `26_code_verification_issues.md` | Code audit: every issue found, fixed (with test/rerun), mitigated or open. |
 | `27_novelty_and_remaining_work_per_paper.md` | Per paper: results vs published, novelty (provisional), risks, what remains (owner vs buildable); claims retracted this session. |
 | `16_status_and_next_steps.md` | **Current plan:** status of every paper and manuscript as of 2026-12-02, numbering map, submission checklist, next steps. |
