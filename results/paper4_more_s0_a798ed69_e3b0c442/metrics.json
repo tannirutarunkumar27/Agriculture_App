@@ -1,0 +1,335 @@
+{
+  "run_id": "paper4_more_s0_a798ed69_e3b0c442",
+  "experiment": "paper4_more",
+  "seed": 0,
+  "config": {
+    "experiment": "paper4_more",
+    "seed": 0,
+    "n_repeats": 20,
+    "parts": [
+      "confounded"
+    ],
+    "horizon": 3000,
+    "season": 50,
+    "hid": [
+      2.0,
+      4.0
+    ],
+    "compliances": [
+      1.0,
+      0.6,
+      0.3
+    ],
+    "out_dir": "results"
+  },
+  "data_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "git_sha": "892c55fbb01ba8832aa3861d8c981a2fd4bfc74c",
+  "git_dirty": false,
+  "created_utc": "2026-12-05T09:29:33+00:00",
+  "metrics": {
+    "protocol": {
+      "world": "synthetic (exp_economics.make_world)",
+      "parts": [
+        "confounded"
+      ],
+      "repeats": 20,
+      "horizon": 3000,
+      "season": 50,
+      "discounts": [
+        1.0,
+        0.95,
+        0.9,
+        0.8,
+        0.7
+      ],
+      "windows_in_seasons": [
+        5,
+        10,
+        20
+      ],
+      "hidden_confounder_strength": [
+        2.0,
+        4.0
+      ],
+      "deviation_selection": 2.0,
+      "compliances": [
+        1.0,
+        0.6,
+        0.3
+      ],
+      "temps": [
+        0.05
+      ],
+      "log_sizes": [
+        2000,
+        8000
+      ],
+      "switch_taus": [
+        5.0,
+        20.0
+      ],
+      "os_lams": [
+        5.0,
+        20.0
+      ],
+      "cvar_level": 0.1,
+      "min_prob": 0.02,
+      "clip": 20.0,
+      "note": "regret is measured on the recommendation against the agronomic expected return; confounded: hidden return shifter hid*gamma_c*z_i with deviation argmax(Gumbel+sel*gamma_c*z_i); ope bias = estimate - truth (mean: analytic policy value; CVaR: Monte-Carlo on a fresh sample), returns scaled"
+    },
+    "results": {
+      "confounded/hid2/c1/taken": {
+        "regret_last_quarter": {
+          "mean": 1.7544394316788305,
+          "lo": 1.5327989076124124,
+          "hi": 1.9760799557452486,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 8061.427251161651,
+          "lo": 7343.2166487170425,
+          "hi": 8779.63785360626,
+          "n": 20
+        }
+      },
+      "confounded/hid2/c1/itt": {
+        "regret_last_quarter": {
+          "mean": 1.7544394316788305,
+          "lo": 1.5327989076124124,
+          "hi": 1.9760799557452486,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 8061.427251161651,
+          "lo": 7343.2166487170425,
+          "hi": 8779.63785360626,
+          "n": 20
+        }
+      },
+      "confounded/hid2/c1/static_top1": {
+        "regret_last_quarter": {
+          "mean": 4.226151634376562,
+          "lo": 3.5358888025865403,
+          "hi": 4.916414466166583,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 12513.814627593048,
+          "lo": 10587.632200596894,
+          "hi": 14439.997054589203,
+          "n": 20
+        }
+      },
+      "confounded/hid2/c0.6/taken": {
+        "regret_last_quarter": {
+          "mean": 3.9891955577708083,
+          "lo": 3.270006804127883,
+          "hi": 4.708384311413734,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 14298.766711692151,
+          "lo": 12088.665496426074,
+          "hi": 16508.867926958228,
+          "n": 20
+        }
+      },
+      "confounded/hid2/c0.6/itt": {
+        "regret_last_quarter": {
+          "mean": 2.6054801611798517,
+          "lo": 2.121524767922196,
+          "hi": 3.0894355544375074,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 12250.069897883179,
+          "lo": 10554.621795377392,
+          "hi": 13945.518000388965,
+          "n": 20
+        }
+      },
+      "confounded/hid2/c0.6/static_top1": {
+        "regret_last_quarter": {
+          "mean": 4.226151634376562,
+          "lo": 3.5358888025865403,
+          "hi": 4.916414466166583,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 12513.814627593048,
+          "lo": 10587.632200596894,
+          "hi": 14439.997054589203,
+          "n": 20
+        }
+      },
+      "confounded/hid2/c0.3/taken": {
+        "regret_last_quarter": {
+          "mean": 6.103111276642896,
+          "lo": 4.75792541907461,
+          "hi": 7.448297134211183,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 18860.551927070286,
+          "lo": 15342.488540800814,
+          "hi": 22378.615313339757,
+          "n": 20
+        }
+      },
+      "confounded/hid2/c0.3/itt": {
+        "regret_last_quarter": {
+          "mean": 5.343830837926406,
+          "lo": 4.490415522764778,
+          "hi": 6.1972461530880345,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 21092.815298983278,
+          "lo": 17993.347010771144,
+          "hi": 24192.283587195412,
+          "n": 20
+        }
+      },
+      "confounded/hid2/c0.3/static_top1": {
+        "regret_last_quarter": {
+          "mean": 4.226151634376562,
+          "lo": 3.5358888025865403,
+          "hi": 4.916414466166583,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 12513.814627593048,
+          "lo": 10587.632200596894,
+          "hi": 14439.997054589203,
+          "n": 20
+        }
+      },
+      "confounded/hid4/c1/taken": {
+        "regret_last_quarter": {
+          "mean": 2.1014503959646174,
+          "lo": 1.8051436751587793,
+          "hi": 2.3977571167704554,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 10869.687664678806,
+          "lo": 9374.827420594176,
+          "hi": 12364.547908763436,
+          "n": 20
+        }
+      },
+      "confounded/hid4/c1/itt": {
+        "regret_last_quarter": {
+          "mean": 2.1014503959646174,
+          "lo": 1.8051436751587793,
+          "hi": 2.3977571167704554,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 10869.687664678806,
+          "lo": 9374.827420594176,
+          "hi": 12364.547908763436,
+          "n": 20
+        }
+      },
+      "confounded/hid4/c1/static_top1": {
+        "regret_last_quarter": {
+          "mean": 4.226151634376562,
+          "lo": 3.5358888025865403,
+          "hi": 4.916414466166583,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 12513.814627593048,
+          "lo": 10587.632200596894,
+          "hi": 14439.997054589203,
+          "n": 20
+        }
+      },
+      "confounded/hid4/c0.6/taken": {
+        "regret_last_quarter": {
+          "mean": 7.38169045580445,
+          "lo": 6.005142669532718,
+          "hi": 8.758238242076182,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 25214.89409006657,
+          "lo": 20957.77941059864,
+          "hi": 29472.0087695345,
+          "n": 20
+        }
+      },
+      "confounded/hid4/c0.6/itt": {
+        "regret_last_quarter": {
+          "mean": 3.3786411254967903,
+          "lo": 2.6281717017281907,
+          "hi": 4.12911054926539,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 15526.921342502998,
+          "lo": 12762.555536696602,
+          "hi": 18291.287148309395,
+          "n": 20
+        }
+      },
+      "confounded/hid4/c0.6/static_top1": {
+        "regret_last_quarter": {
+          "mean": 4.226151634376562,
+          "lo": 3.5358888025865403,
+          "hi": 4.916414466166583,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 12513.814627593048,
+          "lo": 10587.632200596894,
+          "hi": 14439.997054589203,
+          "n": 20
+        }
+      },
+      "confounded/hid4/c0.3/taken": {
+        "regret_last_quarter": {
+          "mean": 9.79523007873683,
+          "lo": 7.684288975892687,
+          "hi": 11.906171181580973,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 30311.44942411055,
+          "lo": 24157.915403666404,
+          "hi": 36464.983444554695,
+          "n": 20
+        }
+      },
+      "confounded/hid4/c0.3/itt": {
+        "regret_last_quarter": {
+          "mean": 5.511629611320756,
+          "lo": 4.664853043431993,
+          "hi": 6.358406179209519,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 21275.239601331414,
+          "lo": 18540.413755480808,
+          "hi": 24010.06544718202,
+          "n": 20
+        }
+      },
+      "confounded/hid4/c0.3/static_top1": {
+        "regret_last_quarter": {
+          "mean": 4.226151634376562,
+          "lo": 3.5358888025865403,
+          "hi": 4.916414466166583,
+          "n": 20
+        },
+        "cum_regret": {
+          "mean": 12513.814627593048,
+          "lo": 10587.632200596894,
+          "hi": 14439.997054589203,
+          "n": 20
+        }
+      }
+    }
+  }
+}

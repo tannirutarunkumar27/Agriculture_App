@@ -19,7 +19,7 @@ Reading: the original arithmetic verifier misses any attribution edit that prese
 |---|---|---|---|
 | 1+2 knowledge / audit, Kaggle table | ~85 % (buildable items complete: docs/35, docs/36, forensics docs/31, paper rebuilt with them; the LaTeX has not been compiled here, no TeX installation) | nothing buildable; compile in Overleaf and proofread | verified citations (unverified items are marked), agronomist review of the priors, provenance and licence of the second table |
 | 3 conformal under missing data + real sensor | ~85 % (scores, trackers and decision layer done: docs/37) | nothing buildable beyond a second season; compile the paper section | raw sensor export with real gaps, a full-season series, rain/irrigation logs |
-| 4 economics / bandits / OPE | ~52 % | sliding-window LinUCB and no-drift control, intention-to-treat / instrument arm for compliance, CVaR OPE, more seeds with an OBP-style estimator set | real prices and input costs, real farmer response data |
+| 4 economics / bandits / OPE | ~82 % (forgetting rules with stationary control, hidden-confounder compliance, Switch-DR/DR-OS, CVaR OPE done: docs/38) | change detector for the forgetting rate, CVaR OPE intervals, OBP cross-check of the estimators | real prices and input costs, real farmer response data, a randomised nudge to identify compliance effects |
 | 5 verifiable explanations | ~62 % | counterfactual comparators (nearest example, Growing Spheres), synthetic ground-truth benchmark, categorical-aware attribution | the human user study and ethics approval, agronomist actionability table |
 | 6 federated + DP yield | ~63 % | state-level partial pooling, canary/audit of the DP release, public-clip variant, fixed-size accounting | weather / NDVI covariates, a real federation |
 
