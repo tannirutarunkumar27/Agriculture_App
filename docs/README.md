@@ -46,3 +46,4 @@
 | `research/reports/…` | Deep-research report (citations **unverified**, see its Appendix A). |
 | `research/research_notes/…` | The underlying notes for each research report. |
 | `../paper/` | LaTeX sources: the audit + negative-result paper (`paper/main.tex`) and the revised KG-Hybrid manuscript (`paper/kg_hybrid/`). |
+| `../paper3/` | **Paper 3 manuscript** (real-sensor conformal study): `main.tex`, `refs.bib` (all entries UNVERIFIED), `make_assets.py` (reads `sensor_conformal`, `sensor_drift`, `sensor_scores` records, refuses dirty-tree records, asserts every quoted claim), generated tables/figures. Not compiled (no TeX here). |

@@ -1,0 +1,199 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\input{generated/macros.tex}
+
+\title{Prediction Intervals for Soil-Moisture Forecasts Under\\
+Sensor Dropout and Temporal Drift:\\
+A Real-Data Study with Simulated Missingness}
+\author{[Author names and affiliations]}
+\date{Draft of \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Irrigation decisions based on a soil-moisture forecast need an interval that can be trusted when sensor channels drop out. Conformal methods that condition on the missingness pattern have exchangeability guarantees, but real sensor series drift.
+We study this on the public EcoIrrigate Kolkata data (two farms, \NRows{} 15-minute rows, January--April 2025), forecasting moisture six hours ahead. Calibration uses March; the test is April, when mean moisture rises on both farms.
+\textbf{Static} intervals under-cover: average coverage is \StaticAugCov{} for a learned forecaster and \StaticBaseCov{} for a persistence-based one against a 0.90 target, and mask-conditional calibration (missing-count buckets, a CP-MDA-style method) does not repair it, so the loss is caused by drift and not by the masks.
+Adaptive conformal inference restores coverage (\AciAugCov{}) but with intervals \AciAugRatio{} times the hindsight constant width. A quantile tracker with a delayed-label feedback loop reaches \TrackAugCov{} coverage at \TrackAugWidth{} pp, \TrackAugSaving{}\% narrower than adaptive conformal inference, but still wider than the best constant width in hindsight (\OracleAugWidth{} pp).
+Mask-aware scores (normalised residuals, conformalised quantile regression) help only the forecaster whose error scale depends on which channels are down, and learned forecasters do not beat persistence at this horizon.
+In a stylised irrigation decision, intervals pay off when a missed stress event costs much more than a false alarm: the point forecast costs \PointCostTen{} per step at a ten-to-one cost ratio against \OneCostTen{} for a one-sided tracker whose level is set by the costs.
+Dropout is simulated, the data cover one season and two farms, and decision costs are illustrative; the results are a documented failure case and a set of baselines, not a field-validated system. All numbers are regenerated from committed run records.
+\end{abstract}
+
+\noindent\textbf{Keywords:} conformal prediction; missing data; distribution shift; soil moisture; precision irrigation; negative results; reproducibility
+
+%==============================================================================
+\section{Introduction}\label{sec:intro}
+%==============================================================================
+
+A soil-moisture forecast is useful for irrigation only if the farmer, or a controller acting for them, knows how wrong it can be. Capacitive soil sensors, boards and radio links fail, so some of the inputs to the forecaster are missing when the forecast is made,
+and the uncertainty depends on \emph{which} channels are missing.
+Conformal prediction \citep{vovk2005algorithmic,angelopoulos2023gentle} gives distribution-free intervals under exchangeability, and recent work extends it to missing inputs by calibrating per missingness pattern \citep{zaffran2023missing} and with mask-conditional guarantees \citep{fan2026cpmda}.
+Those guarantees compare calibration and test rows that are exchangeable. A real sensor series is not: the season changes, the soil wets and dries, and the error distribution moves.
+
+This paper asks a narrow, practical question on real data: \emph{when sensor dropout and temporal drift occur together, which interval methods keep their coverage, at what width, and does the interval help an irrigation decision?}
+We answer it on the public EcoIrrigate Kolkata data. The contributions, in the order in which they are supported by the evidence, are:
+\begin{enumerate}
+  \item A documented failure case. Static interval methods, including mask-conditional ones, under-cover on every protocol we tried (Section~\ref{sec:static}); the cause is drift, not the missingness pattern.
+  \item A like-for-like comparison of drift-aware methods on a stream with delayed labels: adaptive conformal inference, recency-weighted conformal, quantile trackers, a scale-free online learner and an aggregation of trackers (Sections~\ref{sec:drift} and~\ref{sec:scores}). The finding is that coverage can be restored far more cheaply than adaptive conformal inference does, but not at the width of the best constant interval in hindsight.
+  \item An answer on mask-aware scores that is conditional: they help a forecaster that ignores the sensors, not the learned one (Section~\ref{sec:scores}).
+  \item A decision-level evaluation (Section~\ref{sec:decision}) showing that a one-sided bound at a level set by the cost ratio is the right tool, with an honest note that some invalid-coverage rules score as well.
+\end{enumerate}
+We are explicit about what is \emph{not} shown: the dropout is simulated (Section~\ref{sec:data}), there is one season and one shift event, and no method is validated against agronomic outcomes.
+
+%==============================================================================
+\section{Related work}\label{sec:related}
+%==============================================================================
+\textbf{Conformal prediction and drift.} Split conformal prediction \citep{lei2018distribution} gives marginal coverage under exchangeability. Weighted conformal prediction handles known covariate shift \citep{tibshirani2019covariate}, and
+\citet{barber2023beyond} bound the coverage loss under general departures with weights that down-weight old data; we use the geometric weighting that this suggests. Adaptive conformal inference \citep{gibbs2021adaptive,zaffran2022adaptive} updates the working miscoverage level online;
+conformal PID control \citep{angelopoulos2023pid} adds integral and scorecaster terms to the same feedback idea; our \emph{quantile tracker} is its proportional term. Online learners with strongly adaptive regret \citep{bhatnagar2023improved,gibbs2024online} remove the step-size choice;
+our scale-free online-gradient variant and our aggregation of trackers are \emph{in the spirit of} these methods and are \textbf{not} faithful ports (see Section~\ref{sec:methods}). Conformalised quantile regression \citep{romano2019conformalized} supplies the second score we use.
+
+\textbf{Missing values.} \citet{zaffran2023missing} study conformal prediction with missing inputs and show that calibrating per mask (or on masked calibration data) gives mask-conditional validity, with a cost in width.
+\citet{fan2026cpmda} propose mask-conditional methods (CP-MDA) whose guarantees we refer to; we implement analogues of their calibration rules in a regression setting, \textbf{not} their algorithms, because the paper itself was not available to us (the reference list marks the entry unverified).
+\textbf{Data.} The EcoIrrigate dataset \citep{ecoirrigate2025} is a two-farm, 15-minute sensor release; the associated manuscript reports learned forecasters but we could not obtain it, so no comparison with its error figures is made.
+
+%==============================================================================
+\section{Data and audit}\label{sec:data}
+%==============================================================================
+\textbf{Data.} The release contains \NRows{} rows (two farms, 15-minute sampling, 2025-01-05 to 2025-04-25) with volumetric moisture, the raw capacitive reading (ADC), board temperature, supply voltage, air temperature and pressure and four derived moisture columns. It carries no crop, yield or price information.
+The licence is CC BY 4.0 and the file is not redistributed in this repository.
+
+\textbf{Audit.} Before modelling we checked the files and found three things that change how the data can be used.
+(i) The quality report states ``0\% missing'', but gaps were filled by linear interpolation and were not flagged, so the real dropout mechanism cannot be recovered from the release. \emph{Dropout is therefore simulated}: whole channels (with their lags) are removed at random (MCAR 0.2 and 0.4) or together (a board failure removes ADC, board temperature and voltage jointly).
+(ii) The ``calibrated'' moisture is largely a function of the raw ADC (correlation $-0.96$ and $-0.97$ on the two farms), so predicting moisture from ADC re-learns the calibration; the forecasting task is the informative one.
+(iii) Soil temperature and air temperature are identical on the two farms, and air temperature has the resolution of an interpolated hourly report, so the weather channels are not independent per-farm sensors.
+There is also a strong temporal shift (Table~\ref{tab:monthly}): April is wetter than March on both farms, which breaks exchangeability between a March calibration set and an April test stream.
+
+\begin{table}[t]\centering\small
+\caption{Mean volumetric moisture (percentage points) by month and farm, computed from the released file (run record \texttt{sensor\_conformal}).}\label{tab:monthly}
+\input{generated/tab_monthly.tex}
+\end{table}
+
+\textbf{Task and protocols.} The forecaster predicts moisture 24 steps (six hours) ahead from the eleven sensor channels, the one-hour and six-hour old moisture and ADC readings and the hour of day. It predicts a \emph{change} added to a base value (current moisture if observed, else a quadratic ADC calibration if the ADC is observed, else the training mean);
+a first version that predicted the level directly was about three times worse than persistence in a smoke run and was replaced before any official run, a design decision that we record here for transparency.
+Splits are temporal: train before 1 March, calibrate in March, test from 1 April, and no target crosses a split. We use four protocols: farm~1 and farm~2 on their own data, and two cross-farm protocols (train on farm~1, test on farm~2, with calibration on farm~1's March or on farm~2's March).
+Two forecasters are compared: a gradient-boosted regressor trained with random channel masks (``learned'') and a persistence-based forecaster that uses no learning (``persistence-based''). The target is 0.90 coverage ($\alpha=0.1$).
+Every result is a mean over 4 protocols $\times$ 3 dropout masks (12 cells) of 5-repeat cell means, and ranges over cells are reported where relevant; the per-cell 95\% intervals are in the run records. Closely spaced methods are not ranked.
+
+\begin{table}[t]\centering\small
+\caption{Six-hour-ahead mean absolute error (moisture percentage points) with all channels observed, on April. A learned forecaster does not beat persistence at this horizon on any protocol.}\label{tab:reference}
+\input{generated/tab_reference.tex}
+\end{table}
+
+%==============================================================================
+\section{Methods}\label{sec:methods}
+%==============================================================================
+Let $s_t=|y_t-\hat y_t|$ be the absolute error of the forecast issued for step $t$ and $q_t$ the half-width used at step $t$. Labels arrive with a delay of one horizon (24 steps), so only $s_j$ with $j\le t-24$ may be used at step $t$ in all streaming methods.
+\begin{itemize}
+  \item \textbf{Static} methods use March scores only: the marginal split-conformal quantile calibrated at MCAR 0.2; \emph{bucket} calibration (a quantile per number of missing channels); and a \emph{CP-MDA-style} method that re-masks complete calibration rows to the test pattern. These are analogues of published calibration rules in a regression setting.
+  \item \textbf{ACI} \citep{gibbs2021adaptive}: the working miscoverage level moves by $\gamma(\alpha-\mathrm{err}_{t-24})$ with $\gamma=0.02$ and the half-width is the matching quantile of the March scores. We \emph{cap} the half-width at the largest March score, because the original returns an infinite interval when the level exceeds one; the cap keeps widths finite but means a shift beyond the calibration range cannot be fully repaired.
+  \item \textbf{Recency-weighted conformal} \citep{barber2023beyond}: a weighted quantile of March scores and of the April scores whose labels have arrived, with weight $2^{-\text{age}/h}$ for a half-life $h$ of 3, 7 or 14 days and the test point carrying unit weight at $+\infty$. The half-life can also be chosen on March only.
+  \item \textbf{Quantile tracker}, the proportional term of conformal PID control \citep{angelopoulos2023pid}: $q\leftarrow\max(q+\eta(\mathrm{err}_{t-24}-\alpha),0)$ with step $\eta=c\cdot s_{90}$ and $s_{90}$ the March 90\% score quantile, $c\in\{0.02,0.05,0.10\}$. A \emph{bounded} variant clips $q$ at twice the March 99\% quantile.
+  \item \textbf{Aggregated trackers} (fixed-share weighted averaging of trackers with different steps) and \textbf{SF-OGD} (scale-free online gradient descent on the pinball loss, step $D/\sqrt{\sum g^2}$) are \emph{in the spirit of} \citet{gibbs2024online,bhatnagar2023improved} and are not faithful ports. A first SF-OGD version started its gradient sum at $10^{-12}$ and produced very wide intervals in a smoke run; the initial sum was set to one before the official run. Nothing else was tuned on April.
+  \item \textbf{Mask-aware scores.} \emph{Normalised} scores divide the absolute error by $\sigma(x,\text{mask})$, a boosted model of out-of-fold training residuals of randomly masked inputs; the tracker then runs on the normalised score. \emph{CQR} scores use boosted 5\%/95\% quantiles of the change, with the score $\max(\hat q_{lo}-y,\,y-\hat q_{hi})$ \citep{romano2019conformalized}.
+  \item \textbf{Oracle constant width}: the smallest constant half-width that covers 90\% of the April stream. It is not attainable online and is used only as a width yardstick.
+\end{itemize}
+\textbf{Decision layer.} Irrigate at step $t$ when the \emph{lower} bound of the forecast moisture is below a stress level $\theta$; a stress event is a realised moisture below $\theta$. We take $\theta$ to be the 10\% quantile of the April target moisture (a design choice that fixes the event rate at \StressRate\% of steps; there is no agronomic threshold in the data) and report results at the 25\% quantile in the record.
+The cost per step is $r\times$(missed stress events)$+1\times$(false alarms) with $r\in\{2,5,10\}$. A \emph{one-sided tracker} tracks the quantile at level $r/(1+r)$ of the signed error, which is the optimal threshold for this cost structure if the forecast distribution were known.
+Costs are illustrative, not agronomic.
+
+%==============================================================================
+\section{Results}\label{sec:results}
+%==============================================================================
+
+\subsection{Static intervals under-cover, with or without mask conditioning}\label{sec:static}
+\begin{table}[t]\centering\small
+\caption{Static calibration rules and ACI on the April stream (12 cells: 4 protocols $\times$ 3 masks). Target coverage 0.90. Width is the mean full interval width in moisture percentage points.}\label{tab:static}
+\input{generated/tab_static.tex}
+\end{table}
+Every static rule under-covers on average (Table~\ref{tab:static}); coverage over the 12 cells ranges from \StaticMin{} to \StaticMax{} across the three static rules and two forecasters. The loss is similar for the marginal rule, for bucket calibration and for the CP-MDA-style rule, and bucket calibration improves the worst missing-count bucket only slightly.
+So mask-conditional calibration, which repairs coverage on exchangeable data, does not repair it here: the cause is the shift between March and April, not the missingness pattern. The shortfall also differs by protocol (Figure~\ref{fig:static} and Table~\ref{tab:staticprot}); farm~2 is the worst protocol.
+A learned forecaster is not better than persistence for intervals: it has no narrower intervals at similar coverage (Table~\ref{tab:static}), consistent with the error comparison in Table~\ref{tab:reference}.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.62\textwidth]{figures/static_coverage.pdf}
+\caption{April coverage of the marginal static interval, learned forecaster, by protocol and dropout mask. Dashed line: 0.90 target.}\label{fig:static}
+\end{figure}
+\begin{table}[t]\centering\small
+\caption{Marginal static coverage by protocol, learned forecaster, MCAR 0.2 (mean and 95\% interval over 5 repeats).}\label{tab:staticprot}
+\input{generated/tab_static_protocol.tex}
+\end{table}
+
+\subsection{Drift-aware methods restore coverage; the width is the open problem}\label{sec:drift}
+\begin{table}[t]\centering\small
+\caption{Drift-aware intervals on the April stream, 6-h label delay (12 cells). Width / oracle is relative to the smallest constant width covering 90\% in hindsight. Worst week is the lowest weekly coverage.}\label{tab:drift}
+\input{generated/tab_drift.tex}
+\end{table}
+Table~\ref{tab:drift} and Figure~\ref{fig:frontier} give the coverage--width trade-off. Static coverage is \StaticAugCov{} (learned) overall and falls from \StaticAugFirst{} in the first half of April to \StaticAugSecond{} in the second.
+ACI reaches \AciAugCov{} coverage at a half-width cap that is binding in \AciCap\% of April steps, giving \AciAugWidth{} pp, i.e.\ \AciAugRatio{} times the hindsight constant width and several times the static width (\StaticAugWidth{} pp); much of that inflation is due to calibrating on March and capping at the March maximum rather than to the drift alone, since the tracker does far better on the same stream.
+The quantile tracker with step $0.10\,s_{90}$ reaches \TrackAugCov{} at \TrackAugWidth{} pp, which is \TrackAugSaving\% narrower than ACI for the learned forecaster (\TrackBaseSaving\% for the persistence-based one: \TrackBaseCov{} at \TrackBaseWidth{} pp against \AciBaseCov{} at \AciBaseWidth{} pp).
+A smaller step is narrower and under-covers (step 0.02: \TrackSmallCov{} at \TrackSmallWidth{} pp). Recency-weighting with a 3-day half-life gives \DecayAugCov{} at \DecayAugWidth{} pp; longer half-lives are narrower and under-cover more, and choosing the half-life on March lands on a short-to-medium value that under-covers (Table~\ref{tab:drift}); March contains no shift from which to learn a forgetting rate, which we take to be the reason but did not test.
+\textbf{No online method reaches 90\% coverage at or below the hindsight constant width} (\OracleAugWidth{} pp for the learned forecaster); the closest, the tracker, pays \TrackAugRatio{} times that width for \TrackAugCov{} coverage. Per-bucket versions behave differently: recency weighting per missing-count bucket raises worst-bucket coverage (by more than 0.03 for both forecasters) at a modest cost in width, whereas a per-bucket tracker is narrower and under-covers more than the pooled tracker (Table~\ref{tab:drift}).
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.98\textwidth]{figures/coverage_width.pdf}
+\caption{Coverage--width trade-off on April for the two forecasters. The star is the hindsight constant width at 0.90 coverage (not attainable online). Trackers with larger steps move up and to the right.}\label{fig:frontier}
+\end{figure}
+
+\subsection{Mask-aware scores, bounded and aggregated trackers}\label{sec:scores}
+\begin{table}[t]\centering\small
+\caption{Scores and tracker variants on the April stream (12 cells). Normalised and CQR scores use the tracker on their own score.}\label{tab:scores}
+\input{generated/tab_scores.tex}
+\end{table}
+Table~\ref{tab:scores} compares score functions and tracker variants.
+\emph{Mask-aware scores help the forecaster that ignores the sensors but not the learned one.} For the persistence-based forecaster, whose error scale depends strongly on which channels are down, the normalised score raises worst-bucket coverage from \TrackBaseWorst{} to \NormBaseWorst{} at no more width than the plain tracker at step $0.10\,s_{90}$; for the learned forecaster, the plain tracker at step $0.05\,s_{90}$ (\ScoresTrackCov{} at \ScoresTrackWidth{} pp) is already narrower than the normalised score (\NormAugWidth{} pp) at the same coverage.
+\emph{Aggregating trackers does not beat a single tracker}: the aggregate under-covers (\EwaCov{}), because the fixed-share mass drifts to small-step experts. \emph{SF-OGD} is on the same frontier as the tracker (\SfCov{} at \SfWidth{} pp for $D=0.25\,s_{99}$) and removes a step-size choice, which we consider indicative only.
+\emph{Bounding the tracker costs essentially nothing}: the clipped tracker is within 0.05~pp of the unclipped one, so a finite-width guarantee is almost free here.
+
+\subsection{What the intervals buy a decision}\label{sec:decision}
+\begin{table}[t]\centering\small
+\caption{Irrigation decision, learned forecaster, $\theta$ = April 10\% moisture quantile (stress events in \StressRate\% of steps). Cost per step at miss:false-alarm ratios 2, 5, 10. Sensitivity and false-alarm rate of the one-sided tracker are shown as $r=2/5/10$.}\label{tab:decision}
+\input{generated/tab_decision.tex}
+\end{table}
+\begin{figure}[t]\centering
+\includegraphics[width=0.58\textwidth]{figures/decision_cost.pdf}
+\caption{Decision cost versus cost ratio (learned forecaster).}\label{fig:decision}
+\end{figure}
+Table~\ref{tab:decision} and Figure~\ref{fig:decision} give four findings.
+\emph{Intervals pay off when misses are costly}: the point forecast catches only \PointSens{} of stress events and its cost rises to \PointCostTen{} at a ten-to-one ratio, against \OneCostTen{} for the one-sided tracker. At a ratio of two the point forecast (\PointCostTwo{}) is as good as the one-sided tracker (\OneCostTwo{}), so no interval is needed when a miss costs only twice a false alarm.
+\emph{A 90\% two-sided interval is the wrong tool for this decision}: its lower bound over-covers and produces many false alarms (Table~\ref{tab:decision}). The one-sided tracker at level $r/(1+r)$ has the lowest cost among the rules that keep their coverage at ratios two and five; at ratio ten the CQR score with a tracker is slightly lower (\CqrTrackCostTen{} against \OneCostTen{}). The one-sided tracker's coverage is tracked to within 0.03 of its target in the record.
+\emph{It is not uniformly best}: some rules with invalid coverage score as low or lower, for example a static CQR score (cost \CqrStaticCostTen{} at ratio ten against \OneCostTen{}), because the stress threshold sits in the lower tail where optimism costs few misses. We do not recommend them, since their validity is lost and their cost would change if the threshold or season moved.
+\emph{The same conclusions hold at the 25\% threshold} (in the record): every interval rule in Table~\ref{tab:decision} then has sensitivity of at least \QTwentyFiveSens{}, and the point forecast is still the most expensive at a ratio of ten.
+
+%==============================================================================
+\section{Limitations}\label{sec:limits}
+%==============================================================================
+\begin{itemize}
+  \item \textbf{Dropout is simulated.} The release interpolated its gaps without flagging them. Whether real dropout is more or less damaging than our MCAR and board-failure masks is unknown; a raw export with gaps is needed.
+  \item \textbf{One season, one shift event, two farms.} April's wetting is the only shift. Cross-farm cells are two units. Differences between protocols are as large as differences between methods, and pooled averages hide this; the per-cell intervals are in the records.
+  \item \textbf{A single six-hour horizon and one model class} (a gradient-boosted regressor plus persistence). No learned model beats persistence here, so conclusions about intervals for strong forecasters, and about longer horizons, remain open.
+  \item \textbf{Methods are analogues, not ports.} The static mask-conditional methods and the aggregated and scale-free learners are our implementations of ideas, not the published algorithms; we did not compare with the authors' code.
+  \item \textbf{Decision costs and $\theta$ are illustrative.} They are not agronomic thresholds and the stress rate is fixed by construction.
+  \item \textbf{Moisture is sensor-derived.} The ``calibrated'' moisture is not gravimetric ground truth.
+  \item \textbf{Citations are unverified.} The bibliography was written without access to publisher records; each entry must be checked before submission.
+\end{itemize}
+
+%==============================================================================
+\section{Conclusion}\label{sec:conclusion}
+%==============================================================================
+On real soil-moisture sensor data with a seasonal shift, mask-conditional conformal calibration does not deliver its coverage, adaptive conformal inference does but at a width that makes the interval hard to act on, and a simple quantile tracker recovers most of the width at nearly the same coverage.
+Mask-aware scores matter only when the point forecaster ignores the sensors. For an irrigation decision, the useful interval is a one-sided bound at a level set by the cost ratio, and it is only worthwhile when a missed stress event is considerably more costly than a false alarm.
+The strongest next steps are data, not methods: raw sensor exports with real gaps, a full season, and rain and irrigation logs.
+
+\paragraph{Reproducibility.} All numbers, tables and figures are generated by \texttt{paper3/make\_assets.py} from the committed run records \texttt{sensor\_conformal}, \texttt{sensor\_drift} and \texttt{sensor\_scores} (each made from a clean git tree; the generator refuses dirty-tree records and stops if a quoted claim stops being true). Code is in \texttt{cropdss/exp\_sensor\_*.py}. The data file is not redistributed.
+\paragraph{Data statement.} EcoIrrigate Kolkata sensor data, CC BY 4.0; attribution to be completed from the dataset's own record \citep{ecoirrigate2025}.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}
