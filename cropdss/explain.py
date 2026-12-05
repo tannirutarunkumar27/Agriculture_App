@@ -200,19 +200,37 @@ def explanation_record(model_proba, x: np.ndarray, features: list[str], crops: l
     order = np.argsort(-np.abs(phi))
     rec = {"input": {f: float(v) for f, v in zip(features, x, strict=True)}, "recommended": crops[pred], "probability": float(p[pred]),
            "conformal_set": [crops[i] for i in np.flatnonzero(conformal_set)],
-           "attribution": {"method": f"permutation-sampling Shapley, {n_perm} permutations, seed {seed}", "base_value": base,
+           "attribution": {"method": f"permutation-sampling Shapley, {n_perm} permutations, seed {seed}", "n_perm": int(n_perm), "seed": int(seed), "base_value": base,
                            "phi": {features[i]: float(phi[i]) for i in range(len(features))},
                            "top": [{"feature": features[i], "phi": float(phi[i])} for i in order[:top_k]]},
            "counterfactual": {"target": crops[alt], "success": cf["success"], "cost": cf["cost"],
                               "changes": [{"feature": features[c["feature_index"]], "from": c["from"], "to": c["to"]} for c in cf["changes"]]}}
     if kb is not None:
         rec["rule_trace"] = kb.rule_trace(x, crops[pred])
+    rec["digest"] = record_digest(rec)
     return rec
 
 
-def verify_record(rec: dict, model_proba, features: list[str], crops: list[str], background: np.ndarray, kb=None, tol: float = 1e-9) -> list[str]:
-    """Recompute every checkable claim of an explanation record; returns the list of FAILED checks (empty = verified)."""
+def record_digest(rec: dict) -> str:
+    """SHA-256 of the canonical JSON of the record without its own ``digest`` field. Tamper-EVIDENT only if the digest is kept somewhere the editor cannot
+    rewrite (an external log, a signed receipt): anyone who can edit the record can also recompute an embedded digest."""
+    import hashlib
+    import json
+
+    body = {k: v for k, v in rec.items() if k != "digest"}
+    return hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":"), default=float).encode()).hexdigest()
+
+
+def verify_record(rec: dict, model_proba, features: list[str], crops: list[str], background: np.ndarray, kb=None, tol: float = 1e-9,
+                  recompute_attribution: bool = True, conformal_fn=None, expected_digest: str | None = None) -> list[str]:
+    """Recompute every checkable claim of an explanation record; returns the list of FAILED checks (empty = verified).
+    ``recompute_attribution``: re-run the (seeded, deterministic) sampling Shapley recorded in the attribution block and compare it with the stored values
+    (additivity alone cannot detect a re-distribution of attribution between features). ``conformal_fn(x) -> bool mask over crops``: recompute the conformal set.
+    ``expected_digest``: a digest of the record kept outside it (see ``record_digest``). Recomputation cannot detect a model that behaves differently when it is
+    being explained (scaffolding attacks) nor a malicious model that was committed to in the first place."""
     fails = []
+    if expected_digest is not None and record_digest(rec) != expected_digest:
+        fails.append("record digest does not match the anchored digest")
     x = np.array([rec["input"][f] for f in features])
     p = model_proba(x[None])[0]
     if crops[int(np.argmax(p))] != rec["recommended"] or abs(float(np.max(p)) - rec["probability"]) > tol:
@@ -237,4 +255,11 @@ def verify_record(rec: dict, model_proba, features: list[str], crops: list[str],
         fails.append("counterfactual success flag does not match the model")
     if kb is not None and "rule_trace" in rec and kb.rule_trace(x, rec["recommended"]) != rec["rule_trace"]:
         fails.append("rule trace does not match the knowledge base")
+    att = rec["attribution"]
+    if recompute_attribution and "n_perm" in att:
+        phi2, base2 = shapley_sampling(lambda Z: model_proba(Z)[:, pred], x, background, int(att["n_perm"]), int(att["seed"]))
+        if float(np.max(np.abs(phi2 - phi))) > 1e-9 or abs(base2 - att["base_value"]) > 1e-9:
+            fails.append("attributions do not match a recomputation with the recorded explainer settings")
+    if conformal_fn is not None and [crops[i] for i in np.flatnonzero(conformal_fn(x))] != rec["conformal_set"]:
+        fails.append("conformal set does not match a recomputation")
     return fails

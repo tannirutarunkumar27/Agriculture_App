@@ -1,0 +1,9 @@
+# Paper 5: which edits of an explanation record does verify_record catch (layers: v0, recompute, conformal, anchored digest)? docs/33.
+experiment: tamper
+seed: 0
+n_repeats: 3
+n_rows: 25
+n_perm: 40
+alpha: 0.1
+data: KG-Hybrid/data/raw/Crop_recommendation.csv
+out_dir: results
