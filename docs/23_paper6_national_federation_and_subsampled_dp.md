@@ -1,5 +1,8 @@
 # Paper 6 extras: ~630 natural clients, client sampling, subsampled-Gaussian DP accountant, transfer to Manipur
 
+> **Update (docs/30):** the 'learned model loses at 3 of 4 rolling origins' result below was caused by the calendar-year feature. Without it the same ridge beats persistence at 4 of 5 origins (+3.5 % on average), a shrunk/robust version at all 5 (+5.9 to +6.3 %), a central boosted tree by +11 %. The federated/DP numbers below remain valid for the linear model with year.
+
+
 Run record: `results/federated_national_s0_307897f2_4e8c1c0b/` (clean tree, git `faaa5be`, 3 repeats of the stochastic arms; supersedes the earlier record under the same name, whose headline used outcome-selected "fresh" rows). Code: `cropdss/exp_federated_national.py`,
 `dp.rdp_subsampled_gaussian / epsilon_subsampled / sigma_for_epsilon_subsampled / dp_fedavg_sampled`, `federated.fedavg(client_frac=)`, `real_apy.load_panel(state=None)`;
 config `configs/real/federated_national.yaml`; tests `tests/test_paper6_extras.py`. Data: the DES crop-wise area-production-yield CSV (not committed; docs/17).
