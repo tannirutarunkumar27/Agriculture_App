@@ -1,0 +1,33 @@
+# Paper 6, second batch (DES national panel; the CSV is not committed): charged / public clip norm for the one-shot DP release, canary audit of the release code,
+# state-level partial pooling (non-private and private), fixed-size cohorts accounted without amplification credit. docs/40.
+experiment: paper6_more
+seed: 0
+n_repeats: 20
+parts: [public_clip, canary, pooling, fixed_size]
+era: [2008, 2018]
+origins: [2012, 2014]
+min_crop_rows: 1500
+min_client_rows: 30
+min_test_rows: 5
+lam: 0.01
+tau_mult: 2.0
+epsilons: [1.0, 4.0, 16.0]
+delta: 1.0e-5
+clip_quantile: 0.9
+alpha_shrink: 0.7
+quantile_share: 0.1
+quantile_steps: 14
+B: 3.0
+Yc: 3.0
+cap: 150
+canary_trials: 20000
+kappas: [0.1, 1.0, 10.0]
+fed_origin: 2014
+fed_repeats: 3
+rounds: 60
+epochs: 2
+lr: 0.05
+batch: 32
+client_frac: 0.1
+data: data/external/crop-wise-area-production-yield.csv
+out_dir: results
