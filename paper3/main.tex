@@ -1,24 +1,24 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[utf8]{inputenc}
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+% Elsevier elsarticle class (CTAN), author-year citations (elsarticle-harv). For a numeric journal: drop "authoryear" and use elsarticle-num.
 \usepackage[T1]{fontenc}
-\usepackage[margin=2.4cm]{geometry}
-\usepackage{amsmath}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{adjustbox}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{microtype}
-\usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
+\usepackage{lineno}
 
 \input{generated/macros.tex}
-
-\title{Prediction Intervals for Soil-Moisture Forecasts Under\\
-Sensor Dropout and Temporal Drift:\\
-A Real-Data Study with Simulated Missingness}
-\author{[Author names and affiliations]}
-\date{Draft of \today}
+\newcommand{\fittable}[1]{\begin{adjustbox}{max width=\linewidth}\input{#1}\end{adjustbox}}
+\setlength{\emergencystretch}{3em}
+\journal{[Target journal, see README]}
 
 \begin{document}
-\maketitle
+\begin{frontmatter}
+\title{Prediction Intervals for Soil-Moisture Forecasts Under Sensor Dropout and Temporal Drift: A Real-Data Study with Simulated Missingness}
+\author{[Author names and affiliations]}
 
 \begin{abstract}
 Irrigation decisions based on a soil-moisture forecast need an interval that can be trusted when sensor channels drop out. Conformal methods that condition on the missingness pattern have exchangeability guarantees, but real sensor series drift.
@@ -30,7 +30,20 @@ In a stylised irrigation decision, intervals pay off when a missed stress event 
 Dropout is simulated, the data cover one season and two farms, and decision costs are illustrative; the results are a documented failure case and a set of baselines, not a field-validated system. All numbers are regenerated from committed run records.
 \end{abstract}
 
-\noindent\textbf{Keywords:} conformal prediction; missing data; distribution shift; soil moisture; precision irrigation; negative results; reproducibility
+\begin{highlights}
+\item Static and mask-conditional conformal intervals under-cover under seasonal drift.
+\item Adaptive conformal inference restores coverage at about twice the oracle width.
+\item A quantile tracker reaches similar coverage with much narrower intervals.
+\item Mask-aware scores help only a forecaster that ignores the sensor channels.
+\item Cost-ratio-tuned one-sided bounds cut the cost of an irrigation decision.
+\end{highlights}
+
+\begin{keyword}
+conformal prediction \sep missing data \sep distribution shift \sep soil moisture \sep precision irrigation \sep negative results
+\end{keyword}
+\end{frontmatter}
+
+\linenumbers
 
 %==============================================================================
 \section{Introduction}\label{sec:intro}
@@ -38,7 +51,7 @@ Dropout is simulated, the data cover one season and two farms, and decision cost
 
 A soil-moisture forecast is useful for irrigation only if the farmer, or a controller acting for them, knows how wrong it can be. Capacitive soil sensors, boards and radio links fail, so some of the inputs to the forecaster are missing when the forecast is made,
 and the uncertainty depends on \emph{which} channels are missing.
-Conformal prediction \citep{vovk2005algorithmic,angelopoulos2023gentle} gives distribution-free intervals under exchangeability, and recent work extends it to missing inputs by calibrating per missingness pattern \citep{zaffran2023missing} and with mask-conditional guarantees \citep{fan2026cpmda}.
+Conformal prediction \citep{vovk2005algorithmic,angelopoulos2023gentle} gives distribution-free intervals under exchangeability, and recent work extends it to missing inputs, with mask-conditional guarantees obtained by missing-data augmentation (CP-MDA) \citep{zaffran2023missing} and by mask-conditional weighting \citep{fan2025maskweighted}.
 Those guarantees compare calibration and test rows that are exchangeable. A real sensor series is not: the season changes, the soil wets and dries, and the error distribution moves.
 
 This paper asks a narrow, practical question on real data: \emph{when sensor dropout and temporal drift occur together, which interval methods keep their coverage, at what width, and does the interval help an irrigation decision?}
@@ -60,14 +73,15 @@ conformal PID control \citep{angelopoulos2023pid} adds integral and scorecaster 
 our scale-free online-gradient variant and our aggregation of trackers are \emph{in the spirit of} these methods and are \textbf{not} faithful ports (see Section~\ref{sec:methods}). Conformalised quantile regression \citep{romano2019conformalized} supplies the second score we use.
 
 \textbf{Missing values.} \citet{zaffran2023missing} study conformal prediction with missing inputs and show that calibrating per mask (or on masked calibration data) gives mask-conditional validity, with a cost in width.
-\citet{fan2026cpmda} propose mask-conditional methods (CP-MDA) whose guarantees we refer to; we implement analogues of their calibration rules in a regression setting, \textbf{not} their algorithms, because the paper itself was not available to us (the reference list marks the entry unverified).
+Their CP-MDA methods re-mask calibration rows to the test pattern; \citet{fan2025maskweighted} propose a mask-conditional weighted alternative. We implement analogues of these calibration rules in a regression setting, \textbf{not} the published algorithms: we compared with the authors' reference code only for the classification analogue, and could not read the papers themselves.
+\textbf{Conformal intervals for irrigation.} The closest prior work we found is a 2026 preprint that adds a random-forest correction to a water-balance model and reports conformal 90\% intervals, with conformalised quantile regression giving a lower interval score than constant-width conformal \citep{arxiv2609_13864}. It does not study sensor dropout or drift, and we could read only its search-result summary.
 \textbf{Data.} The EcoIrrigate dataset \citep{ecoirrigate2025} is a two-farm, 15-minute sensor release; the associated manuscript reports learned forecasters but we could not obtain it, so no comparison with its error figures is made.
 
 %==============================================================================
 \section{Data and audit}\label{sec:data}
 %==============================================================================
 \textbf{Data.} The release contains \NRows{} rows (two farms, 15-minute sampling, 2025-01-05 to 2025-04-25) with volumetric moisture, the raw capacitive reading (ADC), board temperature, supply voltage, air temperature and pressure and four derived moisture columns. It carries no crop, yield or price information.
-The licence is CC BY 4.0 and the file is not redistributed in this repository.
+The licence is recorded as CC BY 4.0 in our data notes (to be confirmed from the dataset record) and the file is not redistributed in this repository.
 
 \textbf{Audit.} Before modelling we checked the files and found three things that change how the data can be used.
 (i) The quality report states ``0\% missing'', but gaps were filled by linear interpolation and were not flagged, so the real dropout mechanism cannot be recovered from the release. \emph{Dropout is therefore simulated}: whole channels (with their lags) are removed at random (MCAR 0.2 and 0.4) or together (a board failure removes ADC, board temperature and voltage jointly).
@@ -77,7 +91,7 @@ There is also a strong temporal shift (Table~\ref{tab:monthly}): April is wetter
 
 \begin{table}[t]\centering\small
 \caption{Mean volumetric moisture (percentage points) by month and farm, computed from the released file (run record \texttt{sensor\_conformal}).}\label{tab:monthly}
-\input{generated/tab_monthly.tex}
+\fittable{generated/tab_monthly.tex}
 \end{table}
 
 \textbf{Task and protocols.} The forecaster predicts moisture 24 steps (six hours) ahead from the eleven sensor channels, the one-hour and six-hour old moisture and ADC readings and the hour of day. It predicts a \emph{change} added to a base value (current moisture if observed, else a quadratic ADC calibration if the ADC is observed, else the training mean);
@@ -88,7 +102,7 @@ Every result is a mean over 4 protocols $\times$ 3 dropout masks (12 cells) of 5
 
 \begin{table}[t]\centering\small
 \caption{Six-hour-ahead mean absolute error (moisture percentage points) with all channels observed, on April. A learned forecaster does not beat persistence at this horizon on any protocol.}\label{tab:reference}
-\input{generated/tab_reference.tex}
+\fittable{generated/tab_reference.tex}
 \end{table}
 
 %==============================================================================
@@ -115,7 +129,7 @@ Costs are illustrative, not agronomic.
 \subsection{Static intervals under-cover, with or without mask conditioning}\label{sec:static}
 \begin{table}[t]\centering\small
 \caption{Static calibration rules and ACI on the April stream (12 cells: 4 protocols $\times$ 3 masks). Target coverage 0.90. Width is the mean full interval width in moisture percentage points.}\label{tab:static}
-\input{generated/tab_static.tex}
+\fittable{generated/tab_static.tex}
 \end{table}
 Every static rule under-covers on average (Table~\ref{tab:static}); coverage over the 12 cells ranges from \StaticMin{} to \StaticMax{} across the three static rules and two forecasters. The loss is similar for the marginal rule, for bucket calibration and for the CP-MDA-style rule, and bucket calibration improves the worst missing-count bucket only slightly.
 So mask-conditional calibration, which repairs coverage on exchangeable data, does not repair it here: the cause is the shift between March and April, not the missingness pattern. The shortfall also differs by protocol (Figure~\ref{fig:static} and Table~\ref{tab:staticprot}); farm~2 is the worst protocol.
@@ -127,13 +141,13 @@ A learned forecaster is not better than persistence for intervals: it has no nar
 \end{figure}
 \begin{table}[t]\centering\small
 \caption{Marginal static coverage by protocol, learned forecaster, MCAR 0.2 (mean and 95\% interval over 5 repeats).}\label{tab:staticprot}
-\input{generated/tab_static_protocol.tex}
+\fittable{generated/tab_static_protocol.tex}
 \end{table}
 
 \subsection{Drift-aware methods restore coverage; the width is the open problem}\label{sec:drift}
 \begin{table}[t]\centering\small
 \caption{Drift-aware intervals on the April stream, 6-h label delay (12 cells). Width / oracle is relative to the smallest constant width covering 90\% in hindsight. Worst week is the lowest weekly coverage.}\label{tab:drift}
-\input{generated/tab_drift.tex}
+\fittable{generated/tab_drift.tex}
 \end{table}
 Table~\ref{tab:drift} and Figure~\ref{fig:frontier} give the coverage--width trade-off. Static coverage is \StaticAugCov{} (learned) overall and falls from \StaticAugFirst{} in the first half of April to \StaticAugSecond{} in the second.
 ACI reaches \AciAugCov{} coverage at a half-width cap that is binding in \AciCap\% of April steps, giving \AciAugWidth{} pp, i.e.\ \AciAugRatio{} times the hindsight constant width and several times the static width (\StaticAugWidth{} pp); much of that inflation is due to calibrating on March and capping at the March maximum rather than to the drift alone, since the tracker does far better on the same stream.
@@ -149,7 +163,7 @@ A smaller step is narrower and under-covers (step 0.02: \TrackSmallCov{} at \Tra
 \subsection{Mask-aware scores, bounded and aggregated trackers}\label{sec:scores}
 \begin{table}[t]\centering\small
 \caption{Scores and tracker variants on the April stream (12 cells). Normalised and CQR scores use the tracker on their own score.}\label{tab:scores}
-\input{generated/tab_scores.tex}
+\fittable{generated/tab_scores.tex}
 \end{table}
 Table~\ref{tab:scores} compares score functions and tracker variants.
 \emph{Mask-aware scores help the forecaster that ignores the sensors but not the learned one.} For the persistence-based forecaster, whose error scale depends strongly on which channels are down, the normalised score raises worst-bucket coverage from \TrackBaseWorst{} to \NormBaseWorst{} at no more width than the plain tracker at step $0.10\,s_{90}$; for the learned forecaster, the plain tracker at step $0.05\,s_{90}$ (\ScoresTrackCov{} at \ScoresTrackWidth{} pp) is already narrower than the normalised score (\NormAugWidth{} pp) at the same coverage.
@@ -159,7 +173,7 @@ Table~\ref{tab:scores} compares score functions and tracker variants.
 \subsection{What the intervals buy a decision}\label{sec:decision}
 \begin{table}[t]\centering\small
 \caption{Irrigation decision, learned forecaster, $\theta$ = April 10\% moisture quantile (stress events in \StressRate\% of steps). Cost per step at miss:false-alarm ratios 2, 5, 10. Sensitivity and false-alarm rate of the one-sided tracker are shown as $r=2/5/10$.}\label{tab:decision}
-\input{generated/tab_decision.tex}
+\fittable{generated/tab_decision.tex}
 \end{table}
 \begin{figure}[t]\centering
 \includegraphics[width=0.58\textwidth]{figures/decision_cost.pdf}
@@ -191,9 +205,16 @@ On real soil-moisture sensor data with a seasonal shift, mask-conditional confor
 Mask-aware scores matter only when the point forecaster ignores the sensors. For an irrigation decision, the useful interval is a one-sided bound at a level set by the cost ratio, and it is only worthwhile when a missed stress event is considerably more costly than a false alarm.
 The strongest next steps are data, not methods: raw sensor exports with real gaps, a full season, and rain and irrigation logs.
 
-\paragraph{Reproducibility.} All numbers, tables and figures are generated by \texttt{paper3/make\_assets.py} from the committed run records \texttt{sensor\_conformal}, \texttt{sensor\_drift} and \texttt{sensor\_scores} (each made from a clean git tree; the generator refuses dirty-tree records and stops if a quoted claim stops being true). Code is in \texttt{cropdss/exp\_sensor\_*.py}. The data file is not redistributed.
-\paragraph{Data statement.} EcoIrrigate Kolkata sensor data, CC BY 4.0; attribution to be completed from the dataset's own record \citep{ecoirrigate2025}.
+\section*{Data and code availability}
+All numbers, tables and figures are generated by \texttt{paper3/make\_assets.py} from the committed run records \texttt{sensor\_conformal}, \texttt{sensor\_drift} and \texttt{sensor\_scores}. Each record was made from a clean git tree; the generator refuses dirty-tree records and stops if a quoted claim stops being true. Code is in \texttt{cropdss/exp\_sensor\_*.py} in the project repository [URL, commit hash or DOI to be added].
+The EcoIrrigate Kolkata sensor data \citep{ecoirrigate2025} are public on Mendeley Data; the licence (recorded as CC BY 4.0 in our data notes) and the attribution string must be confirmed from the dataset record. The data file is not redistributed.
 
-\bibliographystyle{plainnat}
+\section*{Declaration of competing interest}
+[To be completed by the authors.]
+
+\section*{Declaration of generative AI use}
+[To be completed by the authors according to the target journal's policy.]
+
+\bibliographystyle{elsarticle-harv}
 \bibliography{refs}
 \end{document}

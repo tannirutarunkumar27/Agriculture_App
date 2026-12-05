@@ -316,7 +316,7 @@ for ax, fc in zip(axs, FORECASTERS, strict=True):
 axs[0].set_ylabel("April coverage")
 axs[1].legend(fontsize=6.5, frameon=False, loc="lower right")
 fig.tight_layout()
-fig.savefig(FIG / "coverage_width.pdf")
+fig.savefig(FIG / "coverage_width.pdf", metadata={"CreationDate": None, "ModDate": None})
 plt.close(fig)
 
 # Fig 2: static coverage by protocol and mask, learned forecaster, marginal calibration
@@ -330,7 +330,7 @@ ax.set_ylim(0.5, 1.0)
 ax.set_ylabel("April coverage (static)")
 ax.legend(fontsize=7, frameon=False, loc="lower left")
 fig.tight_layout()
-fig.savefig(FIG / "static_coverage.pdf")
+fig.savefig(FIG / "static_coverage.pdf", metadata={"CreationDate": None, "ModDate": None})
 plt.close(fig)
 
 # Fig 3: decision cost by miss:false-alarm ratio
@@ -344,7 +344,7 @@ ax.set_ylabel("cost per step")
 ax.set_xticks(ratios)
 ax.legend(fontsize=7, frameon=False)
 fig.tight_layout()
-fig.savefig(FIG / "decision_cost.pdf")
+fig.savefig(FIG / "decision_cost.pdf", metadata={"CreationDate": None, "ModDate": None})
 plt.close(fig)
 
 # ----------------------------------------------------------------- claims

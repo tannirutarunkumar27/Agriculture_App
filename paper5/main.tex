@@ -1,0 +1,143 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+% Elsevier elsarticle class (CTAN), author-year citations (elsarticle-harv). For a numeric journal: drop "authoryear" and use elsarticle-num.
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{adjustbox}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{lineno}
+
+\input{generated/macros.tex}
+\newcommand{\fittable}[1]{\begin{adjustbox}{max width=\linewidth}\input{#1}\end{adjustbox}}
+\setlength{\emergencystretch}{3em}
+\journal{[Target journal, see README]}
+
+\begin{document}
+\begin{frontmatter}
+\title{Verifiable Explanations for Crop Recommendation: Exact Attribution Baselines, Retraining-Based Faithfulness, Counterfactual Comparators and Tamper Detection}
+\author{[Author names and affiliations]}
+
+\begin{abstract}
+Explanations of crop recommendations are usually shown as Shapley bar charts and accepted at face value. We ask four questions an auditor or an extension officer would need answered: is the attribution computed correctly, does it reflect what the model uses, is the suggested change actionable and robust, and has the explanation record been altered?
+On a synthetic benchmark with exact interventional Shapley values, sampling Shapley with 10 permutations is off by \SampTenLo--\SampTenHi\% (relative $L_1$), against \SampTwoLo--\SampTwoHi\% with 200 permutations. Global permutation importance rarely identifies the per-row top feature.
+Deletion and insertion curves cannot separate local from global attributions on a real yield model (\YldLocalDel{} against \YldPermDel{}), partly by construction. Retraining-based tests can separate them: on the Kaggle crop table, keeping the single locally top-ranked feature recovers \KarLocal{} accuracy against \KarGlobal{} for a global ranking. Removal-based tests (ROAR) do not separate them, because the features are redundant.
+A greedy counterfactual is the cheapest ($L_1$ cost \GreedyCost{}) but only \GreedyRobust\% survive 2\% input noise; Growing Spheres is more robust (\GsRobust\%), and the nearest training example changes \NearChanged{} of 7 features.
+A record verifier that only checks arithmetic misses every attribution edit that preserves the sum. Recomputing the seeded attribution and the conformal set catches all tested edits except valid-looking counterfactual nudges. We give a pre-registered user-study design, which has not been run.
+\end{abstract}
+
+\begin{highlights}
+\item Exact Shapley enumeration gives a ground truth for checking estimators.
+\item Deletion/insertion curves cannot separate local from global attributions.
+\item Retraining with kept features (KAR) shows when local attributions matter.
+\item Cheapest counterfactuals are fragile; robust ones change more features.
+\item Arithmetic-only verification misses sum-preserving attribution tampering.
+\end{highlights}
+
+\begin{keyword}
+explainable AI \sep Shapley values \sep counterfactual explanations \sep faithfulness \sep ROAR \sep crop recommendation \sep verification
+\end{keyword}
+\end{frontmatter}
+
+\linenumbers
+
+\section{Introduction}\label{sec:intro}
+Crop-recommendation papers increasingly attach explanations, most often Shapley-value attributions \citep{lundberg2017unified,shams2024enhancing}, but rarely check them. An explanation can be wrong in four separate ways.
+Its numbers can be inaccurate estimates of the quantity they claim to be. It can be unfaithful to what the model uses. Its suggested change (a counterfactual) can be implausible or fragile. Or the stored record can be altered after the fact.
+We treat each as a testable property and test it on a saturated crop classifier (the Kaggle Crop Recommendation table \citep{kaggle_crop}), on a real district yield model and on a synthetic benchmark with known ground truth. Our contributions are:
+\begin{enumerate}
+\item An exact-enumeration reference for interventional Shapley values, against which sampling Shapley, TreeSHAP \citep{lundberg2020local} and global importance are measured (Section~\ref{sec:exact}).
+\item A faithfulness audit showing that deletion/insertion curves are partly circular, and that retraining-based keep-and-retrain (KAR) and remove-and-retrain (ROAR) tests \citep{hooker2019benchmark} answer different questions (Section~\ref{sec:faith}).
+\item A comparison of counterfactual generators on cost, plausibility and robustness (Section~\ref{sec:cf}).
+\item A tamper-detection experiment for explanation records, and an honest pre-registered design for the missing user study (Sections~\ref{sec:tamper} and~\ref{sec:study}).
+\end{enumerate}
+
+\section{Related work}\label{sec:related}
+Shapley attribution \citep{strumbelj2014explaining,lundberg2017unified} has several value functions; we use the interventional one with a fixed background sample \citep{janzing2020feature}, for which TreeSHAP is exact on tree ensembles \citep{lundberg2020local}.
+Removal-based faithfulness tests suffer from out-of-distribution inputs; ROAR retrains the model after removal \citep{hooker2019benchmark}.
+Counterfactual explanations \citep{wachter2018counterfactual} are generated by local search, Growing Spheres \citep{laugel2018comparison} or diversity-seeking methods such as DiCE \citep{mothilal2020explaining}; DiCE could not be installed in our environment and is not compared.
+Human-AI studies find that explanations often fail to improve decisions over showing the model's confidence and can increase over-reliance \citep{bansal2021whole,bucinca2021trust}, which shapes our user-study design.
+
+\section{Models and data}\label{sec:data}
+\textbf{Crop classifier.} A small gradient-boosted classifier on the Kaggle Crop Recommendation table (22 crops, 7 soil and weather features), explained on 40 held-out rows per repeat over 10 repeats; the background is the training data. Attributions are stable: the rank correlation under 1\% input noise is \StabNoise{} and across seeds \StabSeed{}.
+\textbf{Yield regressor.} A random forest on real district crop statistics for Manipur (train to 2014, test 2017--2018). It is dominated by last year's yield (\LagShare\% of mean $|$Shapley$|$) and does not beat persistence on the test years (RMSE \YldRMSE{} against \PersRMSE{}); it is explained, not recommended.
+\textbf{Synthetic benchmark.} Eight features, four relevant, additive or interaction targets, feature correlation 0 or 0.6, and a random forest or gradient-boosted model; exact interventional Shapley values are computed by enumerating all $2^8$ coalitions against a fixed background.
+
+\section{Results}\label{sec:results}
+\subsection{Is the attribution computed correctly?}\label{sec:exact}
+\begin{table}[t]\centering\small
+\caption{Attribution estimators against exact interventional Shapley values on the synthetic benchmark (5 repeats per cell; cells = target kind $\times$ correlation $\times$ model). Top-1 agreement: the estimator's top feature equals the true function's top feature for that row.}\label{tab:shapley}
+\fittable{generated/tab_shapley.tex}
+\end{table}
+Sampling Shapley converges slowly (Table~\ref{tab:shapley}, Figure~\ref{fig:err}). With 10 permutations the relative error is \SampTenLo--\SampTenHi\%, which is large enough to reorder features, and it falls to \SampTwoLo--\SampTwoHi\% with 200. TreeSHAP reproduces the exact values on the forest.
+Global permutation importance is on a different scale and identifies the per-row top feature far less often than exact Shapley does. Integer-coded categorical variables were a concern; on the real yield model, grouped one-hot attribution and integer-code attribution have similar error against their exact references (Table~\ref{tab:cat}), so the concern is not supported here.
+\begin{figure}[t]\centering
+\includegraphics[width=0.55\textwidth]{figures/shapley_error.pdf}
+\caption{Relative $L_1$ error of sampling Shapley against exact enumeration, one line per benchmark cell.}\label{fig:err}
+\end{figure}
+\begin{table}[t]\centering\small
+\caption{Categorical encodings on the yield model (11 players, exact grouped references).}\label{tab:cat}
+\fittable{generated/tab_categorical.tex}
+\end{table}
+
+\subsection{Does the attribution reflect what the model uses?}\label{sec:faith}
+\begin{table}[t]\centering\small
+\caption{Deletion and insertion gains over random-order baselines (larger is better).}\label{tab:delins}
+\fittable{generated/tab_delins.tex}
+\end{table}
+\begin{table}[t]\centering\small
+\caption{Retraining-based tests on the Kaggle table (3 repeats). KAR keeps only the top-$k$ features per row and retrains; ROAR removes them and retrains.}\label{tab:roar}
+\fittable{generated/tab_roar.tex}
+\end{table}
+On the crop classifier, local Shapley beats global importance on deletion (\KagLocalDel{} against \KagPermDel{}; Table~\ref{tab:delins}). On the yield model the two are indistinguishable (\YldLocalDel{} against \YldPermDel{}), because one feature dominates every row.
+Deletion and insertion use the same fixed model and value function as Shapley itself, so a tie is partly structural. Retraining breaks that circularity (Table~\ref{tab:roar}, Figure~\ref{fig:roar}). Keeping only the single locally top-ranked feature per row recovers \KarLocal{} accuracy, against \KarGlobal{} for a global ranking and \KarRandom{} for a random one.
+The crop table identifies each crop by different feature ranges, so a per-row ranking finds the separating feature. ROAR, by contrast, cannot confirm any ranking at small $k$: removing one or two features barely hurts a retrained model because other features carry the class. KAR is the informative variant on redundant tables. We do not claim that local Shapley is better in general.
+\begin{figure}[t]\centering
+\includegraphics[width=0.9\textwidth]{figures/roar_kar.pdf}
+\caption{KAR and ROAR curves on the Kaggle table.}\label{fig:roar}
+\end{figure}
+
+\subsection{Is the suggested change actionable and robust?}\label{sec:cf}
+\begin{table}[t]\centering\small
+\caption{Counterfactual generators on the Kaggle crop classifier, moving each row to its second most probable crop (5 repeats $\times$ 30 rows). Plausible (tight): the counterfactual resembles observed training conditions at the 90\% support quantile. Robust: the counterfactual is still the target crop after 2\% input noise.}\label{tab:cf}
+\fittable{generated/tab_cf.tex}
+\end{table}
+A greedy search within hard bounds finds the cheapest counterfactuals (success \GreedySucc{}, $L_1$ cost \GreedyCost{}), but only \GreedyRobust\% survive 2\% input noise because they stop just across the decision boundary (Table~\ref{tab:cf}).
+Growing Spheres always succeeds and is more robust (\GsRobust\%) at higher cost (\GsCost{}). The nearest training example is plausible and robust by construction but changes \NearChanged{} features at cost \NearCost{}, which is not an actionable suggestion. Support constraints barely change the greedy result. Margin-aware counterfactuals are the obvious next step.
+
+\subsection{Has the explanation record been altered?}\label{sec:tamper}
+\begin{table}[t]\centering\small
+\caption{Share of 75 explanation records flagged by four verifiers (Kaggle classifier, 3 repeats). Columns add checks from left to right.}\label{tab:tamper}
+\fittable{generated/tab_tamper.tex}
+\end{table}
+A verifier that only checks arithmetic (attributions sum to the prediction difference) has no false positives, but it misses every attribution edit that keeps the sum, such as swaps or shifts of attribution mass (Table~\ref{tab:tamper}). Recomputing the seeded Shapley values closes that hole, and recomputing the conformal set catches added or removed crops.
+About a third of nudged counterfactuals cannot be told apart from valid ones (detection \NudgeDet\%) unless the record's digest is anchored externally. Verification proves that a record is consistent with the model and data; it does not prove the explanation is useful.
+
+\subsection{Will the explanation help a human decide?}\label{sec:study}
+This has not been tested. We provide a pre-registered within-subject design with three display conditions (top-1, conformal set, set plus verified explanation), counterbalanced with a Williams square, with seeded faulty recommendations so that reliance can be measured, plus a confidence-only arm and a human-first condition.
+Because published studies find small or null effects of explanations \citep{bansal2021whole,bucinca2021trust}, we plan for an effect of $d_z=0.3$--$0.4$, which needs 52--90 participant pairs.
+The seeded faults are a form of incomplete disclosure and require full ethics-committee review, consent in the local language and a debrief. Toolkit code (scoring, assignment, power, analysis) is in the repository and is unit-tested; no human data exist.
+
+\section{Limitations}\label{sec:limits}
+\begin{itemize}
+\item The crop classifier is trained on a saturated benchmark; its explanations are easy to verify but may not transfer to real recommendation data.
+\item The yield model does not beat persistence; we explain it as a test object only.
+\item ROAR/KAR use 3 repeats; only the KAR $k=1$ contrast is clear. Counterfactual plausibility is resemblance to training data, not agronomic feasibility; an agronomist actionability review is missing.
+\item DiCE and margin-aware counterfactuals are not compared. The user study has not been run, and the citations have not been checked against publisher records.
+\end{itemize}
+
+\section{Conclusion}\label{sec:conclusion}
+Explanations for crop recommendation can and should be audited like any other model output. The estimator must be checked against an exact reference, faithfulness must be tested by retraining rather than by curves that reuse the model, counterfactuals must be reported with robustness, and records must be recomputed rather than merely re-added. None of this shows that explanations help farmers; that requires the user study.
+
+\section*{Data and code availability}
+Kaggle Crop Recommendation data (public) and district crop statistics (public government data) are used; all code, run records and the asset generator \texttt{paper5/make\_assets.py} (which refuses dirty-tree records and asserts every quoted claim) are in the authors' repository.
+\section*{Ethics statement}
+No human participants were involved in this work. The proposed user study requires ethics-committee approval before it is run.
+\section*{Declaration of generative AI use}
+[To be completed by the authors according to the target journal's policy.]
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
+\end{document}

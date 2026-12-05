@@ -1,0 +1,176 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+% Elsevier elsarticle class (CTAN), author-year citations (elsarticle-harv). For a numeric journal: drop "authoryear" and use elsarticle-num.
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{adjustbox}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{lineno}
+
+\input{generated/macros.tex}
+\newcommand{\fittable}[1]{\begin{adjustbox}{max width=\linewidth}\input{#1}\end{adjustbox}}
+\setlength{\emergencystretch}{3em}
+\journal{[Target journal, see README]}
+
+\begin{document}
+\begin{frontmatter}
+\title{Safe, Economics-Aware Crop Advice with Conformal Sets, Contextual Bandits and Off-Policy Evaluation: A Simulation Study of Failure Modes}
+\author{[Author names and affiliations]}
+
+\begin{abstract}
+Crop recommenders usually pick the agronomically most likely crop and ignore prices, costs and risk. Profitable advice must also learn from farm feedback and be checked before it reaches farmers.
+In a synthetic economy where the agronomically best and most profitable crops differ by construction, we study three questions. Can a conformal set keep risk-aware ranking agronomically plausible? Can a bandit learn safely from farm feedback? Can the value of a new policy be estimated from logs collected under the old one?
+Ranking by expected return inside a conformal set (coverage \SetCov{}, mean size \SetSize{} of 8 crops) cuts mean regret by \EcoCut\% relative to the top-1 classifier. Restricting exploration to the set cuts LinUCB's cumulative regret from \BdMenu{} to \BdSet{}, whereas unrestricted LinUCB is worse than never learning (\BdStatic{}).
+For off-policy evaluation, a gradient-boosted propensity model breaks inverse-propensity weighting (bias $+$\IpsGbtMin{} to $+$\IpsGbtMax{}), plain doubly robust estimation reduces but does not remove the error, and Switch-DR and DR with shrinkage remove it ($|\text{bias}|\le\SwitchMax$). A policy that leaves the logging support cannot be evaluated at any sample size.
+Under a mid-horizon price change, discounting (0.95 per season) lowers last-quarter regret from \DriftNone{} to \DriftDisc{}, but it costs regret when prices are stationary, and a CUSUM change detector does not beat a fixed discount.
+When farmers deviate from advice for reasons that also affect returns, learning from the crop actually planted, which is the right rule without confounding, becomes worse than learning from the recommendation.
+Season-clustered bootstrap intervals for CVaR policy values under-cover (\CiMin--\CiMax{} against 0.95). Everything is synthetic, so the results describe mechanisms and failure modes, not real farms.
+\end{abstract}
+
+\begin{highlights}
+\item Conformal sets keep economics-aware crop advice agronomically plausible.
+\item Set-restricted exploration makes bandit learning cheaper than never learning.
+\item Flexible propensity models break IPS; Switch-DR and DR-shrinkage repair it.
+\item Learning from the planted crop fails when deviations are confounded.
+\item Forgetting helps under price shifts but a change detector does not.
+\end{highlights}
+
+\begin{keyword}
+crop recommendation \sep contextual bandits \sep off-policy evaluation \sep conformal prediction \sep CVaR \sep non-stationarity \sep negative results
+\end{keyword}
+\end{frontmatter}
+
+\linenumbers
+
+%==============================================================================
+\section{Introduction}\label{sec:intro}
+%==============================================================================
+Most crop-recommendation systems are classifiers: they return the crop that the soil and weather measurements make most likely. A farmer also cares about prices, input costs and the risk of a bad season, and an adviser that is deployed should improve from the outcomes it observes.
+Both steps are risky. Ranking by profit can push advice towards crops that do not suit the field, and a learning adviser explores, which means some farmers receive worse advice so that the system can learn.
+Before a new policy reaches farmers, its value should be estimated from data logged under the current one, which is the problem of off-policy evaluation (OPE) \citep{dudik2011doubly,wang2017optimal}.
+
+This paper studies these three steps together in a controlled synthetic economy. Real price, cost and farmer-response data with the necessary structure are not available to us, and building them in by simulation lets us know the true value of every policy.
+That is also the main limitation: the agronomy--economics conflict is a property of the simulator, so we use it to expose \emph{mechanisms and failure modes}, not to claim gains on real farms. Our contributions are:
+\begin{enumerate}
+\item A risk-aware ranking inside a conformal prediction set \citep{angelopoulos2023gentle}, with an honest accounting of the mean--tail trade-off (Section~\ref{sec:econ}).
+\item Evidence that restricting bandit exploration \citep{li2010contextual,agrawal2013thompson} to the conformal set is what makes learning cheaper than not learning (Section~\ref{sec:bandit}).
+\item An OPE study with logged, estimated and misspecified propensities, including the failure of a flexible propensity model and its repair by Switch-DR \citep{wang2017optimal} and DR with shrinkage \citep{su2020doubly} (Section~\ref{sec:ope}).
+\item Three negative or conditional results that matter for deployment: forgetting under price change versus stationarity, including a change detector \citep{page1954continuous} (Section~\ref{sec:drift}); learning under confounded non-compliance (Section~\ref{sec:compliance}); and bootstrap intervals for a CVaR policy value \citep{rockafellar2000optimization} (Section~\ref{sec:cvar}).
+\end{enumerate}
+
+%==============================================================================
+\section{Related work}\label{sec:related}
+%==============================================================================
+\textbf{Contextual bandits.} LinUCB \citep{li2010contextual} and linear Thompson sampling \citep{agrawal2013thompson} are standard for learning from partial feedback. For non-stationary rewards, sliding-window and discounted variants \citep{garivier2011upper,russac2019weighted} forget old data; we compare both and add a CUSUM-triggered reset \citep{page1954continuous}.
+\textbf{Off-policy evaluation.} Inverse-propensity scoring (IPS), its self-normalised form \citep{swaminathan2015self}, doubly robust (DR) estimation \citep{dudik2011doubly} and its stabilised variants, Switch-DR \citep{wang2017optimal} and DR with optimistic shrinkage \citep{su2020doubly}, trade bias and variance when importance weights are large; see also \citet{thomas2016data} and \citet{kallus2019intrinsically}. The Open Bandit Pipeline \citep{saito2021open} provides reference implementations that we did not use; a cross-check against it remains to be done.
+\textbf{Agricultural decision support.} We found no prior work in crop recommendation that combines conformal sets, bandit learning and OPE; this is stated to our knowledge and is unverified against the full literature.
+
+%==============================================================================
+\section{Simulation design}\label{sec:design}
+%==============================================================================
+\textbf{World.} There are 8 crops and 6 field features. Each crop has an agronomic suitability $s_c(x)$, a yield, a cost and a price made of a shared market factor plus crop noise. High-value crops have narrower agronomic niches, so the agronomically best and the most profitable crops often differ. This conflict is built in. Returns are net return per hectare divided by 100.
+\textbf{Adviser.} A classifier trained on 1\,500 fields gives crop probabilities. A split-conformal set at $\alpha=0.1$ is calibrated on 500 fields, and the adviser sees a history of past price seasons and a believed cost.
+\textbf{Learning protocol.} Fields arrive in seasons of 50. Feedback is the realised return of the chosen crop only, delivered at the end of the season. Regret is measured on the recommendation against the best expected return.
+\textbf{Repeats.} Every number is a mean over 10--20 independently drawn worlds (stated per table). Intervals over repeats are in the run records; closely spaced methods are not ranked.
+
+%==============================================================================
+\section{Results}\label{sec:results}
+%==============================================================================
+
+\subsection{Risk-aware ranking inside the conformal set}\label{sec:econ}
+\begin{table}[t]\centering\small
+\caption{Regret of crop-choice policies (80 seasons of price history, 20 worlds). Regret (mean) is relative to the best expected return. Regret (objective) uses $0.5\,\text{mean}+0.5\,\text{CVaR}_{10}$. The last column multiplies the believed cost by 1.4.}\label{tab:econ}
+\fittable{generated/tab_economics.tex}
+\end{table}
+Ranking by expected return inside the set cuts mean regret from \EcoTop{} to \EcoSetMean{} (Table~\ref{tab:econ}). This is largely the built-in premise; the point is that the set (coverage \SetCov{}) keeps the choice agronomically plausible while doing so.
+There is no free lunch from CVaR: a mean--CVaR blend lowers the objective regret (\EcoMeanObj{} to \EcoCvarObj{}) but raises mean regret (\EcoSetMean{} to \EcoCvarMean{}). Pure CVaR ranking is harmful, because tail estimates from a few dozen seasons are noisy.
+The set protects against bad economics only for aggressive risk ranking: with the cost believed 1.4 times too high, pure CVaR over all crops is far worse than inside the set, while at $\lambda=0.5$ the two are indistinguishable.
+Advice inside the set is stable to cost errors: the recommended crop is unchanged for at least \SameMin\% of fields when the cost is multiplied by 0.6--1.6.
+
+\subsection{Safe learning from farm feedback}\label{sec:bandit}
+\begin{table}[t]\centering\small
+\caption{Learning over 40 seasons of 50 fields (20 worlds). Loss share: rounds with a negative return. Outside feasible set: recommended crop outside the agronomically feasible set.}\label{tab:bandit}
+\fittable{generated/tab_bandit.tex}
+\end{table}
+All learners end with less than half the static adviser's regret (Table~\ref{tab:bandit}). Restricting exploration to the conformal set cuts LinUCB's cumulative regret from \BdMenu{} to \BdSet{} and its early regret several-fold, with the same end state; unrestricted LinUCB is worse than never learning (\BdStatic{}).
+The static adviser has the fewest loss-making recommendations because it never explores: learning has a cost that the set reduces but does not remove.
+
+\subsection{Off-policy evaluation}\label{sec:ope}
+\begin{table}[t]\centering\small
+\caption{OPE root-mean-square error with a constant (misspecified) reward model, logging temperature 0.05, exact logged propensities (20 worlds). Support gap: share of the evaluated policy's mass on crops the logger never recommends.}\label{tab:ope}
+\fittable{generated/tab_ope.tex}
+\end{table}
+Policies that stay inside the logging support can be estimated, and the error shrinks with more logged decisions (Table~\ref{tab:ope}). A misspecified reward model keeps the direct method biased, while IPS and DR stay unbiased because the propensities are exact.
+A price-only policy puts \PriceGap\% of its mass outside the support and cannot be evaluated: the error is unchanged with 16 times more data (IPS RMSE \PriceRMSE{} at 16\,000 decisions). A support gate that refuses such policies is therefore mandatory.
+
+\begin{table}[t]\centering\small
+\caption{OPE bias (RMSE) for the top-1 target policy, 8\,000 logged decisions, when the logging propensities must be estimated (20 worlds). Boosted: cross-fitted gradient boosting, floored at 0.02.}\label{tab:prop}
+\fittable{generated/tab_propensity.tex}
+\end{table}
+When propensities are not logged (Table~\ref{tab:prop}, Figure~\ref{fig:prop}), a flexible gradient-boosted propensity model is overconfident and breaks IPS (bias $+$\IpsGbtMin{} to $+$\IpsGbtMax{} across three target policies). Plain DR reduces the error but still leaves a bias of up to \DrGbtMax{}. Switch-DR and DR with shrinkage remove it ($|\text{bias}|\le\SwitchMax$).
+A simple logit propensity model is adequate for IPS and DR, but SNIPS stays biased for a target that disagrees with the logger (\SnipsLogitUnif{}). The practical rule is to report DR-type estimators with weight diagnostics, never plain IPS on estimated propensities.
+\begin{figure}[t]\centering
+\includegraphics[width=0.62\textwidth]{figures/propensity_bias.pdf}
+\caption{Absolute OPE bias (log scale) by estimator and by propensity source, top-1 target policy.}\label{fig:prop}
+\end{figure}
+
+\subsection{Price change and forgetting}\label{sec:drift}
+\begin{table}[t]\centering\small
+\caption{Set-restricted LinUCB under a permutation of mean price levels at mid-horizon, and in a stationary world (3\,000 decisions, 20 worlds). Regret per decision.}\label{tab:drift}
+\fittable{generated/tab_drift.tex}
+\end{table}
+Discounting at 0.95 per season lowers last-quarter regret after the price change from \DriftNone{} to \DriftDisc{} (Table~\ref{tab:drift}, Figure~\ref{fig:forget}). In a stationary world the same discount raises it from \StatNone{} to \StatDisc{}. A reset at the true change point is best (\DriftOracle{}), but it is not available in practice.
+Sliding windows do not beat discounting. A CUSUM detector that resets the learner on an alarm detects the change in only \DetMin--\DetMax\% of runs, raises false alarms in the stationary world, and does not beat a fixed discount. Forgetting must therefore be chosen as a risk trade-off, not tuned away.
+\begin{figure}[t]\centering
+\includegraphics[width=0.62\textwidth]{figures/forgetting.pdf}
+\caption{Last-quarter regret with and without a price change, by forgetting rule.}\label{fig:forget}
+\end{figure}
+
+\subsection{Non-compliance with a hidden confounder}\label{sec:compliance}
+\begin{table}[t]\centering\small
+\caption{Last-quarter regret when farmers follow the advice with probability $c$. Otherwise they plant a crop chosen partly on a hidden field factor that also shifts returns (strength on the columns). 20 worlds.}\label{tab:compliance}
+\fittable{generated/tab_compliance.tex}
+\end{table}
+Without confounding, learning from the crop actually planted is much better than learning from the recommendation (at $c=0.3$: \CfTakenZero{} against \CfIttZero{}; Table~\ref{tab:compliance}, Figure~\ref{fig:compliance}). It stays at least as good up to moderate confounding.
+When deviations are driven by a strong hidden factor, the planted-crop learner over-credits crops that farmers choose on good fields. It becomes worse than learning from the recommendation (\CfTakenTwo{} against \CfIttTwo{} at strength 2, $c=0.6$), and at strength 4 it is worse than never learning.
+Logging what was planted is necessary but not sufficient: identifying the effect of advice needs randomisation or an instrument, for example a randomised nudge.
+\begin{figure}[t]\centering
+\includegraphics[width=0.62\textwidth]{figures/compliance.pdf}
+\caption{Last-quarter regret against hidden-confounder strength for the two learning rules.}\label{fig:compliance}
+\end{figure}
+
+\subsection{Tail-risk (CVaR) policy values}\label{sec:cvar}
+\begin{table}[t]\centering\small
+\caption{OPE of the lower-tail CVaR$_{10}$ of a policy's return (8\,000 logged decisions, 20 worlds): bias of the self-normalised weighted CVaR with logged, logit and boosted propensities and of the naive logged-data CVaR; coverage of 95\% season-clustered bootstrap intervals with logged propensities.}\label{tab:cvar}
+\fittable{generated/tab_cvar.tex}
+\end{table}
+With logged propensities, weighted CVaR estimation is nearly unbiased (Table~\ref{tab:cvar}). With estimated propensities it is biased for policies that differ from the logger, and the naive CVaR of the logged returns is biased in either direction.
+Season-clustered bootstrap intervals cover only \CiMin--\CiMax{} of the time against a 0.95 target across sample sizes, targets and propensity sources. Tail-risk OPE intervals are not yet reliable in this setting.
+
+%==============================================================================
+\section{Discussion and limitations}\label{sec:limits}
+%==============================================================================
+\begin{itemize}
+\item \textbf{Everything is synthetic.} The agronomy--economics conflict, the price process, the compliance model and the confounder are designed. Effect sizes say nothing about real farms. Real prices, costs and farmer responses, and a randomised component in deployment, are required before any real claim.
+\item \textbf{Mechanisms we expect to transfer} are qualitative: a support gate for OPE; DR-type estimators with weight diagnostics when propensities are estimated; set-restricted exploration; forgetting as a stated risk trade-off; and confounded non-compliance as a reason to randomise.
+\item \textbf{Not compared:} the Open Bandit Pipeline implementations \citep{saito2021open}, Bayesian or per-arm change detectors, and conformal OPE.
+\item \textbf{Citations are not verified} against publisher records; see the bibliography notes.
+\end{itemize}
+
+\section{Conclusion}\label{sec:conclusion}
+A conformal set is a useful guard rail for economics-aware crop advice. It keeps profit ranking agronomically plausible and makes exploration affordable.
+The risks lie in evaluation and in feedback. Flexible propensity models break IPS unless DR-type estimators with switching or shrinkage are used, unsupported policies cannot be evaluated, confounded non-compliance reverses the best learning rule, and tail-risk OPE intervals under-cover.
+
+\section*{Data and code availability}
+All results are generated from a simulator in the authors' repository (\texttt{cropdss/exp\_economics.py}, \texttt{exp\_bandit.py}, \texttt{exp\_paper4\_extras.py}, \texttt{exp\_paper4\_more.py}). Every number, table and figure is produced by \texttt{paper4/make\_assets.py} from committed run records made from a clean tree, and the generator stops if a quoted claim no longer holds. No external data are used.
+\section*{Ethics statement}
+This study involves no human participants and no personal data.
+\section*{Declaration of generative AI use}
+[To be completed by the authors according to the target journal's policy.]
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
+\end{document}

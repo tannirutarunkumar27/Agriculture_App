@@ -1,0 +1,171 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+% Elsevier elsarticle class (CTAN), author-year citations (elsarticle-harv). For a numeric journal: drop "authoryear" and use elsarticle-num.
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{adjustbox}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{lineno}
+
+\input{generated/macros.tex}
+\newcommand{\fittable}[1]{\begin{adjustbox}{max width=\linewidth}\input{#1}\end{adjustbox}}
+\setlength{\emergencystretch}{3em}
+\journal{[Target journal, see README]}
+
+\begin{document}
+\begin{frontmatter}
+\title{Private District Yield Forecasting Across Indian Districts: Beating Persistence, a One-Shot Differentially Private Release, and an Audit of What Privacy Costs}
+\author{[Author names and affiliations]}
+
+\begin{abstract}
+Federated learning with differential privacy (DP) is often proposed for agricultural data that cannot be pooled. We test it on a hard but honest task: forecasting the year-on-year change in district crop yield across India, with roughly \NClients{} districts acting as clients and last year's yield (persistence) as the baseline.
+We first show that a common feature, the calendar year, turns a ridge model that beats persistence (\RidgeNoYear\% mean gain over five rolling origins) into one that loses to it (\RidgeYear\%). With shrinkage toward persistence the gain is \RidgeShrunk\% at every origin; a central boosted model reaches \Boost\%.
+At the hardest origin, FedAvg and DP-FedAvg stay within about one point of persistence (DP-FedAvg \DpOne{}, \DpFour{}, \DpSixteen\% at $\varepsilon = 1, 4, 16$).
+A one-shot client-level DP release of ridge sufficient statistics, with a noise-aware ridge, gains \OsFour\% and \OsSixteen\% at $\varepsilon = 4$ and $16$ but nothing at $\varepsilon=1$ (\OsOne\%). Without the noise-aware ridge, the same release loses \NoRidgeLo\% to \NoRidgeHi\%.
+Charging the clipping norm through a private quantile is almost free at $\varepsilon \ge 4$ and fails at $\varepsilon = 1$. A canary audit confirms the implementation and catches injected bugs at $\varepsilon \le 4$, but not at $\varepsilon = 16$.
+State-level partial pooling helps without privacy and hurts with it. Fixed-size cohorts without an amplification argument need \SigRatioLo--\SigRatioHi{} times the noise.
+The federation is simulated on public statistics; no real deployment, weather or remote-sensing covariates are used.
+\end{abstract}
+
+\begin{highlights}
+\item A calendar-year feature silently makes a good yield model lose to persistence.
+\item Shrinkage toward persistence beats it at all five rolling origins.
+\item DP-FedAvg does not beat persistence at the hardest origin at any budget.
+\item A one-shot DP release of ridge statistics gains 2--3\% at $\varepsilon\ge4$.
+\item Canary audits verify the release code but cannot resolve $\varepsilon=16$.
+\end{highlights}
+
+\begin{keyword}
+federated learning \sep differential privacy \sep crop yield forecasting \sep persistence baseline \sep privacy auditing \sep India
+\end{keyword}
+\end{frontmatter}
+
+\linenumbers
+
+\section{Introduction}\label{sec:intro}
+District crop statistics are collected by many agencies and are increasingly proposed as inputs to federated, privacy-preserving yield models \citep{zalik2023review,durrant2021role}. Two questions are rarely asked together. Does the learned model beat the trivial forecast that next year looks like this year? And how much of any gain survives a formal privacy guarantee once every data-dependent step is charged?
+We answer both on the Indian Directorate of Economics and Statistics (DES) district panel \citep{des_upag}: \NRows{} district-crop-year rows from \NDistricts{} districts, 2008--2018. The target is the change in log yield, so persistence predicts zero.
+Our contributions are:
+\begin{enumerate}
+\item A persistence-first protocol with five rolling origins and ex-ante metrics. It shows that the calendar-year feature, not the data, caused an apparent failure of learned models (Section~\ref{sec:ladder}).
+\item A comparison of FedAvg and DP-FedAvg with a one-shot client-level DP release of ridge sufficient statistics plus a noise-aware ridge, with noiseless controls for every private arm (Sections~\ref{sec:fed} and~\ref{sec:oneshot}).
+\item Three accounting checks that are usually skipped: charging the clipping norm, auditing the code with canaries, and accounting fixed-size cohorts without an amplification argument (Section~\ref{sec:audit}).
+\item A negative result for private state-level partial pooling (Section~\ref{sec:pool}).
+\end{enumerate}
+
+\section{Related work}\label{sec:related}
+Federated averaging \citep{mcmahan2017communication} and its heterogeneity-robust variants \citep{li2020federated} have been applied to crop yield and crop type in simulated cross-silo settings \citep{durrant2021role,cowlishaw2025aggregation}; see \citet{zalik2023review} for a review.
+Differentially private training \citep{dwork2014algorithmic,abadi2016deep} is usually accounted with R\'enyi DP \citep{mironov2017renyi} or Gaussian DP \citep{dong2022gaussian}; analytic Gaussian calibration \citep{balle2018improving} gives tighter noise for a single release.
+Adaptive clipping \citep{andrew2021adaptive} and DP-FTRL \citep{kairouz2021practical} address clipping and sampling assumptions that we instead charge or remove explicitly.
+Empirical privacy auditing \citep{jagielski2020auditing,nasr2023tight,andrew2024oneshot} gives lower bounds on $\varepsilon$; we use a single-mechanism canary audit with Clopper--Pearson bounds \citep{clopper1934use}.
+
+\section{Data, protocol and models}\label{sec:data}
+\textbf{Data.} DES district crop statistics, 2008--2018, aggregated to district-crop-year rows; a client is a district, i.e. a (state, district) pair (\NClients{} clients depending on the origin). Copied values (a year's yield repeating the previous year's exactly) are frequent in 2017--2018, which favours persistence.
+\textbf{Target and baseline.} The change in log yield from the previous year; persistence predicts 0. Gain is the percentage reduction of client-averaged mean absolute error (MAE) relative to persistence (positive is better). Ex-ante rows exclude rows whose label was copied.
+\textbf{Protocol.} For origin $T\in\{2010,\ldots,2014\}$, train on years $\le T$, validate on $T+1$ and $T+2$ (used only to choose the shrinkage factor toward persistence), and test on $T+3$ and $T+4$.
+\textbf{Features.} All built from strictly earlier years of the same district, crop and season: the differences from last year's log yield of the log yield two years ago, of the district's historical mean, of the mean of the last three years and of other districts' mean yield for the same crop last year (a peer signal); last year's log area; and crop and season indicators ($p=\Dim$ columns). Numeric features are standardised on the pooled training clients. The calendar year is excluded unless stated.
+
+\section{Beating persistence}\label{sec:ladder}
+\begin{table}[t]\centering\small
+\caption{Gain over persistence (\%, client-averaged MAE, all test rows) at five rolling origins. Central (non-federated) models.}\label{tab:ladder}
+\fittable{generated/tab_ladder.tex}
+\end{table}
+\begin{figure}[t]\centering
+\includegraphics[width=0.7\linewidth]{figures/ladder.pdf}
+\caption{Gain over persistence by training origin. Removing the calendar-year feature changes the sign of the ridge model's gain at three of five origins.}\label{fig:ladder}
+\end{figure}
+Table~\ref{tab:ladder} and Figure~\ref{fig:ladder} give the ladder. Simple mean-change baselines lose to persistence on average. The signal is mean reversion toward a district's own history, not a common drift.
+A calendar-year feature is a linear trend that cannot extrapolate. Removing it changes the ridge model's mean gain from \RidgeYear\% to \RidgeNoYear\%. Shrinking predictions toward persistence, with the factor fixed on the validation years, gives \RidgeShrunk\% and beats persistence at every origin.
+A robust loss helps a little more. A boosted tree with absolute-error loss is clearly best (\Boost\%), but it is a central model; we did not implement a federated version, so no federated claim is made for it.
+The 2014 origin (test years 2017--2018) is hardest, partly because those years contain more copied values.
+
+\section{Federated and DP-FedAvg training}\label{sec:fed}
+\begin{table}[t]\centering\small
+\caption{Origin 2014, no calendar-year feature. Gain over persistence (\%) on all test rows and on ex-ante rows. DP-FedAvg uses Poisson client sampling and an RDP accountant at $\delta=10^{-5}$.}\label{tab:fed}
+\fittable{generated/tab_federated.tex}
+\end{table}
+At the 2014 origin (Table~\ref{tab:fed}) the central ridge is at the persistence level on all rows. FedAvg reproduces it (\FedAvgAll\%), and DP-FedAvg stays within about one point of persistence at every budget.
+The privacy cost is small compared with the gap to a better model: shrinkage alone is worth more than removing the privacy noise. On ex-ante rows all arms gain 1--3\%.
+
+\section{A one-shot DP release of ridge statistics}\label{sec:oneshot}
+A ridge model needs only $X^\top X$ and $X^\top y$. Each client clips the vector $[\mathrm{vec}(X_k^\top X_k), X_k^\top y_k]$ to norm $C$ and releases it once. The server adds Gaussian noise to the sum once, under add/remove-one-client adjacency, with $\sigma$ from the RDP accountant for a single round. No rounds, sampling or learning rate are involved.
+The noisy matrix is symmetrised, negative eigenvalues are set to zero, and a noise-aware ridge $\tau = m\,\sigma C\sqrt{p}$ is added. The constant $m = 2$ was fixed before looking at results, because the spectral edge of a $p\times p$ symmetric Gaussian matrix with entry standard deviation $\sigma C$ is about $2\sigma C\sqrt{p}$.
+Every private arm has a noiseless control with the same $\tau$, so the regularisation is not mistaken for signal. The shrinkage toward persistence (0.7) is a public constant.
+
+\begin{table}[t]\centering\small
+\caption{One-shot client-level DP release, clip $=0.9$-quantile of client vector norms, $m=2$. Gain over persistence (\%), mean and 95\% interval over noise repeats. The last column removes the noise-aware ridge ($\tau=0$, raw).}\label{tab:oneshot}
+\fittable{generated/tab_oneshot.tex}
+\end{table}
+\begin{figure}[t]\centering
+\includegraphics[width=0.7\linewidth]{figures/privacy_utility.pdf}
+\caption{Privacy--utility at origin 2014. The one-shot release beats DP-FedAvg at $\varepsilon\ge4$. The gap to the noiseless control is the privacy cost. Charging the clip norm (green) costs almost nothing at $\varepsilon\ge4$.}\label{fig:pu}
+\end{figure}
+Table~\ref{tab:oneshot} and Figure~\ref{fig:pu} show that, at both origins, the shrunk release beats persistence at $\varepsilon = 4$ and $16$ (lower interval bound above zero). At $\varepsilon = 1$ it does not clearly beat persistence at 2014.
+Without the noise-aware ridge, the release loses \NoRidgeLo\% to \NoRidgeHi\%, because the noisy $X^\top X$ is near singular. The method is the release plus the ridge, and the ridge costs no privacy, since it uses only public quantities ($\sigma$, $C$, $p$).
+Larger $m$ looked better in a sensitivity check, but $m$ was not tuned on the test years. Choosing it on validation years would need a private selection step that we did not charge.
+
+\section{What the guarantee really costs}\label{sec:audit}
+\textbf{Charging the clip.} The clip norm above is an uncharged pilot. Table~\ref{tab:clip} compares three alternatives at the same total $\varepsilon$:
+\begin{itemize}
+\item a private quantile found by 14 noisy bisection steps on the log-norm, composed in RDP with 10\% of the precision;
+\item a fully public worst-case clip (bounded features and targets, at most 150 recent rows per client), whose $C$ is \CRatioLo--\CRatioHi{} times the pilot's;
+\item the pilot clip combined with those public row rules.
+\end{itemize}
+The private quantile matches the pilot at $\varepsilon\ge4$ and breaks down at $\varepsilon=1$, where count noise makes the bisection unreliable. The public worst-case clip is worse everywhere. The public row rules themselves help a little, probably as a regulariser; this is an observation on one panel, not a tuned claim.
+\begin{table}[t]\centering\small
+\caption{Charging the clipping norm. Gain over persistence (\%, shrunk), mean and 95\% interval over 20 noise repeats.}\label{tab:clip}
+\fittable{generated/tab_clip.tex}
+\end{table}
+
+\textbf{Canary audit.} A canary client with a vector of norm exactly $C$ is inserted or not. The adversary knows every other client's clipped vector, projects the release on the canary direction and thresholds. A one-sided Clopper--Pearson lower bound on $\varepsilon$ is computed, with the threshold picked on half of 20\,000 + 20\,000 trials and evaluated on the other half.
+The exact $\varepsilon$ of one Gaussian release at the calibrated noise is lower than the accountant's claim, because the RDP conversion is conservative. Table~\ref{tab:canary} gives the results.
+The correct implementation never exceeds the exact value and at $\varepsilon=4$ is within one unit of it (\CanCorrectFour{} against \CanExactFour). The audit catches a missing clipping step at $\varepsilon\le4$ and halved noise at $\varepsilon=4$. It cannot resolve $\varepsilon=16$: with 20\,000 trials the largest certifiable value is about $\ln 20\,000\approx 9.9$ before the confidence correction.
+This audit checks one mechanism's implementation. It is not a proof of privacy and says nothing about the uncharged pilot or the standardisation step.
+\begin{table}[t]\centering\small
+\caption{Canary audit (one run). Empirical lower bounds on $\varepsilon$ ($\delta=10^{-5}$). Asterisk: the bound exceeds the claimed $\varepsilon$ (bug detected). ``True'' is the actual $\varepsilon$ of the buggy mechanism.}\label{tab:canary}
+\fittable{generated/tab_canary.tex}
+\end{table}
+
+\textbf{Fixed-size cohorts.} DP-FedAvg's accountant assumes Poisson client sampling; production systems usually draw fixed-size cohorts. Accounting a cohort of \Cohort{} clients over \Rounds{} rounds without any amplification credit, which is valid for any cohort rule, needs \SigRatioLo--\SigRatioHi{} times the noise (Table~\ref{tab:fixed}).
+At $\varepsilon\le4$ this turns an ineffective model into a clearly harmful one. The one-shot release needs no sampling assumption at all. A fixed-size accountant with amplification was not derived.
+\begin{table}[t]\centering\small
+\caption{Noise multiplier and gain at origin 2014 (3 repeats) for DP-FedAvg with Poisson sampling and amplification against fixed-size cohorts accounted without amplification.}\label{tab:fixed}
+\fittable{generated/tab_fixed.tex}
+\end{table}
+
+\section{State-level partial pooling}\label{sec:pool}
+Each state's weights are the pooled solution plus a ridge correction fitted on that state's statistics, with strength $\kappa$ ($\kappa\to\infty$ gives the pooled model). Without privacy, state structure helps by more than a point at both origins (Table~\ref{tab:pool}).
+With privacy it hurts at every budget we tried. Per-state sums need their own noise, and a state with about 16 clients carries far less signal than the noise. Coarser groups were not tried.
+\begin{table}[t]\centering\small
+\caption{Partial pooling. Gain over persistence (\%, shrunk). Private rows are means over noise repeats.}\label{tab:pool}
+\fittable{generated/tab_pooling.tex}
+\end{table}
+
+\section{Discussion and limitations}\label{sec:disc}
+The main lesson is ordering. A persistence-first protocol exposed a feature bug that no privacy analysis would have found, and fixing it was worth more than any federated or private training choice.
+Among private methods, releasing sufficient statistics once is simpler, needs no sampling assumption and beats DP-FedAvg at moderate budgets. Its weaknesses are a linear model class and $\varepsilon=1$, where nothing we tried beats persistence.
+\textbf{Limitations.}
+\begin{itemize}
+\item The federation is simulated on public, already aggregated statistics. No partner, network or real client was involved, and the privacy unit (a district) is an administrative unit, not a person.
+\item Only one panel and two to five origins are used, and the intervals cover noise repeats only.
+\item Weather and remote-sensing covariates were not available to us.
+\item The pooled standardisation step and, in some arms, the pilot clip are not charged.
+\item The boosted model has no federated or private counterpart.
+\end{itemize}
+
+\section*{Data and code availability}
+Code, configurations, tests and the run records behind every number are in the project repository [URL, commit hash or DOI to be added]. Every table and figure is regenerated by \texttt{paper6/make\_assets.py} from four committed run records, which refuses records produced from an uncommitted tree.
+The DES district statistics are public [table names, URL, licence and access date to be added]. They are not redistributed, so the records cannot be regenerated from the repository alone.
+
+\section*{Declaration of competing interest}
+[To be completed by the authors.]
+
+\section*{Declaration of generative AI use}
+[To be completed by the authors according to the target journal's policy.]
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
+\end{document}
