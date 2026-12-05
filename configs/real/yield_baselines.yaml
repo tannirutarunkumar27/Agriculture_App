@@ -1,0 +1,10 @@
+# Paper 6 on REAL data: baseline-and-fixes ladder vs persistence at five rolling origins (DES national panel, ~600 district clients; docs/30). The CSV is not committed (data/external/).
+experiment: yield_baselines
+origins: [2010, 2011, 2012, 2013, 2014]
+era: [2008, 2018]
+min_crop_rows: 1500
+min_client_rows: 30
+min_test_rows: 5
+lam: 0.01
+data: data/external/crop-wise-area-production-yield.csv
+out_dir: results
