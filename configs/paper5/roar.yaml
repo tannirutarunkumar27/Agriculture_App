@@ -1,0 +1,13 @@
+# Paper 5: ROAR / ROAR-KAR retraining check of local TreeSHAP vs global importance vs random (non-circular faithfulness); docs/32.
+experiment: roar
+seed: 0
+n_repeats: 3
+n_rows: 6000
+n_trees: 50
+shap_rows: 800
+n_background: 20
+ks_kaggle: [1, 2, 3, 4, 5, 6]
+ks_yield: [1, 2, 3, 5, 7]
+kaggle_data: KG-Hybrid/data/raw/Crop_recommendation.csv
+panel_data: data/external/crop-wise-area-production-yield.csv
+out_dir: results
