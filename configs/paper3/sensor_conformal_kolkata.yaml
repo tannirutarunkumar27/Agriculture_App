@@ -1,0 +1,12 @@
+# Paper 3 on REAL IoT sensor data (EcoIrrigate Kolkata, CC BY 4.0): conformal 6-h-ahead moisture intervals under simulated sensor dropout, temporal + cross-farm split.
+# The CSV is not committed (data/external/, see docs/28).
+experiment: sensor_conformal
+seed: 0
+n_repeats: 5
+alpha: 0.1
+train_end: "2025-03-01"
+cal_end: "2025-04-01"
+test_rows: 500
+cal_rate: 0.2
+data: data/external/kolkata_unified_dataset.csv
+out_dir: results
