@@ -64,3 +64,11 @@ def test_tiny_run_has_all_parts():
     assert "confounded/hid1/c0.5/itt" in res and "confounded/hid0/c1/taken" in res
     assert "ope_more/temp0.05/n500/top1/switch_dr5/true" in res and "cvar_ope/temp0.05/n500/set_belief/cvar_snips/gbt" in res
     assert "cvar_ope/temp0.05/n500/uniform_set/cvar_logged_naive/none" in res
+
+
+def test_tiny_run_detector_and_cvar_ci_parts():
+    out = m.run(seed=0, n_repeats=2, parts=("detector", "cvar_ci"), horizon=1500, season=50, det_h=(4.0,), det_burn=3, det_calib=4, log_sizes=(500,), n_eval=2000, n_boot=20)
+    r = out["results"]
+    assert "detector/drift/detector_h4" in r and "n_alarms" in r["detector/stationary/detector_h4"] and "detection_delay_seasons" in r["detector/drift/detector_h4"]
+    assert "detector/drift/oracle_reset" in r and "detector/stationary/no_forgetting" in r
+    assert "cvar_ci/n500/top1/true" in r and set(r["cvar_ci/n500/top1/true"]) == {"covered", "width", "error"}

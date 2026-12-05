@@ -1,0 +1,16 @@
+# Paper 4 (SYNTHETIC): CUSUM change detector for the forgetting rate (reset on alarm) and season-clustered bootstrap intervals for CVaR off-policy evaluation. docs/41.
+experiment: paper4_more
+seed: 0
+n_repeats: 20
+parts: [detector, cvar_ci]
+horizon: 3000
+season: 50
+det_h: [2.0, 4.0, 8.0]
+det_burn: 8
+det_calib: 10
+det_slack: 0.5
+temps: [0.05]
+log_sizes: [2000, 8000]
+cvar_level: 0.1
+n_boot: 200
+out_dir: results
