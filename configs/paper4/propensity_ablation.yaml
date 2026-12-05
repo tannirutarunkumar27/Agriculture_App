@@ -1,0 +1,10 @@
+# Paper 4 (SYNTHETIC): why does the boosted-tree propensity break IPS? learner (logit / boosting / regularised boosting / calibrated boosting) x probability floor, cross-fitted.
+experiment: paper4_extras
+seed: 0
+n_repeats: 10
+parts: [propensity_ablation]
+temps: [0.05, 0.01]
+log_sizes: [8000]
+season: 50
+floors: [0.02, 0.05, 0.1]
+out_dir: results

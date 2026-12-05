@@ -41,3 +41,18 @@ def test_extras_run_structure():
     assert "propensity/temp0.05/n1000/top1/ips/estimated" in r and "drift/linucb_set_discount0.7" in r
     assert "compliance/c0.3/linucb_set_taken" in r and r["cost_rank/multiplier1.0"]["same_choice_as_multiplier1"]["mean"] == 1.0
     assert r["compliance/c0.3/linucb_set_taken"]["infeasible_choice_share"]["mean"] == 0.0     # recommendations stay in the set
+
+
+def test_propensity_learners_and_calibrated_fallback():
+    import numpy as np
+
+    from cropdss import ope
+
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(600, 3))
+    a = (X[:, 0] > 0).astype(int) + 2 * (X[:, 1] > 1.2)
+    a[:2] = 3                                   # action 3 has < 3 rows: 3-fold calibration is impossible, must fall back instead of raising
+    allowed = np.ones((50, 4), bool)
+    for m in ("logit", "gbt", "gbt_reg", "gbt_cal"):
+        P = ope.estimate_propensities(X, a, X[:50], allowed, 4, min_prob=0.05, model=m)
+        assert P.shape == (50, 4) and np.allclose(P.sum(axis=1), 1) and (P >= 0.05 / 1.2 - 1e-9).all()

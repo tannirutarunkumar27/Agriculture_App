@@ -98,16 +98,35 @@ def evaluable(pi: np.ndarray, b_probs: np.ndarray, max_gap: float = 0.05) -> boo
     return support_gap(pi, b_probs) <= max_gap
 
 
-def estimate_propensities(feat_fit: np.ndarray, actions_fit: np.ndarray, feat_eval: np.ndarray, allowed_eval: np.ndarray | None, n_actions: int,
-                          min_prob: float = 0.02, c: float = 10.0, model: str = "logit") -> np.ndarray:
-    """Estimated logging propensities b_hat(.|x) when the log did not record them: multinomial logistic regression on ``feat_fit``/``actions_fit``,
-    predicted on ``feat_eval`` (cross-fit by passing different rows; ``model='gbt'`` = a flexible gradient-boosting learner), zeroed outside ``allowed_eval`` (the conformal set, known at decision time), floored at
-    ``min_prob`` inside it and renormalised. A wrong propensity model biases every IPS-type estimator, so compare against the true propensities in simulation."""
+def _propensity_model(model: str, c: float = 10.0):
+    """Propensity learners: ``logit`` (multinomial logistic), ``gbt`` (histogram boosting, 150 iterations), ``gbt_reg`` (shallow, strongly regularised,
+    early-stopped boosting) and ``gbt_cal`` (boosting wrapped in 3-fold sigmoid calibration)."""
+    from sklearn.calibration import CalibratedClassifierCV
     from sklearn.ensemble import HistGradientBoostingClassifier
     from sklearn.linear_model import LogisticRegression
 
-    clf = (HistGradientBoostingClassifier(max_iter=150, learning_rate=0.1, random_state=0) if model == "gbt"
-           else LogisticRegression(C=c, max_iter=3000)).fit(feat_fit, actions_fit)
+    if model == "gbt":
+        return HistGradientBoostingClassifier(max_iter=150, learning_rate=0.1, random_state=0)
+    if model == "gbt_reg":
+        return HistGradientBoostingClassifier(max_iter=60, max_depth=2, learning_rate=0.1, l2_regularization=1.0, min_samples_leaf=50, early_stopping=True, random_state=0)
+    if model == "gbt_cal":
+        return CalibratedClassifierCV(HistGradientBoostingClassifier(max_iter=150, learning_rate=0.1, random_state=0), method="sigmoid", cv=3)
+    if model == "logit":
+        return LogisticRegression(C=c, max_iter=3000)
+    raise ValueError(f"unknown propensity model: {model}")
+
+
+def estimate_propensities(feat_fit: np.ndarray, actions_fit: np.ndarray, feat_eval: np.ndarray, allowed_eval: np.ndarray | None, n_actions: int,
+                          min_prob: float = 0.02, c: float = 10.0, model: str = "logit") -> np.ndarray:
+    """Estimated logging propensities b_hat(.|x) when the log did not record them: multinomial logistic regression on ``feat_fit``/``actions_fit``,
+    predicted on ``feat_eval`` (cross-fit by passing different rows; ``model``: see ``_propensity_model``), zeroed outside ``allowed_eval`` (the conformal set, known at decision time), floored at
+    ``min_prob`` inside it and renormalised. A wrong propensity model biases every IPS-type estimator, so compare against the true propensities in simulation."""
+    try:
+        clf = _propensity_model(model, c).fit(feat_fit, actions_fit)
+    except ValueError:
+        if model != "gbt_cal":
+            raise
+        clf = _propensity_model("gbt_reg", c).fit(feat_fit, actions_fit)       # a rare action has < 3 rows: 3-fold calibration is impossible, fall back to the regularised learner
     P = np.zeros((len(feat_eval), n_actions))
     P[:, clf.classes_] = clf.predict_proba(feat_eval)
     if allowed_eval is not None:
