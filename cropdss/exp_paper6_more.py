@@ -123,7 +123,7 @@ def _part_public_clip(out: dict, df, X0, y, cfg: dict) -> None:
         C0 = float(np.quantile(norms, cfg["clip_quantile"]))
         Vp, C_pub = _public_vectors(S, cfg["B"], cfg["Yc"], cfg["cap"])
         n_total_pub = int(sum(len(c[1]) for c in S["clients"]))
-        out.setdefault(f"origin_{T}", {})["_info"] = [{"C_oracle": C0, "C_public": C_pub, "public_over_oracle": C_pub / C0, "clients": len(S["ids"]), "p": p,
+        out.setdefault(f"public_clip/origin_{T}", {})["_info"] = [{"C_oracle": C0, "C_public": C_pub, "public_over_oracle": C_pub / C0, "clients": len(S["ids"]), "p": p,
                                                        "public_vector_norm_q90": float(np.quantile(np.linalg.norm(Vp, axis=1), 0.9))}]
         for e in cfg["epsilons"]:
             sg = dp.sigma_for_epsilon(e, 1, cfg["delta"])
@@ -133,12 +133,12 @@ def _part_public_clip(out: dict, df, X0, y, cfg: dict) -> None:
             sg_c = sg * math.sqrt((steps + 1) / f)
             Vc0 = _clip(V, C0)
             both = lambda w, _summ=summ: {**_summ(w), **{f"{k}_shrunk": v for k, v in _summ(w, cfg["alpha_shrink"]).items()}}  # noqa: E731
-            out[f"origin_{T}"].setdefault(f"oracle_noiseless_control_eps{e:g}", []).append(both(_solve(Vc0.sum(0), p, n_total, cfg["lam"], _tau(cfg["tau_mult"], sg, C0, p))))
+            out[f"public_clip/origin_{T}"].setdefault(f"oracle_noiseless_control_eps{e:g}", []).append(both(_solve(Vc0.sum(0), p, n_total, cfg["lam"], _tau(cfg["tau_mult"], sg, C0, p))))
             Vcp = _clip(Vp, C_pub)
-            out[f"origin_{T}"].setdefault(f"public_noiseless_control_eps{e:g}", []).append(both(_solve(Vcp.sum(0), p, n_total_pub, cfg["lam"], _tau(cfg["tau_mult"], sg, C_pub, p))))
+            out[f"public_clip/origin_{T}"].setdefault(f"public_noiseless_control_eps{e:g}", []).append(both(_solve(Vcp.sum(0), p, n_total_pub, cfg["lam"], _tau(cfg["tau_mult"], sg, C_pub, p))))
             C_rc = float(np.quantile(np.linalg.norm(Vp, axis=1), cfg["clip_quantile"]))                  # public ROW rules, oracle quantile for C: isolates the row rules from the clip norm
             Vcr = _clip(Vp, C_rc)
-            out[f"origin_{T}"].setdefault(f"oracle_rowclip_noiseless_control_eps{e:g}", []).append(both(_solve(Vcr.sum(0), p, n_total_pub, cfg["lam"], _tau(cfg["tau_mult"], sg, C_rc, p))))
+            out[f"public_clip/origin_{T}"].setdefault(f"oracle_rowclip_noiseless_control_eps{e:g}", []).append(both(_solve(Vcr.sum(0), p, n_total_pub, cfg["lam"], _tau(cfg["tau_mult"], sg, C_rc, p))))
             for r in range(cfg["n_repeats"]):
                 g = np.random.default_rng(cfg["seed"] * 1000 + r)
                 wo = _solve(_release(Vc0.sum(0), sg, C0, g), p, n_total, cfg["lam"], _tau(cfg["tau_mult"], sg, C0, p))
@@ -149,7 +149,7 @@ def _part_public_clip(out: dict, df, X0, y, cfg: dict) -> None:
                 wp = _solve(_release(Vcp.sum(0), sg, C_pub, g), p, n_total_pub, cfg["lam"], _tau(cfg["tau_mult"], sg, C_pub, p))
                 wr = _solve(_release(Vcr.sum(0), sg, C_rc, g), p, n_total_pub, cfg["lam"], _tau(cfg["tau_mult"], sg, C_rc, p))
                 for tag, w, C_ in (("oracle", wo, C0), ("private_quantile", wq, Cq), ("public_analytic", wp, C_pub), ("oracle_rowclip", wr, C_rc)):
-                    out[f"origin_{T}"].setdefault(f"{tag}_eps{e:g}", []).append({**summ(w), **{f"{k}_shrunk": v for k, v in summ(w, cfg["alpha_shrink"]).items()},
+                    out[f"public_clip/origin_{T}"].setdefault(f"{tag}_eps{e:g}", []).append({**summ(w), **{f"{k}_shrunk": v for k, v in summ(w, cfg["alpha_shrink"]).items()},
                                                                                    "clip": C_, "clip_over_oracle": C_ / C0})
 
 
@@ -240,7 +240,7 @@ def _part_pooling(out: dict, df, X0, y, cfg: dict) -> None:
         V = _client_vectors(S["clients"])
         states = sorted(set(S["state_of"]))
         sidx = {s: [i for i, st in enumerate(S["state_of"]) if st == s] for s in states}
-        tag = f"origin_{T}"
+        tag = f"pooling/origin_{T}"
 
         state_of = S["state_of"]
         A_all = [_mats(V[sidx[s]].sum(0), p)[0] for s in states]
