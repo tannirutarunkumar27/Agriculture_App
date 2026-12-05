@@ -173,7 +173,7 @@ mac = {
     "OsFour": s(osh[("2014", 4)][1]), "OsSixteen": s(osh[("2014", 16)][1]), "OsOne": s(osh[("2014", 1)][1]), "OsCtlFour": s(osh[("2014", 4)][2]),
     "CRatioLo": f"{min(c_ratio):.0f}", "CRatioHi": f"{max(c_ratio):.0f}", "Dim": f"{m(MORE['public_clip/origin_2014']['_info']['p']):.0f}",
     "PoolNP": s(pv("2014", "nonprivate_partial_kappa10")), "PoolNPG": s(pv("2014", "nonprivate_global")), "PoolP": s(pv("2014", "private_partial_kappa10_eps4")), "PoolPG": s(pv("2014", "private_global_only_eps4")),
-    "SigRatioLo": f"{min(ratios):.0f}", "SigRatioHi": f"{max(ratios):.0f}", "Cohort": f"{m(fi['cohort']):.0f}", "Rounds": f"{m(fi['rounds']):.0f}",
+    "SigRatioLo": f"{min(ratios):.0f}", "SigRatioHi": f"{max(ratios):.0f}", "StateMed": f"{m(MORE['pooling/origin_2014']['_info']['clients_per_state_median']):.0f}", "Cohort": f"{m(fi['cohort']):.0f}", "Rounds": f"{m(fi['rounds']):.0f}",
     "NoRidgeLo": s(max(osh[(o, e)][3] for o in ("2012", "2014") for e in (1, 4, 16)), 0), "NoRidgeHi": s(min(osh[(o, e)][3] for o in ("2012", "2014") for e in (1, 4, 16)), 0),
     "CanCorrectFour": f"{m(CA['eps4/correct']['eps_empirical_lower']):.2f}", "CanExactFour": f"{m(CA['eps4/correct']['eps_exact_gaussian_of_claim']):.2f}",
 }

@@ -262,6 +262,11 @@ def main():
     ok2 = run_script("test_noise.py",            "EXPERIMENT 2: GAUSSIAN NOISE")
     ok3 = run_script("test_cross_dataset.py",    "EXPERIMENT 3: CROSS-DATASET")
 
+    failed = [name for name, ok in (("missing features", ok1), ("noise", ok2), ("cross-dataset", ok3)) if not ok]
+    if failed:
+        # A failed experiment leaves the JSON of an EARLIER run on disk; the plots below would silently mix old and new results.
+        print(f"\n[WARN] experiment(s) failed: {', '.join(failed)}. Any JSON loaded below for them is from a previous run and is STALE.")
+
     # Load saved JSON results
     print("\n" + "=" * 70)
     print("LOADING RESULTS AND GENERATING VISUALIZATIONS")
@@ -333,7 +338,8 @@ def main():
     elapsed = time.time() - t0
     print(f"\nTotal runtime: {elapsed:.1f}s")
     print("=" * 70)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

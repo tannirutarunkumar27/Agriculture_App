@@ -104,7 +104,7 @@ Every private arm has a noiseless control with the same $\tau$, so the regularis
 \caption{Privacy--utility at origin 2014. The one-shot release beats DP-FedAvg at $\varepsilon\ge4$. The gap to the noiseless control is the privacy cost. Charging the clip norm (green) costs almost nothing at $\varepsilon\ge4$.}\label{fig:pu}
 \end{figure}
 Table~\ref{tab:oneshot} and Figure~\ref{fig:pu} show that, at both origins, the shrunk release beats persistence at $\varepsilon = 4$ and $16$ (lower interval bound above zero). At $\varepsilon = 1$ it does not clearly beat persistence at 2014.
-Without the noise-aware ridge, the release loses \NoRidgeLo\% to \NoRidgeHi\%, because the noisy $X^\top X$ is near singular. The method is the release plus the ridge, and the ridge costs no privacy, since it uses only public quantities ($\sigma$, $C$, $p$).
+Without the noise-aware ridge, the release loses \NoRidgeLo\% to \NoRidgeHi\%, because the noisy $X^\top X$ is near singular. The method is the release plus the ridge. The noise-aware part of the ridge costs no privacy, since it uses only $\sigma$, $C$ and $p$. The base ridge $\lambda n$ uses the total training row count $n$, which we treat as public and did not charge.
 Larger $m$ looked better in a sensitivity check, but $m$ was not tuned on the test years. Choosing it on validation years would need a private selection step that we did not charge.
 
 \section{What the guarantee really costs}\label{sec:audit}
@@ -138,7 +138,7 @@ At $\varepsilon\le4$ this turns an ineffective model into a clearly harmful one.
 
 \section{State-level partial pooling}\label{sec:pool}
 Each state's weights are the pooled solution plus a ridge correction fitted on that state's statistics, with strength $\kappa$ ($\kappa\to\infty$ gives the pooled model). Without privacy, state structure helps by more than a point at both origins (Table~\ref{tab:pool}).
-With privacy it hurts at every budget we tried. Per-state sums need their own noise, and a state with about 16 clients carries far less signal than the noise. Coarser groups were not tried.
+With privacy it hurts at every budget we tried. Per-state sums need their own noise, and a state with about \StateMed{} clients carries far less signal than the noise. Coarser groups were not tried.
 \begin{table}[t]\centering\small
 \caption{Partial pooling. Gain over persistence (\%, shrunk). Private rows are means over noise repeats.}\label{tab:pool}
 \fittable{generated/tab_pooling.tex}
@@ -152,7 +152,7 @@ Among private methods, releasing sufficient statistics once is simpler, needs no
 \item The federation is simulated on public, already aggregated statistics. No partner, network or real client was involved, and the privacy unit (a district) is an administrative unit, not a person.
 \item Only one panel and two to five origins are used, and the intervals cover noise repeats only.
 \item Weather and remote-sensing covariates were not available to us.
-\item The pooled standardisation step and, in some arms, the pilot clip are not charged.
+\item Several data-dependent quantities are not charged: the pooled standardisation, the pilot clip in some arms, the total row count in the base ridge, and in the private partial-pooling arm the curvature scale that sets $\kappa$, which is computed from the true per-state sums. The last one favours the private arm, so its reported loss is, if anything, understated.
 \item The boosted model has no federated or private counterpart.
 \end{itemize}
 

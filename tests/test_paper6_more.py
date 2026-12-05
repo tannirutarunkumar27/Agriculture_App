@@ -76,3 +76,16 @@ def test_fixed_size_dp_fedavg_is_deterministic_and_noise_free_matches_fedavg_dir
     b = m.dp_fedavg_fixed(cl, 20, 1, 0.1, 0.0, 16, 100.0, 0.0, 6, seed=1)
     assert np.array_equal(a, b)
     assert np.linalg.norm(a - w_true) < 0.5 * np.linalg.norm(w_true)
+
+
+def test_empirical_epsilon_lower_alpha_is_joint_and_monotone():
+    """alpha is the JOINT miscoverage (each Clopper-Pearson limit at alpha/2): a smaller alpha can only lower the bound, and the bound at alpha=0.05 is below the one at 0.10."""
+    g = np.random.default_rng(1)
+    n = 20_000
+    s_out, s_in = g.normal(0, 1.0, n), g.normal(1.5, 1.0, n)
+    lo05, lo10, lo30 = (m.empirical_epsilon_lower(s_in, s_out, 1e-5, alpha=a) for a in (0.05, 0.10, 0.30))
+    assert lo05 <= lo10 <= lo30
+    assert lo05 > 0.2
+    # under no signal the 95 %-joint bound exceeds a small epsilon in at most a few of many repeats
+    hits = sum(m.empirical_epsilon_lower(g.normal(size=4000), g.normal(size=4000), 1e-5) > 0.3 for _ in range(60))
+    assert hits <= 3

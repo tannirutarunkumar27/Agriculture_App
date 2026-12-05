@@ -174,7 +174,9 @@ def epsilon_gaussian_exact(sigma: float, delta: float) -> float:
 
 def empirical_epsilon_lower(stat_in: np.ndarray, stat_out: np.ndarray, delta: float, alpha: float = 0.05, n_thresholds: int = 200) -> float:
     """One-sided lower bound on epsilon from a threshold test 'canary present if stat > t': t is chosen on the first half of the trials (largest empirical log-ratio with at least
-    10 false positives), the bound is evaluated with Clopper-Pearson limits on the second half, log((TPR_lo - delta)/FPR_hi). 0 if the numerator is not positive."""
+    10 false positives), the bound is evaluated with Clopper-Pearson limits on the second half, log((TPR_lo - delta)/FPR_hi). 0 if the numerator is not positive.
+    ``alpha`` is the JOINT miscoverage: each of the two limits is one-sided at ``alpha / 2`` (a union bound), so the lower bound holds with probability >= 1 - alpha.
+    (Records made before 2026-12-05 used ``alpha`` on each limit, i.e. only >= 1 - 2 alpha jointly: see docs/26 E1.)"""
     n = len(stat_in) // 2
     thr = np.quantile(np.concatenate([stat_in[:n], stat_out[:n]]), np.linspace(0.5, 0.99999, n_thresholds))
     best_t, best = thr[0], -np.inf
@@ -185,8 +187,8 @@ def empirical_epsilon_lower(stat_in: np.ndarray, stat_out: np.ndarray, delta: fl
             if v > best:
                 best, best_t = v, t
     k_in, k_out, m = int((stat_in[n:] > best_t).sum()), int((stat_out[n:] > best_t).sum()), len(stat_in) - n
-    tpr_lo = beta.ppf(alpha, k_in, m - k_in + 1) if k_in > 0 else 0.0
-    fpr_hi = beta.ppf(1 - alpha, k_out + 1, m - k_out) if k_out < m else 1.0
+    tpr_lo = beta.ppf(alpha / 2, k_in, m - k_in + 1) if k_in > 0 else 0.0
+    fpr_hi = beta.ppf(1 - alpha / 2, k_out + 1, m - k_out) if k_out < m else 1.0
     num = tpr_lo - delta
     return float(max(0.0, math.log(num / fpr_hi))) if num > 0 and fpr_hi > 0 else 0.0
 
