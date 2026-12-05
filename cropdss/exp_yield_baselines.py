@@ -43,7 +43,7 @@ def _client_mae(pred: np.ndarray, y: np.ndarray, dist: np.ndarray, idx: dict, an
     return a, x
 
 
-def _fit_models(Z, y, tr_all, tr_clean, lam: float, models: tuple) -> dict:
+def _fit_models(Z, y, tr_all, tr_clean, lam: float, models: tuple, seed: int = 0) -> dict:
     """Return {name: callable(Z_rows) -> predicted change}."""
     from sklearn.ensemble import HistGradientBoostingRegressor
     from sklearn.linear_model import HuberRegressor
@@ -59,12 +59,12 @@ def _fit_models(Z, y, tr_all, tr_clean, lam: float, models: tuple) -> dict:
         h = HuberRegressor(epsilon=1.35, alpha=lam, max_iter=300).fit(Z[tr_clean], y[tr_clean])
         out["huber_clean"] = h.predict
     if "hgb_l1_clean" in models:
-        g = HistGradientBoostingRegressor(loss="absolute_error", max_iter=200, max_depth=4, learning_rate=0.05, random_state=0).fit(Z[tr_clean], y[tr_clean])
+        g = HistGradientBoostingRegressor(loss="absolute_error", max_iter=200, max_depth=4, learning_rate=0.05, random_state=seed).fit(Z[tr_clean], y[tr_clean])
         out["hgb_l1_clean"] = g.predict
     return out
 
 
-def run(csv_path, origins=(2010, 2011, 2012, 2013, 2014), era=(2008, 2018), min_crop_rows: int = 1500, min_client_rows: int = 30, min_test_rows: int = 5,
+def run(csv_path, seed: int = 0, origins=(2010, 2011, 2012, 2013, 2014), era=(2008, 2018), min_crop_rows: int = 1500, min_client_rows: int = 30, min_test_rows: int = 5,
         lam: float = 0.01) -> dict:
     warnings.filterwarnings("ignore")
     df = real_apy.encode(real_apy.add_lag_features(real_apy.clean_panel(real_apy.load_panel(csv_path, None))))
@@ -113,7 +113,7 @@ def run(csv_path, origins=(2010, 2011, 2012, 2013, 2014), era=(2008, 2018), min_
         record("district_mean_change", np.array([d_mean.get(d, g_mean) for d in dist]))
         for drop_year, tag in ((False, ""), (True, "_noyear")):
             Z = _design(X0, tr_all, drop_year)
-            fitted = _fit_models(Z, y, tr_all, tr_clean, lam, ("ridge", "ridge_clean", "huber_clean", "hgb_l1_clean"))
+            fitted = _fit_models(Z, y, tr_all, tr_clean, lam, ("ridge", "ridge_clean", "huber_clean", "hgb_l1_clean"), seed)
             for name, f in fitted.items():
                 if name in ("ridge", "ridge_clean") or drop_year:          # robust / boosted arms only in the no-year setting
                     record(name + tag, f(Z))
