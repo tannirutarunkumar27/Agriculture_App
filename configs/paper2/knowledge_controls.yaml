@@ -1,0 +1,16 @@
+# Papers 1-2: stronger controls (shuffled / range-matched / jitter dose-response), a synthetic positive control and an encoding comparison for the knowledge layer (docs/35).
+experiment: knowledge_controls
+seed: 0
+n_repeats: 20
+shots: [5, 20]
+n_rare: 5
+doses: [0.1, 0.25, 0.5]
+n_pseudo: 20
+min_rows: 30
+synthetic_repeats: 20
+synthetic_shots: [5, 20]
+synthetic_rare: 4
+data: KG-Hybrid/data/raw/Crop_recommendation.csv
+rules: KG-Hybrid/data/raw/AgriField-Manipur_v2025.1/rules/advisory_rules.yaml
+ecocrop: data/external/ecocrop.rds       # not committed (licence unresolved); fetch with cropdss.ecocrop.fetch
+out_dir: results

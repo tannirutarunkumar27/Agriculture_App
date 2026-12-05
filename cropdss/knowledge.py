@@ -195,6 +195,33 @@ class KnowledgeBase:
                                source=f"PERTURBED_CONTROL(r={rel_width_noise}) | {e.source}"))
         return KnowledgeBase(new, self.crops, self.features)
 
+    def range_matched(self, lo: np.ndarray, hi: np.ndarray, seed: int = 0) -> "KnowledgeBase":
+        """Control: every (crop, feature) envelope keeps its exact SHAPE (hard and optimal widths) but its centre is redrawn uniformly so the
+        envelope lies inside the feature range [lo, hi] (per-feature arrays, e.g. the training data's min/max). It looks like a plausible box for that
+        feature but carries no information about the crop; unlike ``shuffled`` it cannot be 'wrong in a familiar way' (a real other crop's range)."""
+        rng = np.random.default_rng(seed)
+        new = []
+        for e in self.env.values():
+            fi = self.features.index(e.feature)
+            half = (e.vmax - e.vmin) / 2
+            span = hi[fi] - lo[fi]
+            c_new = rng.uniform(lo[fi] + min(half, span / 2), hi[fi] - min(half, span / 2)) if span > 0 else (e.vmin + e.vmax) / 2
+            d = c_new - (e.vmin + e.vmax) / 2
+            new.append(replace(e, vmin=e.vmin + d, opt_lo=e.opt_lo + d, opt_hi=e.opt_hi + d, vmax=e.vmax + d,
+                               source=f"RANGE_MATCHED_CONTROL | {e.source}"))
+        return KnowledgeBase(new, self.crops, self.features)
+
+    def jittered(self, rel_shift: float, seed: int = 0) -> "KnowledgeBase":
+        """Dose-response control: shift each envelope by N(0, rel_shift * hard width), widths unchanged. rel_shift = 0 is the original knowledge;
+        large values approach a range-matched control. Used to ask how wrong knowledge may be before the benefit disappears."""
+        rng = np.random.default_rng(seed)
+        new = []
+        for e in self.env.values():
+            d = rng.normal(0.0, rel_shift * max(e.vmax - e.vmin, 1e-12))
+            new.append(replace(e, vmin=e.vmin + d, opt_lo=e.opt_lo + d, opt_hi=e.opt_hi + d, vmax=e.vmax + d,
+                               source=f"JITTERED_CONTROL(sd={rel_shift}) | {e.source}"))
+        return KnowledgeBase(new, self.crops, self.features)
+
     # ---------------------------------------------------------------- constructors / IO
     @classmethod
     def from_training_data(cls, X: np.ndarray, y: np.ndarray, crops: Sequence[str], features: Sequence[str],
