@@ -63,7 +63,11 @@ kag, kag_id, kag_sha = load("kaggle_audit")
 agr, agr_id, agr_sha = load("agrifield_audit")
 kno, kno_id, kno_sha = load("knowledge_kaggle")
 few, few_id, few_sha = load("fewshot_priors")
-RUNS = {"kaggle_audit": (kag_id, kag_sha), "agrifield_audit": (agr_id, agr_sha), "knowledge_kaggle": (kno_id, kno_sha), "fewshot_priors": (few_id, few_sha)}
+forn, forn_id, forn_sha = load("kaggle_forensics")
+kct, kct_id, kct_sha = load("knowledge_controls")
+sbm, sbm_id, sbm_sha = load("second_benchmark")
+RUNS = {"kaggle_audit": (kag_id, kag_sha), "agrifield_audit": (agr_id, agr_sha), "knowledge_kaggle": (kno_id, kno_sha), "fewshot_priors": (few_id, few_sha),
+        "kaggle_forensics": (forn_id, forn_sha), "knowledge_controls": (kct_id, kct_sha), "second_benchmark": (sbm_id, sbm_sha)}
 
 
 def write(name: str, text: str):
@@ -210,6 +214,54 @@ with open(GEN / "macros.tex", "a") as fh:
     fh.write(f"\\newcommand{{\\HolmMfew}}{{{len(Pf['fewshot_5'])}}}\n")
     fh.write(f"\\newcommand{{\\LogitTau}}{{{cs['logit_adjust']['mean']:.2f}}}\n")
     fh.write(f"\\newcommand{{\\PoolZeroShare}}{{{pct(cs['pool:advisory']['share_zero'], 0)}}}\n")
+
+
+# ------------------------------------------------------------------ forensics, controls, second benchmark
+pn, gn, mc = forn["permutation_null"], forn["generator_nulls"], forn["within_class_correlation"]
+assert pn["rf"]["diff_real_minus_null"]["lo"] < 0 < pn["rf"]["diff_real_minus_null"]["hi"], "claim 'within-class permutation leaves RF accuracy statistically unchanged' fails"
+assert mc["holm_significant"] == 0, "claim 'no within-class correlation survives Holm' fails"
+assert abs(gn["uniform"]["rf"]["mean"] - pn["rf"]["real"]["mean"]) < 0.002, "claim 'independent-uniform generator reproduces the forest accuracy' fails"
+assert gn["normal"]["rf"]["mean"] < pn["rf"]["real"]["mean"] - 0.005, "claim 'normal generator is worse for the forest' fails"
+CT, KC = kct["synthetic_positive_control"]["true_minus_control"], kct["kaggle"]["true_minus_control"]
+for enc in ("mask", "soft", "augment"):
+    assert CT["fewshot_5"][f"{enc}:true_box minus shuffled"]["rare_recall"]["lo"] > 0, f"positive control must show a benefit for {enc}"
+for src in ("advisory", "ecocrop"):
+    for enc in ("feat", "soft", "augment"):
+        for sh in ("fewshot_5", "fewshot_20"):
+            v = KC[sh][f"{enc}:{src} minus shuffled"]["rare_recall"]
+            assert v["lo"] <= 0 <= v["hi"], f"claim 'no real-knowledge encoding beats shuffled' fails for {enc} {src} {sh}"
+SBR, SBS = sbm["results"], sbm["structure"]
+assert SBR["random_5fold"]["rf:weather"]["accuracy"]["mean"] - SBR["random_5fold"]["site_majority"]["accuracy"]["mean"] < 0.005, "claim 'weather-only = site majority' fails"
+assert SBR["leave_site_out"]["rf:all"]["accuracy"]["mean"] < SBR["random_5fold"]["rf:all"]["accuracy"]["mean"] - 0.05, "claim 'leave-site-out is much lower' fails"
+M3 = {"ForRFreal": pct(pn["rf"]["real"]["mean"], 2), "ForRFnull": pct(pn["rf"]["null"]["mean"], 2), "ForRFdiff": tm(f"{100 * pn['rf']['diff_real_minus_null']['mean']:+.2f}") + f" [{tm(format(100 * pn['rf']['diff_real_minus_null']['lo'], '+.2f'))}, {tm(format(100 * pn['rf']['diff_real_minus_null']['hi'], '+.2f'))}]",
+      "ForGNBreal": pct(pn["gnb"]["real"]["mean"], 2), "ForNBvsRF": tm(f"{100 * forn['naive_bayes_minus_forest']['mean']:+.2f}") + f" [{tm(format(100 * forn['naive_bayes_minus_forest']['lo'], '+.2f'))}, {tm(format(100 * forn['naive_bayes_minus_forest']['hi'], '+.2f'))}]",
+      "ForCorrTests": mc["tests"], "ForCorrHolm": mc["holm_significant"], "ForCorrMean": f"{mc['mean_abs_r']:.3f}", "ForCorrIndep": f"{mc['mean_abs_r_under_independence']['mean']:.3f}",
+      "ForUniformShare": f"{forn['marginal_shape']['closer_to_uniform']} of {forn['marginal_shape']['of']}", "ForGenUniform": pct(gn["uniform"]["rf"]["mean"], 2), "ForGenNormal": pct(gn["normal"]["rf"]["mean"], 2),
+      "SbRows": f"{SBS['rows']:,}".replace(",", "\\,"), "SbSites": SBS["sites"], "SbCrops": len(SBS["class_counts"]), "SbMajority": pct(SBS["majority_class_share"], 1), "SbSiteMajority": pct(SBS["site_majority_share_in_sample"], 1),
+      "SbRFRandom": pct(SBR["random_5fold"]["rf:all"]["accuracy"]["mean"], 1), "SbRFLSO": pct(SBR["leave_site_out"]["rf:all"]["accuracy"]["mean"], 1),
+      "SbWeatherRandom": pct(SBR["random_5fold"]["rf:weather"]["accuracy"]["mean"], 1), "SbWeatherLSO": pct(SBR["leave_site_out"]["rf:weather"]["accuracy"]["mean"], 1),
+      "SbSoilLSO": pct(SBR["leave_site_out"]["rf:soil_colour"]["accuracy"]["mean"], 1), "SbMajLSO": pct(SBR["leave_site_out"]["majority"]["accuracy"]["mean"], 1),
+      "SbNullReal": pct(sbm["within_site_permutation_null"]["real"]["accuracy"], 1), "SbNullMean": pct(sbm["within_site_permutation_null"]["null_mean"]["accuracy"], 1),
+      "CtPosNone": f"{kct['synthetic_positive_control']['arms']['fewshot_5']['none']['rare_recall']['mean']:.3f}",
+      "CtPosMask": f"{kct['synthetic_positive_control']['arms']['fewshot_5']['mask:true_box']['rare_recall']['mean']:.3f}",
+      "CtPosMaskShuf": f"{kct['synthetic_positive_control']['arms']['fewshot_5']['mask:true_box|shuffled']['rare_recall']['mean']:.3f}"}
+with open(GEN / "macros.tex", "a") as fh:
+    fh.write("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in M3.items()))
+
+enc_lab = [("mask", "Hard mask"), ("soft", "Soft prior (out-of-fold strength)"), ("augment", "Pseudo-row augmentation"), ("feat", "Margin features")]
+rows = []
+for enc, lab in enc_lab:
+    cells = []
+    for tab, key in ((CT, f"{enc}:true_box"), (KC, f"{enc}:advisory"), (KC, f"{enc}:ecocrop")):
+        a, b = tab["fewshot_5"][f"{key} minus shuffled"]["rare_recall"], tab["fewshot_5"][f"{key} minus range"]["rare_recall"]
+        cells.append(tm(f"{a['mean']:+.3f} [{a['lo']:+.3f}, {a['hi']:+.3f}]") + " / " + tm(f"{b['mean']:+.3f}"))
+    rows.append(f"{lab} & " + " & ".join(cells) + " \\\\")
+write("tab_controls.tex", "\\begin{tabular}{lccc}\n\\toprule\nEncoding & Synthetic positive control & AgriField rule table & EcoCrop \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+arms_sb = [("majority", "Majority crop"), ("site_majority", "Site-majority crop"), ("rf:weather", "Forest, weather columns only"), ("rf:soil_colour", "Forest, soil numeric + colour"),
+           ("rf:all", "Forest, all features"), ("xgb:all", "XGBoost, all features")]
+rows = [f"{lab} & {pct(SBR['random_5fold'][k]['accuracy']['mean'], 1)} & {pct(SBR['random_5fold'][k]['macro_f1']['mean'], 1)} & {pct(SBR['leave_site_out'][k]['accuracy']['mean'], 1)} & {pct(SBR['leave_site_out'][k]['macro_f1']['mean'], 1)} \\\\" for k, lab in arms_sb]
+write("tab_second.tex", "\\begin{tabular}{lcccc}\n\\toprule\n & \\multicolumn{2}{c}{Random 5-fold} & \\multicolumn{2}{c}{Leave-site-out} \\\\\nArm & Accuracy & Macro-F1 & Accuracy & Macro-F1 \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 # ------------------------------------------------------------------ Figures
 dc = kag["tree_depth_curve"]
