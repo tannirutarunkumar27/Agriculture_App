@@ -1,5 +1,6 @@
 """Mechanics of the ROAR/KAR masking and the TreeSHAP wrapper."""
 import numpy as np
+import pytest
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 
 from cropdss import exp_roar as e
@@ -17,6 +18,7 @@ def test_mask_top_replaces_the_right_features():
 
 
 def test_shap_abs_shapes_and_signal_feature_dominates():
+    pytest.importorskip("shap")
     rng = np.random.default_rng(0)
     X = rng.normal(size=(300, 4))
     yr = X[:, 0] * 3 + rng.normal(0, 0.1, 300)

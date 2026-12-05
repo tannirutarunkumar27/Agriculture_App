@@ -23,7 +23,6 @@ import numpy as np
 import pandas as pd
 
 os.environ.setdefault("TQDM_DISABLE", "1")                                  # shap's interventional explainer prints a progress bar per call
-import shap  # noqa: E402
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.model_selection import train_test_split
 
@@ -33,7 +32,12 @@ from .constants import FEATURES
 YIELD_FEATURES = ["year0", "lag1", "lag2", "hist_mean", "last3_mean", "area_lag1", "peer_lag1", "hist_n"]
 
 
+# shap is an optional dependency (pip install shap): it is not in the CI lock file, so it is imported lazily.
 def _shap_abs(model, X: np.ndarray, background: np.ndarray, classify: bool, cls: np.ndarray | None = None) -> np.ndarray:
+    try:
+        import shap
+    except ImportError as e:  # pragma: no cover
+        raise ImportError("exp_roar needs the optional dependency 'shap' (pip install shap)") from e
     ex = shap.TreeExplainer(model, data=background, feature_perturbation="interventional")
     sv = ex.shap_values(X, check_additivity=False)
     if classify:
