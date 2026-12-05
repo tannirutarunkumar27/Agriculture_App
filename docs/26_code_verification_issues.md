@@ -46,6 +46,10 @@ access or an owner decision).
 | C6 | Kaggle crop table is synthetic-style and saturated (≈99.5 %). | **M** Reported as saturation, not as skill; real-data replacements are **O** (see docs/16). |
 | C7 | The Agmarknet market-wise file you uploaded is a three-day, all-India snapshot. | Usable only to sanity-check price scale and the price/MSP ratio; **not** for volatility or correlation (thin-arrival commodities swing 27–45 % in three days, which is a reporting-mix effect). See docs/22. |
 
+| C8 | EcoIrrigate Kolkata (owner-supplied): `QUALITY_REPORT.json` reports PASS / 0 % missing although gaps were linearly interpolated and unflagged; soil temperature and air temperature are identical across both farms; "calibrated" moisture is a function of the ADC (R² 0.94-0.95). | **M** Audited in docs/28; dropout is simulated; derived channels are not treated as independent measurements. **O** Raw export with real gaps from the dataset authors. |
+| C9 | Adaptive conformal (ACI) in `exp_sensor_conformal.py` is capped at the largest calibration residual instead of returning +inf, so it cannot fully repair a shift beyond the calibration range. | **M** Documented in code, tests and docs/28; coverage 0.90 is reached at 4-6x wider intervals. |
+| C10 | A first sensor-forecast design predicted the moisture LEVEL and was about 3x worse than persistence (trees cannot extrapolate to the wetter April). | **F** Predict base + change; the change of target is recorded in docs/28. |
+
 ## D. Explanations and user study (Paper 5)
 
 | # | Issue | Status |
