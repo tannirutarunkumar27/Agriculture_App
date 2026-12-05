@@ -1,5 +1,8 @@
 # Paper 5 extras: explanations of the real yield model, support-constrained counterfactuals
 
+> **Update (docs/32):** deletion/insertion is circular with Shapley's value function. A retraining check (ROAR/KAR) shows local TreeSHAP is more faithful than a global order on the Kaggle table (keep-top-1 accuracy 0.72 vs 0.32) and equivalent on the yield panel; read the Shapley-vs-global result below with that in mind.
+
+
 Run record: `results/explain_real_s0_225227d5_ed4b23b2/` (clean tree, git `faaa5be`, 5 repeats; supersedes the earlier record under the same name, which used in-sample permutation importance and a single mean-row baseline). Code: `cropdss/exp_explain_real.py`, `explain.support_checker`, `explain.counterfactual(feasible=)`;
 config `configs/paper5/explain_real.yaml`; tests `tests/test_userstudy_explain_real.py`. Complements the Kaggle audit in docs/20.
 
