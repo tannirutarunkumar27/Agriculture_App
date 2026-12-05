@@ -1,0 +1,9 @@
+# Papers 1-2: second benchmark - Ethiopian soil + seasonal-weather crop table (3 867 rows, 12 crops, 16 sites): random vs leave-site-out splits, feature groups, within-site permutation null (docs/36).
+experiment: second_benchmark
+seed: 0
+n_repeats: 5
+n_trees: 200
+n_perm: 20
+models: [rf, xgb]
+data: "KG-Hybrid/data/raw/Crop Recommendation using Soil Properties and Weather Prediction (1).csv"
+out_dir: results

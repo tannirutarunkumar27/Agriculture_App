@@ -157,6 +157,14 @@ def _knowledge_controls(cfg: dict):
     return exp_knowledge_controls.run(csv, rules, eco, **kw), [p for p in (csv, rules, eco) if p is not None and Path(p).exists()]
 
 
+def _second_benchmark(cfg: dict):
+    from . import exp_second_benchmark
+
+    csv = REPO_ROOT / cfg["data"]
+    kw = {k: (tuple(v) if isinstance(v, list) else v) for k, v in cfg.items() if k not in ("experiment", "out_dir", "data")}
+    return exp_second_benchmark.run(csv, **kw), [csv]
+
+
 def _oneshot_dp(cfg: dict):
     from . import exp_oneshot_dp
 
@@ -269,7 +277,7 @@ def _explain_kaggle(cfg: dict):
     return exp_explain.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 5), **kw), [csv]
 
 
-EXPERIMENTS = {"explain_kaggle": _explain_kaggle, "privacy_apy": _privacy_apy, "federated_apy": _federated_apy, "apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "missing_extras": _missing_extras, "sensor_conformal": _sensor_conformal, "sensor_drift": _sensor_drift, "paper4_extras": _paper4_extras, "federated_national": _federated_national, "yield_baselines": _yield_baselines, "oneshot_dp": _oneshot_dp, "knowledge_controls": _knowledge_controls, "explain_real": _explain_real, "kaggle_audit": _kaggle_audit, "kaggle_forensics": _kaggle_forensics, "roar": _roar, "tamper": _tamper, "agrifield_audit": _agrifield_audit,
+EXPERIMENTS = {"explain_kaggle": _explain_kaggle, "privacy_apy": _privacy_apy, "federated_apy": _federated_apy, "apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "missing_extras": _missing_extras, "sensor_conformal": _sensor_conformal, "sensor_drift": _sensor_drift, "paper4_extras": _paper4_extras, "federated_national": _federated_national, "yield_baselines": _yield_baselines, "oneshot_dp": _oneshot_dp, "knowledge_controls": _knowledge_controls, "second_benchmark": _second_benchmark, "explain_real": _explain_real, "kaggle_audit": _kaggle_audit, "kaggle_forensics": _kaggle_forensics, "roar": _roar, "tamper": _tamper, "agrifield_audit": _agrifield_audit,
                "conformal_kaggle": _conformal_kaggle, "knowledge_kaggle": _knowledge_kaggle}
 
 
