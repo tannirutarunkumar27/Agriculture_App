@@ -21,7 +21,7 @@ Reading: the original arithmetic verifier misses any attribution edit that prese
 | 3 conformal under missing data + real sensor | ~85 % (scores, trackers and decision layer done: docs/37) | nothing buildable beyond a second season; compile the paper section | raw sensor export with real gaps, a full-season series, rain/irrigation logs |
 | 4 economics / bandits / OPE | ~82 % (forgetting rules with stationary control, hidden-confounder compliance, Switch-DR/DR-OS, CVaR OPE done: docs/38) | change detector for the forgetting rate, CVaR OPE intervals, OBP cross-check of the estimators | real prices and input costs, real farmer response data, a randomised nudge to identify compliance effects |
 | 5 verifiable explanations | ~85 % (counterfactual comparators, ground-truth attribution benchmark, categorical-aware attribution done: docs/39) | DiCE in an environment where it imports, margin-aware counterfactuals, per-category attribution | the human user study and ethics approval, agronomist actionability table |
-| 6 federated + DP yield | ~63 % | state-level partial pooling, canary/audit of the DP release, public-clip variant, fixed-size accounting | weather / NDVI covariates, a real federation |
+| 6 federated + DP yield | ~85 % (charged clip, canary audit, partial pooling, fixed-size accounting done: docs/40) | DP-FTRL and adaptive-clipping comparators, private standardisation, region-level pooling, longer audit | weather / NDVI covariates, a real federation |
 
 Since the previous update: Paper 5 +tamper experiment (done), Paper 6 +one-shot DP release (docs/34). Journal-ready status needs the blocked items; do not describe any paper as complete while they are open.
 
