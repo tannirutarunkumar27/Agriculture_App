@@ -29,6 +29,7 @@ RUN_IDS = {
     "fed": "federated_national_s0_a8bc40b1_4e8c1c0b",
     "oneshot": "oneshot_dp_s0_76d07083_4e8c1c0b",
     "more": "paper6_more_s0_fabe0180_4e8c1c0b",
+    "canary": "paper6_more_s0_7bdaecc9_4e8c1c0b",      # canary part re-run with the limits at alpha/2 each (95 % joint), docs/26 E1
 }
 
 
@@ -44,6 +45,7 @@ def load(run_id):
 
 REC = {k: load(v) for k, v in RUN_IDS.items()}
 LAD, FED, ONE, MORE = (REC[k][0]["results"] for k in ("ladder", "fed", "oneshot", "more"))
+CANARY = REC["canary"][0]["results"]["canary"]
 INFO = REC["ladder"][0]["info"]
 
 
@@ -134,7 +136,7 @@ claim("public worst-case clip worse than pilot everywhere", all(pcl[(o, e)][2] <
 c_ratio = [m(MORE[f"public_clip/origin_{o}"]["_info"]["public_over_oracle"]) for o in ("2012", "2014")]
 
 # ------------------------------------------------------------------ T5 canary audit
-CA = MORE["canary"]
+CA = CANARY
 rows = []
 for e in (1, 4, 16):
     c = {a: CA[f"eps{e}/{a}"] for a in ("correct", "unclipped_canary_5C", "half_noise")}

@@ -1,17 +1,32 @@
 #!/usr/bin/env bash
-# Build one submission zip per manuscript: LaTeX source, refs.bib, generated tables, figures, README (venues + checklist),
-# the compiled PDF and the .bbl. Needs pdflatex + bibtex (TeX Live with elsarticle). Run from the repository root.
+# Build one submission zip per manuscript. Each zip holds: main.tex, refs.bib, README.md (novelty, status, target journals, checklist), highlights.txt,
+# generated/ (tables and number macros), figures/, the compiled main.pdf + main.bbl, and supplementary/ (make_assets.py, the run records the numbers come from,
+# the configs that produced them, and the venue/format research report).
+# Needs pdflatex + bibtex (TeX Live with lmodern, adjustbox, elsarticle). Run from the repository root:  scripts/build_submission_zips.sh [paper paper3 ...]
 set -euo pipefail
 export SOURCE_DATE_EPOCH=1767225600 FORCE_SOURCE_DATE=1   # reproducible PDF timestamps
 ROOT=$(pwd); OUT="$ROOT/submission"; TMP=$(mktemp -d); mkdir -p "$OUT"
-declare -A NAME=([paper]=paper1_2_benchmark_audit [paper3]=paper3_conformal_soil_moisture [paper4]=paper4_bandits_ope [paper5]=paper5_verifiable_explanations [paper6]=paper6_federated_dp_yield)
-for d in paper paper3 paper4 paper5 paper6; do
-  n=${NAME[$d]}; mkdir -p "$TMP/$n"
-  cp "$d/main.tex" "$d/refs.bib" "$d/README.md" "$TMP/$n/"; cp -r "$d/generated" "$d/figures" "$TMP/$n/"
-  [ -f "$d/highlights.txt" ] && cp "$d/highlights.txt" "$TMP/$n/"
-  ( cd "$TMP/$n" && pdflatex -interaction=nonstopmode main >/dev/null && bibtex main >/dev/null && pdflatex -interaction=nonstopmode main >/dev/null \
+REPORT="$ROOT/docs/research/reports/Journal formats for crop AI papers.md"
+# directory -> zip name (the owner's numbering: Paper 2 = audit/negative result, Paper 3 = conformal soil moisture, 4 = bandits/OPE, 5 = explanations, 6 = federated DP)
+declare -A NAME=([paper]=paper2_audit_negative_result [paper3]=paper3_conformal_soil_moisture [paper4]=paper4_bandits_ope [paper5]=paper5_verifiable_explanations [paper6]=paper6_federated_dp_yield)
+declare -A CONFIGS=([paper]="configs/paper1/*.yaml configs/paper2/*.yaml" [paper3]="configs/paper3/sensor_*.yaml" [paper4]="configs/paper4/*.yaml" [paper5]="configs/paper5/*.yaml"
+                    [paper6]="configs/real/yield_baselines.yaml configs/real/federated_national_noyear.yaml configs/real/oneshot_dp.yaml configs/real/paper6_more.yaml configs/real/paper6_canary.yaml")
+WANT=("$@"); [ ${#WANT[@]} -eq 0 ] && WANT=(paper paper3 paper4 paper5 paper6)
+for d in "${WANT[@]}"; do
+  n=${NAME[$d]}; P="$TMP/$n"; mkdir -p "$P/supplementary/run_records" "$P/supplementary/configs"
+  cp "$d/main.tex" "$d/refs.bib" "$d/README.md" "$P/"; cp -r "$d/generated" "$d/figures" "$P/"
+  if [ -f "$d/highlights.txt" ]; then cp "$d/highlights.txt" "$P/"
+  else sed -n '/\\begin{highlights}/,/\\end{highlights}/p' "$d/main.tex" | sed -n 's/^\\item //p' > "$P/highlights.txt"; fi
+  cp "$d/make_assets.py" "$P/supplementary/"
+  # run records: full ids named in the generator, or `load("prefix")` calls resolved by glob
+  { grep -oE '[a-z0-9_]+_s[0-9]+_[0-9a-f]{8}_[0-9a-f]{8}' "$d/make_assets.py" || true
+    for pre in $(grep -oE 'load\("[a-z_0-9]+"\)' "$d/make_assets.py" | sed -E 's/load\("(.*)"\)/\1/'); do ls -d results/${pre}_*/ 2>/dev/null | xargs -n1 basename || true; done; } | sort -u | while read -r r; do
+      [ -f "results/$r/metrics.json" ] && mkdir -p "$P/supplementary/run_records/$r" && cp "results/$r/metrics.json" "$P/supplementary/run_records/$r/"; done
+  for c in ${CONFIGS[$d]}; do [ -f "$c" ] && cp "$c" "$P/supplementary/configs/"; done
+  cp "$REPORT" "$P/supplementary/venue_and_reference_research_report.md"
+  ( cd "$P" && pdflatex -interaction=nonstopmode main >/dev/null && bibtex main >/dev/null && pdflatex -interaction=nonstopmode main >/dev/null \
       && pdflatex -interaction=nonstopmode main >/dev/null && ! grep -E "^!|undefined" main.log && rm -f main.aux main.log main.out main.blg main.spl )
   ( cd "$TMP" && TZ=UTC find "$n" -exec touch -d "2026-01-01 00:00:00" {} + && rm -f "$OUT/$n.zip" && zip -qrX "$OUT/$n.zip" "$n" )
-  echo "built submission/$n.zip"
+  echo "built submission/$n.zip ($(ls "$P/supplementary/run_records" | wc -l) run records)"
 done
 rm -rf "$TMP"

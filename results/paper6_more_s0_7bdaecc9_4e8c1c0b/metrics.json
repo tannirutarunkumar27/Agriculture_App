@@ -1,0 +1,437 @@
+{
+  "run_id": "paper6_more_s0_7bdaecc9_4e8c1c0b",
+  "experiment": "paper6_more",
+  "seed": 0,
+  "config": {
+    "experiment": "paper6_more",
+    "seed": 0,
+    "n_repeats": 20,
+    "parts": [
+      "canary"
+    ],
+    "era": [
+      2008,
+      2018
+    ],
+    "origins": [
+      2012,
+      2014
+    ],
+    "min_crop_rows": 1500,
+    "min_client_rows": 30,
+    "min_test_rows": 5,
+    "lam": 0.01,
+    "tau_mult": 2.0,
+    "epsilons": [
+      1.0,
+      4.0,
+      16.0
+    ],
+    "delta": 1e-05,
+    "clip_quantile": 0.9,
+    "alpha_shrink": 0.7,
+    "quantile_share": 0.1,
+    "quantile_steps": 14,
+    "B": 3.0,
+    "Yc": 3.0,
+    "cap": 150,
+    "canary_trials": 20000,
+    "kappas": [
+      0.1,
+      1.0,
+      10.0
+    ],
+    "fed_origin": 2014,
+    "fed_repeats": 3,
+    "rounds": 60,
+    "epochs": 2,
+    "lr": 0.05,
+    "batch": 32,
+    "client_frac": 0.1,
+    "data": "data/external/crop-wise-area-production-yield.csv",
+    "out_dir": "results"
+  },
+  "data_hash": "4e8c1c0baa49e8708c0ed0ae9f8fb8a29aac7d3568d2b5234cad9a6d3993bcc0",
+  "git_sha": "4ec73ea6979ff7c8b7bdbe25ef3defd44888769f",
+  "git_dirty": false,
+  "created_utc": "2026-12-05T16:46:45+00:00",
+  "metrics": {
+    "protocol": {
+      "panel": "DES national panel, era 2008-2018, clients = (state, district)",
+      "parts": [
+        "canary"
+      ],
+      "origins": [
+        2012,
+        2014
+      ],
+      "epsilons": [
+        1.0,
+        4.0,
+        16.0
+      ],
+      "delta": 1e-05,
+      "noise_repeats": 20,
+      "quantile_share": 0.1,
+      "quantile_steps": 14,
+      "public_rules": {
+        "feature_clip": 3.0,
+        "target_clip": 3.0,
+        "row_cap": 150
+      },
+      "canary_trials": 20000,
+      "pooling_kappas": [
+        0.1,
+        1.0,
+        10.0
+      ],
+      "note": "clip norms of the 'oracle' arm and of the DP-FedAvg pilot are uncharged; the canary audit checks the implementation of the release, it does not prove privacy"
+    },
+    "results": {
+      "canary": {
+        "eps1/correct": {
+          "eps_claimed": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0,
+            "n": 1
+          },
+          "eps_exact_gaussian_of_claim": {
+            "mean": 0.7416374224366807,
+            "lo": 0.7416374224366807,
+            "hi": 0.7416374224366807,
+            "n": 1
+          },
+          "eps_actual_of_this_arm": {
+            "mean": 0.7416374224366807,
+            "lo": 0.7416374224366807,
+            "hi": 0.7416374224366807,
+            "n": 1
+          },
+          "eps_empirical_lower": {
+            "mean": 0.12306408696417082,
+            "lo": 0.12306408696417082,
+            "hi": 0.12306408696417082,
+            "n": 1
+          },
+          "exceeds_claim": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n": 1
+          },
+          "exceeds_exact_of_claim": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n": 1
+          }
+        },
+        "eps1/unclipped_canary_5C": {
+          "eps_claimed": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0,
+            "n": 1
+          },
+          "eps_exact_gaussian_of_claim": {
+            "mean": 0.7416374224366807,
+            "lo": 0.7416374224366807,
+            "hi": 0.7416374224366807,
+            "n": 1
+          },
+          "eps_actual_of_this_arm": {
+            "mean": 4.480252873395778,
+            "lo": 4.480252873395778,
+            "hi": 4.480252873395778,
+            "n": 1
+          },
+          "eps_empirical_lower": {
+            "mean": 2.7156864362542628,
+            "lo": 2.7156864362542628,
+            "hi": 2.7156864362542628,
+            "n": 1
+          },
+          "exceeds_claim": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0,
+            "n": 1
+          },
+          "exceeds_exact_of_claim": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0,
+            "n": 1
+          }
+        },
+        "eps1/half_noise": {
+          "eps_claimed": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0,
+            "n": 1
+          },
+          "eps_exact_gaussian_of_claim": {
+            "mean": 0.7416374224366807,
+            "lo": 0.7416374224366807,
+            "hi": 0.7416374224366807,
+            "n": 1
+          },
+          "eps_actual_of_this_arm": {
+            "mean": 1.5900070899533014,
+            "lo": 1.5900070899533014,
+            "hi": 1.5900070899533014,
+            "n": 1
+          },
+          "eps_empirical_lower": {
+            "mean": 0.7346187967898078,
+            "lo": 0.7346187967898078,
+            "hi": 0.7346187967898078,
+            "n": 1
+          },
+          "exceeds_claim": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n": 1
+          },
+          "exceeds_exact_of_claim": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n": 1
+          }
+        },
+        "eps4/correct": {
+          "eps_claimed": {
+            "mean": 4.0,
+            "lo": 4.0,
+            "hi": 4.0,
+            "n": 1
+          },
+          "eps_exact_gaussian_of_claim": {
+            "mean": 3.2499700811574295,
+            "lo": 3.2499700811574295,
+            "hi": 3.2499700811574295,
+            "n": 1
+          },
+          "eps_actual_of_this_arm": {
+            "mean": 3.2499700811574295,
+            "lo": 3.2499700811574295,
+            "hi": 3.2499700811574295,
+            "n": 1
+          },
+          "eps_empirical_lower": {
+            "mean": 2.1795384479254776,
+            "lo": 2.1795384479254776,
+            "hi": 2.1795384479254776,
+            "n": 1
+          },
+          "exceeds_claim": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n": 1
+          },
+          "exceeds_exact_of_claim": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n": 1
+          }
+        },
+        "eps4/unclipped_canary_5C": {
+          "eps_claimed": {
+            "mean": 4.0,
+            "lo": 4.0,
+            "hi": 4.0,
+            "n": 1
+          },
+          "eps_exact_gaussian_of_claim": {
+            "mean": 3.2499700811574295,
+            "lo": 3.2499700811574295,
+            "hi": 3.2499700811574295,
+            "n": 1
+          },
+          "eps_actual_of_this_arm": {
+            "mean": 23.223627592997175,
+            "lo": 23.223627592997175,
+            "hi": 23.223627592997175,
+            "n": 1
+          },
+          "eps_empirical_lower": {
+            "mean": 6.743766080932929,
+            "lo": 6.743766080932929,
+            "hi": 6.743766080932929,
+            "n": 1
+          },
+          "exceeds_claim": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0,
+            "n": 1
+          },
+          "exceeds_exact_of_claim": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0,
+            "n": 1
+          }
+        },
+        "eps4/half_noise": {
+          "eps_claimed": {
+            "mean": 4.0,
+            "lo": 4.0,
+            "hi": 4.0,
+            "n": 1
+          },
+          "eps_exact_gaussian_of_claim": {
+            "mean": 3.2499700811574295,
+            "lo": 3.2499700811574295,
+            "hi": 3.2499700811574295,
+            "n": 1
+          },
+          "eps_actual_of_this_arm": {
+            "mean": 7.294908523104076,
+            "lo": 7.294908523104076,
+            "hi": 7.294908523104076,
+            "n": 1
+          },
+          "eps_empirical_lower": {
+            "mean": 4.046290199018288,
+            "lo": 4.046290199018288,
+            "hi": 4.046290199018288,
+            "n": 1
+          },
+          "exceeds_claim": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0,
+            "n": 1
+          },
+          "exceeds_exact_of_claim": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0,
+            "n": 1
+          }
+        },
+        "eps16/correct": {
+          "eps_claimed": {
+            "mean": 16.0,
+            "lo": 16.0,
+            "hi": 16.0,
+            "n": 1
+          },
+          "eps_exact_gaussian_of_claim": {
+            "mean": 14.011708671621564,
+            "lo": 14.011708671621564,
+            "hi": 14.011708671621564,
+            "n": 1
+          },
+          "eps_actual_of_this_arm": {
+            "mean": 14.011708671621564,
+            "lo": 14.011708671621564,
+            "hi": 14.011708671621564,
+            "n": 1
+          },
+          "eps_empirical_lower": {
+            "mean": 5.775861134012119,
+            "lo": 5.775861134012119,
+            "hi": 5.775861134012119,
+            "n": 1
+          },
+          "exceeds_claim": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n": 1
+          },
+          "exceeds_exact_of_claim": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n": 1
+          }
+        },
+        "eps16/unclipped_canary_5C": {
+          "eps_claimed": {
+            "mean": 16.0,
+            "lo": 16.0,
+            "hi": 16.0,
+            "n": 1
+          },
+          "eps_exact_gaussian_of_claim": {
+            "mean": 14.011708671621564,
+            "lo": 14.011708671621564,
+            "hi": 14.011708671621564,
+            "n": 1
+          },
+          "eps_actual_of_this_arm": {
+            "mean": 140.75954184719802,
+            "lo": 140.75954184719802,
+            "hi": 140.75954184719802,
+            "n": 1
+          },
+          "eps_empirical_lower": {
+            "mean": 7.904823177630714,
+            "lo": 7.904823177630714,
+            "hi": 7.904823177630714,
+            "n": 1
+          },
+          "exceeds_claim": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n": 1
+          },
+          "exceeds_exact_of_claim": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n": 1
+          }
+        },
+        "eps16/half_noise": {
+          "eps_claimed": {
+            "mean": 16.0,
+            "lo": 16.0,
+            "hi": 16.0,
+            "n": 1
+          },
+          "eps_exact_gaussian_of_claim": {
+            "mean": 14.011708671621564,
+            "lo": 14.011708671621564,
+            "hi": 14.011708671621564,
+            "n": 1
+          },
+          "eps_actual_of_this_arm": {
+            "mean": 35.336430246687755,
+            "lo": 35.336430246687755,
+            "hi": 35.336430246687755,
+            "n": 1
+          },
+          "eps_empirical_lower": {
+            "mean": 7.015841765130145,
+            "lo": 7.015841765130145,
+            "hi": 7.015841765130145,
+            "n": 1
+          },
+          "exceeds_claim": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n": 1
+          },
+          "exceeds_exact_of_claim": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n": 1
+          }
+        }
+      }
+    }
+  }
+}

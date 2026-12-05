@@ -1,14 +1,16 @@
 # Submission packages
 
-Each zip contains `main.tex`, `refs.bib`, `generated/` (tables and number macros), `figures/`, a README (novelty, status, 7–8 target journals with format notes, and a pre-submission checklist), the compiled `main.pdf` and `main.bbl`. Rebuild with `scripts/build_submission_zips.sh` (needs TeX Live with `elsarticle`); the generators are `paperN/make_assets.py`.
+Each zip contains `main.tex`, `refs.bib`, `highlights.txt`, `generated/` (tables and number macros), `figures/`, a README (novelty, status, 7–8 target journals with format notes, and a pre-submission checklist), the compiled `main.pdf` and `main.bbl`, and `supplementary/` (the generator `make_assets.py`, the run records every number comes from, their configs, and the venue/format research report). Rebuild with `scripts/build_submission_zips.sh` (needs TeX Live with `elsarticle`); the generators are `paperN/make_assets.py`.
 
 | Zip | Paper | Format | First venue (alternatives in its README) |
 |---|---|---|---|
-| `paper1_2_benchmark_audit.zip` | Benchmark audit + negative result for agronomic knowledge priors | neutral `article`, numeric | TMLR (AIA if Scopus Q1/Q2 is needed) |
+| `paper2_audit_negative_result.zip` | **Paper 2 (yours):** benchmark audit + negative result for agronomic knowledge priors | neutral `article`, numeric (port to the target template) | TMLR (AIA if Scopus Q1/Q2 is needed) |
 | `paper3_conformal_soil_moisture.zip` | Conformal intervals for soil moisture under sensor dropout and drift | `elsarticle`, author-year | Smart Agricultural Technology |
 | `paper4_bandits_ope.zip` | Feasibility sets, safe bandits, off-policy evaluation (simulation) | `elsarticle`, author-year | TMLR (DSS / EJOR / SAT) |
 | `paper5_verifiable_explanations.zip` | Verifiable explanations, counterfactuals, tamper detection | `elsarticle`, author-year | AIA / ESWA / Neural Computing and Applications |
 | `paper6_federated_dp_yield.zip` | Federated + DP district yield forecasting | `elsarticle`, author-year | TMLR (AIA / SAT) |
+
+Numbering follows `docs/16` §1: **Paper 1** is your KG-Hybrid Springer Nature manuscript (`paper/kg_hybrid/`, `sn-jnl` template; its figures and `sn-bibliography.bib` live in your Overleaf, so it cannot be built here and has no zip in this folder), **Paper 2** is the audit paper above, and Papers 3-6 are the elsarticle manuscripts.
 
 ## Status (honest)
 * **Implementation:** every experiment quoted in each manuscript is done. Each number comes from committed clean-tree run records, and the generators stop if a quoted claim stops being true.
