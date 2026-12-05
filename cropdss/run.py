@@ -23,6 +23,13 @@ def _kaggle_audit(cfg: dict):
     return metrics, data_files
 
 
+def _kaggle_forensics(cfg: dict):
+    from . import exp_kaggle_forensics
+
+    csv = REPO_ROOT / cfg["data"]
+    return exp_kaggle_forensics.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 5), n_null=cfg.get("n_null", 200)), [csv]
+
+
 def _agrifield_audit(cfg: dict):
     from . import audit_agrifield
 
@@ -228,7 +235,7 @@ def _explain_kaggle(cfg: dict):
     return exp_explain.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 5), **kw), [csv]
 
 
-EXPERIMENTS = {"explain_kaggle": _explain_kaggle, "privacy_apy": _privacy_apy, "federated_apy": _federated_apy, "apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "missing_extras": _missing_extras, "sensor_conformal": _sensor_conformal, "sensor_drift": _sensor_drift, "paper4_extras": _paper4_extras, "federated_national": _federated_national, "yield_baselines": _yield_baselines, "explain_real": _explain_real, "kaggle_audit": _kaggle_audit, "agrifield_audit": _agrifield_audit,
+EXPERIMENTS = {"explain_kaggle": _explain_kaggle, "privacy_apy": _privacy_apy, "federated_apy": _federated_apy, "apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "missing_extras": _missing_extras, "sensor_conformal": _sensor_conformal, "sensor_drift": _sensor_drift, "paper4_extras": _paper4_extras, "federated_national": _federated_national, "yield_baselines": _yield_baselines, "explain_real": _explain_real, "kaggle_audit": _kaggle_audit, "kaggle_forensics": _kaggle_forensics, "agrifield_audit": _agrifield_audit,
                "conformal_kaggle": _conformal_kaggle, "knowledge_kaggle": _knowledge_kaggle}
 
 

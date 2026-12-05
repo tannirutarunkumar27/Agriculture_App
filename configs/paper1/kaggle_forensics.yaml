@@ -1,0 +1,7 @@
+# Papers 1-2: forensic test of the Kaggle crop table (within-class permutation null, within-class correlations, marginal shapes, simulated generator nulls); docs/31.
+experiment: kaggle_forensics
+seed: 0
+n_repeats: 5
+n_null: 200
+data: KG-Hybrid/data/raw/Crop_recommendation.csv
+out_dir: results
