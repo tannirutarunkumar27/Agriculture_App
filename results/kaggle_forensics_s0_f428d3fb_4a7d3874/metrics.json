@@ -1,0 +1,147 @@
+{
+  "run_id": "kaggle_forensics_s0_f428d3fb_4a7d3874",
+  "experiment": "kaggle_forensics",
+  "seed": 0,
+  "config": {
+    "experiment": "kaggle_forensics",
+    "seed": 0,
+    "n_repeats": 5,
+    "n_null": 200,
+    "data": "KG-Hybrid/data/raw/Crop_recommendation.csv",
+    "out_dir": "results"
+  },
+  "data_hash": "4a7d387494ded2fbda068573e5df2b9bb4e1332731cb2d835ad0540d2f890ee7",
+  "git_sha": "b9927cae5cba735bd1f3b0455c4c9df28a79faa8",
+  "git_dirty": false,
+  "created_utc": "2026-12-05T05:33:36+00:00",
+  "metrics": {
+    "rows": 2200,
+    "classes": 22,
+    "duplicates": 0,
+    "permutation_null": {
+      "rf": {
+        "real": {
+          "mean": 0.995090909090909,
+          "lo": 0.9940185306515766,
+          "hi": 0.9961632875302414,
+          "n": 25
+        },
+        "null": {
+          "mean": 0.993,
+          "lo": 0.9913323334842393,
+          "hi": 0.9946676665157607,
+          "n": 25
+        },
+        "diff_real_minus_null": {
+          "mean": 0.002090909090909081,
+          "lo": -0.00018974493490333047,
+          "hi": 0.004371563116721493,
+          "n": 25
+        }
+      },
+      "gnb": {
+        "real": {
+          "mean": 0.9948181818181818,
+          "lo": 0.9937512887265316,
+          "hi": 0.995885074909832,
+          "n": 25
+        },
+        "null": {
+          "mean": 0.9937272727272728,
+          "lo": 0.9921886157606096,
+          "hi": 0.995265929693936,
+          "n": 25
+        },
+        "diff_real_minus_null": {
+          "mean": 0.0010909090909090979,
+          "lo": -0.001043564412809576,
+          "hi": 0.003225382594627772,
+          "n": 25
+        }
+      }
+    },
+    "naive_bayes_minus_forest": {
+      "mean": -0.0002727272727272556,
+      "lo": -0.001142718539724554,
+      "hi": 0.0005972639942700426,
+      "n": 25
+    },
+    "within_class_correlation": {
+      "mean_abs_r": 0.07546231760946158,
+      "mean_abs_r_under_independence": {
+        "mean": 0.08018845717406375,
+        "p95": 0.08475579910858327
+      },
+      "tests": 462,
+      "share_p_below_0.05": 0.04329004329004329,
+      "holm_significant": 0,
+      "largest_abs_r": 0.28979066365495465
+    },
+    "marginal_shape": {
+      "closer_to_uniform": 106,
+      "of": 154,
+      "mean_excess_kurtosis": -1.1682897582256355,
+      "per_feature": {
+        "N": {
+          "classes_closer_to_uniform": 15,
+          "of": 22
+        },
+        "P": {
+          "classes_closer_to_uniform": 16,
+          "of": 22
+        },
+        "K": {
+          "classes_closer_to_uniform": 13,
+          "of": 22
+        },
+        "temperature": {
+          "classes_closer_to_uniform": 15,
+          "of": 22
+        },
+        "humidity": {
+          "classes_closer_to_uniform": 12,
+          "of": 22
+        },
+        "ph": {
+          "classes_closer_to_uniform": 17,
+          "of": 22
+        },
+        "rainfall": {
+          "classes_closer_to_uniform": 18,
+          "of": 22
+        }
+      }
+    },
+    "generator_nulls": {
+      "note": "independent per-class draws, same ranges / moments as the real table, 100 rows per class",
+      "uniform": {
+        "rf": {
+          "mean": 0.9950909090909091,
+          "lo": 0.9939521911193193,
+          "hi": 0.996229627062499,
+          "n": 25
+        },
+        "gnb": {
+          "mean": 0.9946363636363637,
+          "lo": 0.9933988776439159,
+          "hi": 0.9958738496288114,
+          "n": 25
+        }
+      },
+      "normal": {
+        "rf": {
+          "mean": 0.9832727272727273,
+          "lo": 0.9807339764996752,
+          "hi": 0.9858114780457794,
+          "n": 25
+        },
+        "gnb": {
+          "mean": 0.9927272727272728,
+          "lo": 0.9913200691625265,
+          "hi": 0.9941344762920191,
+          "n": 25
+        }
+      }
+    }
+  }
+}
