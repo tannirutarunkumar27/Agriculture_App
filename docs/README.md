@@ -35,6 +35,7 @@
 | `34_paper6_oneshot_dp_release.md` | Paper 6: one-shot DP release of clipped ridge sufficient statistics with a noise-aware ridge; beats persistence at eps >= 4 once shrunk, where DP-FedAvg did not; regularisation vs privacy cost separated by noiseless controls. |
 | `35_papers1_2_knowledge_controls.md` | Papers 1-2: range-matched and jittered controls, a synthetic positive control, and five knowledge encodings under one protocol; the null survives, the positive control shows the harness can detect a benefit. |
 | `36_papers1_2_second_benchmark.md` | Papers 1-2: second benchmark (soil + seasonal-weather table, 12 crops, 16 sites): best accuracy 50.8 % random / 39.6 % leave-site-out, weather columns only re-identify the site. |
+| `37_paper3_scores_trackers_decisions.md` | Paper 3 (real sensors): normalised / CQR scores help the unlearned forecaster only; aggregated trackers do not beat a single tracker; decision layer shows intervals pay off when misses cost >= 5x a false alarm. |
 | `26_code_verification_issues.md` | Code audit: every issue found, fixed (with test/rerun), mitigated or open. |
 | `27_novelty_and_remaining_work_per_paper.md` | Per paper: results vs published, novelty (provisional), risks, what remains (owner vs buildable); claims retracted this session. |
 | `16_status_and_next_steps.md` | **Current plan:** status of every paper and manuscript as of 2026-12-02, numbering map, submission checklist, next steps. |
