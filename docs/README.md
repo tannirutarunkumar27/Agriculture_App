@@ -27,6 +27,7 @@
 | `24_paper5_real_model_explanations_and_feasibility.md` | Paper 5 extras: explanation audit on the real Manipur yield model, support-constrained counterfactuals. |
 | `25_user_study_protocol.md` | Draft user-study protocol for Paper 5 (design, measures, power, ethics checklist); nothing has been run. |
 | `28_paper3_real_sensor_ecoirrigate.md` | Paper 3 on REAL IoT sensor data (EcoIrrigate Kolkata): dataset audit, conformal moisture forecasts under simulated dropout, temporal-drift failure, adaptive conformal. |
+| `29_paper3_drift_aware_conformal.md` | Paper 3 on real sensor data: recency-weighted conformal and quantile tracker vs ACI; the tracker is 38 % narrower at the same coverage; honest limits. |
 | `26_code_verification_issues.md` | Code audit: every issue found, fixed (with test/rerun), mitigated or open. |
 | `27_novelty_and_remaining_work_per_paper.md` | Per paper: results vs published, novelty (provisional), risks, what remains (owner vs buildable); claims retracted this session. |
 | `16_status_and_next_steps.md` | **Current plan:** status of every paper and manuscript as of 2026-12-02, numbering map, submission checklist, next steps. |
