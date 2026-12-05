@@ -1,0 +1,10 @@
+# Paper 4 (SYNTHETIC): the confounded-compliance experiment at stronger hidden-confounder strengths (the first run, hid <= 1, found no ITT advantage).
+experiment: paper4_more
+seed: 0
+n_repeats: 20
+parts: [confounded]
+horizon: 3000
+season: 50
+hid: [2.0, 4.0]
+compliances: [1.0, 0.6, 0.3]
+out_dir: results
