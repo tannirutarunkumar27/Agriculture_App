@@ -142,6 +142,14 @@ def run(csv_path, seed: int = 0, n_repeats: int = 5, era=(2008, 2018), train_end
             pers_r = _client_metrics(lambda c: np.zeros(n_params), Xs_r, y0, fresh_all, tidx, ante_all)
             add(f"rolling_origin_{t_end}", "persistence", _summary(*pers_r, pers_r))
             add(f"rolling_origin_{t_end}", "central", _summary(*_client_metrics(lambda c, w=w_r: w, Xs_r, y0, fresh_all, tidx, ante_all), pers_r))
+            val_r = np.isin(yr, (t_end + 1, t_end + 2)) & inn                                 # validation years between training and test: used only to pick the shrinkage factor
+            if val_r.any():
+                pv_r = fl.predict(Xs_r[val_r], w_r)
+                grid = np.linspace(0, 1, 21)
+                a_r = float(grid[int(np.argmin([np.abs(a * pv_r - y0[val_r]).mean() for a in grid]))])
+                loc_r = {d: fl.ridge_fit(Xs_r[tr_r & (dist == d)], y0[tr_r & (dist == d)], lam * 20) for d in ids}
+                add(f"rolling_origin_{t_end}", "central_shrunk_to_persistence", _summary(*_client_metrics(lambda c, w=w_r, a=a_r: a * w, Xs_r, y0, fresh_all, tidx, ante_all), pers_r))
+                add(f"rolling_origin_{t_end}", "local_shrunk_to_persistence", _summary(*_client_metrics(lambda c, a=a_r: a * loc_r[c], Xs_r, y0, fresh_all, tidx, ante_all), pers_r))
 
     if "transfer" in parts:
         tr = yr <= train_end
