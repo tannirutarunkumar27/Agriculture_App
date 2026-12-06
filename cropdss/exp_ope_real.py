@@ -167,7 +167,7 @@ def run(csv_path, seed: int = 0, n_repeats: int = 20, k: int = 8, min_allowed: i
         for p in PROPS:
             gr, hbs = raw[(n_log, p, "greedy")], raw[(n_log, p, "hist_best")]
             true_sign = np.sign(truth["greedy"] - truth["hist_best"])
-            order[f"{n_log}/{p}"] = {e: float(np.mean([np.sign(a[e] - b_[e]) == true_sign for a, b_ in zip(gr, hbs)])) for e in ESTS}
+            order[f"{n_log}/{p}"] = {e: float(np.mean([np.sign(a[e] - b_[e]) == true_sign for a, b_ in zip(gr, hbs, strict=True)])) for e in ESTS}
     return {"protocol": {"data": "UPAg district-wise crop area, production, yield; real rewards, simulated logging", "reward": "relative yield (yield / crop median over training years), clipped",
                          "crops": D["crops"], "n_units": D["n_units"], "n_train_units": int(train.sum()), "n_test_units": int(len(test)), "train_last": train_last,
                          "log_sizes": list(log_sizes), "eps": eps, "beta": beta, "clip": clip, "switch_tau": switch_tau, "shrink_lam": shrink_lam, "repeats": n_repeats,
