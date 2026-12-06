@@ -1,0 +1,17 @@
+# Paper 4: off-policy evaluation with REAL district-yield rewards and a SIMULATED logging policy (semi-synthetic; no prices, costs or farmer decisions).
+# The CSV is not committed (data/external/); the run record stores its hash.
+experiment: ope_real
+seed: 0
+n_repeats: 20
+k: 8
+min_allowed: 3
+train_last: "2018-2019"
+clip_rel: 3.0
+log_sizes: [500, 2000, 6000]
+eps: 0.1
+beta: 1.0
+clip: 20.0
+switch_tau: 10.0
+shrink_lam: 10.0
+data: data/external/upag-cropwise-area-production-yield.csv
+out_dir: results

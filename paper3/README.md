@@ -52,3 +52,6 @@ Recommended order: SAT, then CEA (only with explicit methodological novelty), th
 * Check the target journal's abstract and keyword limits; none were verifiable here.
 
 * `authors.tex` and `SUBMIT_FIRST.md` (in each zip): the author block lives only in `authors.tex`; `SUBMIT_FIRST.md` lists every placeholder still in `main.tex` and `refs.bib` (author details, journal, funding, repository URL, dataset access dates, competing-interest statement) and is regenerated at each build.
+
+## Rework 2026-12-06
+Added Table `tab:percell`: April coverage per farm protocol and dropout regime for both forecasters (from the committed `sensor_drift` record, no new run). The tracker holds 0.87-0.90 in all 24 cells while the worst missing-count bucket stays at 0.80-0.88; the text and abstract say so. Best first venue: Smart Agricultural Technology (see the target table). The data cover one season and two farms and the dropout is simulated, so keep those words in the abstract.

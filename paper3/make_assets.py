@@ -165,6 +165,33 @@ claim("per-bucket tracker is narrower and under-covers vs the pooled tracker (bo
 claim("farm 2 protocol has the lowest static coverage (learned, MCAR 0.2, marginal)", min(per_prot, key=lambda k: per_prot[k]["mean"]) == "within_farm_2")
 ACI_CAP = A(DR, "aug", "aci", "at_cap_share")
 
+# ----------------------------------------------------------------- Table: coverage per farm protocol and dropout regime (sensor_drift), both forecasters
+def cell(fc, p, m, meth, metric):
+    return DR[f"{p}/{m}/{fc}/{meth}"][metric]["mean"]
+
+
+pc_lines = []
+for p in PROTOCOLS:
+    for i, m in enumerate(MASKS):
+        parts_ = []
+        for fc in FORECASTERS:
+            parts_ += [f"{cell(fc, p, m, 'static', 'coverage'):.2f}", f"{cell(fc, p, m, 'track_c0.1', 'coverage'):.2f}", f"{cell(fc, p, m, 'track_c0.1', 'worst_bucket'):.2f}"]
+        pc_lines.append((f"{PROT_LABEL[p]}" if i == 0 else "") + f" & {MASK_LABEL[m]} & " + " & ".join(parts_) + "\\\\")
+write("tab_percell.tex",
+      "\\begin{tabular}{llrrrrrr}\n\\toprule\n & & \\multicolumn{3}{c}{learned} & \\multicolumn{3}{c}{persistence-based}\\\\\n\\cmidrule(lr){3-5}\\cmidrule(lr){6-8}\n"
+      "farm protocol & dropout & static & tracker & worst bucket & static & tracker & worst bucket\\\\\n\\midrule\n" + "\n".join(pc_lines) + "\n\\bottomrule\n\\end{tabular}\n")
+_trk = [cell(fc, p, m, "track_c0.1", "coverage") for fc in FORECASTERS for p in PROTOCOLS for m in MASKS]
+_sta = [cell(fc, p, m, "static", "coverage") for fc in FORECASTERS for p in PROTOCOLS for m in MASKS]
+_wb = [cell(fc, p, m, "track_c0.1", "worst_bucket") for fc in FORECASTERS for p in PROTOCOLS for m in MASKS]
+_wbs = [cell(fc, p, m, "static", "worst_bucket") for fc in FORECASTERS for p in PROTOCOLS for m in MASKS]
+claim("static coverage is below 0.90 in all 24 (forecaster, protocol, dropout) cells", max(_sta) < 0.90)
+claim("tracker coverage is within 0.04 of 0.90 in all 24 cells", min(_trk) > 0.86 and max(_trk) < 0.94)
+claim("tracker coverage is above static coverage in all 24 cells", all(t > st for t, st in zip(_trk, _sta)))
+claim("the tracker's worst missing-count bucket stays below 0.90 in all 24 cells", max(_wb) < 0.90)
+claim("the tracker's worst bucket beats the static worst bucket in all 24 cells", all(t > st for t, st in zip(_wb, _wbs)))
+PC = dict(CellTrackMin=f"{min(_trk):.2f}", CellTrackMax=f"{max(_trk):.2f}", CellStaticMin=f"{min(_sta):.2f}", CellStaticMax=f"{max(_sta):.2f}",
+          CellWbMin=f"{min(_wb):.2f}", CellWbMax=f"{max(_wb):.2f}", CellWbStaticMin=f"{min(_wbs):.2f}")
+
 # ----------------------------------------------------------------- Table 4: scores and trackers (sensor_scores)
 SCORE_ROWS = [
     ("static", "static (March quantile)"),
@@ -292,6 +319,7 @@ mac = {
     "NormBaseWorst": f"{A(SR, 'base_only', 'norm_track_c0.05', 'worst_bucket'):.2f}",
     "TrackBaseWorst": f"{A(SR, 'base_only', 'track_c0.1', 'worst_bucket'):.2f}",
 }
+mac.update(PC)
 write("macros.tex", "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in mac.items()) + "\n")
 
 # ----------------------------------------------------------------- figures
