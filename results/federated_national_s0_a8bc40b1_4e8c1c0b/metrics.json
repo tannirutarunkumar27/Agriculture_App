@@ -38,9 +38,9 @@
     "out_dir": "results"
   },
   "data_hash": "4e8c1c0baa49e8708c0ed0ae9f8fb8a29aac7d3568d2b5234cad9a6d3993bcc0",
-  "git_sha": "9759e4eed54eefb183fb9ae6a92ad3d86f49f370",
+  "git_sha": "becc905d5fdffdc6d1817fe97639f7f17b2efe35",
   "git_dirty": false,
-  "created_utc": "2026-12-06T07:29:25+00:00",
+  "created_utc": "2026-12-06T07:34:29+00:00",
   "metrics": {
     "protocol": {
       "drop_year": true,

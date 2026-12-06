@@ -24,9 +24,9 @@
     "out_dir": "results"
   },
   "data_hash": "85a7016c4b91eb0da97ca6c84dd04fbf534f9ee982c7d7e626e6b279bcec5041",
-  "git_sha": "f6cdb42a4ec80040f2e2fcc72db7b076c82beba7",
+  "git_sha": "becc905d5fdffdc6d1817fe97639f7f17b2efe35",
   "git_dirty": false,
-  "created_utc": "2026-12-06T07:12:25+00:00",
+  "created_utc": "2026-12-06T07:38:38+00:00",
   "metrics": {
     "protocol": {
       "data": "UPAg district-wise crop area, production, yield; real rewards, simulated logging",
