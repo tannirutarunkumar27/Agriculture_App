@@ -40,6 +40,7 @@ G["paper"] = dict(
         "fig:few": ("Compares every knowledge prior and the class-prior correction on rare-crop recall at five shots.", "Larger bars are better. Shuffled controls (grey) match real priors; logit adjustment of the class prior is far ahead; the leaky oracle (orange) is a ceiling, not a method."),
     },
     TAB={
+        "tab:protocol": ("Summarises the six-step audit protocol: the question each step asks, the test it uses and what it found on the datasets of this paper.", "Read across a row: question, test, result here, section. Use it as a checklist for any tabular benchmark; the steps are ordered so that cheap checks (headroom, leakage) come before expensive ones (knowledge controls)."),
         "tab:kaggle": ("Shows how close the strong models are on the Kaggle table, so differences are within noise.", "Mean accuracy over 50 partitions with a 95% interval, and the number of errors on one fixed 330-row split."),
         "tab:aglabel": ("Tests which features the simulated suitability label depends on.", "Accuracy under leave-district-out validation for several feature sets; if adding N, P, K and rainfall does not move accuracy above the majority rate, the label does not depend on them."),
         "tab:second": ("Provides a second, unsaturated table to show the audit method is not specific to Kaggle, and that random folds overstate generalisation.", "Accuracy and macro-F1 under random 5-fold and leave-site-out validation; the gap between the two column groups is the overstatement; 'weather columns only' identifies the site."),
@@ -202,8 +203,10 @@ def _clean_cell(c: str) -> str:
     return re.sub(r"\s+", " ", c)
 
 
-def _table_shape(path: pathlib.Path) -> tuple[list[str], list[str]]:
-    body = [ln for ln in path.read_text().splitlines() if not ln.startswith("%")]
+def _table_shape(src) -> tuple[list[str], list[str]]:
+    """src: a path to a generated table, or the text of a table written inline in main.tex (marked by an "inline:" prefix)."""
+    text = src[len("inline:"):] if isinstance(src, str) else src.read_text()
+    body = [ln for ln in text.splitlines() if not ln.startswith("%")]
     top = next(i for i, ln in enumerate(body) if ln.strip().startswith("\\toprule"))
     mid = next(i for i, ln in enumerate(body) if ln.strip().startswith("\\midrule"))
     head = " ".join(body[top + 1: mid])
@@ -221,7 +224,8 @@ def _items(tex: str):
     for m in re.finditer(r"\\begin\{(table|figure)\*?\}.*?\\end\{\1\*?\}", tex, re.S):
         blk = m.group(0)
         lab = re.search(r"\\label\{([^}]+)\}", blk).group(1)
-        f = re.search(r"(?:fittable|input|includegraphics(?:\[[^\]]*\])?)\{([^}]+)\}", blk).group(1)
+        fm = re.search(r"(?:fittable|input|includegraphics(?:\[[^\]]*\])?)\{([^}]+)\}", blk)
+        f = fm.group(1) if fm else "inline:" + blk
         cap = re.search(r"\\caption\{(.*)\}\\label", blk, re.S).group(1)
         yield m.group(1), lab, f, cap, m.start()
 
@@ -267,8 +271,9 @@ def build(d: str) -> pathlib.Path:
             continue
         tab_no += 1
         purpose, read = g["TAB"][lab]
-        heads, rows = _table_shape(ROOT / d / f)
-        out += [f"### Table {tab_no}: `{f}`  (`{lab}`)", "", f"*Section:* {_section_of(tex, pos)}", "", f"**Purpose.** {purpose}", "", f"**How to read it.** {read}", "",
+        heads, rows = _table_shape(f if f.startswith("inline:") else ROOT / d / f)
+        shown = "table written in main.tex" if f.startswith("inline:") else f
+        out += [f"### Table {tab_no}: `{shown}`  (`{lab}`)", "", f"*Section:* {_section_of(tex, pos)}", "", f"**Purpose.** {purpose}", "", f"**How to read it.** {read}", "",
                 "**Columns.** " + "; ".join(heads), "", "**Rows.** " + "; ".join(rows), "", f"**Caption in the paper.** {_plain(cap)}", ""]
     path = ROOT / d / "GUIDE.md"
     path.write_text("\n".join(out))

@@ -9,6 +9,8 @@
 This paper keeps its own neutral `article` format. TMLR (the first-choice venue) requires `tmlr.sty`, and an Elsevier/KeAi submission can reuse the `elsarticle` preamble of `paper3/main.tex`. See `docs/16_status_and_next_steps.md`.
 
 ## Novelty (provisional, "to our knowledge")
+0. **Framing (revised 2026-12-06):** the paper is presented as a six-step audit protocol (Table 1 in the paper) applied to the Kaggle table, the simulated AgriField panel and a second table, with the knowledge-injection negative result as the protocol's last step.
+   Closest prior work is an unreviewed 2026 Zenodo audit of the same table (Das & Das, DOI 10.5281/zenodo.24333947; only its abstract was read, via DataCite). It reports noise sensitivity of the model ranking and a chance-level fertiliser table. We did not run either, and the paper says so. Re-read the full preprint before submission and adjust the comparison.
 1. A shuffled-control and oracle-ceiling protocol for testing injected agronomic priors. Independent knowledge does not beat its shuffled control.
 2. A label-violation audit of benchmark labels against independent sources.
 3. A reproducible forensic battery with null tests showing that the Kaggle table behaves like independent uniform draws per class.

@@ -5,6 +5,7 @@
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{amsmath}
 \usepackage{booktabs}
+\usepackage{adjustbox}
 \usepackage{graphicx}
 \usepackage{microtype}
 \usepackage[numbers,sort&compress]{natbib}
@@ -12,9 +13,9 @@
 
 \input{generated/macros.tex}
 
-\title{What Do Crop-Recommendation Benchmarks Measure?\\
-An Audit of Two Datasets and a Negative Result\\
-for Independent Agronomic Knowledge}
+\title{What Can a Crop-Recommendation Benchmark Tell Us?\\
+A Six-Step Audit Protocol, Applied to Two Datasets,\\
+and a Negative Result for Injected Agronomic Knowledge}
 \input{authors}
 \date{Draft of \today}
 
@@ -23,7 +24,7 @@ for Independent Agronomic Knowledge}
 
 \begin{abstract}
 Crop recommendation from soil and weather measurements is usually evaluated on small tabular benchmarks, and accuracies near 100\% are routinely reported.
-We ask what such benchmarks can actually distinguish, and whether injecting independent agronomic knowledge improves recommendations.
+We ask what such benchmarks can actually distinguish, and package the answer as a six-step audit protocol that any tabular benchmark can be put through: resolvable headroom, leakage checks, structure forensics, provenance, shift, and shuffled controls with a leaky ceiling and a positive control for any injected knowledge. We apply it to two crop-recommendation datasets and use its last step to ask whether independent agronomic knowledge improves recommendations.
 On the widely used Kaggle \emph{Crop Recommendation} table (\KagRows{} rows, \KagClasses{} crops), the best models reach \KagRFacc{} accuracy over 50 repeated splits, and the two strongest are statistically indistinguishable
 (Nadeau--Bengio $p=\KagNBp$), leaving under \KagHeadroom{} percentage points of headroom. The AgriField-Manipur data are simulated: each field grows one crop, the suitability label is a threshold on a nearly constant score,
 and the crop cannot be recovered from the sensor features (\AgCropRandom{} accuracy against \AgChance{} chance). We then test independent crop-requirement knowledge (FAO EcoCrop envelopes and an agronomic rule table) with shuffled-knowledge controls and
@@ -31,7 +32,7 @@ a leaky oracle ceiling, in i.i.d., few-shot and shifted-input regimes. It does n
 shuffled controls, whereas a simple class-prior correction raises rare-crop recall by \LogitGainFive{} points in the few-shot setting. A forensic test shows that the Kaggle table behaves like independent per-class draws, a synthetic positive control shows that our harness would detect a real benefit, and a second soil-and-weather table is far from saturated (\SbRFRandom{} random folds, \SbRFLSO{} for a new site). All numbers are regenerated from committed run records.
 \end{abstract}
 
-\noindent\textbf{Keywords:} crop recommendation; benchmark evaluation; negative results; agronomic knowledge; shuffled controls; class-prior correction; reproducibility
+\noindent\textbf{Keywords:} crop recommendation; benchmark evaluation; audit protocol; negative results; agronomic knowledge; shuffled controls; class-prior correction; reproducibility
 
 %==============================================================================
 \section{Introduction}\label{sec:intro}
@@ -51,13 +52,15 @@ A second line of work tries to improve learned models by adding domain knowledge
 The attraction is obvious: knowledge that does not come from the benchmark could help where data are scarce or conditions shift. But a gain from such knowledge is easy to misattribute. Extra features, or any prior that happens to act as regularisation, can raise accuracy without the knowledge being correct or even meaningful.
 A fair test needs a control in which the same knowledge is assigned to the wrong crops.
 
-This paper does two things. First, we audit two crop-recommendation datasets, the Kaggle table and the simulated AgriField-Manipur panel \citep{agrifield}, to establish what questions they can and cannot support. Second, using the Kaggle table, we test whether independent
-crop-requirement knowledge helps, using shuffled-knowledge controls, a clearly labelled leaky oracle as a ceiling, hard and soft forms of use, and i.i.d., few-shot and shifted-input regimes. Our answer is negative: to our knowledge, prior crop-recommendation work has not
+This paper does two things. First, we state a six-step audit protocol (Section~\ref{sec:auditprotocol}, Table~\ref{tab:protocol}) and apply it to two crop-recommendation datasets, the Kaggle table and the simulated AgriField-Manipur panel \citep{agrifield}, plus a second soil-and-weather table, to establish what questions each can and cannot support. Second, using the Kaggle table as a test bed, we apply the protocol's last step to
+independent crop-requirement knowledge, with shuffled-knowledge controls, a clearly labelled leaky oracle as a ceiling, hard and soft forms of use, and i.i.d., few-shot and shifted-input regimes. Our answer is negative: to our knowledge, prior crop-recommendation work has not
 tested injected agronomic knowledge against shuffled controls, and when we do, the independent sources conflict with the benchmark's own labels, hard use of them harms accuracy, and soft use is indistinguishable from the shuffled control.
 
-In summary, the contributions are: (i)~a benchmark audit with proper uncertainty, showing which model differences on the Kaggle table are resolvable (Section~\ref{sec:kaggle}); (ii)~an audit of AgriField-Manipur showing which questions its simulated data can support
-(Section~\ref{sec:agrifield}); (iii)~a provenance-controlled test of independent agronomic knowledge, including a label-violation audit of the knowledge sources (Section~\ref{sec:knowledge}); (iv)~a safe soft-prior design and evidence that a class-prior correction is a far larger
-lever for rare crops than the knowledge tested (Section~\ref{sec:priors}); (v)~a forensic test of the saturated table, a second benchmark, and stronger controls with a positive control for the knowledge test (Sections~\ref{sec:kaggle}, \ref{sec:second}, \ref{sec:controls}); and (vi)~a fully reproducible pipeline in which every number and figure is generated from committed run records (Section~\ref{sec:repro}).
+\paragraph{Closest prior audit.} The only audit of the same table that we know of is an unreviewed 2026 preprint \citep{das2026benchmark}. We read its abstract only, not the full text. It reports that seven classifiers reach 97.1--99.6\% on the Kaggle table, that adding Gaussian sensor noise changes the model ranking, and that a 100,000-row fertiliser dataset behaves at chance. Our paper is complementary and differs in four ways: it tests whether the top models are statistically separable at all (corrected resampled $t$-test over 50 partitions); it locates where the class information sits (within-class permutation and independent-draw tests); it audits a simulated panel and a second table whose weather columns identify the site; and it tests injected agronomic knowledge against shuffled controls. Conversely, we did not run the noise-robustness comparison or the fertiliser audit, and we do not repeat them here.
+
+In summary, the contributions are: (i)~a six-step audit protocol for tabular crop-recommendation benchmarks, with the decision each step informs (Section~\ref{sec:auditprotocol}); (ii)~its application to the Kaggle table, showing which model differences are resolvable (Section~\ref{sec:kaggle}); (iii)~an audit of AgriField-Manipur showing which questions its simulated data can support
+(Section~\ref{sec:agrifield}); (iv)~a provenance-controlled test of independent agronomic knowledge, including a label-violation audit of the knowledge sources (Section~\ref{sec:knowledge}); (v)~a safe soft-prior design and evidence that a class-prior correction is a far larger
+lever for rare crops than the knowledge tested (Section~\ref{sec:priors}); (vi)~a forensic test of the saturated table, a second benchmark, and stronger controls with a positive control for the knowledge test (Sections~\ref{sec:kaggle}, \ref{sec:second}, \ref{sec:controls}); and (vii)~a fully reproducible pipeline in which every number and figure is generated from committed run records (Section~\ref{sec:repro}).
 We make no claim of agronomic value: both datasets are synthetic or heavily augmented, and the study is a diagnostic of evaluation practice and of one modelling idea.
 
 The rest of the paper is organised as follows. Section~\ref{sec:related} reviews related work, Section~\ref{sec:protocol} describes the datasets and protocol, Section~\ref{sec:audit} reports the audits, Section~\ref{sec:knowledge} tests the knowledge priors,
@@ -77,6 +80,9 @@ Work from Amrita Vishwa Vidyapeetham includes end-to-end systems built around st
 \citet{vidyasree2023farmeasy} describe FarmEasy, a one-stop machine-learning service for farmers. \citet{akash2022autonomous} build an Arduino-based autonomous farming system, \citet{suchithra2022label} rank crops for agro-ecological units with
 label-ranking methods on soil-nutrient data, \citet{gupta2024crop} predict yield from environmental factors, and \citet{sravanthi2024efficient} combine crop-disease prediction and crop recommendation in an IoT-based framework for precision agriculture.
 Such systems demonstrate what machine learning can offer agriculture. Our contribution is complementary: we examine the evaluation these systems rely on, and the effect of adding independent knowledge to them.
+
+\subsection{Prior audits of crop-recommendation benchmarks}
+Systematic audits of these benchmarks are rare. \citet{das2026benchmark} (unreviewed preprint, abstract read only) audit the Kaggle table and a 100,000-row fertiliser table, report that accuracy above 95\% does not survive sensor noise, and propose a dataset-audit procedure and a noise-robustness protocol. We build on the same concern but ask different questions (statistical separability of the top models, the location of the class information, provenance, shift, and controls for injected knowledge), and offer the combined checks as one protocol (Section~\ref{sec:auditprotocol}).
 
 \subsection{Explainability in crop recommendation}
 Explainable recommenders attach feature attributions to predictions. \citet{shams2024enhancing} apply LIME to a decision-tree recommender, \citet{akkem2024streamlit} build an explainable recommender with a Streamlit interface, \citet{bouni2024interpretable} combine a random forest with
@@ -119,6 +125,26 @@ generated from agronomic rules plus stochastic variability, and we analyse it as
 Pairwise model differences use the corrected resampled $t$-test \citep{nadeau2003inference}; on a single fixed split we use McNemar's exact test. Models are a full-depth decision tree, a 100-tree random forest, a 100-tree XGBoost model and logistic regression
 with frozen hyper-parameters. The AgriField audit is repeated over \AgSeeds{} seeds (fold shuffling and forest randomness); for leave-district-out the five districts, not the seeds, are the sampling units. The knowledge experiments use \KnowRepeats{} repeats (soft priors: \FewRepeats{}), and
 significance of each paired contrast is judged after Holm correction within each regime (\HolmM{} contrasts per column of Table~\ref{tab:know}, \HolmMfew{} per column of Table~\ref{tab:few}). All experiments are seeded, and each run record stores the code revision, a hash of the data, the configuration and the seed.
+
+\subsection{A six-step audit protocol}\label{sec:auditprotocol}
+Table~\ref{tab:protocol} lists the checks we propose for any tabular benchmark before a model comparison or a knowledge-injection claim is trusted. Each step asks one question, uses a test that needs no new data, and informs one decision. The sections named in the last column apply the step; the protocol is our own packaging of established tools (repeated resampling with a corrected test, leakage checks, permutation and randomisation controls, grouped validation), not a new statistical method.
+\begin{table}[t]\centering\small
+\caption{\textbf{The six-step audit protocol and what each step found on our data.} Each row gives the question, the test used and the result on the datasets of this paper. Purpose: to give a reader one checklist that can be run on any tabular benchmark, and to show which step produced which finding.}\label{tab:protocol}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}p{0.3cm}p{3.1cm}p{4.6cm}p{5.2cm}p{1.6cm}@{}}
+\toprule
+ & Question & Test & Result here & Section \\
+\midrule
+1 & Can the top models be told apart? & Repeated stratified cross-validation (10$\times$5), corrected resampled $t$-test (Eq.~\ref{eq:nb}), McNemar on one fixed split & Kaggle: best model \KagRFacc{}, headroom \KagHeadroom{} points, top two tie ($p=\KagNBp$) & \ref{sec:kaggle} \\
+2 & Can test rows be found in training? & Duplicate and conflicting-label check; nearest-training-row distance of test rows against that of training rows & Kaggle: no duplicates, same median distance; not leakage & \ref{sec:kaggle} \\
+3 & Where does the class information sit? & Within-class feature permutation, within-class correlation tests with Holm correction, independent-draw generator & Kaggle: behaves like independent per-class draws; naive Bayes ties the forest & \ref{sec:kaggle} \\
+4 & What is the data, and what can its labels support? & Label ablation by feature set; recover the grouping variable from the features & AgriField: crop recovered at \AgCropRandom{} against \AgChance{} chance; simulated & \ref{sec:agrifield} \\
+5 & Does accuracy survive a new site or season? & Leave-group-out against random folds, only where the data contain groups & Second table: \SbRFRandom{} random folds, \SbRFLSO{} for a new site & \ref{sec:second} \\
+6 & Does injected knowledge help beyond extra features? & Shuffled-knowledge and range-matched controls, leaky-oracle ceiling, synthetic positive control, Holm correction & No gain over shuffled controls; hard masks harm; the positive control shows the harness can detect a benefit & \ref{sec:knowledge}, \ref{sec:controls} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
 
 \subsection{Formulae used in the audit}\label{sec:formulae}
 Each formula below corresponds to a function in \texttt{cropdss/} (\texttt{stats.py}, \texttt{knowledge.py}, \texttt{priors.py}).
@@ -294,9 +320,9 @@ signal; (3)~independent EcoCrop and rule-table knowledge does not improve recomm
 \paragraph{Limitations.} The Kaggle table is itself augmented and saturated, which limits what any arm could show. We ran twenty repeats for both the knowledge and the soft-prior experiments, one small XGBoost configuration, one induced shift magnitude and one few-shot design. Holm correction is applied within each regime, not across regimes or experiments,
 and the intervals in the figures are unadjusted. EcoCrop provides temperature and pH only, and our species mapping has not been reviewed by an agronomist; the rule table's agronomic sourcing is unverified. The second benchmark table is owner-supplied with unverified provenance and licence, and its 16 sites are not geo-referenced; the positive control is a toy with headroom by construction. The envelopes that would matter most
 (rainfall in the right unit, humidity, N, P, K) from cited literature are exactly what is missing, so \emph{this study cannot exclude that better-sourced knowledge would help}. The shift experiment perturbs inputs while holding labels fixed. The AgriField data are simulated, so none of our
-statements about them concerns real fields. TabPFN-style foundation models were not evaluated, the exact McNemar test we use on the fixed split is conservative \citep{fagerland2013mcnemar}, and we did not carry out a systematic literature search, so our statements of novelty are
+statements about them concerns real fields. we did not run the sensor-noise robustness comparison or the fertiliser-table audit reported in the preprint of \citet{das2026benchmark}, TabPFN-style foundation models were not evaluated, the exact McNemar test we use on the fixed split is conservative \citep{fagerland2013mcnemar}, and we did not carry out a systematic literature search, so our statements of novelty are
 limited to ``to our knowledge''.
-\paragraph{Recommendations for evaluating crop recommendation.} Report repeated-split intervals and corrected tests; do not claim improvements smaller than the resolvable difference; require shuffled-knowledge controls and a clearly labelled leaky ceiling for any knowledge-injection claim;
+\paragraph{Recommendations for evaluating crop recommendation.} These follow the steps of Table~\ref{tab:protocol}. Report repeated-split intervals and corrected tests; do not claim improvements smaller than the resolvable difference; require shuffled-knowledge controls and a clearly labelled leaky ceiling for any knowledge-injection claim;
 report a class-prior baseline for rare crops; use spatial or temporal splits only on data that actually contain regional or seasonal structure; and treat simulated datasets as pipeline tests.
 
 %==============================================================================
@@ -309,7 +335,7 @@ The EcoCrop table is fetched by a helper and is not redistributed. Exact package
 %==============================================================================
 \section{Conclusion}\label{sec:conclusion}
 %==============================================================================
-Within the limits above, small agricultural benchmark tables are too easy to separate strong models and, when simulated, too structureless to evaluate crop selection at all. Independent crop-requirement knowledge, tested with controls that distinguish it from feature augmentation,
+Within the limits above, the six-step protocol shows that small agricultural benchmark tables are too easy to separate strong models and, when simulated, too structureless to evaluate crop selection at all. Independent crop-requirement knowledge, tested with controls that distinguish it from feature augmentation,
 did not help on the Kaggle benchmark and hard use of it was harmful; the correction that helped was a class-prior adjustment. The decisive next step is real data with genuine regional and seasonal variation and cited, agronomist-reviewed envelopes for the discriminating features;
 until then we recommend reporting the controls and ceilings used here.
 
