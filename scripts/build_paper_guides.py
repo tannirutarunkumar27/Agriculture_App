@@ -128,7 +128,6 @@ G["paper5"] = dict(
         "eq:err": ("Relative L1 error and top-1 agreement", "The two accuracy metrics of an attribution estimator against the exact reference: total absolute error, and whether the top feature agrees.", "cropdss/exp_paper5_more.py"),
         "eq:delins": ("Deletion and insertion areas", "The circular faithfulness test: delete or insert features in the attribution's order and measure the area under the model output. Reported as gains over random order.", "cropdss/explain.py: deletion_insertion, faithfulness"),
         "eq:cf": ("Counterfactual cost, success and robustness", "What a counterfactual explanation must satisfy: small scaled L1 change, the target crop is predicted, and it still is after 2% noise.", "cropdss/explain.py: counterfactual, support_checker"),
-        "eq:power": ("Power of the paired t-test", "Used to size the proposed user study: the number of participant pairs needed for 80% power at a standardised effect d_z.", "cropdss/userstudy.py: paired_power, n_for_power"),
     },
     FIG={
         "fig:err": ("Shows how many permutations sampling Shapley needs before its error is acceptable.", "Relative L1 error against the number of permutations, one line per benchmark cell; it falls slowly, so 10 permutations can reorder features."),
@@ -138,6 +137,7 @@ G["paper5"] = dict(
         "tab:shapley": ("Measures how far each attribution estimator is from the exact Shapley values.", "Relative L1 error (range over benchmark cells) and top-1 agreement with the truth; exact enumeration is the reference row."),
         "tab:cat": ("Tests whether integer-coded categorical variables distort attributions compared with grouped one-hot players.", "Relative L1 errors of each encoding against its exact reference; similar errors mean the concern is not supported."),
         "tab:delins": ("The cheap faithfulness check, shown to be partly circular.", "Deletion and insertion gains over random order for each ranking on the crop classifier and the yield regressor; larger is better."),
+        "tab:sanity": ("Data-randomisation sanity check: attributions must change when the model is trained on shuffled labels.", "Compare the shuffled-labels rows with the other-seed rows: low rank correlation and top-1 agreement near the random floor for shuffled labels, high for the re-seeded model, mean the attributions depend on what the model learned."),
         "tab:roar": ("The retraining-based faithfulness test.", "KAR accuracy (higher is better) and ROAR accuracy (lower is better) at several k for each ranking; only KAR at k=1 separates local from global."),
         "tab:cf": ("Compares counterfactual generators on cost, plausibility and robustness.", "Success, L1 cost, features changed, plausibility and robustness to noise; no method wins on all of them."),
         "tab:tamper": ("Shows which edits of an explanation record each verifier detects.", "Share of records flagged for each tampering (rows) by four cumulative verifiers (columns); the first row is the false-positive rate on clean records."),

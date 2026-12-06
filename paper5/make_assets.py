@@ -30,6 +30,7 @@ RUN_IDS = {
     "roar": "roar_s0_5e8ad7f2_ed4b23b2",
     "tamper": "tamper_s0_6895de1f_4a7d3874",
     "more": "paper5_more_s0_ad3c169e_ed4b23b2",
+    "sanity": "sanity_s0_1b01c23f_ed4b23b2",
 }
 
 
@@ -137,6 +138,25 @@ write("tab_categorical.tex", "\\begin{tabular}{lr}\n\\toprule\ncomparison & rela
       + f"\n\\midrule\nrank correlation, integer vs one-hot exact & {v(MO, 'categorical/encoding_spearman_integer_vs_onehot_exact'):.2f}\\\\\ncategorical share of attribution, integer / one-hot & {v(MO, 'categorical/categorical_share_integer_codes_exact'):.2f} / {v(MO, 'categorical/categorical_share_onehot_grouped_exact'):.2f}\\\\\n" + "\\bottomrule\n\\end{tabular}\n")
 claim("integer-code attribution error is no worse than one-hot (within 0.01)", v(MO, "categorical/integer_codes_sampling_rel_l1_vs_exact") <= v(MO, "categorical/onehot_columnwise_summed_rel_l1_vs_grouped_exact") + 0.01)
 
+
+# ------------------------------------------------------------------ data-randomisation sanity check (Adebayo et al. 2018)
+SA = REC["sanity"][0]
+sa = lambda k, f="mean": SA[k][f]
+srows = []
+for task, lab in (("kaggle", "crop classifier (Kaggle)"), ("yield", "yield regressor (DES)")):
+    for pair, plab in (("real_vs_real2", "same labels, other seed"), ("real_vs_shuffled", "shuffled labels")):
+        srows.append(f"{lab if pair == 'real_vs_real2' else ''} & {plab} & {sa(f'{task}/{pair}/spearman'):.2f} & {sa(f'{task}/{pair}/top1_agree'):.2f} & {sa(f'{task}/score_' + ('real2' if pair == 'real_vs_real2' else 'shuffled')):.2f}\\\\")
+write("tab_sanity.tex", "\\begin{tabular}{llrrr}\n\\toprule\ntask & second model trained with & rank correlation & top-1 agrees & test score of that model\\\\\n\\midrule\n" + "\n".join(srows) + "\n\\bottomrule\n\\end{tabular}\n")
+claim("sanity: shuffled-label classifier is near chance (accuracy < 0.1 against 0.997)", sa("kaggle/score_shuffled") < 0.1 and sa("kaggle/score_real") > 0.95)
+claim("sanity: shuffled-label regressor is far worse than the real one (MAE more than 3x)", sa("yield/score_shuffled") > 3 * sa("yield/score_real"))
+claim("sanity: attributions of the real model differ from the shuffled model's much more than from a re-seeded real model (rank correlation gap > 0.6 on both tasks)", all(sa(f"{t}/real_vs_real2/spearman") - sa(f"{t}/real_vs_shuffled/spearman") > 0.6 for t in ("kaggle", "yield")))
+claim("sanity: classifier attributions against a shuffled model are indistinguishable from random (interval for rank correlation contains 0)", SA["kaggle/real_vs_shuffled/spearman"]["lo"] <= 0 <= SA["kaggle/real_vs_shuffled/spearman"]["hi"])
+claim("sanity: top-1 agreement with the re-seeded model is well above the random floor on both tasks", all(sa(f"{t}/real_vs_real2/top1_agree") > 3 * sa(f"{t}/random_floor/top1_agree") for t in ("kaggle", "yield")))
+SM = dict(SanKagSeed=f"{sa('kaggle/real_vs_real2/spearman'):.2f}", SanKagShuf=f"{sa('kaggle/real_vs_shuffled/spearman'):.2f}", SanYldSeed=f"{sa('yield/real_vs_real2/spearman'):.2f}", SanYldShuf=f"{sa('yield/real_vs_shuffled/spearman'):.2f}",
+          SanKagTopSeed=f"{100 * sa('kaggle/real_vs_real2/top1_agree'):.0f}", SanKagTopShuf=f"{100 * sa('kaggle/real_vs_shuffled/top1_agree'):.0f}", SanKagFloor=f"{100 * sa('kaggle/random_floor/top1_agree'):.0f}",
+          SanYldTopSeed=f"{100 * sa('yield/real_vs_real2/top1_agree'):.0f}", SanYldTopShuf=f"{100 * sa('yield/real_vs_shuffled/top1_agree'):.0f}", SanYldFloor=f"{100 * sa('yield/random_floor/top1_agree'):.1f}",
+          SanKagShufAcc=f"{sa('kaggle/score_shuffled'):.2f}", SanReps=str(REC["sanity"][1].get("repeats", "")))
+
 mac = {
     "KagLocalDel": f"{v(K, 'shapley:gain_deletion'):.3f}", "KagPermDel": f"{v(K, 'perm_global:gain_deletion'):.3f}",
     "YldLocalDel": f"{v(RL, 'yield_model/shapley:gain_deletion'):.3f}", "YldPermDel": f"{v(RL, 'yield_model/perm_global:gain_deletion'):.3f}",
@@ -149,6 +169,7 @@ mac = {
     "NudgeDet": f"{100 * v(TA, 'cf_nudge/conformal'):.0f}",
     "StabNoise": f"{v(K, 'stability_noise_spearman'):.2f}", "StabSeed": f"{v(K, 'stability_seed_spearman'):.2f}",
 }
+mac.update(SM)
 write("macros.tex", "\n".join(f"\\newcommand{{\\{k}}}{{{x}}}" for k, x in mac.items()) + "\n")
 
 # ------------------------------------------------------------------ figures

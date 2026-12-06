@@ -99,6 +99,8 @@ def run(csv_path, seed: int = 0, n_repeats: int = 5, era=(2008, 2018), train_end
             add("national_temporal", "central_shrunk_to_persistence", _summary(*_client_metrics(lambda c: alpha * w_central, Xs, y0, fresh_all, test_idx, ante_all), pers))
         local_w = {d: fl.ridge_fit(Xs[cl_idx[d]], y0[cl_idx[d]], lam * 20) for d in clients_ids}
         add("national_temporal", "local", _summary(*_client_metrics(lambda c: local_w[c], Xs, y0, fresh_all, test_idx, ante_all), pers))
+        if val.any():                                       # local-only baseline with the same public shrinkage factor, so it is comparable with the shrunk private arms
+            add("national_temporal", "local_shrunk_to_persistence", _summary(*_client_metrics(lambda c: alpha * local_w[c], Xs, y0, fresh_all, test_idx, ante_all), pers))
         for rep in range(n_repeats):
             s = seed + rep
             w_full = fl.fedavg(cl, rounds, epochs, lr, lam, batch, seed=s)

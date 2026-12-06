@@ -1,12 +1,12 @@
 # paper5/ — Verifiable explanations for crop recommendation
 
-The paper covers exact attribution baselines, retraining-based faithfulness, counterfactual comparators and tamper detection. It uses the Kaggle crop table, a real Manipur district yield model and a synthetic benchmark with exact Shapley ground truth. The user study is **designed but not run**.
+The paper covers exact attribution baselines, retraining-based faithfulness, counterfactual comparators and tamper detection. It uses the Kaggle crop table, a real Manipur district yield model and a synthetic benchmark with exact Shapley ground truth. The user study is **designed but not run**, so the manuscript no longer makes claims that depend on it (reworked 2026-12: study moved to out-of-scope future work; a standard data-randomisation sanity check after Adebayo et al. 2018 was added, `sec:sanity`, from `results/sanity_*`).
 
 ## Files
 * `main.tex` is in Elsevier `elsarticle` format, `[preprint,12pt,authoryear]`, with highlights, keywords, line numbers, `elsarticle-harv` references and declarations.
 * `GUIDE.md`: every formula (copied from `main.tex`), figure and table with its purpose and how to read it. Written by `scripts/build_paper_guides.py` and checked by `tests/test_paper_guides.py`, so it cannot go stale.
 * `refs.bib`: `docs/42_reference_verification_report.md` (made by `scripts/verify_refs.py`) records a Crossref/OpenAlex/DataCite check of every entry. Titles, first authors and years match for the VERIFIED ones; arXiv-only entries are confirmed to exist but their published pages and year are not checkable here. The `%` comment above each entry says what was checked.
-* `make_assets.py`: run `python3 paper5/make_assets.py` from the repo root. It reads five committed run records (explain_kaggle, explain_real, roar, tamper, paper5_more) and refuses dirty-tree records. It stops if a quoted claim stops being true.
+* `make_assets.py`: run `python3 paper5/make_assets.py` from the repo root. It reads six committed run records (explain_kaggle, explain_real, roar, tamper, paper5_more, sanity) and refuses dirty-tree records. It stops if a quoted claim stops being true.
 * Compiled with TeX Live 2023 without errors or undefined references.
 
 ## Novelty (provisional, "to our knowledge")

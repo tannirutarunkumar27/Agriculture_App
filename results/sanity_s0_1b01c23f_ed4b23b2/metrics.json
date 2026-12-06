@@ -1,0 +1,133 @@
+{
+  "run_id": "sanity_s0_1b01c23f_ed4b23b2",
+  "experiment": "sanity",
+  "seed": 0,
+  "config": {
+    "experiment": "sanity",
+    "seed": 0,
+    "n_repeats": 5,
+    "n_rows": 6000,
+    "n_trees": 50,
+    "shap_rows": 200,
+    "n_background": 20,
+    "kaggle_data": "KG-Hybrid/data/raw/Crop_recommendation.csv",
+    "panel_data": "data/external/crop-wise-area-production-yield.csv",
+    "out_dir": "results"
+  },
+  "data_hash": "ed4b23b2b496d3bb5b2dc2cfc04a302df8cc31d1ee2d2000014681e11a7369ae",
+  "git_sha": "6be9820573b10ecb4f1b742399081e77085d850f",
+  "git_dirty": false,
+  "created_utc": "2026-12-06T07:21:23+00:00",
+  "metrics": {
+    "protocol": {
+      "test": "data randomisation (Adebayo et al. 2018): TreeSHAP |phi| of a model trained on real labels vs on shuffled labels vs a second real-label seed",
+      "tasks": [
+        "kaggle",
+        "yield"
+      ],
+      "repeats": 5,
+      "n_trees": 50,
+      "test_rows": 200,
+      "background": 20,
+      "note": "classification tasks use the class predicted by the real model; shuffled-label score should be near chance"
+    },
+    "results": {
+      "kaggle/score_real": {
+        "mean": 0.9970000000000001,
+        "lo": 0.9914471097896045,
+        "hi": 1.0025528902103957,
+        "n": 5
+      },
+      "kaggle/score_real2": {
+        "mean": 0.9960000000000001,
+        "lo": 0.9879053410764566,
+        "hi": 1.0040946589235435,
+        "n": 5
+      },
+      "kaggle/score_shuffled": {
+        "mean": 0.04,
+        "lo": 0.02417182760958343,
+        "hi": 0.05582817239041657,
+        "n": 5
+      },
+      "kaggle/real_vs_real2/spearman": {
+        "mean": 0.9341071428571427,
+        "lo": 0.9124760976597845,
+        "hi": 0.9557381880545008,
+        "n": 5
+      },
+      "kaggle/real_vs_real2/top1_agree": {
+        "mean": 0.8640000000000001,
+        "lo": 0.7988274234848782,
+        "hi": 0.929172576515122,
+        "n": 5
+      },
+      "kaggle/real_vs_shuffled/spearman": {
+        "mean": 0.028642857142857144,
+        "lo": -0.02593942090485478,
+        "hi": 0.08322513519056907,
+        "n": 5
+      },
+      "kaggle/real_vs_shuffled/top1_agree": {
+        "mean": 0.21400000000000002,
+        "lo": 0.1813251217604184,
+        "hi": 0.24667487823958165,
+        "n": 5
+      },
+      "kaggle/random_floor/top1_agree": {
+        "mean": 0.14285714285714285,
+        "lo": 0.14285714285714285,
+        "hi": 0.14285714285714285,
+        "n": 5
+      },
+      "yield/score_real": {
+        "mean": 0.2675279753558234,
+        "lo": 0.23299531229709353,
+        "hi": 0.3020606384145533,
+        "n": 5
+      },
+      "yield/score_real2": {
+        "mean": 0.2663301686129527,
+        "lo": 0.2284670448543916,
+        "hi": 0.3041932923715138,
+        "n": 5
+      },
+      "yield/score_shuffled": {
+        "mean": 1.1268530219244828,
+        "lo": 1.0135253827992123,
+        "hi": 1.2401806610497532,
+        "n": 5
+      },
+      "yield/real_vs_real2/spearman": {
+        "mean": 0.853142857142857,
+        "lo": 0.8344331537612688,
+        "hi": 0.8718525605244452,
+        "n": 5
+      },
+      "yield/real_vs_real2/top1_agree": {
+        "mean": 0.8960000000000001,
+        "lo": 0.8472340515344823,
+        "hi": 0.944765948465518,
+        "n": 5
+      },
+      "yield/real_vs_shuffled/spearman": {
+        "mean": 0.14761904761904762,
+        "lo": 0.0834917868727711,
+        "hi": 0.21174630836532415,
+        "n": 5
+      },
+      "yield/real_vs_shuffled/top1_agree": {
+        "mean": 0.16199999999999998,
+        "lo": 0.11998476157775032,
+        "hi": 0.20401523842224964,
+        "n": 5
+      },
+      "yield/random_floor/top1_agree": {
+        "mean": 0.125,
+        "lo": 0.125,
+        "hi": 0.125,
+        "n": 5
+      }
+    }
+  }
+}
