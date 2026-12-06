@@ -27,6 +27,7 @@ def test_run_reports_every_arm_and_stratum(tmp_path):
         assert 0.0 <= m["static_coverage"] <= 1.0
     assert "f1/6h/twin" in r["outage"] and "f1/6h/interpolation_uses_future" in r["outage"]
     assert "end_coverage" not in r["outage"]["f1/6h/interpolation_uses_future"]        # no interval is claimed for the non-causal baseline
+    assert set(r["diagnosis"]["f1"]) == {"train", "test"} and r["diagnosis"]["f1"]["train"]["daily_et0_mm_all_days"] > 0
     assert r["structure"]["irrigation_monotone"] and r["structure"]["evaporative_demand_monotone"]
     assert r["structure"]["mass_balance_residual_mm"] < 1e-6
 

@@ -62,6 +62,27 @@ def _block_ci(x: np.ndarray, block: int = 16, n_boot: int = 1000, seed: int = 0)
     return {"mean": float(x.mean()), "lo": float(np.quantile(m, 0.025)), "hi": float(np.quantile(m, 0.975)), "n": n}
 
 
+def _diagnosis(f: dict) -> dict:
+    """What drives the sensed layer's moisture: per period, the dry-down of event-free 24-h windows, the evaporative demand over them, and the water inputs the sensor sees
+    (positive increments), so the twin's failure can be traced to the data and not argued."""
+    th = f["th"]
+    h = 96
+    out: dict = {}
+    for name in ("train", "test"):
+        m = f[name]
+        idx = np.flatnonzero(m)
+        st_all = twin.dry_windows(th, h, stride=12)
+        st = st_all[m[st_all] & m[np.minimum(st_all + h, len(th) - 1)]]
+        d = np.diff(th[idx])
+        d = d[np.isfinite(d)]
+        days = max(len(idx) / 96.0, 1e-9)
+        out[name] = {"n_dry_windows": int(len(st)), "dry_window_change_pp_per_day": float(np.mean(th[st + h] - th[st])) if len(st) else float("nan"),
+                     "daily_et0_mm_all_days": float(np.nansum(f["et_obs"][idx]) / days),
+                     "daily_et0_mm_in_dry_windows": float(np.mean([np.nansum(f["et_obs"][s + 1 : s + h + 1]) for s in st])) if len(st) else float("nan"),
+                     "positive_increments_pp_per_day": float(d[d > 0].sum() / days), "mean_moisture_pp": float(np.nanmean(th[idx]))}
+    return out
+
+
 def _fit_for(f: dict, lat: float) -> tuple[twin.TwinParams, float, float, float]:
     prm = twin.fit_params(f["th"][f["train"]], f["et_obs"][f["train"]], twin.TwinParams(lat_deg=lat), DT_H)
     q, r = twin.noise_scales(f["th"][f["train"]])
@@ -143,7 +164,7 @@ def run(csv_path, seed: int = 0, n_repeats: int = 5, alpha: float = 0.1, train_e
     P = {fm: _fit_for(F[fm], lat_deg) for fm in farms}
     out: dict = {"params": {fm: {"kc": P[fm][0].kc, "tau_drain_h": P[fm][0].tau_drain_h, "theta_wp": P[fm][0].theta_wp, "theta_fc": P[fm][0].theta_fc, "theta_sat": P[fm][0].theta_sat,
                                  "zr_mm": P[fm][0].zr_mm, "q": P[fm][1], "r": P[fm][2], "dry_rate_pp_per_h": P[fm][3] / DT_H} for fm in farms},
-                 "forecast": {}, "outage": {}, "structure": {}}
+                 "diagnosis": {fm: _diagnosis(F[fm]) for fm in farms}, "forecast": {}, "outage": {}, "structure": {}}
     for tgt in farms:
         f = F[tgt]
         for src in farms:

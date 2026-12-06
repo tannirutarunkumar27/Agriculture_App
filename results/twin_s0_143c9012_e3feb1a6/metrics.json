@@ -27,9 +27,9 @@
     "out_dir": "results"
   },
   "data_hash": "e3feb1a6951e14285cb774bdd497874388f1533e05af7618d76bffd923ae853c",
-  "git_sha": "050ae7e4b7a4c631797e31bf357e2e4af5592e8e",
-  "git_dirty": true,
-  "created_utc": "2026-12-06T12:01:25+00:00",
+  "git_sha": "21d73081c12b0b18cf14e735b2b1290dc70594d9",
+  "git_dirty": false,
+  "created_utc": "2026-12-06T12:06:00+00:00",
   "metrics": {
     "params": {
       "Kolkata_Farm_1": {
