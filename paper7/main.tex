@@ -1,0 +1,179 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+% Elsevier elsarticle class (CTAN), author-year citations (elsarticle-harv). For a numeric journal: drop "authoryear" and use elsarticle-num.
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{adjustbox}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{lineno}
+
+\input{generated/macros.tex}
+\newcommand{\fittable}[1]{\begin{adjustbox}{max width=\linewidth}\input{#1}\end{adjustbox}}
+\setlength{\emergencystretch}{3em}
+\journal{[Target journal, see README]}
+
+\begin{document}
+\begin{frontmatter}
+\title{A Replay-Validated Digital Twin Prototype for Field Soil Moisture: What a Water-Balance Twin Needs Before It Beats Persistence}
+\input{authors}
+
+\begin{abstract}
+Digital twins of fields are proposed as safe testbeds for irrigation and crop advice, but few are tested against the simplest forecast: tomorrow looks like today. We build an open prototype twin of root-zone soil moisture, a one-layer FAO-56 water balance with Hargreaves evapotranspiration, kept in sync with a sensor by an extended Kalman filter that can re-estimate its own crop coefficient, with conformal prediction intervals and an irrigation what-if interface. We replay it on two farms of the EcoIrrigate Kolkata sensor data (15-minute readings, January--April 2025), fitting on January--February, tuning on March and testing on April.
+The twin does not beat persistence. Its mean absolute error is \RatioTwinSix{}, \RatioTwinDay{} and \RatioTwinThree{} times persistence's at 6, 24 and 72 h, averaged over the two farms; letting the filter adapt the crop coefficient narrows this to \RatioAdSix{}, \RatioAdDay{} and \RatioAdThree{} times but does not close it, and observed future weather does not help. In simulated sensor outages, carrying the last reading forward beats the twin at every length tried.
+The data explain why: on farm 1 the event-free dry-down is \DryTrainFone{} pp/day in January--February and \DryTestFone{} pp/day in April although evaporative demand rose from \EtTrain{} to \EtTest{} mm/day, and the sensor sees about \IncFone{} pp/day of water inputs that no record explains. A twin of this field needs the actuation record (irrigation and rain), not a better evaporation model. Adaptive conformal intervals keep roughly nominal coverage at 6 and 24 h but not at 72 h on the second farm.
+Soil moisture only, two farms, one season; no crop growth, yield or profit is modelled.
+\end{abstract}
+
+\begin{highlights}
+\item An open FAO-56 plus Kalman-filter plus conformal twin prototype for soil moisture.
+\item The twin does not beat persistence at 6, 24 or 72 h on two real farms.
+\item Online crop-coefficient adaptation helps but does not close the gap.
+\item The sensed moisture is held up by water inputs that the data do not record.
+\item A twin needs the irrigation and rain record before it can be validated.
+\end{highlights}
+
+\begin{keyword}
+digital twin \sep soil moisture \sep FAO-56 water balance \sep Kalman filter \sep conformal prediction \sep irrigation
+\end{keyword}
+\end{frontmatter}
+
+\linenumbers
+
+\section{Introduction}\label{sec:intro}
+A farmer who asks which crop to grow, or when to irrigate, would like to try the options on a model of the field first. Digital twins are proposed for this \citep{pylianidis2021introducing,verdouw2021digital,tagarakis2024digital}, but reviews find most agricultural ``twins'' to be conceptual or monitoring-only, and a twin that is not tested against a trivial forecast can look better than it is. This paper asks a narrow question: what does a minimal twin of a field's soil moisture need before it beats the forecast that moisture stays where it is?
+
+We answer it with a prototype and a replay on real sensor data. Our contributions are:
+\begin{enumerate}
+\item An open prototype (\texttt{cropdss/twin.py}): a one-layer FAO-56 water balance, a causal extended Kalman filter that carries the state through sensor outages and can re-estimate the crop coefficient online, split and adaptive conformal intervals, and an irrigation what-if interface (Section~\ref{sec:methods}).
+\item An evaluation protocol with no look-ahead in the evaporative demand, hindsight strata reported next to the unstratified numbers, simulated sensor outages with a non-causal baseline, and structural checks (Sections~\ref{sec:data} and~\ref{sec:results}).
+\item A negative result: on two real farms the twin loses to persistence at every horizon tried, with and without online adaptation, and the data show why (Section~\ref{sec:diag}).
+\item A statement of what a valid twin of this field would need: the actuation record (Section~\ref{sec:disc}).
+\end{enumerate}
+
+\section{Related work}\label{sec:related}
+Reviews of digital twins in agriculture \citep{pylianidis2021introducing,verdouw2021digital,tagarakis2024digital} agree that a twin couples a physical entity, a virtual model and a continuing data link, and report that most published agricultural examples lack the link or the validation; we adopt a six-point scorecard from this literature in Section~\ref{sec:disc}.
+The process model is the FAO-56 root-zone balance \citep{allen1998crop} with Hargreaves evapotranspiration \citep{hargreaves1985reference}, which needs only air temperature. State estimation follows the Kalman-filter family used for assimilating observations into models \citep{evensen2003ensemble}; we use the scalar extended filter, not the ensemble version, because the state is one-dimensional and the observation is the state itself.
+Intervals use split conformal prediction \citep{vovk2005algorithmic,angelopoulos2023gentle} and its adaptive variant \citep{gibbs2021adaptive}, which our earlier work on this data found necessary under the April regime shift (Paper 3). The closest precedent we found that wraps a water-balance core in conformal intervals is a recent preprint \citep{arxiv2609_13864}; it adds a learned residual, whereas we ask what the physical model alone does.
+
+\section{Data, protocol and evaluation}\label{sec:data}
+\textbf{Data.} EcoIrrigate \citep{ecoirrigate2025}: two farms in Kolkata, volumetric moisture $\theta$ in percentage points (pp) and an air-temperature series, every 15 minutes, 5 January--25 April 2025. The file has no rain, irrigation, crop, soil-texture or humidity record. The air temperature is an interpolated hourly airport report, not an on-site station. The moisture value is a capacitive sensor reading at about 15 cm. Our audit of the file (Paper 3) found its gaps were interpolated and unflagged, so sensor outages are \emph{simulated} here by masking real readings.
+\textbf{Splits.} Parameters are fitted on 5 January--28 February, hyper-parameters and conformal calibration use March, and April is the test (it is wetter on average, a regime shift).
+\textbf{Evaporative demand without look-ahead.} A forecast made at time $t$ uses the last \emph{complete} day's ET$_0$ for all future steps; ``oracle weather'' uses the observed future temperatures and is reported only as an upper bound.
+\textbf{Baselines.} Persistence ($\hat\theta_{t+h}=\theta_t$); a constant dry-down rate fitted on the same training windows as the twin; for outages also last-observation-carried-forward and linear interpolation between the readings before and after the outage, which uses the later reading and so is not causal.
+\textbf{Strata.} A forecast window is ``dry'' if the observed moisture never rises more than 0.5 pp above its start (the diagnosis of Section~\ref{sec:diag} uses the stricter 0.3 pp). This is defined by hindsight, so dry-window errors flatter every method; they are shown next to the unstratified errors, never instead of them.
+\textbf{Uncertainty of the numbers.} Forecast errors carry 95\% moving-block bootstrap intervals over origins (blocks of 16, i.e.\ 4 days). Outage results are means over \NRep{} repeats of \NWin{} random windows with $t$ intervals.
+
+\section{The twin: methods and formulae}\label{sec:methods}
+Each rule below is implemented in \texttt{cropdss/twin.py} and \texttt{cropdss/}\allowbreak\texttt{exp\_twin.py}. Soil moisture $\theta$ is in pp, water depths in mm, and $z_r$ is the effective depth of the sensed layer, so 1 mm of water changes $\theta$ by $100/z_r$ pp.
+
+\textbf{Evaporative demand.} Extraterrestrial radiation $R_a$ (MJ\,m$^{-2}$\,day$^{-1}$) from latitude $\varphi$ and day of year $J$ \citep[eq.~21]{allen1998crop}, and Hargreaves reference evapotranspiration from the day's minimum and maximum air temperature,
+\begin{equation}\label{eq:ra}
+R_a=\frac{24\cdot 60}{\pi}G_{sc}\,d_r\bigl[\omega_s\sin\varphi\sin\delta+\cos\varphi\cos\delta\sin\omega_s\bigr],
+\end{equation}
+\begin{equation}\label{eq:et0}
+\mathrm{ET}_0=0.0023\,(T_{\mathrm{mean}}+17.8)\sqrt{T_{\max}-T_{\min}}\;0.408\,R_a ,
+\end{equation}
+where $G_{sc}=0.0820$ MJ\,m$^{-2}$\,min$^{-1}$, $d_r$ is the inverse relative Earth--Sun distance, $\delta$ the solar declination and $\omega_s$ the sunset hour angle. The daily total is spread over the daylight hours with a cosine around 12:00 local time (an assumption).
+
+\textbf{Crop evapotranspiration and stress.} With $\theta_{wp}$ and $\theta_{fc}$ the wilting point and field capacity, $p$ the share of available water usable before stress and $K_c$ the crop coefficient, the stress coefficient is 1 while the depletion $D=\theta_{fc}-\theta$ is within $p(\theta_{fc}-\theta_{wp})$ and then falls linearly to 0 \citep[eq.~84]{allen1998crop},
+\begin{equation}\label{eq:ks}
+K_s=\min\!\Bigl(1,\ \max\!\Bigl(0,\ \frac{(\theta_{fc}-\theta_{wp})-D}{(1-p)(\theta_{fc}-\theta_{wp})}\Bigr)\Bigr),\qquad \mathrm{ET}_c=K_c K_s\,\mathrm{ET}_0 .
+\end{equation}
+
+\textbf{Water balance.} One time step of length $\Delta$ with water input $I$ (rain plus irrigation, mm) and drainage of water above field capacity with time constant $\tau$ is
+\begin{equation}\label{eq:step}
+\theta^{-}=\theta-\frac{100}{z_r}\bigl(\mathrm{ET}_c-I\bigr),\qquad \theta'=\theta^{-}-\bigl(\theta^{-}-\theta_{fc}\bigr)_{+}\bigl(1-e^{-\Delta/\tau}\bigr),
+\end{equation}
+clipped between an air-dry floor and saturation. The drainage form and the daylight split are assumptions, not FAO-56 equations. $\theta_{wp},\theta_{fc}$ are the 2\% and 90\% quantiles of the training moisture and $\theta_{sat}$ its 99.9\% quantile plus 2 pp (sensor-relative, not soil-table values); $K_c$ and $\tau$ are fitted by least squares on 24-h open-loop forecasts from observed starts over training windows in which the moisture never rises more than 0.3 pp above its start; $z_r$ is fixed at 300 mm because with moisture data only $K_c/z_r$ is identifiable.
+
+\textbf{State estimation.} A causal extended Kalman filter with state $(\theta,K_c)$. With process noise $q$ on $\theta$, a random-walk variance $q_{K}$ on $K_c$ (zero for the fixed twin), measurement noise $r$ and $F$ the Jacobian of \eqref{eq:step},
+\begin{equation}\label{eq:ekf}
+P^{-}=FPF^{\top}+\mathrm{diag}(q,q_K),\quad S=P^{-}_{\theta\theta}+r,\quad \nu=y-\theta^{-},\quad \hat x=\hat x^{-}+P^{-}_{\cdot\theta}S^{-1}\nu .
+\end{equation}
+A reading with $|\nu|>4\sqrt{S}$ is treated as a water input or sensor jump: $\theta$ is reset to the reading, $K_c$ is kept, and the step is flagged; $K_c$ is kept within $[0.02,3]$. During an outage the state is only propagated and its variance grows. $q_K$ is chosen on the March calibration period from $\{0,10^{-9},\ldots,10^{-5}\}$ by 24-h forecast error.
+
+\textbf{Forecast, nowcast and what-if.} A forecast from origin $o$ rolls \eqref{eq:step} forward $h$ steps from the filtered state with the last complete day's ET$_0$; an outage nowcast does the same with the observed air temperature (retrospective gap filling). The what-if interface is the same roll-out with a scenario input $I$, and \texttt{schedule\_irrigation} adds a dose whenever the roll-out would cross the stress threshold.
+
+\textbf{Intervals.} For a calibration set of absolute errors $e_1,\dots,e_n$ and level $\alpha=0.1$, the split interval half-width is the $\lceil (n+1)(1-\alpha)\rceil$-th smallest error,
+\begin{equation}\label{eq:conf}
+\hat q=e_{(\lceil (n+1)(1-\alpha)\rceil)},\qquad [\hat y-\hat q,\ \hat y+\hat q],
+\end{equation}
+and the adaptive version moves the working level along the test stream, with the error indicator of a forecast used only once its target has been observed,
+\begin{equation}\label{eq:aci}
+\alpha_{t+1}=\alpha_t+\gamma\bigl(\alpha-\mathbb 1\{y_t\notin C_t\}\bigr),\qquad \gamma=0.02,
+\end{equation}
+with the half-width capped at the largest calibration error.
+
+\section{Results}\label{sec:results}
+\subsection{Forecasts}
+Table~\ref{tab:forecast} and Figure~\ref{fig:mae} compare the twin with persistence and a constant dry-down rate. The fixed twin has a larger error than persistence in every farm--horizon cell, including the dry-window stratum, and observed future weather changes its error by less than 0.1 pp: the shortfall is not weather-forecast error. Averaged over the two farms the fixed twin's error is \RatioTwinSix{}, \RatioTwinDay{} and \RatioTwinThree{} times persistence's at 6, 24 and 72 h.
+Letting the filter adapt $K_c$ improves the twin in every cell (the selected $q_K$ is at the upper edge of the grid, so the filter is using the freedom fully), to \RatioAdSix{}, \RatioAdDay{} and \RatioAdThree{} times persistence's error, but it remains worse than persistence everywhere. Fitted parameters are in Table~\ref{tab:params}; parameters fitted on the other farm do not change this conclusion (Table~\ref{tab:transfer}).
+Static split-conformal intervals of the twin under-cover (below 0.90) in every cell, as in our earlier work on this data. Adaptive intervals reach at least 0.80 for every method at 6 and 24 h, but at 72 h on the second farm both twin variants stay below 0.70 (0.55 and 0.64, against 0.80 for persistence), and the interval widths are about three times the mean error. The adaptive level is capped at the largest March error, so a shift beyond the calibration range cannot be fully repaired.
+\begin{table}[t]\centering\small
+\caption{April forecasts of soil moisture (pp). MAE with 95\% block-bootstrap intervals; ``dry'' is the hindsight stratum without an observed rise (not a fair comparison alone); static and adaptive (ACI) conformal coverage at nominal 0.90 and mean ACI interval width. Parameters fitted on the same farm. Purpose: shows that the twin does not beat persistence at any horizon and what coverage the intervals deliver.}\label{tab:forecast}
+\fittable{generated/tab_forecast.tex}
+\end{table}
+\begin{figure}[t]\centering
+\includegraphics[width=0.85\linewidth]{figures/mae_by_horizon.pdf}
+\caption{April forecast error against horizon for the four methods on each farm. Purpose: the main comparison of Table~\ref{tab:forecast} as a picture, one line per method.}\label{fig:mae}
+\end{figure}
+\begin{table}[t]\centering\small
+\caption{Fitted twin parameters (January--February). $K_c$ is a lumped coefficient that includes any sensor-scale error; the moisture limits are sensor-relative quantiles. Purpose: shows that the two farms need different parameters.}\label{tab:params}
+\fittable{generated/tab_params.tex}
+\end{table}
+\begin{table}[t]\centering\small
+\caption{24-h April MAE (pp) when the twin's parameters come from the same farm or from the other farm. Purpose: tests whether the failure is due to poor calibration on one farm.}\label{tab:transfer}
+\fittable{generated/tab_transfer.tex}
+\end{table}
+
+\subsection{Sensor outages}
+Table~\ref{tab:outage} gives the error of filling a simulated outage of 6, 24 or 72 h. Carrying the last reading forward beats the twin over the outage at every length on both farms, and the adaptive twin beats the fixed twin. Linear interpolation between the readings before and after the outage has the lowest error everywhere, but it uses the later reading and is not available to a live system; it is the benchmark a retrospective gap filler must meet. The coverage of the twin's interval at the end of the outage is below that of last-observation-carried-forward in every row where both are reported.
+\begin{table}[t]\centering\small
+\caption{Simulated sensor outages in April: error of the filled values over the whole outage and at its end (pp), and coverage of a split conformal interval at the end (nominal 0.90, calibrated on March outages; not defined for the non-causal interpolation). Means and 95\% intervals over \NRep{} repeats of \NWin{} windows. Purpose: shows how well a twin carries the state through a gap against simple fills.}\label{tab:outage}
+\fittable{generated/tab_outage.tex}
+\end{table}
+
+\subsection{Structural checks}
+Because no irrigation was recorded, the what-if behaviour cannot be validated; it can be checked for consistency (Table~\ref{tab:structure}): the model conserves mass without drainage and stress, the moisture after irrigation rises with the dose and falls with evaporative demand, and the filter flags a small share of steps as water inputs.
+\begin{table}[t]\centering\small
+\caption{Consistency checks of the fitted twin. Purpose: shows that the what-if interface behaves as a water balance should, which is not the same as being validated.}\label{tab:structure}
+\fittable{generated/tab_structure.tex}
+\end{table}
+
+\subsection{Why the twin fails: what the data show}\label{sec:diag}
+Table~\ref{tab:diagnosis} summarises the sensed layer in the training and test periods. Evaporative demand rises by more than 40\% from January--February to April on both farms. On farm 1 the event-free dry-down is nearly unchanged (\DryTrainFone{} then \DryTestFone{} pp/day), so a model whose loss is proportional to ET$_0$ over-dries in April; on farm 2 it does speed up. On both farms the sensor sees more than 0.8 pp/day of positive increments in every period, that is, water entering the sensed layer on most days, and the mean moisture is higher in April than in January--February (by about 2 and 3 pp), so the inputs outweigh the evaporative loss rather than merely offsetting it.
+The twin has no way to know about these inputs: its filter treats a large jump as an unmodelled event and resets, but cannot forecast the next one. The structure of the failure is therefore not a wrong evaporation formula but a missing input.
+\begin{table}[t]\centering\small
+\caption{What drives the sensed moisture: per period, the number of event-free 24-h windows, the mean 24-h change in those windows, the mean daily ET$_0$ over all days, the sum of positive increments seen by the sensor per day (water inputs) and the mean moisture. Purpose: shows that evaporative demand rose while the dry-down did not on farm 1, and that water inputs are frequent.}\label{tab:diagnosis}
+\fittable{generated/tab_diagnosis.tex}
+\end{table}
+
+\section{Discussion and limitations}\label{sec:disc}
+\textbf{What the twin can and cannot claim.} Against the six-point scorecard drawn from the twin reviews, the prototype has an identifiable physical counterpart (two named farms), a mechanistic state model, automatic sequential updating with no look-ahead (as an offline replay, not live), a forecast with intervals that are calibrated only where the coverage tables say so, a what-if interface checked for consistency but not validated, and no feedback or actuation path. It is a replay-validated prototype, or a digital shadow with what-if, and not a validated twin. It supports no claim about crop choice, yield, irrigation benefit, or other farms and seasons.
+\textbf{What a valid twin of this field would need.} The actuation and rain record (to give the water balance its input and to validate the what-if), a second sensor depth or an independent soil-water measurement, on-site humidity, wind and radiation (to use Penman--Monteith instead of Hargreaves), soil texture, a crop label and growth stage (for $K_c$), and more than one season. Online adaptation of $K_c$ cannot substitute for the missing input: it narrows the gap but does not close it (Table~\ref{tab:forecast}), and a single lumped coefficient cannot represent inputs that arrive as discrete events.
+\textbf{Limitations.}
+\begin{itemize}
+\item Two farms in one city and one season; the test month differs in regime from the training months.
+\item The air temperature is an interpolated airport report; the sensor value is a capacitive reading whose calibration we could not check.
+\item Outages are simulated; the twin was not tested against real outages.
+\item The diurnal split of ET$_0$, the drainage form, and the fixed $z_r$ are assumptions; $\theta_{wp},\theta_{fc}$ are data quantiles.
+\item The extended Kalman filter, not an ensemble filter, was used; the observation is the state, so we expect little difference, but we did not test it.
+\item ``Dry'' strata are defined from the future and flatter every method.
+\item Equation numbers of FAO-56 are as reported in open implementations; we could not open the original, and its bibliography entry is marked unverified. The Hargreaves entry was matched in Crossref by title and authors; its volume and pages were not independently confirmed.
+\end{itemize}
+
+\section*{Data and code availability}
+Code, configuration, tests and the run record behind every number are in the project repository [URL, commit hash or DOI to be added]. Every table and figure is regenerated by \texttt{paper7/make\_assets.py} from the committed run record, which refuses records produced from an uncommitted tree. The EcoIrrigate data \citep{ecoirrigate2025} are public under CC BY 4.0 and are not redistributed here [access date to be added by the authors].
+
+\section*{Declaration of competing interest}
+[To be completed by the authors.]
+
+\section*{Declaration of generative AI use}
+During the preparation of this work, the authors used Claude (Anthropic) to help draft and revise the text, to write and run the analysis code, and to search the literature. The authors reviewed and edited all content and take full responsibility for the publication. [Authors: confirm this matches your own use and the target journal's policy.]
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
+\end{document}

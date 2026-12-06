@@ -177,6 +177,30 @@ G["paper6"] = dict(
 )
 
 # ---------------------------------------------------------------------------------------------------------------------------------- extraction
+G["paper7"] = dict(
+    title="Paper 7: A replay-validated digital twin prototype for field soil moisture",
+    EQ={
+        "eq:ra": ("Extraterrestrial radiation", "FAO-56 radiation at the top of the atmosphere from latitude and day of year; the input to the evaporation formula.", "cropdss/twin.py: extraterrestrial_radiation"),
+        "eq:et0": ("Hargreaves reference evapotranspiration", "Daily evaporative demand from air temperature only (the file has no humidity, wind or radiation), converted from MJ to mm.", "cropdss/twin.py: hargreaves_et0, daily_et0"),
+        "eq:ks": ("Stress coefficient and crop evapotranspiration", "Scales evaporative demand by the crop coefficient and by a stress factor that falls once the soil is drier than the readily available water.", "cropdss/twin.py: stress_coefficient"),
+        "eq:step": ("One water-balance step", "Moisture falls with crop evapotranspiration, rises with water inputs (rain or irrigation) and drains above field capacity; the what-if interface is this step with a scenario input.", "cropdss/twin.py: step, rollout"),
+        "eq:ekf": ("Kalman update with an adaptive crop coefficient", "Corrects the state, and optionally the crop coefficient, with each sensor reading; large innovations are flagged as water inputs.", "cropdss/twin.py: run_filter"),
+        "eq:conf": ("Split conformal interval", "Half-width from the calibration errors, used for the static intervals of the forecasts and the end of an outage.", "cropdss/conformal.py: conformal_quantile; exp_twin.py"),
+        "eq:aci": ("Adaptive conformal update", "Moves the working miscoverage level after each forecast whose target has been observed; repairs the April regime shift where it can.", "cropdss/exp_sensor_conformal.py: aci_halfwidths"),
+    },
+    FIG={
+        "fig:mae": ("The main comparison of the twin and baselines across horizons.", "Lower is better; the twin lines lie above persistence on both farms."),
+    },
+    TAB={
+        "tab:forecast": ("Compares the twin with persistence and a constant dry-down rate at three horizons, with interval coverage.", "MAE with a 95% block-bootstrap interval, the dry-window MAE, and static and adaptive coverage against the nominal 0.90."),
+        "tab:params": ("Reports the fitted twin parameters.", "Crop coefficient, drainage time constant and sensor-relative moisture limits per farm."),
+        "tab:transfer": ("Tests whether the failure comes from poor calibration on one farm.", "24-h MAE with parameters from the same farm or the other; neither beats persistence."),
+        "tab:outage": ("Compares fills of simulated sensor outages.", "Error over the outage and at its end, and coverage at the end; interpolation is non-causal."),
+        "tab:structure": ("Consistency checks of the what-if behaviour.", "Mass-balance residual, monotonicity in dose and demand, and the share of steps flagged as water inputs."),
+        "tab:diagnosis": ("Shows why the twin fails: demand rose, the dry-down did not (farm 1), and water inputs are frequent.", "Per farm and period: event-free windows, dry-down per day, ET0, positive increments (water inputs seen) and mean moisture."),
+    },
+)
+
 def _section_of(tex: str, pos: int) -> str:
     last = "(before the first section)"
     for m in re.finditer(r"\\(section|subsection)\*?\{([^}]*)\}", tex[:pos]):

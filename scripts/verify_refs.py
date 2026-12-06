@@ -26,7 +26,7 @@ import urllib.parse
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BIBS = {"paper": "paper/refs.bib", "paper3": "paper3/refs.bib", "paper4": "paper4/refs.bib", "paper5": "paper5/refs.bib", "paper6": "paper6/refs.bib",
+BIBS = {"paper": "paper/refs.bib", "paper3": "paper3/refs.bib", "paper4": "paper4/refs.bib", "paper5": "paper5/refs.bib", "paper6": "paper6/refs.bib", "paper7": "paper7/refs.bib",
         "kg_hybrid": "paper/kg_hybrid/extra_refs.bib"}
 CACHE = pathlib.Path(tempfile.gettempdir()) / "verify_refs_cache.json"   # outside the repository
 PREPRINT_DOIS = ("10.48550/", "10.2139/", "10.31219/", "10.31234/", "10.1101/")      # arXiv, SSRN, OSF, PsyArXiv, bioRxiv: the preprint, not the published version

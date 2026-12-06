@@ -27,9 +27,9 @@
     "out_dir": "results"
   },
   "data_hash": "e3feb1a6951e14285cb774bdd497874388f1533e05af7618d76bffd923ae853c",
-  "git_sha": "21d73081c12b0b18cf14e735b2b1290dc70594d9",
+  "git_sha": "29bba9901113092a7539a436c8025b10cbc4ec1d",
   "git_dirty": false,
-  "created_utc": "2026-12-06T12:06:00+00:00",
+  "created_utc": "2026-12-06T12:08:05+00:00",
   "metrics": {
     "params": {
       "Kolkata_Farm_1": {
@@ -53,6 +53,44 @@
         "q": 0.0002208102759999906,
         "r": 0.0002208102759999906,
         "dry_rate_pp_per_h": -0.018483560090702945
+      }
+    },
+    "diagnosis": {
+      "Kolkata_Farm_1": {
+        "train": {
+          "n_dry_windows": 295,
+          "dry_window_change_pp_per_day": -0.5059661016949152,
+          "daily_et0_mm_all_days": 3.677613577798657,
+          "daily_et0_mm_in_dry_windows": 3.60105007348923,
+          "positive_increments_pp_per_day": 1.0879999999999996,
+          "mean_moisture_pp": 11.359695075757577
+        },
+        "test": {
+          "n_dry_windows": 107,
+          "dry_window_change_pp_per_day": -0.534766355140187,
+          "daily_et0_mm_all_days": 5.842649633055729,
+          "daily_et0_mm_in_dry_windows": 5.969333370006755,
+          "positive_increments_pp_per_day": 1.1768,
+          "mean_moisture_pp": 13.328341666666665
+        }
+      },
+      "Kolkata_Farm_2": {
+        "train": {
+          "n_dry_windows": 294,
+          "dry_window_change_pp_per_day": -0.44115646258503405,
+          "daily_et0_mm_all_days": 3.677613577798657,
+          "daily_et0_mm_in_dry_windows": 3.576933193372501,
+          "positive_increments_pp_per_day": 1.0158181818181826,
+          "mean_moisture_pp": 11.150039772727274
+        },
+        "test": {
+          "n_dry_windows": 92,
+          "dry_window_change_pp_per_day": -0.7394565217391305,
+          "daily_et0_mm_all_days": 5.842649633055729,
+          "daily_et0_mm_in_dry_windows": 5.644250365049822,
+          "positive_increments_pp_per_day": 1.5584000000000002,
+          "mean_moisture_pp": 14.313462499999998
+        }
       }
     },
     "forecast": {

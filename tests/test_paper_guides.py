@@ -10,7 +10,7 @@ guides = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(guides)
 
 
-@pytest.mark.parametrize("d", ["paper", "paper3", "paper4", "paper5", "paper6"])
+@pytest.mark.parametrize("d", ["paper", "paper3", "paper4", "paper5", "paper6", "paper7"])
 def test_guide_is_current_and_complete(d):
     path = ROOT / d / "GUIDE.md"
     before = path.read_text() if path.exists() else None
