@@ -1,0 +1,16 @@
+# Paper 7: prototype digital twin of soil moisture (FAO-56 water balance + Kalman filter + conformal intervals) on EcoIrrigate Kolkata (CC BY 4.0).
+# The CSV is not committed (data/external/, see docs/28).
+experiment: twin
+seed: 0
+n_repeats: 5
+alpha: 0.1
+train_end: "2025-03-01"
+cal_end: "2025-04-01"
+horizons_h: [6, 24, 72]
+outage_h: [6, 24, 72]
+n_windows: 150
+stride_steps: 24
+lat_deg: 22.57
+aci_gamma: 0.02
+data: data/external/kolkata_unified_dataset.csv
+out_dir: results
