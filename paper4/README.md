@@ -54,3 +54,6 @@ Recommended order: TMLR, then DSS, EJOR, SAT, Agricultural Systems, and IEEE Acc
 * Check every reference.
 
 * `authors.tex` and `SUBMIT_FIRST.md` (in each zip): the author block lives only in `authors.tex`; `SUBMIT_FIRST.md` lists every placeholder still in `main.tex` and `refs.bib` (author details, journal, funding, repository URL, dataset access dates, competing-interest statement) and is regenerated at each build.
+
+## Rework 2026-12-06
+Added Section 5.4 (real-reward replay): `cropdss/exp_ope_real.py`, config `configs/paper4/ope_real_yield.yaml`, run record `results/ope_real_s0_82223911_85a7016c`, Table `tab:real`. Rewards are real UPAg district yields (relative to each crop's training-year median); the logging policy is still simulated and there are no prices, costs or farmer decisions, so the paper calls everything simulation evidence. The UPAg CSV is not committed (`data/external/`); its hash is in the run record. Table names, URL, licence and access date for the UPAg file are still placeholders in the data statement.

@@ -1,7 +1,7 @@
 """Generate every number, table and figure used in paper4/main.tex from COMMITTED run records.
 
 Run from the repo root:  python3 paper4/make_assets.py
-Reads the synthetic-economy Paper 4 runs (economics_synthetic, bandit_synthetic, ope_synthetic, paper4_extras x2, paper4_more x3) by run id,
+Reads the synthetic-economy Paper 4 runs (economics_synthetic, bandit_synthetic, ope_synthetic, paper4_extras x2, paper4_more x3) and the real-reward replay (ope_real) by run id,
 refuses dirty-tree records and stops if a claim quoted in the text stops being true.
 """
 
@@ -33,6 +33,7 @@ RUN_IDS = {
     "more": "paper4_more_s0_24f6eeb2_e3b0c442",
     "confounded": "paper4_more_s0_a798ed69_e3b0c442",
     "detector": "paper4_more_s0_11c0e0fe_e3b0c442",
+    "real": "ope_real_s0_82223911_85a7016c",
 }
 
 
@@ -193,6 +194,33 @@ same = {mu: m(cr[f"cost_rank/multiplier{mu}"]["same_choice_as_multiplier1"]) for
 claim("advice changes for at most 5% of fields under cost multipliers 0.6-1.6", min(same.values()) >= 0.95)
 
 # ------------------------------------------------------------------ macros
+
+# ------------------------------------------------------------------ Real-reward replay (ope_real): real district yields as rewards, simulated logging
+RR = R["real"]
+RP = REC["real"][0]["protocol"]
+RN = "2000"
+REAL_EST = [("dm", "DM"), ("ips", "IPS"), ("snips", "SNIPS"), ("dr", "DR"), ("switch_dr", "Switch-DR ($\\tau=10$)"), ("dr_os", "DR-OS ($\\lambda=10$)")]
+rows = []
+for e, lab in REAL_EST:
+    cells = [tm(f"{m(RR[f'{RN}/{p}/greedy'][e]['bias']):+.3f} ({RR[f'{RN}/{p}/greedy'][e]['rmse']:.3f})") for p, _ in PROP]
+    rows.append(f"{lab} & " + " & ".join(cells) + "\\\\")
+write("tab_real.tex", "\\begin{tabular}{lrrr}\n\\toprule\nestimator & logged propensity & logit propensity & boosted propensity\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+rb = lambda e, p, t="greedy": m(RR[f"{RN}/{p}/{t}"][e]["bias"])
+TG = ("greedy", "soft", "hist_best")
+claim("real replay: IPS with logged propensities is nearly unbiased (|bias| < 0.05 of a value near 1.6, all three targets)", all(abs(rb("ips", "true", t)) < 0.05 for t in TG))
+claim("real replay: boosted propensities break IPS (bias > 1 for all three targets)", all(rb("ips", "gbt", t) > 1.0 for t in TG))
+claim("real replay: plain DR keeps a bias above 0.1 with boosted propensities for two of the three targets", sum(rb("dr", "gbt", t) > 0.1 for t in TG) >= 2)
+claim("real replay: Switch-DR and DR-OS have |bias| < 0.06 with boosted propensities for all targets", all(abs(rb(e, "gbt", t)) < 0.06 for e in ("switch_dr", "dr_os") for t in TG))
+claim("real replay: the direct method is biased low (bias < -0.02) for all targets", all(rb("dm", "true", t) < -0.02 for t in TG))
+claim("real replay: greedy target is better than the logger and than the soft policy in truth", REC["real"][0]["truth"]["greedy"] > REC["real"][0]["logging_value"] and REC["real"][0]["truth"]["greedy"] > REC["real"][0]["truth"]["soft"])
+OC = REC["real"][0]["order_correct"][f"{RN}/gbt"]
+RM = dict(RealUnits=f"{RP['n_units']:,}".replace(",", "\\,"), RealTest=f"{RP['n_test_units']:,}".replace(",", "\\,"), RealTrain=f"{RP['n_train_units']:,}".replace(",", "\\,"),
+          RealTruthGreedy=f"{REC['real'][0]['truth']['greedy']:.2f}", RealTruthLog=f"{REC['real'][0]['logging_value']:.2f}", RealTruthHist=f"{REC['real'][0]['truth']['hist_best']:.2f}", RealGap=f"{REC['real'][0]['truth']['hist_best'] - REC['real'][0]['truth']['greedy']:.3f}",
+          RealIpsGbt=f"{rb('ips', 'gbt'):.1f}", RealIpsLogit=f"{rb('ips', 'logit'):.2f}", RealDrGbt=f"{rb('dr', 'gbt'):.2f}", RealDmBias=tm(f"{rb('dm', 'true'):.3f}"),
+          RealSwMax=f"{max(abs(rb('switch_dr', 'gbt', t)) for t in TG):.3f}", RealOsMax=f"{max(abs(rb('dr_os', 'gbt', t)) for t in TG):.3f}",
+          RealOrderIps=f"{100 * OC['ips']:.0f}", RealOrderDr=f"{100 * OC['dr']:.0f}", RealOrderSw=f"{100 * OC['switch_dr']:.0f}", RealOrderOs=f"{100 * OC['dr_os']:.0f}",
+          RealOrderSn=f"{100 * OC['snips']:.0f}")
+
 mac = {
     "SetCov": f"{cov:.2f}", "SetSize": f"{ssize:.2f}",
     "EcoTop": f"{m(eco['top1']['regret_mean']):.2f}", "EcoSetMean": f"{m(eco['set_mean']['regret_mean']):.2f}",
@@ -209,6 +237,7 @@ mac = {
     "CiMin": f"{min(cov_all):.2f}", "CiMax": f"{max(cov_all):.2f}",
     "SameMin": f"{100 * min(same.values()):.0f}",
 }
+mac.update(RM)
 write("macros.tex", "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in mac.items()) + "\n")
 
 # ------------------------------------------------------------------ figures

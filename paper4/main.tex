@@ -17,7 +17,7 @@
 
 \begin{document}
 \begin{frontmatter}
-\title{Safe, Economics-Aware Crop Advice with Conformal Sets, Contextual Bandits and Off-Policy Evaluation: A Simulation Study of Failure Modes}
+\title{Safe, Economics-Aware Crop Advice with Conformal Sets, Contextual Bandits and Off-Policy Evaluation: Simulation Evidence on Failure Modes, with a Real-Reward Replay}
 \input{authors}
 
 \begin{abstract}
@@ -27,7 +27,7 @@ Ranking by expected return inside a conformal set (coverage \SetCov{}, mean size
 For off-policy evaluation, a gradient-boosted propensity model breaks inverse-propensity weighting (bias $+$\IpsGbtMin{} to $+$\IpsGbtMax{}), plain doubly robust estimation reduces but does not remove the error, and Switch-DR and DR with shrinkage remove it ($|\text{bias}|\le\SwitchMax$). A policy that leaves the logging support cannot be evaluated at any sample size.
 Under a mid-horizon price change, discounting (0.95 per season) lowers last-quarter regret from \DriftNone{} to \DriftDisc{}, but it costs regret when prices are stationary, and a CUSUM change detector does not beat a fixed discount.
 When farmers deviate from advice for reasons that also affect returns, learning from the crop actually planted, which is the right rule without confounding, becomes worse than learning from the recommendation.
-Season-clustered bootstrap intervals for CVaR policy values under-cover (\CiMin--\CiMax{} against 0.95). Everything is synthetic, so the results describe mechanisms and failure modes, not real farms.
+Season-clustered bootstrap intervals for CVaR policy values under-cover (\CiMin--\CiMax{} against 0.95). A replay with real district-yield rewards (\RealUnits{} district-season-year units, 2013--2025) and simulated logging reproduces the propensity failure: with boosted propensities IPS is biased by $+$\RealIpsGbt{} on a policy value of \RealTruthGreedy{}, plain DR by $+$\RealDrGbt{}, and Switch-DR and shrinkage stay within $\pm$\RealOsMax{}. The economy is synthetic and the replay uses real yields but no prices, costs or farmer decisions, so all results are simulation evidence on mechanisms and failure modes, not evidence on real farms.
 \end{abstract}
 
 \begin{highlights}
@@ -53,11 +53,12 @@ Both steps are risky. Ranking by profit can push advice towards crops that do no
 Before a new policy reaches farmers, its value should be estimated from data logged under the current one, which is the problem of off-policy evaluation (OPE) \citep{dudik2011doubly,wang2017optimal}.
 
 This paper studies these three steps together in a controlled synthetic economy. Real price, cost and farmer-response data with the necessary structure are not available to us, and building them in by simulation lets us know the true value of every policy.
-That is also the main limitation: the agronomy--economics conflict is a property of the simulator, so we use it to expose \emph{mechanisms and failure modes}, not to claim gains on real farms. Our contributions are:
+That is also the main limitation: the agronomy--economics conflict is a property of the simulator, so we use it to expose \emph{mechanisms and failure modes}, not to claim gains on real farms. For the off-policy step we add a replay whose rewards are real district yields, so that the estimator comparison is not an artefact of our simulator; the logging policy there is still simulated. Our contributions are:
 \begin{enumerate}
 \item A risk-aware ranking inside a conformal prediction set \citep{angelopoulos2023gentle}, with an honest accounting of the mean--tail trade-off (Section~\ref{sec:econ}).
 \item Evidence that restricting bandit exploration \citep{li2010contextual,agrawal2013thompson} to the conformal set is what makes learning cheaper than not learning (Section~\ref{sec:bandit}).
 \item An OPE study with logged, estimated and misspecified propensities, including the failure of a flexible propensity model and its repair by Switch-DR \citep{wang2017optimal} and DR with shrinkage \citep{su2020doubly} (Section~\ref{sec:ope}).
+\item A replay of that OPE study with real district-yield rewards and simulated logging, which checks that the estimator ranking does not depend on our simulator's reward structure (Section~\ref{sec:real}).
 \item Three negative or conditional results that matter for deployment: forgetting under price change versus stationarity, including a change detector \citep{page1954continuous} (Section~\ref{sec:drift}); learning under confounded non-compliance (Section~\ref{sec:compliance}); and bootstrap intervals for a CVaR policy value \citep{rockafellar2000optimization} (Section~\ref{sec:cvar}).
 \end{enumerate}
 
@@ -200,6 +201,14 @@ A simple logit propensity model is adequate for IPS and DR, but SNIPS stays bias
 \caption{Absolute OPE bias (log scale) by estimator and by propensity source, top-1 target policy. Purpose: the same bias comparison as Table~\ref{tab:prop}, to see the size of the failure of IPS at a glance.}\label{fig:prop}
 \end{figure}
 
+\subsection{A replay with real district-yield rewards}\label{sec:real}
+This subsection asks whether the estimator ranking of Section~\ref{sec:ope} survives when the rewards are real. We use the UPAg district-wise crop statistics: a unit is one district, season and year, the actions are the eight most frequent crops, the allowed set of a unit is the crops grown there (at least three), and the reward of a crop is its yield relative to the crop's median over the training years 2013--2018, clipped at three. The relative yield ignores prices and costs, so it is an agronomic performance index and not a profit. Because every allowed crop's reward is observed, the true value of any policy is exact. The evaluated policies are a ridge-model greedy policy, a softer version of it, and the training-year best crop per district-season; their models are fitted on the training years only, and logging and evaluation use the later years (\RealTest{} units). The logging policy mimics current practice: a softmax of the log share of years in which the crop was grown there, plus 10\% uniform exploration, with known propensities. Only the logging is simulated. The true value of the greedy policy is \RealTruthGreedy{}, against \RealTruthLog{} for the logger and \RealTruthHist{} for the historical-best policy.
+\begin{table}[t]\centering\small
+\caption{\textbf{OPE bias (RMSE) on real district-yield rewards, greedy target policy, 2\,000 logged decisions.} Twenty random logs; propensities are the logged ones, a logit model or boosted trees, cross-fitted by district. The true policy value is \RealTruthGreedy{}. Purpose: tests whether the estimator failures of the synthetic study (Table~\ref{tab:prop}) also appear when the rewards are real.}\label{tab:real}
+\fittable{generated/tab_real.tex}
+\end{table}
+Table~\ref{tab:real} reproduces the synthetic pattern. With the logged propensities every importance-weighted estimator is close to unbiased, and the direct method is biased low (\RealDmBias{}). With estimated propensities IPS breaks (bias $+$\RealIpsLogit{} with a logit model and $+$\RealIpsGbt{} with boosted trees, on a value of \RealTruthGreedy{}), plain DR is reduced but still biased ($+$\RealDrGbt{} with boosted trees), and Switch-DR and shrinkage stay within $\pm$\RealSwMax{} and $\pm$\RealOsMax{} across the three evaluated policies. In this replay SNIPS is also nearly unbiased, unlike in the synthetic study, which shows that its behaviour depends on how far the target is from the logger. When asked to order the greedy policy (true value \RealTruthGreedy{}) against the historical-best policy (\RealTruthHist{}, a gap of only \RealGap{}), the estimators with boosted propensities pick the better policy in \RealOrderIps\% (IPS), \RealOrderSn\% (SNIPS), \RealOrderDr\% (DR), \RealOrderSw\% (Switch-DR) and \RealOrderOs\% (DR-OS) of the 20 logs at 2\,000 decisions. This is a check on the estimators, not on the policies: the rewards are real but the actions were logged by our own simulator, so it says nothing about real farmers' responses.
+
 \subsection{Price change and forgetting}\label{sec:drift}
 \begin{table}[t]\centering\small
 \caption{Set-restricted LinUCB under a permutation of mean price levels at mid-horizon, and in a stationary world (3\,000 decisions, 20 worlds). Regret per decision. Purpose: shows when forgetting helps (price change) and when it hurts (no change), and how a detector compares with a fixed discount.}\label{tab:drift}
@@ -237,10 +246,10 @@ Season-clustered bootstrap intervals cover only \CiMin--\CiMax{} of the time aga
 \section{Discussion and limitations}\label{sec:limits}
 %==============================================================================
 \begin{itemize}
-\item \textbf{Everything is synthetic.} The agronomy--economics conflict, the price process, the compliance model and the confounder are designed. Effect sizes say nothing about real farms. Real prices, costs and farmer responses, and a randomised component in deployment, are required before any real claim.
+\item \textbf{The economy is synthetic and the replay is semi-synthetic.} The agronomy--economics conflict, the price process, the compliance model and the confounder are designed. The replay of Section~\ref{sec:real} uses real district yields as rewards but simulated logging, no prices or costs, and district-level aggregates, not individual farms. Effect sizes say nothing about real farms. Real prices, costs and farmer responses, and a randomised component in deployment, are required before any real claim.
 \item \textbf{Mechanisms we expect to transfer} are qualitative: a support gate for OPE; DR-type estimators with weight diagnostics when propensities are estimated; set-restricted exploration; forgetting as a stated risk trade-off; and confounded non-compliance as a reason to randomise.
 \item \textbf{Not compared:} the Open Bandit Pipeline implementations \citep{saito2021open}, Bayesian or per-arm change detectors, and conformal OPE.
-\item \textbf{Citations are not verified} against publisher records; see the bibliography notes.
+\item \textbf{Citations} were matched to Crossref and OpenAlex records but not to publisher pages; arXiv-only entries are not checkable for pages and year.
 \end{itemize}
 
 \section{Conclusion}\label{sec:conclusion}
@@ -248,7 +257,7 @@ A conformal set is a useful guard rail for economics-aware crop advice. It keeps
 The risks lie in evaluation and in feedback. Flexible propensity models break IPS unless DR-type estimators with switching or shrinkage are used, unsupported policies cannot be evaluated, confounded non-compliance reverses the best learning rule, and tail-risk OPE intervals under-cover.
 
 \section*{Data and code availability}
-All results are generated from a simulator in the authors' repository (\texttt{cropdss/exp\_economics.py}, \texttt{exp\_bandit.py}, \texttt{exp\_paper4\_extras.py}, \texttt{exp\_paper4\_more.py}). Every number, table and figure is produced by \texttt{paper4/make\_assets.py} from committed run records made from a clean tree, and the generator stops if a quoted claim no longer holds. No external data are used.
+All results are generated from a simulator in the authors' repository (\texttt{cropdss/exp\_economics.py}, \texttt{exp\_bandit.py}, \texttt{exp\_paper4\_extras.py}, \texttt{exp\_paper4\_more.py}). Every number, table and figure is produced by \texttt{paper4/make\_assets.py} from committed run records made from a clean tree, and the generator stops if a quoted claim no longer holds. The replay of Section~\ref{sec:real} uses the public UPAg district-wise crop statistics (\texttt{cropdss/exp\_ope\_real.py}); the file is not redistributed, its hash is stored in the run record, and the table names, URL, licence and access date are [to be added by the authors]. All other results use no external data.
 \section*{Ethics statement}
 This study involves no human participants and no personal data.
 \section*{Declaration of competing interest}

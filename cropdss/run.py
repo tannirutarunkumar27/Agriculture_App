@@ -272,6 +272,14 @@ def _ope_real(cfg: dict):
     return exp_ope_real.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 20), **kw), [csv]
 
 
+def _sanity(cfg: dict):
+    from . import exp_sanity
+
+    kaggle, panel = REPO_ROOT / cfg["kaggle_data"], REPO_ROOT / cfg["panel_data"]
+    kw = {k: (tuple(v) if isinstance(v, list) else v) for k, v in cfg.items() if k not in ("experiment", "out_dir", "kaggle_data", "panel_data")}
+    return exp_sanity.run(kaggle, panel, **kw), [kaggle, panel]
+
+
 def _apy_forecast(cfg: dict):
     from . import exp_apy_forecast, real_apy
 
@@ -318,7 +326,7 @@ def _explain_kaggle(cfg: dict):
     return exp_explain.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 5), **kw), [csv]
 
 
-EXPERIMENTS = {"explain_kaggle": _explain_kaggle, "privacy_apy": _privacy_apy, "federated_apy": _federated_apy, "apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "ope_real": _ope_real, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "missing_extras": _missing_extras, "sensor_conformal": _sensor_conformal, "sensor_drift": _sensor_drift, "paper4_extras": _paper4_extras, "paper4_more": _paper4_more, "paper5_more": _paper5_more, "paper6_more": _paper6_more, "federated_national": _federated_national, "yield_baselines": _yield_baselines, "oneshot_dp": _oneshot_dp, "knowledge_controls": _knowledge_controls, "second_benchmark": _second_benchmark, "sensor_scores": _sensor_scores, "explain_real": _explain_real, "kaggle_audit": _kaggle_audit, "kaggle_forensics": _kaggle_forensics, "roar": _roar, "tamper": _tamper, "agrifield_audit": _agrifield_audit,
+EXPERIMENTS = {"explain_kaggle": _explain_kaggle, "privacy_apy": _privacy_apy, "federated_apy": _federated_apy, "apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "ope_real": _ope_real, "sanity": _sanity, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "missing_extras": _missing_extras, "sensor_conformal": _sensor_conformal, "sensor_drift": _sensor_drift, "paper4_extras": _paper4_extras, "paper4_more": _paper4_more, "paper5_more": _paper5_more, "paper6_more": _paper6_more, "federated_national": _federated_national, "yield_baselines": _yield_baselines, "oneshot_dp": _oneshot_dp, "knowledge_controls": _knowledge_controls, "second_benchmark": _second_benchmark, "sensor_scores": _sensor_scores, "explain_real": _explain_real, "kaggle_audit": _kaggle_audit, "kaggle_forensics": _kaggle_forensics, "roar": _roar, "tamper": _tamper, "agrifield_audit": _agrifield_audit,
                "conformal_kaggle": _conformal_kaggle, "knowledge_kaggle": _knowledge_kaggle}
 
 
