@@ -31,3 +31,5 @@ On "Amrita journals", see `paper3/README.md`. No Amrita-owned journal fits. Pref
 | 8 | IEEE Access | IEEE | IEEE–Amrita OA agreement listed | USD 2,075 | IEEE Access template | LOW-MED |
 
 Recommended order: TMLR (framed as a general evaluation protocol), then AIA, PLOS ONE, SAT, Ecological Informatics, Scientific Reports. If Amrita recognition needs a verified Scopus Q1/Q2 journal, AIA moves first. Computers and Electronics in Agriculture is a poor primary target, because its scope treats ML prototyping on published data as preliminary.
+
+* `authors.tex` and `SUBMIT_FIRST.md` (in each zip): the author block lives only in `authors.tex`; `SUBMIT_FIRST.md` lists every placeholder still in `main.tex` and `refs.bib` (author details, journal, funding, repository URL, dataset access dates, competing-interest statement) and is regenerated at each build.

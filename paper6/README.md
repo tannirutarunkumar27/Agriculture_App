@@ -47,3 +47,5 @@ Recommended order: TMLR, then AIA or SAT, then CEA (only if the privacy-accounti
 * The data statement must cite DES: portal, table, years and access date.
 * The ethics wording should say that only public aggregated statistics are used, the federation is simulated, and the canary audit gives an empirical lower bound, not a certificate.
 * Fill the authors, CRediT and AI statement, and check every reference.
+
+* `authors.tex` and `SUBMIT_FIRST.md` (in each zip): the author block lives only in `authors.tex`; `SUBMIT_FIRST.md` lists every placeholder still in `main.tex` and `refs.bib` (author details, journal, funding, repository URL, dataset access dates, competing-interest statement) and is regenerated at each build.

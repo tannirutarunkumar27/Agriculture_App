@@ -50,3 +50,5 @@ Recommended order: SAT, then CEA (only with explicit methodological novelty), th
 * Check every reference. Cite the EcoIrrigate dataset by its Mendeley DOI, 10.17632/8x4v7yy3ds.1.
 * Keep "simulated missingness" and "single region" in the abstract.
 * Check the target journal's abstract and keyword limits; none were verifiable here.
+
+* `authors.tex` and `SUBMIT_FIRST.md` (in each zip): the author block lives only in `authors.tex`; `SUBMIT_FIRST.md` lists every placeholder still in `main.tex` and `refs.bib` (author details, journal, funding, repository URL, dataset access dates, competing-interest statement) and is regenerated at each build.

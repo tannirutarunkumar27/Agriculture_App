@@ -48,3 +48,5 @@ Recommended order now: AIA, ESWA or NCA (roughly equal), then SAT, KBS, IEEE Acc
 * Complete the Kaggle dataset author and year.
 * Describe the user study as a protocol, not a result.
 * Check every reference.
+
+* `authors.tex` and `SUBMIT_FIRST.md` (in each zip): the author block lives only in `authors.tex`; `SUBMIT_FIRST.md` lists every placeholder still in `main.tex` and `refs.bib` (author details, journal, funding, repository URL, dataset access dates, competing-interest statement) and is regenerated at each build.

@@ -26,3 +26,6 @@ Numbering follows `docs/16` §1: **Paper 1** is your KG-Hybrid Springer Nature m
 * **Journal facts:** APCs, limits and indexing are snippet-level. No Guide for Authors page could be opened; check each one.
 * **"Amrita journals":** no Amrita-owned journal fits these papers. The lists favour Scopus-indexed journals that Amrita funds or has OA agreements with (IEEE, Springer Nature), or where Amrita authors already publish (Smart Agricultural Technology).
 * **Placeholders:** the author block, CRediT, funding, competing interests and the generative-AI statement are placeholders for the authors.
+
+## Before you upload
+Every zip except Paper 1 compiles as it is, but contains `[...]` fields only the authors can fill. Open `SUBMIT_FIRST.md` inside the zip: it lists each one. The author block is `authors.tex`. Paper 1 is source-only (see its README).

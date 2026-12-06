@@ -52,3 +52,5 @@ Recommended order: TMLR, then DSS, EJOR, SAT, Agricultural Systems, and IEEE Acc
 * Add the statement "no human participants, no personal data; synthetic simulation".
 * Archive seeds and configs with a DOI.
 * Check every reference.
+
+* `authors.tex` and `SUBMIT_FIRST.md` (in each zip): the author block lives only in `authors.tex`; `SUBMIT_FIRST.md` lists every placeholder still in `main.tex` and `refs.bib` (author details, journal, funding, repository URL, dataset access dates, competing-interest statement) and is regenerated at each build.

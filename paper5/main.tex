@@ -18,7 +18,7 @@
 \begin{document}
 \begin{frontmatter}
 \title{Verifiable Explanations for Crop Recommendation: Exact Attribution Baselines, Retraining-Based Faithfulness, Counterfactual Comparators and Tamper Detection}
-\author{[Author names and affiliations]}
+\input{authors}
 
 \begin{abstract}
 Explanations of crop recommendations are usually shown as Shapley bar charts and accepted at face value. We ask four questions an auditor or an extension officer would need answered: is the attribution computed correctly, does it reflect what the model uses, is the suggested change actionable and robust, and has the explanation record been altered?
@@ -177,7 +177,7 @@ The seeded faults are a form of incomplete disclosure and require full ethics-co
 \item The crop classifier is trained on a saturated benchmark; its explanations are easy to verify but may not transfer to real recommendation data.
 \item The yield model does not beat persistence; we explain it as a test object only.
 \item ROAR/KAR use 3 repeats; only the KAR $k=1$ contrast is clear. Counterfactual plausibility is resemblance to training data, not agronomic feasibility; an agronomist actionability review is missing.
-\item DiCE and margin-aware counterfactuals are not compared. The user study has not been run, and the citations have not been checked against publisher records.
+\item DiCE and margin-aware counterfactuals are not compared. The user study has not been run, and the citations were matched to Crossref and OpenAlex records but not to publisher pages.
 \end{itemize}
 
 \section{Conclusion}\label{sec:conclusion}
@@ -187,8 +187,11 @@ Explanations for crop recommendation can and should be audited like any other mo
 Kaggle Crop Recommendation data (public) and district crop statistics (public government data) are used; all code, run records and the asset generator \texttt{paper5/make\_assets.py} (which refuses dirty-tree records and asserts every quoted claim) are in the authors' repository.
 \section*{Ethics statement}
 No human participants were involved in this work. The proposed user study requires ethics-committee approval before it is run.
+\section*{Declaration of competing interest}
+[To be completed by the authors.]
+
 \section*{Declaration of generative AI use}
-[To be completed by the authors according to the target journal's policy.]
+During the preparation of this work, the authors used Claude (Anthropic) to help draft and revise the text, to write and run the analysis code, and to search the literature. The authors reviewed and edited all content and take full responsibility for the publication. [Authors: confirm this matches your own use and the target journal's policy.]
 
 \bibliographystyle{elsarticle-harv}
 \bibliography{refs}
