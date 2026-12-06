@@ -27,13 +27,15 @@ At the hardest origin, FedAvg and DP-FedAvg stay within about one point of persi
 A one-shot client-level DP release of ridge sufficient statistics, with a noise-aware ridge, gains \OsFour\% and \OsSixteen\% at $\varepsilon = 4$ and $16$ but nothing at $\varepsilon=1$ (\OsOne\%). Without the noise-aware ridge, the same release loses \NoRidgeLo\% to \NoRidgeHi\%.
 Charging the clipping norm through a private quantile is almost free at $\varepsilon \ge 4$ and fails at $\varepsilon = 1$. A canary audit confirms the implementation and catches injected bugs at $\varepsilon \le 4$, but not at $\varepsilon = 16$.
 State-level partial pooling helps without privacy and hurts with it. Fixed-size cohorts without an amplification argument need \SigRatioLo--\SigRatioHi{} times the noise.
-The federation is simulated on public statistics; no real deployment, weather or remote-sensing covariates are used.
+A local-only ridge that shares nothing, with the same shrinkage, gains \LocShr\% on average against \CenShr\% for the pooled model, and is ahead of every private release at the 2014 origin: on this panel, sharing is not needed to reach these gains.
+The district statistics are public aggregates, so nothing here needs protection; we state a threat model for the hypothetical setting in which district-level records would be private.
+The federation is simulated; no real deployment, weather or remote-sensing covariates are used.
 \end{abstract}
 
 \begin{highlights}
 \item A calendar-year feature silently makes a good yield model lose to persistence.
 \item Shrinkage toward persistence beats it at all five rolling origins.
-\item DP-FedAvg does not beat persistence at the hardest origin at any budget.
+\item A local-only model that shares nothing is about as good as the private arms.
 \item A one-shot DP release of ridge statistics gains 2--3\% at $\varepsilon\ge4$.
 \item Canary audits verify the release code but cannot resolve $\varepsilon=16$.
 \end{highlights}
@@ -46,13 +48,15 @@ federated learning \sep differential privacy \sep crop yield forecasting \sep pe
 \linenumbers
 
 \section{Introduction}\label{sec:intro}
-District crop statistics are collected by many agencies and are increasingly proposed as inputs to federated, privacy-preserving yield models \citep{zalik2023review,durrant2021role}. Two questions are rarely asked together. Does the learned model beat the trivial forecast that next year looks like this year? And how much of any gain survives a formal privacy guarantee once every data-dependent step is charged?
+District crop statistics are collected by many agencies and are increasingly proposed as inputs to federated, privacy-preserving yield models \citep{zalik2023review,durrant2021role}. Two questions are rarely asked together. Does the learned model beat the trivial forecast that next year looks like this year? And how much of any gain survives a formal privacy guarantee once every data-dependent step is charged? A third question precedes both: is sharing needed at all, when a district can train on its own history and share nothing?
 We answer both on the Indian Directorate of Economics and Statistics (DES) district panel \citep{des_upag}: \NRows{} district-crop-year rows from \NDistricts{} districts, 2008--2018. The target is the change in log yield, so persistence predicts zero.
 Our contributions are:
 \begin{enumerate}
+\item An explicit threat model and accounting summary: who the adversary is, what a guarantee protects and what it does not, and why public district aggregates serve only as a stand-in (Section~\ref{sec:threat}).
 \item A persistence-first protocol with five rolling origins and ex-ante metrics. It shows that the calendar-year feature, not the data, caused an apparent failure of learned models (Section~\ref{sec:ladder}).
 \item A comparison of FedAvg and DP-FedAvg with a one-shot client-level DP release of ridge sufficient statistics plus a noise-aware ridge, with noiseless controls for every private arm (Sections~\ref{sec:fed} and~\ref{sec:oneshot}).
 \item Three accounting checks that are usually skipped: charging the clipping norm, auditing the code with canaries, and accounting fixed-size cohorts without an amplification argument (Section~\ref{sec:audit}).
+\item Local-only and pooled baselines for every private arm, with the finding that a local-only model is as good as the private releases on this panel (Section~\ref{sec:baselines}).
 \item A negative result for private state-level partial pooling (Section~\ref{sec:pool}).
 \end{enumerate}
 
@@ -67,6 +71,21 @@ Empirical privacy auditing \citep{jagielski2020auditing,nasr2023tight,andrew2024
 \textbf{Target and baseline.} The change in log yield from the previous year; persistence predicts 0. Gain is the percentage reduction of client-averaged mean absolute error (MAE) relative to persistence (positive is better). Ex-ante rows exclude rows whose label was copied.
 \textbf{Protocol.} For origin $T\in\{2010,\ldots,2014\}$, train on years $\le T$, validate on $T+1$ and $T+2$ (used only to choose the shrinkage factor toward persistence), and test on $T+3$ and $T+4$.
 \textbf{Features.} All built from strictly earlier years of the same district, crop and season: the differences from last year's log yield of the log yield two years ago, of the district's historical mean, of the mean of the last three years and of other districts' mean yield for the same crop last year (a peer signal); last year's log area; and crop and season indicators ($p=\Dim$ columns). Numeric features are standardised on the pooled training clients. The calendar year is excluded unless stated.
+
+\section{Threat model and what is protected}\label{sec:threat}
+\textbf{Why privacy for data that is already public.} The DES district statistics used here are published aggregates, so nothing in this paper's data needs protection and we do not claim otherwise. They stand in for a setting we cannot access: a data holder (a district office, a state agency, a cooperative, an insurer or an input supplier) whose records are not yet published, audited or aggregated, or are finer than a district (block, village or farm) and never published. A model trained on such records could be timelier than the published series, whose lag and quality control the copied values in 2017--2018 illustrate, but only if holders can contribute without exposing what they hold. These scenarios are hypothetical; we make no claim about any agency's sharing rules.
+
+\textbf{Parties and adversary.} There are $K$ clients, each holding the rows of one district, a server that aggregates clipped client contributions and adds the noise (the central model of DP; secure aggregation, which would stop the server from seeing individual contributions, is not implemented), and a recipient of the released model or statistics. The adversary sees every released output, including every intermediate global model of DP-FedAvg, and in the canary audit is also assumed to know every other client's clipped contribution, the strongest case for a guarantee about one client.
+
+\textbf{What is protected.} The guarantee is client-level $(\varepsilon,\delta)$-DP under add/remove-one-client adjacency: the output distribution barely changes whether or not one district's whole data are present. We use $\varepsilon\in\{1,4,16\}$ and $\delta=10^{-5}$, below the inverse of the number of clients ($\approx 1/630$). An unprotected release would leak: the noiseless sum of clipped statistics minus the others' contributions gives the adversary the canary exactly, i.e.\ a true-positive rate of one at a false-positive rate of zero, which is an unbounded $\varepsilon$ (an argument, not a measurement); and the diagonal of $X_k^\top X_k$ contains, for the crop indicators, the number of rows each district has per crop and season.
+
+\textbf{What is not protected.} The unit is the district, not a farmer inside it; no individual-level guarantee is made. The set of participating districts is public. A curious server that sees individual contributions is outside the model. The items listed under Limitations are not charged, and the canary audit is a partial check of one mechanism (Section~\ref{sec:audit}).
+
+\textbf{Accounting.} Table~\ref{tab:accounting} gives, for each claimed $\varepsilon$, the noise multiplier $\sigma$ of each mechanism. DP-FedAvg uses 60 rounds with Poisson sampling at rate 0.1; the conversion from RDP to $(\varepsilon,\delta)$ in~\eqref{eq:convert} is conservative, and a tighter conversion \citep{balle2018improving} gives smaller $\varepsilon$ for the same noise (second column), so the claimed values are upper bounds. The one-shot release is one Gaussian release. Fixed-size cohorts are accounted without amplification.
+\begin{table}[t]\centering\small
+\caption{Privacy accounting at $\delta=10^{-5}$, client-level add/remove adjacency: noise multiplier $\sigma$ (noise standard deviation divided by the clip norm) for each mechanism and claimed $\varepsilon$, and the $\varepsilon$ that the tight conversion assigns to the DP-FedAvg noise. Purpose: shows what noise each mechanism needs for the same claimed budget.}\label{tab:accounting}
+\fittable{generated/tab_accounting.tex}
+\end{table}
 
 \section{Methods and formulae}\label{sec:methods}
 Each rule below is implemented in \texttt{cropdss/} (\texttt{federated.py}, \texttt{dp.py}, \texttt{exp\_oneshot\_dp.py}, \texttt{exp\_paper6\_more.py}). There are $K$ clients (districts), client $k$ holds $n_k$ rows $(x_i,y_i)$ with $p$ features, and $n=\sum_k n_k$.
@@ -169,6 +188,15 @@ Table~\ref{tab:oneshot} and Figure~\ref{fig:pu} show that, at both origins, the 
 Without the noise-aware ridge, the release loses \NoRidgeLo\% to \NoRidgeHi\%, because the noisy $X^\top X$ is near singular. The method is the release plus the ridge. The noise-aware part of the ridge costs no privacy, since it uses only $\sigma$, $C$ and $p$. The base ridge $\lambda n$ uses the total training row count $n$, which we treat as public and did not charge.
 Larger $m$ looked better in a sensitivity check, but $m$ was not tuned on the test years. Choosing it on validation years would need a private selection step that we did not charge.
 
+\section{Is sharing needed? Local-only and pooled baselines}\label{sec:baselines}
+Two baselines frame every private number. The \emph{pooled} ridge sees all districts' training rows in one place and is the best a linear model can do with sharing and no privacy cost. The \emph{local-only} ridge is fitted by each district on its own rows, shares nothing and has no privacy cost. Both use the same validation-chosen shrinkage toward persistence as the private arms (for the local-only arm, the factor chosen for the pooled model at that origin, so the local arm is not tuned). Table~\ref{tab:baselines} gives the comparison.
+\begin{table}[t]\centering\small
+\caption{Gain over persistence (\%, client-averaged MAE, all test rows, shrunk) of the pooled model, the local-only model and the one-shot private release. Private rows exist at origins 2012 and 2014 only; they are means over noise repeats. Purpose: shows what sharing and privacy cost against the free option of not sharing.}\label{tab:baselines}
+\fittable{generated/tab_baselines.tex}
+\end{table}
+The local-only model beats persistence at every origin and averages \LocShr\% against \CenShr\% for the pooled model; the two differ by less than three points at every origin, and the local model is ahead at 2013 and 2014. At 2014 the local-only model (\LocShrFourteen\%) is ahead of every private release, and at 2012 it is ahead at $\varepsilon\le4$ and about half a point behind at $\varepsilon=16$. The unshrunk local models of Table~\ref{tab:fed} are at persistence level, as is the pooled ridge there, so the gain comes from shrinkage and the history of each district, not from sharing.
+On this panel, then, a private release does not buy anything that a district cannot get from its own history, and the privacy--utility trade-off in Section~\ref{sec:oneshot} is measured against a free alternative that is as good. These are point estimates from one panel with no interval across districts, so small differences are not established. Where sharing could still matter (districts with very short histories, richer covariates, non-linear models) we did not test.
+
 \section{What the guarantee really costs}\label{sec:audit}
 \textbf{Charging the clip.} The clip norm above is an uncharged pilot. Table~\ref{tab:clip} compares three alternatives at the same total $\varepsilon$:
 \begin{itemize}
@@ -207,7 +235,7 @@ With privacy it hurts at every budget we tried. Per-state sums need their own no
 \end{table}
 
 \section{Discussion and limitations}\label{sec:disc}
-The main lesson is ordering. A persistence-first protocol exposed a feature bug that no privacy analysis would have found, and fixing it was worth more than any federated or private training choice.
+The main lesson is ordering. A persistence-first protocol exposed a feature bug that no privacy analysis would have found, and fixing it was worth more than any federated or private training choice. The second lesson is that the baseline that shares nothing is hard to beat on this panel (Section~\ref{sec:baselines}), so a case for federation here would have to rest on settings we did not test.
 Among private methods, releasing sufficient statistics once is simpler, needs no sampling assumption and beats DP-FedAvg at moderate budgets. Its weaknesses are a linear model class and $\varepsilon=1$, where nothing we tried beats persistence.
 \textbf{Limitations.}
 \begin{itemize}
@@ -216,10 +244,11 @@ Among private methods, releasing sufficient statistics once is simpler, needs no
 \item Weather and remote-sensing covariates were not available to us.
 \item Several data-dependent quantities are not charged: the pooled standardisation, the pilot clip in some arms, the total row count in the base ridge, and in the private partial-pooling arm the curvature scale that sets $\kappa$, which is computed from the true per-state sums. The last one favours the private arm, so its reported loss is, if anything, understated.
 \item The boosted model has no federated or private counterpart.
+\item The local-only comparison uses point estimates and the shrinkage factor of the pooled model; no interval across districts is reported, and because the data are district aggregates it says nothing about farm-level data.
 \end{itemize}
 
 \section*{Data and code availability}
-Code, configurations, tests and the run records behind every number are in the project repository [URL, commit hash or DOI to be added]. Every table and figure is regenerated by \texttt{paper6/make\_assets.py} from four committed run records, which refuses records produced from an uncommitted tree.
+Code, configurations, tests and the run records behind every number are in the project repository [URL, commit hash or DOI to be added]. Every table and figure is regenerated by \texttt{paper6/make\_assets.py} from five committed run records, which refuses records produced from an uncommitted tree.
 The DES district statistics are public [table names, URL, licence and access date to be added]. They are not redistributed, so the records cannot be regenerated from the repository alone.
 
 \section*{Declaration of competing interest}

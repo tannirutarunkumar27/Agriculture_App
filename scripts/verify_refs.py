@@ -277,6 +277,7 @@ The automatic status above is a first pass; these entries were then checked indi
 | `cowlishaw2025aggregation` | **Title and author list were wrong** (paraphrase); replaced from Crossref (DOI 10.1038/s41598-025-94244-2). |
 | `fan2025maskweighted` | **Title and authors were wrong**; replaced from the OpenAlex record of arXiv:2512.14221. Paper 3 text reworded to match the abstract. |
 | `arxiv2609_13864` | **Title and author were wrong**; replaced from the OpenAlex record (Scariolo, arXiv:2609.13864). Paper 3 text reworded to match the abstract (CQR "11% sharper", not "lower interval score"). |
+| `adebayo2018sanity` | Looked up by DOI 10.48550/arxiv.1810.03292 in OpenAlex: "Sanity Checks for Saliency Maps", Adebayo, Gilmer, Muelly, Goodfellow, Hardt, Kim; NeurIPS 2018 (vol. 31, pp. 9505-9515). The title search matched a different paper, so the automatic status is a false NOT FOUND. |
 | `kaggle_crop`, `ecocrop`, `des_upag` | Not in any index. Year, licence, edition and access date remain **for the owner to add**; they could not be read from this environment. |
 | 20+ arXiv-only entries | Existence, title and authors confirmed; published volume, pages and year are not checkable here. |
 """

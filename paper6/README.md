@@ -2,11 +2,13 @@
 
 The paper covers beating persistence, a one-shot DP release of ridge statistics, and an audit of what the privacy guarantee costs. Data: DES district crop statistics, 2008–2018, with about 500–630 districts as simulated clients. The federation is simulated, and no weather or remote-sensing covariates are used.
 
+**Rework (2026-12):** added a threat-model section (`sec:threat`: why public aggregates stand in for private records, adversary, what is and is not protected, accounting table `tab:accounting`) and a baselines section (`sec:baselines`, `tab:baselines`). The new local-only shrunk baseline (added to `cropdss/exp_federated_national.py`, record `federated_national_s0_a8bc40b1_4e8c1c0b` regenerated from a clean tree, every earlier number unchanged) is an honest negative: a district that shares nothing gains about as much as the private releases (ahead of all of them at origin 2014), so the paper no longer implies federation is needed on this panel.
+
 ## Files
 * `main.tex` is in Elsevier `elsarticle` format, `[preprint,12pt,authoryear]`, with highlights, keywords, line numbers, `elsarticle-harv` references and declarations.
 * `GUIDE.md`: every formula (copied from `main.tex`), figure and table with its purpose and how to read it. Written by `scripts/build_paper_guides.py` and checked by `tests/test_paper_guides.py`, so it cannot go stale.
 * `refs.bib`: checked against Crossref/OpenAlex on 2026-12-06 (`docs/42_reference_verification_report.md`); the Durrant year (now 2022) and the Cowlishaw title and authors were corrected. Dwork & Roth volume/pages and the Mironov CSF and NeurIPS page ranges are still unverified, and the DES/UPAg entry needs table names, URL, licence and access date.
-* `make_assets.py`: run `python3 paper6/make_assets.py` from the repo root. It reads `yield_baselines`, `federated_national` (no calendar year), `oneshot_dp`, `paper6_more` and the canary-only re-run `paper6_more_s0_7bdaecc9` (made after the audit bound was tightened to 95% joint, docs/26 G1), and refuses dirty-tree records. It writes 7 tables, 2 figures and `macros.tex`, and stops if any of its 22 quoted claims stops being true.
+* `make_assets.py`: run `python3 paper6/make_assets.py` from the repo root. It reads `yield_baselines`, `federated_national` (no calendar year), `oneshot_dp`, `paper6_more` and the canary-only re-run `paper6_more_s0_7bdaecc9` (made after the audit bound was tightened to 95% joint, docs/26 G1), and refuses dirty-tree records. It writes 9 tables, 2 figures and `macros.tex`, and stops if any of its 27 quoted claims stops being true.
   Writing it caught one wrong number in docs/34: without the noise-aware ridge the loss is −16% to −1527%, not −22% to −1527%.
 * Compiled with TeX Live 2023 without errors or undefined references.
 

@@ -167,6 +167,36 @@ write("tab_fixed.tex", "\\begin{tabular}{rrrrrr}\n\\toprule\n$\\varepsilon$ & $\
 ratios = [m(FS[f"sigma_eps{e}"]["sigma_no_amplification"]) / m(FS[f"sigma_eps{e}"]["sigma_poisson_amplified"]) for e in (1, 4, 16)]
 claim("fixed-size cohorts without amplification need 4-10x the noise", min(ratios) > 4 and max(ratios) < 10)
 
+# ------------------------------------------------------------------ T8 baselines: pooled and local-only, with and without privacy
+def _roll(o, k):
+    return m((FED["national_temporal"] if o == "2014" else FED[f"rolling_origin_{o}"])[k]["gain_over_persistence_all_pct"])
+
+
+CEN = [_roll(o, "central_shrunk_to_persistence") for o in ORIG]
+LOC = [_roll(o, "local_shrunk_to_persistence") for o in ORIG]
+rows = [f"pooled central ridge, shrunk (non-private) & " + " & ".join(s(x) for x in CEN) + f" & {s(sum(CEN) / 5)}\\\\",
+        f"local-only ridge, shrunk (no sharing) & " + " & ".join(s(x) for x in LOC) + f" & {s(sum(LOC) / 5)}\\\\", "\\midrule"]
+for e in (1, 4, 16):
+    cells = ["--"] * 5
+    for o in ("2012", "2014"):
+        cells[ORIG.index(o)] = s(osh[(o, e)][1])
+    rows.append(f"one-shot DP release, $\\varepsilon={e}$ & " + " & ".join(cells) + " & --\\\\")
+write("tab_baselines.tex", "\\begin{tabular}{lrrrrrr}\n\\toprule\n& \\multicolumn{5}{c}{training origin $T$} &\\\\\n\\cmidrule(lr){2-6}\nmodel & " + " & ".join(ORIG) + " & mean\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+claim("local-only shrunk ridge beats persistence at every origin", min(LOC) > 0)
+claim("local-only shrunk ridge is within 3 points of the pooled shrunk ridge at every origin", max(abs(a - b) for a, b in zip(CEN, LOC)) < 3)
+claim("local-only shrunk ridge beats the one-shot private release at eps 1 and 4 at both origins", all(LOC[ORIG.index(o)] > osh[(o, e)][1] for o in ("2012", "2014") for e in (1, 4)))
+claim("local-only shrunk ridge beats the one-shot private release at eps 16 at origin 2014", LOC[ORIG.index("2014")] > osh[("2014", 16)][1])
+
+# ------------------------------------------------------------------ T9 accounting summary
+rows = []
+for e in (1, 4, 16):
+    d = nt[f"dp_fedavg_sampled_eps{e}"]
+    one_sig = m(ONE["origin_2014"][f"oneshot_dp_eps{e}_clip_x1_tau2"]["sigma"])
+    rows.append(f"{e} & {m(d['sigma']):.2f} & {m(d['epsilon_tight_conversion']):.2f} & {one_sig:.2f} & {m(FS[f'sigma_eps{e}']['sigma_no_amplification']):.2f}\\\\")
+write("tab_accounting.tex", "\\begin{tabular}{rrrrr}\n\\toprule\n& \\multicolumn{2}{c}{DP-FedAvg, Poisson, 60 rounds} & one-shot release & fixed-size cohorts\\\\\n\\cmidrule(lr){2-3}\nclaimed $\\varepsilon$ & noise multiplier $\\sigma$ & $\\varepsilon$ by the tight conversion & noise multiplier $\\sigma$ & noise multiplier $\\sigma$\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+claim("tight conversion gives a smaller epsilon than the claimed one at every budget", all(m(nt[f"dp_fedavg_sampled_eps{e}"]["epsilon_tight_conversion"]) < e for e in (1, 4, 16)))
+claim("all private arms use delta = 1e-5", REC["fed"][0]["protocol"]["delta"] == 1e-05 and REC["oneshot"][0]["protocol"]["delta"] == 1e-05 and REC["more"][0]["protocol"]["delta"] == 1e-05)
+
 # ------------------------------------------------------------------ macros
 mac = {
     "NClients": f"{n_clients['origin_2010']}--{n_clients['origin_2014']}", "NRows": f"{INFO['rows']:,}".replace(",", "\\,"), "NDistricts": f"{INFO['districts']}",
@@ -177,7 +207,7 @@ mac = {
     "PoolNP": s(pv("2014", "nonprivate_partial_kappa10")), "PoolNPG": s(pv("2014", "nonprivate_global")), "PoolP": s(pv("2014", "private_partial_kappa10_eps4")), "PoolPG": s(pv("2014", "private_global_only_eps4")),
     "SigRatioLo": f"{min(ratios):.0f}", "SigRatioHi": f"{max(ratios):.0f}", "StateMed": f"{m(MORE['pooling/origin_2014']['_info']['clients_per_state_median']):.0f}", "Cohort": f"{m(fi['cohort']):.0f}", "Rounds": f"{m(fi['rounds']):.0f}",
     "NoRidgeLo": s(max(osh[(o, e)][3] for o in ("2012", "2014") for e in (1, 4, 16)), 0), "NoRidgeHi": s(min(osh[(o, e)][3] for o in ("2012", "2014") for e in (1, 4, 16)), 0),
-    "CanCorrectFour": f"{m(CA['eps4/correct']['eps_empirical_lower']):.2f}", "CanExactFour": f"{m(CA['eps4/correct']['eps_exact_gaussian_of_claim']):.2f}",
+    "LocShr":s(sum(LOC)/5),"CenShr":s(sum(CEN)/5),"LocShrFourteen":s(LOC[4]),"CanCorrectFour": f"{m(CA['eps4/correct']['eps_empirical_lower']):.2f}", "CanExactFour": f"{m(CA['eps4/correct']['eps_exact_gaussian_of_claim']):.2f}",
 }
 write("macros.tex", "\n".join(f"\\newcommand{{\\{k}}}{{{x}}}" for k, x in mac.items()) + "\n")
 
