@@ -1,0 +1,7 @@
+{
+  "_status": "AUTHOR ASSUMPTIONS for agronomic review: each picture button stands for a numeric interval that is sent to the advisor. temperature = mean air temperature during the growing season (degC); ph = soil pH; rainfall = annual rainfall (mm).",
+  "temperature": {"cool": [10, 20], "warm": [20, 27], "hot": [27, 35]},
+  "ph": {"acidic": [4.5, 6.0], "neutral": [6.0, 7.5], "alkaline": [7.5, 9.0]},
+  "rainfall": {"low": [100, 500], "medium": [500, 1000], "high": [1000, 1500], "vhigh": [1500, 3000]},
+  "ph_card_range": [3.0, 11.0]
+}

@@ -17,6 +17,6 @@ jobs:
           pip install -r requirements-lock.txt
           pip install -e . --no-deps
       - name: Lint
-        run: python -m ruff check cropdss tests
+        run: python -m ruff check cropdss tests app
       - name: Tests
         run: python -m pytest -q

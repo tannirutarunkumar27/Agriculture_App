@@ -13,6 +13,6 @@ uv venv -q --python 3.12 "$work/venv"
 source "$work/venv/bin/activate"
 uv pip install -q -r requirements-lock.txt
 uv pip install -q -e . --no-deps
-python -m ruff check cropdss tests
+python -m ruff check cropdss tests app
 python -m pytest -q
 echo "ci_local: OK ($(git rev-parse --short HEAD))"

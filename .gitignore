@@ -67,3 +67,7 @@ data/external/
 
 # stray downloaded wheels
 *.whl
+
+# App: derived from FAO EcoCrop, redistribution licence unresolved
+app/server/data/envelopes.csv
+app/web/locales/review_*.csv

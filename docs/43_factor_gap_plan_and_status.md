@@ -16,6 +16,7 @@ The library has no trustworthy end-to-end answer. The only crop model uses the s
 | 5. Twin prototype | `cropdss/twin.py`, `cropdss/exp_twin.py`, config `configs/paper7/twin_kolkata.yaml`, tests, run record, Paper 7 manuscript | **Done as a replay-validated prototype** (see below) |
 | 6. Twin-to-recommendation coupling | crop-model yield distributions into the economics slot | Blocked: needs crop-labelled field data, rain and irrigation logs |
 | 7. Human and field validation | extension-officer study, pilot, DPDP consent | Blocked: ethics, partners, legal |
+| 8. Farmer app (added) | `app/` installable PWA + FastAPI, `cropdss/advisor.py` (knowledge-only suitability, abstention, unused-factor list), 12 locales, read-aloud; docs/44 | **Built and browser-tested locally**; translations are machine drafts needing native review; not deployed; advice not validated |
 
 ## Twin prototype: what it is and what it found
 One-layer FAO-56 water balance (Hargreaves ET0, Ks stress, first-order drainage), scalar extended Kalman filter with an optional random-walk crop coefficient, conformal intervals, an irrigation what-if (`rollout`, `schedule_irrigation`). The research report prefers an ensemble Kalman filter; with a scalar state and a linear-in-state observation the EKF is an adequate first version, and the ensemble filter is left as a documented upgrade.

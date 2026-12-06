@@ -1,0 +1,197 @@
+import { I18n, LANGS } from "./i18n.js";
+import { speak, stopSpeaking, voiceAvailable, voicesReady } from "./speech.js";
+import { getLang, setLang, saveLast, loadLast } from "./offline.js";
+
+const i18n = new I18n();
+const root = document.getElementById("app");
+const banner = document.getElementById("banner");
+let CLASSES = null;
+const state = { screen: "lang", step: 0, ans: {}, result: null, offlineResult: false };
+
+const CROP_ICON = {
+  rice: "🌾", maize: "🌽", chickpea: "🌱", kidneybeans: "🌱", pigeonpeas: "🌱", mothbeans: "🌱", mungbean: "🌱", blackgram: "🌱", lentil: "🌱", pomegranate: "🔴", banana: "🍌", mango: "🥭",
+  grapes: "🍇", watermelon: "🍉", muskmelon: "🍈", apple: "🍎", orange: "🍊", papaya: "🍈", coconut: "🥥", cotton: "☁️", jute: "🌿", coffee: "☕", wheat: "🌾", sugarcane: "🎋",
+  groundnut: "🥜", soybean: "🌱", sorghum: "🌾", pearlmillet: "🌾", fingermillet: "🌾", sunflower: "🌻", potato: "🥔", sesame: "⚪", castor: "🌿", eggplant: "🍆", okra: "🌿", onion: "🧅",
+};
+const STEPS = [
+  { id: "season", q: "q_season", opts: [["kharif", "🌧️", "season_kharif"], ["rabi", "❄️", "season_rabi"], ["zaid", "☀️", "season_zaid"]] },
+  { id: "irrigation", q: "q_irrigation", opts: [["irrigated", "💧", "irr_irrigated"], ["rainfed", "🌦️", "irr_rainfed"]] },
+  { id: "ph", q: "q_ph", swatch: { acidic: "#e08a2e", neutral: "#4caf50", alkaline: "#5b6bd6" }, opts: [["acidic", "", "ph_acidic"], ["neutral", "", "ph_neutral"], ["alkaline", "", "ph_alkaline"]], card: true },
+  { id: "rainfall", q: "q_rain", opts: [["low", "💧", "rain_low"], ["medium", "💧💧", "rain_medium"], ["high", "🌧️", "rain_high"], ["vhigh", "🌊", "rain_vhigh"]] },
+  { id: "temperature", q: "q_temp", opts: [["cool", "🧥", "temp_cool"], ["warm", "🌤️", "temp_warm"], ["hot", "🔥", "temp_hot"]] },
+  { id: "previous", q: "q_prev", crops: true },
+];
+
+// ------------------------------------------------------------------ tiny DOM helper (text is always set with textContent)
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v == null) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "style") el.setAttribute("style", v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return el;
+}
+const t = (k, p) => i18n.t(k, p);
+const fmt = (n) => (Number.isInteger(n) ? String(n) : (Math.round(n * 10) / 10).toString());
+
+function show(...nodes) {
+  stopSpeaking();
+  root.replaceChildren(...nodes);
+  document.querySelectorAll(".bar").forEach((b) => b.remove());
+  root.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+function bar(...btns) { document.body.append(h("div", { class: "bar" }, ...btns)); }
+function setBanner(msg) { banner.hidden = !msg; banner.textContent = msg || ""; }
+
+function listenButton(textFn) {
+  const b = h("button", { class: "btn ghost", type: "button", style: "margin-top:.8rem", onclick: () => {
+    if (!speak(textFn(), i18n.bcp47)) setBanner(t("voice_missing")), setTimeout(() => setBanner(navigator.onLine ? "" : t("offline_banner")), 4000);
+  } }, "🔊 ", t("listen"));
+  return b;
+}
+
+function header() {
+  const cur = LANGS.find(([c]) => c === i18n.code)?.[1] || "English";
+  return h("div", { class: "row", style: "justify-content:space-between" },
+    h("button", { class: "btn ghost", type: "button", style: "min-height:2.6rem", onclick: () => { state.screen = "lang"; render(); } }, "🌐 ", cur),
+    i18n.isDraft ? h("span", { class: "badge" }, t("draft_badge")) : null);
+}
+
+// ------------------------------------------------------------------ screens
+function renderLang() {
+  show(h("h1", {}, "🌾 ", "Crop Advisor"), h("p", { class: "muted" }, "Choose your language · अपनी भाषा चुनें"),
+    h("div", { class: "langs" }, LANGS.map(([code, name]) => h("button", { class: "opt", type: "button", lang: code, onclick: async () => {
+      await i18n.use(code); setLang(code); state.screen = "step"; state.step = 0; render();
+    } }, name))));
+}
+
+function stepNode(s) {
+  const total = STEPS.length;
+  const kids = [header(), h("div", { class: "progress", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": total, "aria-valuenow": state.step + 1 }, h("i", { style: `width:${((state.step + 1) / total) * 100}%` })),
+    h("p", { class: "muted" }, t("step_of", { n: state.step + 1, total })), h("h1", {}, t(s.q))];
+  if (state.step === 0) kids.push(h("p", { class: "muted" }, t("tagline")));
+  const sel = state.ans[s.id];
+  const pick = (v) => { state.ans[s.id] = state.ans[s.id] === v ? undefined : v; if (s.id === "ph") delete state.ans.phCard; render(); };
+  if (s.crops) {
+    const ids = Object.keys(i18n.en.crops);
+    kids.push(h("div", { class: "grid" }, [h("button", { class: "opt", type: "button", "aria-pressed": sel == null ? "true" : "false", onclick: () => { state.ans.previous = undefined; render(); } }, h("span", { class: "ico" }, "❔"), t("prev_none")),
+      ...ids.map((id) => h("button", { class: "opt", type: "button", "aria-pressed": sel === id ? "true" : "false", onclick: () => pick(id) }, h("span", { class: "ico" }, CROP_ICON[id] || "🌱"), i18n.crop(id)))]));
+  } else {
+    kids.push(h("div", { class: "grid one" }, s.opts.map(([v, icon, key]) => h("button", { class: "opt", type: "button", "aria-pressed": sel === v ? "true" : "false", onclick: () => pick(v) },
+      s.swatch ? h("span", { class: "sw", style: `background:${s.swatch[v]}` }) : h("span", { class: "ico" }, icon), t(key)))));
+  }
+  if (s.card) {
+    const [lo, hi] = CLASSES.ph_card_range;
+    kids.push(h("label", { class: "row" }, h("span", {}, t("ph_card")), h("input", { type: "number", inputmode: "decimal", min: lo, max: hi, step: "0.1", value: state.ans.phCard ?? "", "aria-label": t("ph_card"),
+      oninput: (e) => {
+        const x = parseFloat(e.target.value); state.ans.phCard = Number.isFinite(x) && x >= lo && x <= hi ? x : undefined;
+        if (state.ans.phCard !== undefined) state.ans.ph = undefined;
+        const b = document.querySelector(".bar .primary"); if (b) b.textContent = state.ans.phCard !== undefined || state.ans.ph ? t("next") : t("skip");
+      } })));
+  }
+  kids.push(listenButton(() => [t(s.q), ...(s.opts || []).map((o) => t(o[2]))].join(". ")));
+  if (state.step === 0 && !window.matchMedia("(display-mode: standalone)").matches) kids.push(h("p", { class: "muted" }, "📲 ", t("install_hint")));
+  return kids;
+}
+
+function renderStep() {
+  const s = STEPS[state.step];
+  show(...stepNode(s));
+  const answered = state.ans[s.id] !== undefined || (s.id === "ph" && state.ans.phCard !== undefined);
+  const last = state.step === STEPS.length - 1;
+  bar(state.step > 0 ? h("button", { class: "btn", type: "button", onclick: () => { state.step--; render(); } }, t("back")) : null,
+    h("button", { class: "btn primary", type: "button", onclick: () => { if (last) submit(); else { state.step++; render(); } } }, last ? t("show_crops") : answered ? t("next") : t("skip")));
+}
+
+function buildRequest() {
+  const a = state.ans, req = {};
+  const iv = (k, v) => { const [lo, hi] = CLASSES[k][v]; return { lo, hi }; };
+  if (a.temperature) req.temperature = iv("temperature", a.temperature);
+  if (a.phCard !== undefined) req.ph = a.phCard; else if (a.ph) req.ph = iv("ph", a.ph);
+  if (a.rainfall) req.rainfall = iv("rainfall", a.rainfall);
+  if (a.season) req.season = a.season;
+  if (a.irrigation) req.irrigation = a.irrigation;
+  if (a.previous) req.previous_crop = a.previous;
+  return req;
+}
+
+async function submit() {
+  show(h("p", {}, "⏳ ", t("loading")));
+  const request = buildRequest();
+  try {
+    const r = await fetch("api/v1/advice", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(request) });
+    if (!r.ok) throw new Error("http " + r.status);
+    const result = await r.json();
+    saveLast({ request, result, lang: i18n.code, at: Date.now() });
+    state.result = result; state.offlineResult = false; setBanner(""); state.screen = "result"; render();
+  } catch (e) {
+    const last = loadLast();
+    if (last) { state.result = last.result; state.offlineResult = true; setBanner(t("offline_banner")); state.screen = "result"; render(); }
+    else { setBanner(""); show(h("div", { class: "notice" }, t(navigator.onLine ? "error_generic" : "needs_internet"))); bar(h("button", { class: "btn primary", type: "button", onclick: () => { state.screen = "step"; render(); } }, t("back"))); }
+  }
+}
+
+function reasonText(r, kind) {
+  const key = `${kind}_${r.code}`;
+  const o = r.optimum || [0, 0];
+  return t(key, { lo: fmt(o[0]), hi: fmt(o[1]) });
+}
+
+function cropCard(a) {
+  const body = [...a.reasons.map((r) => reasonText(r, "reason")), ...a.notes.map((n) => reasonText(n, "note"))];
+  return h("div", { class: "card" }, h("div", { class: "crop" }, h("span", { class: "ico" }, CROP_ICON[a.crop] || "🌱"), h("b", {}, i18n.crop(a.crop))),
+    body.length ? h("details", {}, h("summary", {}, t("why")), h("ul", {}, body.map((x) => h("li", {}, x)))) : null);
+}
+
+function resultSpeech(res) {
+  if (res.abstained) return `${t("abstain_title")}. ${t("abstain_body")}`;
+  const good = res.advice.filter((a) => a.tier === "good").map((a) => i18n.crop(a.crop));
+  const marg = res.advice.filter((a) => a.tier === "marginal").map((a) => i18n.crop(a.crop));
+  return [t("results_title"), good.length ? `${t("tier_good")}: ${good.join(", ")}` : null, marg.length ? `${t("tier_marginal")}: ${marg.slice(0, 8).join(", ")}` : null, t("notice_not_validated")].filter(Boolean).join(". ");
+}
+
+function renderResult() {
+  const res = state.result;
+  const kids = [header(), h("h1", {}, t("results_title"))];
+  if (res.abstained) {
+    kids.push(h("div", { class: "notice" }, h("b", {}, t("abstain_title")), h("p", {}, t("abstain_body"))));
+  } else {
+    for (const n of res.notices) if (n !== "not_validated") kids.push(h("div", { class: "notice" }, t(`notice_${n}`)));
+    for (const tier of ["good", "marginal", "unfit"]) {
+      const list = res.advice.filter((a) => a.tier === tier);
+      if (tier === "unfit") { kids.push(h("section", { class: "tier-unfit" }, h("details", {}, h("summary", {}, t("tier_unfit"), ` (${list.length})`), ...list.map(cropCard)))); continue; }
+      kids.push(h("section", { class: `tier-${tier}` }, h("h2", {}, t(`tier_${tier}`), ` (${list.length})`), ...(list.length ? list.map(cropCard) : [h("p", { class: "muted" }, t("no_crops_in_tier"))])));
+    }
+  }
+  kids.push(h("div", { class: "notice" }, "⚠️ ", t("notice_not_validated")));
+  kids.push(h("details", {}, h("summary", {}, t("used_title"), ` (${res.factors_used.length})`), h("ul", {}, res.factors_used.map((f) => h("li", {}, i18n.factor(f))))));
+  kids.push(h("details", {}, h("summary", {}, t("missing_title"), ` (${res.factors_missing.length})`), h("ul", {}, res.factors_missing.map((f) => h("li", {}, i18n.factor(f))))));
+  kids.push(listenButton(() => resultSpeech(res)));
+  show(...kids);
+  bar(h("button", { class: "btn primary", type: "button", onclick: () => { state.ans = {}; state.step = 0; state.screen = "step"; setBanner(""); render(); } }, t("new_field")));
+}
+
+function render() {
+  if (state.screen === "lang") return renderLang();
+  if (state.screen === "result" && state.result) return renderResult();
+  return renderStep();
+}
+
+// ------------------------------------------------------------------ boot
+async function boot() {
+  CLASSES = await (await fetch("classes.json")).json();
+  await voicesReady();
+  const saved = getLang();
+  if (saved) { await i18n.use(saved); state.screen = "step"; } else { await i18n.use("en"); }
+  window.addEventListener("online", () => setBanner(""));
+  window.addEventListener("offline", () => setBanner(t("offline_banner")));
+  if (!navigator.onLine) setBanner(t("offline_banner"));
+  render();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+boot().catch(() => { root.textContent = "Could not start the app. Please reload."; });

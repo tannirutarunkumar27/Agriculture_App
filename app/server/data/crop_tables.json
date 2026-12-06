@@ -1,0 +1,15 @@
+{
+  "_status": "AUTHOR ASSUMPTIONS, not sourced: typical Indian sowing seasons and crop families written from general agronomic knowledge. An agronomist (ICAR/KVK) must verify before real use. A crop absent from 'seasons' has no season rule (perennial or sown in all seasons).",
+  "seasons": {
+    "rice": ["kharif", "rabi"], "maize": ["kharif", "rabi", "zaid"], "chickpea": ["rabi"], "kidneybeans": ["kharif", "rabi"], "pigeonpeas": ["kharif"], "mothbeans": ["kharif"],
+    "mungbean": ["kharif", "zaid"], "blackgram": ["kharif", "zaid"], "lentil": ["rabi"], "watermelon": ["zaid"], "muskmelon": ["zaid"], "cotton": ["kharif"], "jute": ["kharif"],
+    "wheat": ["rabi"], "groundnut": ["kharif", "rabi"], "soybean": ["kharif"], "sorghum": ["kharif", "rabi"], "pearlmillet": ["kharif", "zaid"], "fingermillet": ["kharif"],
+    "sunflower": ["kharif", "rabi", "zaid"], "potato": ["rabi"], "sesame": ["kharif", "zaid"], "castor": ["kharif"], "okra": ["kharif", "zaid"], "onion": ["rabi", "kharif"]
+  },
+  "family": {
+    "rice": "cereal", "maize": "cereal", "wheat": "cereal", "sorghum": "cereal", "pearlmillet": "cereal", "fingermillet": "cereal",
+    "chickpea": "legume", "kidneybeans": "legume", "pigeonpeas": "legume", "mothbeans": "legume", "mungbean": "legume", "blackgram": "legume", "lentil": "legume", "soybean": "legume", "groundnut": "legume",
+    "potato": "nightshade", "eggplant": "nightshade", "watermelon": "cucurbit", "muskmelon": "cucurbit", "cotton": "mallow", "okra": "mallow", "jute": "mallow"
+  },
+  "legumes": ["chickpea", "kidneybeans", "pigeonpeas", "mothbeans", "mungbean", "blackgram", "lentil", "soybean", "groundnut"]
+}

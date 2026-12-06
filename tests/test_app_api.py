@@ -1,0 +1,59 @@
+import os
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("fastapi")
+pytest.importorskip("httpx")
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.server.main import create_app  # noqa: E402
+from cropdss.knowledge import Envelope, KnowledgeBase  # noqa: E402
+
+FEATURES = ["temperature", "ph", "rainfall"]
+TABLES = {"seasons": {"rice": ["kharif"], "wheat": ["rabi"]}, "family": {"rice": "cereal", "wheat": "cereal"}, "legumes": []}
+
+
+def client():
+    s = "test"
+    kb = KnowledgeBase([Envelope("rice", "temperature", 16, 25, 35, 38, s), Envelope("rice", "ph", 4, 5, 8, 9, s), Envelope("wheat", "temperature", 5, 15, 22, 30, s),
+                        Envelope("wheat", "ph", 5, 6, 7.5, 8.5, s)], ["rice", "wheat"], FEATURES)
+    return TestClient(create_app(kb, TABLES, serve_web=False))
+
+
+def test_health_and_crops():
+    c = client()
+    assert c.get("/api/v1/health").json()["status"] == "ok"
+    j = c.get("/api/v1/crops").json()
+    assert j["crops"] == ["rice", "wheat"] and "soil_ph" in j["factors"] and j["seasons"] == ["kharif", "rabi", "zaid"]
+
+
+def test_advice_shape_and_validated_false():
+    r = client().post("/api/v1/advice", json={"temperature": {"lo": 26, "hi": 30}, "ph": 6.5, "season": "kharif"})
+    assert r.status_code == 200
+    j = r.json()
+    assert j["validated"] is False and "not_validated" in j["notices"] and not j["abstained"]
+    assert [a["crop"] for a in j["advice"]][0] == "rice" and j["advice"][0]["tier"] == "good"
+    assert j["advice"][-1]["crop"] == "wheat" and j["advice"][-1]["reasons"][0]["code"].startswith("temperature_")
+
+
+def test_abstains_with_one_input():
+    j = client().post("/api/v1/advice", json={"ph": 6.5}).json()
+    assert j["abstained"] and j["abstain_reason"] == "insufficient_info" and j["advice"] == []
+
+
+@pytest.mark.parametrize("body", [{"ph": 15, "temperature": 20}, {"ph": 6, "temperature": -40}, {"ph": 6, "temperature": {"lo": 30, "hi": 10}}, {"ph": 6, "temperature": 20, "season": "monsoon"},
+                                  {"ph": 6, "temperature": 20, "irrigation": "flood"}, {"ph": 6, "temperature": 20, "extra": 1}, {"ph": 6, "temperature": 20, "previous_crop": "unobtainium"},
+                                  {"ph": "NaN", "temperature": 20}])
+def test_bad_input_is_rejected(body):
+    assert client().post("/api/v1/advice", json=body).status_code == 422
+
+
+def test_nothing_is_persisted(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    before = set(os.listdir(tmp_path))
+    c = client()
+    c.post("/api/v1/advice", json={"ph": 6.5, "temperature": 24, "previous_crop": "rice"})
+    assert set(os.listdir(tmp_path)) == before
+    src = (Path(__file__).resolve().parent.parent / "app" / "server" / "main.py").read_text()
+    assert "logging" not in src and "open(" not in src          # the service neither logs nor writes request data

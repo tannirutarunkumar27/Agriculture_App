@@ -1,0 +1,21 @@
+// Service worker: caches the app shell and the language files so the app opens offline. API calls are never cached (advice is computed fresh when online).
+const VERSION = "v1";
+const SHELL = ["./", "index.html", "style.css", "app.js", "i18n.js", "speech.js", "offline.js", "classes.json", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
+const LANGS = ["en", "hi", "te", "ta", "kn", "ml", "bn", "mr", "gu", "pa", "or", "as"];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll([...SHELL, ...LANGS.map((l) => `locales/${l}.json`)])).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return;   // API: straight to the network
+  e.respondWith(
+    caches.match(e.request).then((hit) => {
+      const net = fetch(e.request).then((r) => { if (r.ok) caches.open(VERSION).then((c) => c.put(e.request, r.clone())); return r; }).catch(() => hit);
+      return hit || net;                                                                                   // cache first, refreshed in the background
+    })
+  );
+});

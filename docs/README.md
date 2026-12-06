@@ -47,6 +47,7 @@
 | `research/research_notes/…` | The underlying notes for each research report. |
 | `../paper/` | LaTeX sources: the audit + negative-result paper (`paper/main.tex`) and the revised KG-Hybrid manuscript (`paper/kg_hybrid/`). |
 | `../paper3/` | **Paper 3 manuscript** (real-sensor conformal study), elsarticle author-year; `make_assets.py` reads `sensor_conformal`, `sensor_drift`, `sensor_scores`, refuses dirty-tree records and asserts every quoted claim. Compiles with TeX Live 2023. README lists 8 target journals. |
+| `44_farmer_app.md` | Farmer-facing PWA (12 languages, voice, offline): design, what it does and refuses to claim, privacy, translation gate, what the owner must supply. Code in `../app/`. |
 | `../paper7/` | **Paper 7 manuscript**: replay-validated digital-twin prototype for soil moisture (negative result against persistence, with a data diagnosis); plan and status in `43_factor_gap_plan_and_status.md`. |
 | `../paper4/`, `../paper5/`, `../paper6/` | **Papers 4, 5 and 6 manuscripts**, same elsarticle format and generator pattern (8, 5 and 4 run records); each README lists novelty, status and 8 target journals with format notes. All compile. |
 | `../submission/` | **One zip per paper** (Papers 2-6: LaTeX, refs.bib, highlights, tables, figures, README with venues, compiled PDF, .bbl, `supplementary/` with generator, run records, configs and the venue report), rebuilt by `scripts/build_submission_zips.sh`; `submission/README.md` summarises status and novelty. |
