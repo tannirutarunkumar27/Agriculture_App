@@ -1,6 +1,6 @@
 # Submission packages
 
-Each zip contains `main.tex`, `refs.bib`, `highlights.txt`, `generated/` (tables and number macros), `figures/`, a README (novelty, status, 7–8 target journals with format notes, and a pre-submission checklist), the compiled `main.pdf` and `main.bbl`, and `supplementary/` (the generator `make_assets.py`, the run records every number comes from, their configs, and the venue/format research report). Rebuild with `scripts/build_submission_zips.sh` (needs TeX Live with `elsarticle`); the generators are `paperN/make_assets.py`.
+Each zip contains `main.tex`, `refs.bib`, `GUIDE.md` (every formula, figure and table of the paper with its purpose and how to read it), `highlights.txt`, `generated/` (tables and number macros), `figures/`, a README (novelty, status, 7–8 target journals with format notes, and a pre-submission checklist), the compiled `main.pdf` and `main.bbl`, and `supplementary/` (the generator `make_assets.py`, the run records every number comes from, their configs, and the venue/format research report). Rebuild with `scripts/build_submission_zips.sh` (needs TeX Live with `elsarticle`); the generators are `paperN/make_assets.py`.
 
 | Zip | Paper | Format | First venue (alternatives in its README) |
 |---|---|---|---|

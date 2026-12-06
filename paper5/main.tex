@@ -65,30 +65,82 @@ Human-AI studies find that explanations often fail to improve decisions over sho
 \textbf{Yield regressor.} A random forest on real district crop statistics for Manipur (train to 2014, test 2017--2018). It is dominated by last year's yield (\LagShare\% of mean $|$Shapley$|$) and does not beat persistence on the test years (RMSE \YldRMSE{} against \PersRMSE{}); it is explained, not recommended.
 \textbf{Synthetic benchmark.} Eight features, four relevant, additive or interaction targets, feature correlation 0 or 0.6, and a random forest or gradient-boosted model; exact interventional Shapley values are computed by enumerating all $2^8$ coalitions against a fixed background.
 
+\section{Methods and formulae}\label{sec:methods}
+Each quantity below is computed by a function in \texttt{cropdss/explain.py} (and \texttt{exp\_roar.py}, \texttt{exp\_paper5\_more.py}, \texttt{userstudy.py}). A model is a function $f$ of the $d$ features; $x$ is the row explained and $\mathcal B$ a fixed background sample.
+
+\textbf{Interventional Shapley value.} The value of a coalition $S$ of players (feature columns, or a group of one-hot columns treated as one player) is the mean prediction when the features in $S$ take the row's values and the rest take background values,
+\begin{equation}\label{eq:value}
+  v(S)=\frac{1}{|\mathcal B|}\sum_{b\in\mathcal B} f\bigl(x_S,\,b_{\bar S}\bigr),
+\end{equation}
+and the Shapley value of player $i$ among $n$ players is
+\begin{equation}\label{eq:shapley}
+  \phi_i=\sum_{S\subseteq N\setminus\{i\}}\frac{|S|!\,(n-|S|-1)!}{n!}\,\bigl[v(S\cup\{i\})-v(S)\bigr],\qquad \sum_i\phi_i+v(\emptyset)=f(x).
+\end{equation}
+\emph{Exact} values enumerate all $2^{n}$ coalitions ($n\le 12$ players here). \emph{Sampling} Shapley averages the marginal contributions along $P$ random permutations $\pi_p$, each with its own background row $b_p$,
+\begin{equation}\label{eq:sampling}
+  \hat\phi_i=\frac1P\sum_{p=1}^{P}\Bigl[f\bigl(x_{\pi_p^{\le i}},\,b_{p,\,\pi_p^{>i}}\bigr)-f\bigl(x_{\pi_p^{<i}},\,b_{p,\,\pi_p^{\ge i}}\bigr)\Bigr],
+\end{equation}
+where $\pi_p^{<i}$ are the players placed before $i$ in permutation $p$. The identity in \eqref{eq:shapley} is the additivity that the verifier of Section~\ref{sec:tamper} checks.
+
+\textbf{Error and agreement metrics.} The error of an estimate $\hat\phi$ against a reference $\phi^{\star}$ (exact Shapley values, or a grouped exact reference for categorical encodings) is the relative $L_1$ error, and top-1 agreement is the share of rows whose largest attribution is on the same feature,
+\begin{equation}\label{eq:err}
+  \mathrm{err}_{L_1}=\frac{\sum_i|\hat\phi_i-\phi^{\star}_i|}{\sum_i|\phi^{\star}_i|},\qquad
+  \mathrm{top1}=\mathbf 1\Bigl\{\arg\max_i|\hat\phi_i|=\arg\max_i|\phi^{\star}_i|\Bigr\}.
+\end{equation}
+
+\textbf{Deletion and insertion.} For a ranking $\sigma$ of the features (most important first), let $x^{\mathrm{del}}_k$ replace the first $k$ features by baseline values and $x^{\mathrm{ins}}_k$ start from the baseline and restore the first $k$ features. The areas are trapezoid sums
+\begin{equation}\label{eq:delins}
+\begin{split}
+  A_{\mathrm{del}}&=\frac1d\sum_{k=0}^{d-1}\frac{f(x^{\mathrm{del}}_k)+f(x^{\mathrm{del}}_{k+1})}{2},\\
+  A_{\mathrm{ins}}&=\frac1d\sum_{k=0}^{d-1}\frac{f(x^{\mathrm{ins}}_k)+f(x^{\mathrm{ins}}_{k+1})}{2},
+\end{split}
+\end{equation}
+and a faithful ranking makes $A_{\mathrm{del}}$ small and $A_{\mathrm{ins}}$ large. The reported gains compare the attribution ranking $|\phi|$ with the mean over 20 random rankings: $\mathrm{gain}_{\mathrm{del}}=\bar A^{\mathrm{rand}}_{\mathrm{del}}-A_{\mathrm{del}}$ and $\mathrm{gain}_{\mathrm{ins}}=A_{\mathrm{ins}}-\bar A^{\mathrm{rand}}_{\mathrm{ins}}$, so larger is better.
+
+\textbf{KAR and ROAR.} For each row, $k$ features are selected by a ranking and the model is \emph{retrained}: ROAR \citep{hooker2019benchmark} replaces the top-$k$ features by a fill value in both training and test data (a better ranking gives a worse score), and KAR replaces all but the top-$k$ (a better ranking gives a better score). The score is accuracy for the crop classifier.
+
+\textbf{Counterfactual.} For a row $x$ and target crop $t$, the cost of a candidate $z$ and the success and robustness conditions are
+\begin{equation}\label{eq:cf}
+\begin{split}
+  \mathrm{cost}(z)&=\sum_{i}\frac{|z_i-x_i|}{s_i},\\
+  \text{success}&:\ \arg\max_c\hat p_c(z)=t,\qquad
+  \text{robust}:\ \arg\max_c\hat p_c(z+\varepsilon)=t,
+\end{split}
+\end{equation}
+with $s_i$ the scale of feature $i$ and $\varepsilon$ input noise of 2\% of the scale; $z$ must stay inside hard bounds. \emph{Plausibility} is resemblance to the data: $z$ is plausible if its standardised distance to its $k$-th nearest training row ($k=5$) is at most the $q$-quantile of the training rows' own leave-one-out $k$-th-neighbour distances, $q=0.9$ (``tight'') or $0.99$.
+
+\textbf{Record digest and verification.} A record $R$ stores the input, recommendation, attribution, counterfactual, conformal set and the explainer's seed. Its digest is $\mathrm{SHA\text{-}256}$ of the canonical JSON of $R$ without the digest field. A verifier returns the list of failed checks, and the four verifiers of Table~\ref{tab:tamper} add checks cumulatively: (1) \emph{arithmetic}: the recommendation and probability match the model, the attributions are additive \eqref{eq:shapley} within $10^{-8}$, and the counterfactual's changes, bounds and success flag are consistent with the model; (2) plus a recomputation of the seeded sampling Shapley values \eqref{eq:sampling} (tolerance $10^{-9}$); (3) plus a recomputation of the conformal set; (4) plus a comparison with a digest of the record kept outside it. Only the anchored digest detects edits that leave every recomputable quantity unchanged.
+
+\textbf{Planned user-study power.} For a paired design with $n$ pairs and standardised effect $d_z$, the power of a two-sided paired $t$-test at level $0.05$ is
+\begin{equation}\label{eq:power}
+  1-\beta=1-F_{\nu,\,\delta}(t_{1-\alpha/2,\nu})+F_{\nu,\,\delta}(-t_{1-\alpha/2,\nu}),\qquad \nu=n-1,\quad \delta=d_z\sqrt n,
+\end{equation}
+with $F_{\nu,\delta}$ the non-central $t$ distribution function; the smallest $n$ with $1-\beta\ge 0.8$ gives 52--90 pairs for $d_z=0.4$--$0.3$.
+
 \section{Results}\label{sec:results}
 \subsection{Is the attribution computed correctly?}\label{sec:exact}
 \begin{table}[t]\centering\small
-\caption{Attribution estimators against exact interventional Shapley values on the synthetic benchmark (5 repeats per cell; cells = target kind $\times$ correlation $\times$ model). Top-1 agreement: the estimator's top feature equals the true function's top feature for that row.}\label{tab:shapley}
+\caption{Attribution estimators against exact interventional Shapley values on the synthetic benchmark (5 repeats per cell; cells = target kind $\times$ correlation $\times$ model). Top-1 agreement: the estimator's top feature equals the true function's top feature for that row. Purpose: measures how far each attribution estimator is from the exact values, to show that estimator error is a separate problem from model error.}\label{tab:shapley}
 \fittable{generated/tab_shapley.tex}
 \end{table}
 Sampling Shapley converges slowly (Table~\ref{tab:shapley}, Figure~\ref{fig:err}). With 10 permutations the relative error is \SampTenLo--\SampTenHi\%, which is large enough to reorder features, and it falls to \SampTwoLo--\SampTwoHi\% with 200. TreeSHAP reproduces the exact values on the forest.
 Global permutation importance is on a different scale and identifies the per-row top feature far less often than exact Shapley does. Integer-coded categorical variables were a concern; on the real yield model, grouped one-hot attribution and integer-code attribution have similar error against their exact references (Table~\ref{tab:cat}), so the concern is not supported here.
 \begin{figure}[t]\centering
 \includegraphics[width=0.55\textwidth]{figures/shapley_error.pdf}
-\caption{Relative $L_1$ error of sampling Shapley against exact enumeration, one line per benchmark cell.}\label{fig:err}
+\caption{Relative $L_1$ error of sampling Shapley against exact enumeration, one line per benchmark cell. Purpose: shows how many permutations sampling Shapley needs before its error is small.}\label{fig:err}
 \end{figure}
 \begin{table}[t]\centering\small
-\caption{Categorical encodings on the yield model (11 players, exact grouped references).}\label{tab:cat}
+\caption{Categorical encodings on the yield model (11 players, exact grouped references). Purpose: tests whether integer-coded categorical variables distort attributions compared with grouped one-hot players.}\label{tab:cat}
 \fittable{generated/tab_categorical.tex}
 \end{table}
 
 \subsection{Does the attribution reflect what the model uses?}\label{sec:faith}
 \begin{table}[t]\centering\small
-\caption{Deletion and insertion gains over random-order baselines (larger is better).}\label{tab:delins}
+\caption{Deletion and insertion gains over random-order baselines (larger is better). Purpose: the cheap faithfulness check; because it reuses the explained model, it is shown to be partly circular.}\label{tab:delins}
 \fittable{generated/tab_delins.tex}
 \end{table}
 \begin{table}[t]\centering\small
-\caption{Retraining-based tests on the Kaggle table (3 repeats). KAR keeps only the top-$k$ features per row and retrains; ROAR removes them and retrains.}\label{tab:roar}
+\caption{Retraining-based tests on the Kaggle table (3 repeats). KAR keeps only the top-$k$ features per row and retrains; ROAR removes them and retrains. Purpose: the non-circular faithfulness check, which separates local from global rankings.}\label{tab:roar}
 \fittable{generated/tab_roar.tex}
 \end{table}
 On the crop classifier, local Shapley beats global importance on deletion (\KagLocalDel{} against \KagPermDel{}; Table~\ref{tab:delins}). On the yield model the two are indistinguishable (\YldLocalDel{} against \YldPermDel{}), because one feature dominates every row.
@@ -96,12 +148,12 @@ Deletion and insertion use the same fixed model and value function as Shapley it
 The crop table identifies each crop by different feature ranges, so a per-row ranking finds the separating feature. ROAR, by contrast, cannot confirm any ranking at small $k$: removing one or two features barely hurts a retrained model because other features carry the class. KAR is the informative variant on redundant tables. We do not claim that local Shapley is better in general.
 \begin{figure}[t]\centering
 \includegraphics[width=0.9\textwidth]{figures/roar_kar.pdf}
-\caption{KAR and ROAR curves on the Kaggle table.}\label{fig:roar}
+\caption{KAR and ROAR curves on the Kaggle table. Purpose: shows how accuracy changes with the number of features kept or removed, for each ranking.}\label{fig:roar}
 \end{figure}
 
 \subsection{Is the suggested change actionable and robust?}\label{sec:cf}
 \begin{table}[t]\centering\small
-\caption{Counterfactual generators on the Kaggle crop classifier, moving each row to its second most probable crop (5 repeats $\times$ 30 rows). Plausible (tight): the counterfactual resembles observed training conditions at the 90\% support quantile. Robust: the counterfactual is still the target crop after 2\% input noise.}\label{tab:cf}
+\caption{Counterfactual generators on the Kaggle crop classifier, moving each row to its second most probable crop (5 repeats $\times$ 30 rows). Plausible (tight): the counterfactual resembles observed training conditions at the 90\% support quantile. Robust: the counterfactual is still the target crop after 2\% input noise. Purpose: compares counterfactual generators on cost, plausibility and robustness.}\label{tab:cf}
 \fittable{generated/tab_cf.tex}
 \end{table}
 A greedy search within hard bounds finds the cheapest counterfactuals (success \GreedySucc{}, $L_1$ cost \GreedyCost{}), but only \GreedyRobust\% survive 2\% input noise because they stop just across the decision boundary (Table~\ref{tab:cf}).
@@ -109,7 +161,7 @@ Growing Spheres always succeeds and is more robust (\GsRobust\%) at higher cost 
 
 \subsection{Has the explanation record been altered?}\label{sec:tamper}
 \begin{table}[t]\centering\small
-\caption{Share of 75 explanation records flagged by four verifiers (Kaggle classifier, 3 repeats). Columns add checks from left to right.}\label{tab:tamper}
+\caption{Share of 75 explanation records flagged by four verifiers (Kaggle classifier, 3 repeats). Columns add checks from left to right. Purpose: shows which edits of an explanation record each verifier detects, and the false-positive rate on untouched records.}\label{tab:tamper}
 \fittable{generated/tab_tamper.tex}
 \end{table}
 A verifier that only checks arithmetic (attributions sum to the prediction difference) has no false positives, but it misses every attribution edit that keeps the sum, such as swaps or shifts of attribution mass (Table~\ref{tab:tamper}). Recomputing the seeded Shapley values closes that hole, and recomputing the conformal set catches added or removed crops.

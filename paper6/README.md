@@ -4,6 +4,7 @@ The paper covers beating persistence, a one-shot DP release of ridge statistics,
 
 ## Files
 * `main.tex` is in Elsevier `elsarticle` format, `[preprint,12pt,authoryear]`, with highlights, keywords, line numbers, `elsarticle-harv` references and declarations.
+* `GUIDE.md`: every formula (copied from `main.tex`), figure and table with its purpose and how to read it. Written by `scripts/build_paper_guides.py` and checked by `tests/test_paper_guides.py`, so it cannot go stale.
 * `refs.bib`: metadata comes from search snippets (`docs/research/research_notes/Journal formats for crop AI papers/venues_paper_6.md`). The Dwork & Roth, Mironov CSF and NeurIPS page ranges are UNVERIFIED, and the DES/UPAg entry needs table names, URL, licence and access date.
 * `make_assets.py`: run `python3 paper6/make_assets.py` from the repo root. It reads `yield_baselines`, `federated_national` (no calendar year), `oneshot_dp`, `paper6_more` and the canary-only re-run `paper6_more_s0_7bdaecc9` (made after the audit bound was tightened to 95% joint, docs/26 G1), and refuses dirty-tree records. It writes 7 tables, 2 figures and `macros.tex`, and stops if any of its 22 quoted claims stops being true.
   Writing it caught one wrong number in docs/34: without the noise-aware ridge the loss is −16% to −1527%, not −22% to −1527%.

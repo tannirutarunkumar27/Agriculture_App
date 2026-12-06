@@ -1,6 +1,7 @@
 # paper/
 
 * `main.tex`, `refs.bib`, `highlights.txt`, `figures/`, `generated/`, `make_assets.py` — the **audit + negative-result paper** (neutral natbib article). Every number, table and figure is generated from `results/*/metrics.json` (`python3 paper/make_assets.py` from the repository root). It reads seven run records (the four original runs plus `kaggle_forensics`, `knowledge_controls`, `second_benchmark`) and refuses dirty-tree records; its assertions stop the build if a claim in the text stops being true.
+* `GUIDE.md`: every formula (copied from `main.tex`), figure and table with its purpose and how to read it. Written by `scripts/build_paper_guides.py` and checked by `tests/test_paper_guides.py`, so it cannot go stale.
 * `kg_hybrid/` — the revised **KG-Hybrid Springer Nature manuscript** (`main.tex`), one extra BibTeX entry and the change log. Its five figures and `sn-bibliography.bib` are in the authors' Overleaf project and are not in this repository.
 
 `main.tex` compiles with TeX Live 2023 (pdflatex + bibtex) without errors; `kg_hybrid/main.tex` was not compiled (its figures and bibliography are in Overleaf). Fill the author placeholders and verify every reference before submission.

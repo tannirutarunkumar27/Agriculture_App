@@ -72,9 +72,92 @@ That is also the main limitation: the agronomy--economics conflict is a property
 \section{Simulation design}\label{sec:design}
 %==============================================================================
 \textbf{World.} There are 8 crops and 6 field features. Each crop has an agronomic suitability $s_c(x)$, a yield, a cost and a price made of a shared market factor plus crop noise. High-value crops have narrower agronomic niches, so the agronomically best and the most profitable crops often differ. This conflict is built in. Returns are net return per hectare divided by 100.
-\textbf{Adviser.} A classifier trained on 1\,500 fields gives crop probabilities. A split-conformal set at $\alpha=0.1$ is calibrated on 500 fields, and the adviser sees a history of past price seasons and a believed cost.
+\textbf{Adviser.} A classifier gives crop probabilities and a split-conformal set at $\alpha=0.1$ is calibrated on held-out fields (1\,500 training and 500 calibration fields in the economics and compliance studies; 800 and 400 in the bandit, off-policy, drift, detector and CVaR studies). The adviser sees a history of past price seasons and a believed cost.
 \textbf{Learning protocol.} Fields arrive in seasons of 50. Feedback is the realised return of the chosen crop only, delivered at the end of the season. Regret is measured on the recommendation against the best expected return.
 \textbf{Repeats.} Every number is a mean over 10--20 independently drawn worlds (stated per table). Intervals over repeats are in the run records; closely spaced methods are not ranked.
+
+%==============================================================================
+\section{Methods and formulae}\label{sec:methods}
+%==============================================================================
+This section states every rule that the results use; each corresponds to a function in \texttt{cropdss/} (\texttt{economics.py}, \texttt{bandit.py}, \texttt{ope.py}, \texttt{exp\_paper4\_more.py}). There are $K=8$ crops, and $x$ denotes the field features.
+
+\textbf{Return, conformal set and risk-aware choice.} The net return of crop $c$ is yield times price minus cost (divided by 100 in the code),
+\begin{equation}\label{eq:return}
+  r_c=y_c\,p_c-k_c .
+\end{equation}
+With classifier probabilities $\hat p_c(x)$ and the least-ambiguous-classifier score $1-\hat p_c(x)$, the split-conformal set is
+\begin{equation}\label{eq:set}
+  \mathcal C(x)=\{c:\ 1-\hat p_c(x)\le \hat q\},
+\end{equation}
+where $\hat q$ is the $\lceil (n+1)(1-\alpha)\rceil$-th smallest of the $n$ calibration scores. The set contains the true crop with probability at least $1-\alpha$ under exchangeability. Over $S$ price scenarios the lower-tail CVaR at level $\tau=0.1$ is the mean of the worst $\lceil\tau S\rceil$ returns, and the mean--CVaR score and the choice inside the set are
+\begin{equation}\label{eq:meancvar}
+\begin{split}
+  \mathrm{CVaR}_\tau(r_c)&=\frac{1}{\lceil\tau S\rceil}\sum_{i=1}^{\lceil\tau S\rceil} r_{c,(i)},\\
+  U_\lambda(c)&=(1-\lambda)\,\mathbb E[r_c]+\lambda\,\mathrm{CVaR}_\tau(r_c),\qquad
+  c^{\ast}(x)=\arg\max_{c\in\mathcal C(x)}U_\lambda(c),
+\end{split}
+\end{equation}
+where $r_{c,(1)}\le r_{c,(2)}\le\cdots$ are the sorted scenario returns. $\lambda=0$ is risk-neutral and $\lambda=1$ is pure CVaR. The regret of a choice is the shortfall against the best crop in expected return $v_c(x)$,
+\begin{equation}\label{eq:regret}
+  \Delta(x)=\max_{c} v_c(x)-v_{c^{\ast}(x)}(x)\ \ge 0 .
+\end{equation}
+
+\textbf{Set-restricted LinUCB with forgetting.} Each crop has its own ridge regression on the features $\phi_c(x)=[1,\sqrt{\hat s_c},\hat s_c]$, where $\hat s_c$ is the classifier-normalised suitability. With per-crop statistics $A_c=I+\sum\phi\phi^{\top}$ and $b_c=\sum r\,\phi$, committed once per season (feedback is delayed),
+\begin{equation}\label{eq:linucb}
+\begin{split}
+  \hat\theta_c&=A_c^{-1}b_c,\qquad \beta=1,\\
+  a_t&=\arg\max_{c\in\mathcal C(x_t)}\Bigl[\hat\theta_c^{\top}\phi_c(x_t)+\beta\sqrt{\phi_c(x_t)^{\top}A_c^{-1}\phi_c(x_t)}\Bigr].
+\end{split}
+\end{equation}
+Restricting the $\arg\max$ to $\mathcal C(x_t)$ is the whole of ``set-restricted exploration''. Discounting with factor $\gamma_d$ forgets the data part of the statistics at each season's end while keeping the ridge prior,
+\begin{equation}\label{eq:discount}
+  A_c\leftarrow I+\gamma_d\,(A_c-I),\qquad b_c\leftarrow\gamma_d\,b_c,\qquad \gamma_d=0.95 .
+\end{equation}
+A sliding window keeps only the last $W$ seasons' contributions instead.
+
+\textbf{Change detector.} Let $e_s$ be the mean absolute prediction error of season $s$. After a burn-in of 8 seasons, 10 further seasons give a reference mean $\mu$ and standard deviation $\sigma$; thereafter
+\begin{equation}\label{eq:cusum}
+  C_s=\max\Bigl(0,\ C_{s-1}+\frac{e_s-\mu}{\sigma}-\kappa\Bigr),\qquad \kappa=0.5,
+\end{equation}
+and an alarm at $C_s>h$ ($h\in\{2,4,8\}$) resets the learner and restarts the burn-in \citep{page1954continuous}.
+
+\textbf{Logging policy and importance weights.} The deployed adviser logs actions with probabilities that are known exactly: with $\hat h_c(x)$ the believed net return, temperature $T$ and exploration mass $\varepsilon=0.1$,
+\begin{equation}\label{eq:logging}
+  b(c\mid x)=(1-\varepsilon)\,\frac{\exp(\hat h_c(x)/T)}{\sum_{c'\in\mathcal C(x)}\exp(\hat h_{c'}(x)/T)}+\frac{\varepsilon}{|\mathcal C(x)|},\qquad c\in\mathcal C(x),
+\end{equation}
+and zero outside the set. For an evaluated policy $\pi$ and $N$ logged decisions $(x_i,a_i,r_i)$ the importance weight is $w_i=\pi(a_i\mid x_i)/b(a_i\mid x_i)$ (zero when $\pi(a_i\mid x_i)=0$). Two diagnostics gate any estimate: the share of $\pi$'s mass on crops the logger never recommends, and the Kish effective sample size,
+\begin{equation}\label{eq:diag}
+\begin{split}
+  \mathrm{gap}(\pi)&=\frac1N\sum_i\sum_{c:\,b(c\mid x_i)=0}\pi(c\mid x_i),\\
+  \mathrm{ESS}&=\frac{(\sum_i w_i)^2}{\sum_i w_i^{2}} .
+\end{split}
+\end{equation}
+A policy is evaluated only if $\mathrm{gap}(\pi)\le 0.05$.
+
+\textbf{Estimators of the policy value} $V(\pi)$, with a reward model $\hat q_c(x)$ fitted on a separate half of the log (cross-fitting), $\hat m_i=\sum_c\pi(c\mid x_i)\hat q_c(x_i)$ and $\hat V_{\mathrm{DM}}=\frac1N\sum_i\hat m_i$, and the residual $\delta_i=r_i-\hat q_{a_i}(x_i)$:
+\begin{align}
+  \hat V_{\mathrm{IPS}}&=\frac1N\sum_i w_i r_i, &
+  \hat V_{\mathrm{SNIPS}}&=\frac{\sum_i w_i r_i}{\sum_i w_i}, \label{eq:ips}\\
+  \hat V_{\mathrm{DR}}&=\hat V_{\mathrm{DM}}+\frac1N\sum_i w_i\,\delta_i, \label{eq:dr}\\
+  \hat V_{\mathrm{Switch}}&=\frac1N\sum_i\bigl[\hat m_i+\mathbf 1\{w_i\le\tau_s\}\,w_i\,\delta_i\bigr], \label{eq:switch}\\
+  \hat V_{\mathrm{DR\text{-}OS}}&=\frac1N\sum_i\Bigl[\hat m_i+\frac{\lambda_o w_i}{w_i^{2}+\lambda_o}\,\delta_i\Bigr]. \label{eq:dros}
+\end{align}
+Switch-DR \citep{wang2017optimal} falls back to the direct model where the weight exceeds $\tau_s$, and optimistic shrinkage \citep{su2020doubly} replaces $w$ by $\lambda_o w/(w^2+\lambda_o)$; the tables report $\tau_s=\lambda_o=5$ (20 is also in the run records), and the shrunk weight equals $w$ for small weights and decays for large ones. Both are implemented in the spirit of the cited papers. When propensities are not logged they are estimated by a logit or a boosted model on a held-out half of the log (cross-fitted), floored at 0.02.
+
+\textbf{Tail-risk value and its interval.} The lower-tail CVaR of the return under $\pi$ is estimated from the log with self-normalised weights $\tilde w_i=w_i/\sum_j w_j$ sorted by return $r_{(1)}\le r_{(2)}\le\cdots$:
+\begin{equation}\label{eq:wcvar}
+\begin{split}
+  \widehat{\mathrm{CVaR}}_\tau(\pi)&=\frac1\tau\sum_i m_i\,r_{(i)},\\
+  m_i&=\max\Bigl(0,\ \min\Bigl(\tilde w_{(i)},\ \tau-\sum_{j<i}\tilde w_{(j)}\Bigr)\Bigr),
+\end{split}
+\end{equation}
+that is, the weighted mean of the worst $\tau$ share of probability mass. The 95\% interval is the percentile interval of $B=200$ bootstrap replicates of \eqref{eq:wcvar} in which whole seasons (blocks of 50 decisions that share one market draw) are resampled with replacement.
+
+\textbf{Non-compliance with a hidden confounder.} With a hidden field factor $z_t$ and a crop loading vector $\gamma\in\mathbb R^{K}$ (unit standard deviation), a farmer follows the advice $a_t$ with probability $c$; otherwise they plant
+\begin{equation}\label{eq:deviate}
+  d_t=\arg\max_{c}\bigl(G_{t,c}+2\,z_t\gamma_c\bigr),\qquad G_{t,c}\sim\text{Gumbel},
+\end{equation}
+which is a softmax choice that favours crops that do well on good fields. The realised return of the planted crop $m_t$ is shifted by $\eta\,u\,z_t\gamma_{m_t}$ (strength $\eta\in\{0,0.5,1,2,4\}$, $u$ the standard deviation of the true mean returns), so $z_t$ both drives the deviation and shifts the outcome. The \emph{taken} learner credits this reward to the planted crop $m_t$ (update with $\phi_{m_t}$); the \emph{intention-to-treat} (ITT) learner credits the same reward to the recommended crop $a_t$.
 
 %==============================================================================
 \section{Results}\label{sec:results}
@@ -82,7 +165,7 @@ That is also the main limitation: the agronomy--economics conflict is a property
 
 \subsection{Risk-aware ranking inside the conformal set}\label{sec:econ}
 \begin{table}[t]\centering\small
-\caption{Regret of crop-choice policies (80 seasons of price history, 20 worlds). Regret (mean) is relative to the best expected return. Regret (objective) uses $0.5\,\text{mean}+0.5\,\text{CVaR}_{10}$. The last column multiplies the believed cost by 1.4.}\label{tab:econ}
+\caption{Regret of crop-choice policies (80 seasons of price history, 20 worlds). Regret (mean) is relative to the best expected return. Regret (objective) uses $0.5\,\text{mean}+0.5\,\text{CVaR}_{10}$. The last column multiplies the believed cost by 1.4. Purpose: shows what ranking by profit and by tail risk inside the conformal set costs and buys, and whether the set protects against a wrong cost belief.}\label{tab:econ}
 \fittable{generated/tab_economics.tex}
 \end{table}
 Ranking by expected return inside the set cuts mean regret from \EcoTop{} to \EcoSetMean{} (Table~\ref{tab:econ}). This is largely the built-in premise; the point is that the set (coverage \SetCov{}) keeps the choice agronomically plausible while doing so.
@@ -92,7 +175,7 @@ Advice inside the set is stable to cost errors: the recommended crop is unchange
 
 \subsection{Safe learning from farm feedback}\label{sec:bandit}
 \begin{table}[t]\centering\small
-\caption{Learning over 40 seasons of 50 fields (20 worlds). Loss share: rounds with a negative return. Outside feasible set: recommended crop outside the agronomically feasible set.}\label{tab:bandit}
+\caption{Learning over 40 seasons of 50 fields (20 worlds). Loss share: rounds with a negative return. Outside feasible set: recommended crop outside the agronomically feasible set. Purpose: shows how much learning from feedback helps and what exploring costs, with and without the set restriction.}\label{tab:bandit}
 \fittable{generated/tab_bandit.tex}
 \end{table}
 All learners end with less than half the static adviser's regret (Table~\ref{tab:bandit}). Restricting exploration to the conformal set cuts LinUCB's cumulative regret from \BdMenu{} to \BdSet{} and its early regret several-fold, with the same end state; unrestricted LinUCB is worse than never learning (\BdStatic{}).
@@ -100,38 +183,38 @@ The static adviser has the fewest loss-making recommendations because it never e
 
 \subsection{Off-policy evaluation}\label{sec:ope}
 \begin{table}[t]\centering\small
-\caption{OPE root-mean-square error with a constant (misspecified) reward model, logging temperature 0.05, exact logged propensities (20 worlds). Support gap: share of the evaluated policy's mass on crops the logger never recommends.}\label{tab:ope}
+\caption{OPE root-mean-square error with a constant (misspecified) reward model, logging temperature 0.05, exact logged propensities (20 worlds). Support gap: share of the evaluated policy's mass on crops the logger never recommends. Purpose: shows which policies can be evaluated from the log and which cannot, and how the error shrinks with more data.}\label{tab:ope}
 \fittable{generated/tab_ope.tex}
 \end{table}
 Policies that stay inside the logging support can be estimated, and the error shrinks with more logged decisions (Table~\ref{tab:ope}). A misspecified reward model keeps the direct method biased, while IPS and DR stay unbiased because the propensities are exact.
 A price-only policy puts \PriceGap\% of its mass outside the support and cannot be evaluated: the error is unchanged with 16 times more data (IPS RMSE \PriceRMSE{} at 16\,000 decisions). A support gate that refuses such policies is therefore mandatory.
 
 \begin{table}[t]\centering\small
-\caption{OPE bias (RMSE) for the top-1 target policy, 8\,000 logged decisions, when the logging propensities must be estimated (20 worlds). Boosted: cross-fitted gradient boosting, floored at 0.02.}\label{tab:prop}
+\caption{OPE bias (RMSE) for the top-1 target policy, 8\,000 logged decisions, when the logging propensities must be estimated (20 worlds). Boosted: cross-fitted gradient boosting, floored at 0.02. Purpose: shows which estimators survive when the propensities have to be estimated.}\label{tab:prop}
 \fittable{generated/tab_propensity.tex}
 \end{table}
 When propensities are not logged (Table~\ref{tab:prop}, Figure~\ref{fig:prop}), a flexible gradient-boosted propensity model is overconfident and breaks IPS (bias $+$\IpsGbtMin{} to $+$\IpsGbtMax{} across three target policies). Plain DR reduces the error but still leaves a bias of up to \DrGbtMax{}. Switch-DR and DR with shrinkage remove it ($|\text{bias}|\le\SwitchMax$).
 A simple logit propensity model is adequate for IPS and DR, but SNIPS stays biased for a target that disagrees with the logger (\SnipsLogitUnif{}). The practical rule is to report DR-type estimators with weight diagnostics, never plain IPS on estimated propensities.
 \begin{figure}[t]\centering
 \includegraphics[width=0.62\textwidth]{figures/propensity_bias.pdf}
-\caption{Absolute OPE bias (log scale) by estimator and by propensity source, top-1 target policy.}\label{fig:prop}
+\caption{Absolute OPE bias (log scale) by estimator and by propensity source, top-1 target policy. Purpose: the same bias comparison as Table~\ref{tab:prop}, to see the size of the failure of IPS at a glance.}\label{fig:prop}
 \end{figure}
 
 \subsection{Price change and forgetting}\label{sec:drift}
 \begin{table}[t]\centering\small
-\caption{Set-restricted LinUCB under a permutation of mean price levels at mid-horizon, and in a stationary world (3\,000 decisions, 20 worlds). Regret per decision.}\label{tab:drift}
+\caption{Set-restricted LinUCB under a permutation of mean price levels at mid-horizon, and in a stationary world (3\,000 decisions, 20 worlds). Regret per decision. Purpose: shows when forgetting helps (price change) and when it hurts (no change), and how a detector compares with a fixed discount.}\label{tab:drift}
 \fittable{generated/tab_drift.tex}
 \end{table}
 Discounting at 0.95 per season lowers last-quarter regret after the price change from \DriftNone{} to \DriftDisc{} (Table~\ref{tab:drift}, Figure~\ref{fig:forget}). In a stationary world the same discount raises it from \StatNone{} to \StatDisc{}. A reset at the true change point is best (\DriftOracle{}), but it is not available in practice.
 Sliding windows do not beat discounting. A CUSUM detector that resets the learner on an alarm detects the change in only \DetMin--\DetMax\% of runs, raises false alarms in the stationary world, and does not beat a fixed discount. Forgetting must therefore be chosen as a risk trade-off, not tuned away.
 \begin{figure}[t]\centering
 \includegraphics[width=0.62\textwidth]{figures/forgetting.pdf}
-\caption{Last-quarter regret with and without a price change, by forgetting rule.}\label{fig:forget}
+\caption{Last-quarter regret with and without a price change, by forgetting rule. Purpose: the trade-off of Table~\ref{tab:drift} in one picture: each rule's regret with and without a price change.}\label{fig:forget}
 \end{figure}
 
 \subsection{Non-compliance with a hidden confounder}\label{sec:compliance}
 \begin{table}[t]\centering\small
-\caption{Last-quarter regret when farmers follow the advice with probability $c$. Otherwise they plant a crop chosen partly on a hidden field factor that also shifts returns (strength on the columns). 20 worlds.}\label{tab:compliance}
+\caption{Last-quarter regret when farmers follow the advice with probability $c$. Otherwise they plant a crop chosen partly on a hidden field factor that also shifts returns (strength on the columns). 20 worlds. Purpose: shows when learning from the crop actually planted beats learning from the recommendation and when a hidden confounder reverses this.}\label{tab:compliance}
 \fittable{generated/tab_compliance.tex}
 \end{table}
 Without confounding, learning from the crop actually planted is much better than learning from the recommendation (at $c=0.3$: \CfTakenZero{} against \CfIttZero{}; Table~\ref{tab:compliance}, Figure~\ref{fig:compliance}). It stays at least as good up to moderate confounding.
@@ -139,12 +222,12 @@ When deviations are driven by a strong hidden factor, the planted-crop learner o
 Logging what was planted is necessary but not sufficient: identifying the effect of advice needs randomisation or an instrument, for example a randomised nudge.
 \begin{figure}[t]\centering
 \includegraphics[width=0.62\textwidth]{figures/compliance.pdf}
-\caption{Last-quarter regret against hidden-confounder strength for the two learning rules.}\label{fig:compliance}
+\caption{Last-quarter regret against hidden-confounder strength for the two learning rules. Purpose: the same comparison as Table~\ref{tab:compliance}, showing where the two rules cross.}\label{fig:compliance}
 \end{figure}
 
 \subsection{Tail-risk (CVaR) policy values}\label{sec:cvar}
 \begin{table}[t]\centering\small
-\caption{OPE of the lower-tail CVaR$_{10}$ of a policy's return (8\,000 logged decisions, 20 worlds): bias of the self-normalised weighted CVaR with logged, logit and boosted propensities and of the naive logged-data CVaR; coverage of 95\% season-clustered bootstrap intervals with logged propensities.}\label{tab:cvar}
+\caption{OPE of the lower-tail CVaR$_{10}$ of a policy's return (8\,000 logged decisions, 20 worlds): bias of the self-normalised weighted CVaR with logged, logit and boosted propensities and of the naive logged-data CVaR; coverage of 95\% season-clustered bootstrap intervals with logged propensities. Purpose: shows whether tail-risk policy values can be estimated off-policy and whether their intervals can be trusted.}\label{tab:cvar}
 \fittable{generated/tab_cvar.tex}
 \end{table}
 With logged propensities, weighted CVaR estimation is nearly unbiased (Table~\ref{tab:cvar}). With estimated propensities it is biased for policies that differ from the logger, and the naive CVaR of the logged returns is biased in either direction.

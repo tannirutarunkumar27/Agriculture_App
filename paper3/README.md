@@ -4,6 +4,7 @@ Data: EcoIrrigate Kolkata (real sensors, two farms, Jan–Apr 2025). Dropout is 
 
 ## Files
 * `main.tex` is in Elsevier `elsarticle` format, `[preprint,12pt,authoryear]`, with highlights, keywords, line numbers and an author-year bibliography (`elsarticle-harv`). It includes data/code, competing-interest and generative-AI declarations.
+* `GUIDE.md`: every formula (copied from `main.tex`), figure and table with its purpose and how to read it. Written by `scripts/build_paper_guides.py` and checked by `tests/test_paper_guides.py`, so it cannot go stale.
   For a numeric journal, drop `authoryear` and use `elsarticle-num`.
 * `refs.bib`: entries marked "Snippet-level" carry volume, page and DOI fields seen only in search results. Publisher hosts were blocked, so **check every entry at its DOI/PMLR/NeurIPS page before submission**.
   `fan2025maskweighted` (arXiv:2512.14221) and `arxiv2609_13864` (closest prior art) have unverified titles and authors.

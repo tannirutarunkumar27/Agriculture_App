@@ -68,14 +68,76 @@ Empirical privacy auditing \citep{jagielski2020auditing,nasr2023tight,andrew2024
 \textbf{Protocol.} For origin $T\in\{2010,\ldots,2014\}$, train on years $\le T$, validate on $T+1$ and $T+2$ (used only to choose the shrinkage factor toward persistence), and test on $T+3$ and $T+4$.
 \textbf{Features.} All built from strictly earlier years of the same district, crop and season: the differences from last year's log yield of the log yield two years ago, of the district's historical mean, of the mean of the last three years and of other districts' mean yield for the same crop last year (a peer signal); last year's log area; and crop and season indicators ($p=\Dim$ columns). Numeric features are standardised on the pooled training clients. The calendar year is excluded unless stated.
 
+\section{Methods and formulae}\label{sec:methods}
+Each rule below is implemented in \texttt{cropdss/} (\texttt{federated.py}, \texttt{dp.py}, \texttt{exp\_oneshot\_dp.py}, \texttt{exp\_paper6\_more.py}). There are $K$ clients (districts), client $k$ holds $n_k$ rows $(x_i,y_i)$ with $p$ features, and $n=\sum_k n_k$.
+
+\textbf{Target, baseline and gain.} The label is the change in log yield, $y_{i}=\log Y_{i,t}-\log Y_{i,t-1}$, and persistence predicts $0$. With $\mathrm{MAE}_k(m)$ the mean absolute error of method $m$ on client $k$, the reported gain is the percentage reduction of the client-averaged error,
+\begin{equation}\label{eq:gain}
+  \mathrm{Gain}(m)=100\,\frac{\bar M(\text{persistence})-\bar M(m)}{\bar M(\text{persistence})},\qquad \bar M(m)=\frac1K\sum_{k=1}^{K}\mathrm{MAE}_k(m),
+\end{equation}
+so a positive gain beats persistence.
+
+\textbf{Ridge model and shrinkage toward persistence.} The central ridge solution and the shrunk prediction are
+\begin{equation}\label{eq:ridge}
+  \hat w=\bigl(X^{\top}X+\lambda n\,I\bigr)^{-1}X^{\top}y,\qquad \hat y_i=\alpha_s\,x_i^{\top}\hat w,\qquad \lambda=0.01,
+\end{equation}
+where $\alpha_s\in[0,1]$ moves the prediction toward persistence ($\alpha_s=0$) and is fixed on the validation years (public constant $0.7$ in the private arms).
+
+\textbf{Clipping and the DP-FedAvg update.} Clipping to norm $C$ is $\mathrm{clip}(v,C)=v\,\min(1,C/\|v\|)$. In each round, client $k$ runs local training from the global weights $w$ and returns the update $\Delta_k$; the server adds Gaussian noise once to the sum,
+\begin{equation}\label{eq:dpfedavg}
+  w\leftarrow w+\frac1{K_r}\Bigl(\sum_{k\in\mathcal S_r}\mathrm{clip}(\Delta_k,C)+\mathcal N\bigl(0,\sigma^{2}C^{2}I\bigr)\Bigr),
+\end{equation}
+where $\mathcal S_r$ is the Poisson sample (each client independently with probability $q$, and $K_r=qK$ the fixed expected cohort size, so the sensitivity of the sum stays $C$) or, for the fixed-size study, a cohort of $K_r$ clients drawn without replacement.
+
+\textbf{Accounting.} A single Gaussian release with noise multiplier $\sigma$ has R\'enyi divergence $\varepsilon_{\mathrm{RDP}}(a)=a/(2\sigma^{2})$ at order $a$; over $T$ rounds the cost adds. With Poisson subsampling at rate $q$ and integer order $a\ge2$ \citep{mironov2017renyi,abadi2016deep},
+\begin{equation}\label{eq:rdp}
+  \varepsilon_{\mathrm{RDP}}(a)=\frac{1}{a-1}\log\sum_{j=0}^{a}\binom{a}{j}(1-q)^{a-j}q^{j}\,e^{(j^{2}-j)/(2\sigma^{2})},
+\end{equation}
+and the conversion to $(\varepsilon,\delta)$-DP, with $\delta=10^{-5}$, is
+\begin{equation}\label{eq:convert}
+  \varepsilon=\min_{a}\Bigl[\,T\,\varepsilon_{\mathrm{RDP}}(a)+\frac{\log(1/\delta)}{a-1}\Bigr].
+\end{equation}
+The noise multiplier $\sigma$ for a target $\varepsilon$ is found by bisection. Fixed-size cohorts are accounted with $q=1$ (no amplification credit), which is valid for any cohort rule. All guarantees are \emph{client-level} under add/remove-one-client adjacency.
+
+\textbf{One-shot release of ridge statistics.} Client $k$ forms $v_k=[\mathrm{vec}(X_k^{\top}X_k),\,X_k^{\top}y_k]$, clips it, and the server releases once
+\begin{equation}\label{eq:release}
+  \tilde V=\sum_{k=1}^{K}\mathrm{clip}(v_k,C)+\mathcal N\bigl(0,\sigma^{2}C^{2}I\bigr),\qquad \sigma\ \text{from \eqref{eq:rdp}--\eqref{eq:convert} with }T=1,\ q=1 .
+\end{equation}
+Split $\tilde V=[\mathrm{vec}(\tilde A),\tilde b]$, symmetrise $\tilde A\leftarrow(\tilde A+\tilde A^{\top})/2$, set its negative eigenvalues to zero to obtain $\tilde A_{+}$, and solve with a noise-aware ridge,
+\begin{equation}\label{eq:solve}
+  \hat w_{\mathrm{priv}}=\bigl(\tilde A_{+}+(\lambda n+\tau)\,I\bigr)^{-1}\tilde b,\qquad \tau=m\,\sigma C\sqrt{p},\quad m=2 .
+\end{equation}
+The choice of $\tau$ follows from random-matrix theory: a symmetric $p\times p$ Gaussian matrix with entry standard deviation $\sigma C$ has spectral norm about $2\sigma C\sqrt p$. The row count $n$ in $\lambda n$ is treated as public. The \emph{noiseless control} uses the same $\tau$ with the noise removed.
+
+\textbf{Charging the clip norm.} A private quantile finds $C$ by bisection on $\log\|v_k\|$: at each of 14 steps it releases $\#\{k:\|v_k\|\le e^{\mathrm{mid}}\}+\mathcal N(0,\sigma_c^{2})$ and compares it with $0.9\,\hat K$, where $\hat K$ is a noisy client count (15 Gaussian releases in all). The total precision is split so the whole composition costs the same as one release,
+\begin{equation}\label{eq:split}
+  \frac1{\sigma^{2}}=\frac1{\sigma_r^{2}}+\frac{15}{\sigma_c^{2}},\qquad \sigma_c^{2}=\frac{15\,\sigma^{2}}{0.1},\quad \sigma_r^{2}=\frac{\sigma^{2}}{0.9},
+\end{equation}
+that is, 10\% of the precision goes to the quantile and the release uses the remainder.
+
+\textbf{Canary audit.} A canary with vector $c$ of norm $C$ is added or not; with the other clients' clipped sum known, the adversary computes the statistic $s=(\tilde V-\text{others})^{\top}u$ along $u=c/\|c\|$ and decides ``present'' when $s>t_0$. With $\mathrm{TPR}$ and $\mathrm{FPR}$ the true- and false-positive rates on held-out trials, and lower and upper Clopper--Pearson limits $\underline{\mathrm{TPR}}$ and $\overline{\mathrm{FPR}}$ (each one-sided at 2.5\%),
+\begin{equation}\label{eq:canary}
+  \hat\varepsilon_{\mathrm{low}}=\log\frac{\underline{\mathrm{TPR}}-\delta}{\overline{\mathrm{FPR}}},
+\end{equation}
+which holds with 95\% joint confidence and is set to zero when the numerator is not positive. It is compared with the exact $\varepsilon$ of one Gaussian mechanism \citep{balle2018improving}, the smallest $\varepsilon$ with
+\begin{equation}\label{eq:exacteps}
+  \delta=\Phi\!\Bigl(-\varepsilon\sigma+\frac{1}{2\sigma}\Bigr)-e^{\varepsilon}\,\Phi\!\Bigl(-\varepsilon\sigma-\frac{1}{2\sigma}\Bigr).
+\end{equation}
+
+\textbf{State-level partial pooling.} With $\hat w_G$ the pooled solution and $(A_s,b_s)$ the (noisy) statistics of state $s$, each state's weights are
+\begin{equation}\label{eq:pool}
+  \hat w_s=\hat w_G+\bigl(A_s+\kappa I\bigr)^{-1}\bigl(b_s-A_s\hat w_G\bigr),
+\end{equation}
+so $\kappa\to\infty$ recovers the pooled model and $\kappa\to0$ the state-only fit.
+
 \section{Beating persistence}\label{sec:ladder}
 \begin{table}[t]\centering\small
-\caption{Gain over persistence (\%, client-averaged MAE, all test rows) at five rolling origins. Central (non-federated) models.}\label{tab:ladder}
+\caption{Gain over persistence (\%, client-averaged MAE, all test rows) at five rolling origins. Central (non-federated) models. Purpose: shows which simple models beat persistence at which training origin, and that the calendar-year feature, not the data, made learned models lose.}\label{tab:ladder}
 \fittable{generated/tab_ladder.tex}
 \end{table}
 \begin{figure}[t]\centering
 \includegraphics[width=0.7\linewidth]{figures/ladder.pdf}
-\caption{Gain over persistence by training origin. Removing the calendar-year feature changes the sign of the ridge model's gain at three of five origins.}\label{fig:ladder}
+\caption{Gain over persistence by training origin. Removing the calendar-year feature changes the sign of the ridge model's gain at three of five origins. Purpose: the ladder of Table~\ref{tab:ladder} as a picture, one line per model across origins.}\label{fig:ladder}
 \end{figure}
 Table~\ref{tab:ladder} and Figure~\ref{fig:ladder} give the ladder. Simple mean-change baselines lose to persistence on average. The signal is mean reversion toward a district's own history, not a common drift.
 A calendar-year feature is a linear trend that cannot extrapolate. Removing it changes the ridge model's mean gain from \RidgeYear\% to \RidgeNoYear\%. Shrinking predictions toward persistence, with the factor fixed on the validation years, gives \RidgeShrunk\% and beats persistence at every origin.
@@ -84,7 +146,7 @@ The 2014 origin (test years 2017--2018) is hardest, partly because those years c
 
 \section{Federated and DP-FedAvg training}\label{sec:fed}
 \begin{table}[t]\centering\small
-\caption{Origin 2014, no calendar-year feature. Gain over persistence (\%) on all test rows and on ex-ante rows. DP-FedAvg uses Poisson client sampling and an RDP accountant at $\delta=10^{-5}$.}\label{tab:fed}
+\caption{Origin 2014, no calendar-year feature. Gain over persistence (\%) on all test rows and on ex-ante rows. DP-FedAvg uses Poisson client sampling and an RDP accountant at $\delta=10^{-5}$. Purpose: shows what federation and DP-FedAvg noise cost relative to the central model.}\label{tab:fed}
 \fittable{generated/tab_federated.tex}
 \end{table}
 At the 2014 origin (Table~\ref{tab:fed}) the central ridge is at the persistence level on all rows. FedAvg reproduces it (\FedAvgAll\%), and DP-FedAvg stays within about one point of persistence at every budget.
@@ -96,12 +158,12 @@ The noisy matrix is symmetrised, negative eigenvalues are set to zero, and a noi
 Every private arm has a noiseless control with the same $\tau$, so the regularisation is not mistaken for signal. The shrinkage toward persistence (0.7) is a public constant.
 
 \begin{table}[t]\centering\small
-\caption{One-shot client-level DP release, clip $=0.9$-quantile of client vector norms, $m=2$. Gain over persistence (\%), mean and 95\% interval over noise repeats. The last column removes the noise-aware ridge ($\tau=0$, raw).}\label{tab:oneshot}
+\caption{One-shot client-level DP release, clip $=0.9$-quantile of client vector norms, $m=2$. Gain over persistence (\%), mean and 95\% interval over noise repeats. The last column removes the noise-aware ridge ($\tau=0$, raw). Purpose: shows the privacy--utility trade-off of the one-shot release, with noiseless controls to separate the cost of noise from the cost of regularisation.}\label{tab:oneshot}
 \fittable{generated/tab_oneshot.tex}
 \end{table}
 \begin{figure}[t]\centering
 \includegraphics[width=0.7\linewidth]{figures/privacy_utility.pdf}
-\caption{Privacy--utility at origin 2014. The one-shot release beats DP-FedAvg at $\varepsilon\ge4$. The gap to the noiseless control is the privacy cost. Charging the clip norm (green) costs almost nothing at $\varepsilon\ge4$.}\label{fig:pu}
+\caption{Privacy--utility at origin 2014. The one-shot release beats DP-FedAvg at $\varepsilon\ge4$. The gap to the noiseless control is the privacy cost. Charging the clip norm (green) costs almost nothing at $\varepsilon\ge4$. Purpose: the privacy--utility comparison of one-shot release and DP-FedAvg in one picture.}\label{fig:pu}
 \end{figure}
 Table~\ref{tab:oneshot} and Figure~\ref{fig:pu} show that, at both origins, the shrunk release beats persistence at $\varepsilon = 4$ and $16$ (lower interval bound above zero). At $\varepsilon = 1$ it does not clearly beat persistence at 2014.
 Without the noise-aware ridge, the release loses \NoRidgeLo\% to \NoRidgeHi\%, because the noisy $X^\top X$ is near singular. The method is the release plus the ridge. The noise-aware part of the ridge costs no privacy, since it uses only $\sigma$, $C$ and $p$. The base ridge $\lambda n$ uses the total training row count $n$, which we treat as public and did not charge.
@@ -116,7 +178,7 @@ Larger $m$ looked better in a sensitivity check, but $m$ was not tuned on the te
 \end{itemize}
 The private quantile matches the pilot at $\varepsilon\ge4$ and breaks down at $\varepsilon=1$, where count noise makes the bisection unreliable. The public worst-case clip is worse everywhere. The public row rules themselves help a little, probably as a regulariser; this is an observation on one panel, not a tuned claim.
 \begin{table}[t]\centering\small
-\caption{Charging the clipping norm. Gain over persistence (\%, shrunk), mean and 95\% interval over 20 noise repeats.}\label{tab:clip}
+\caption{Charging the clipping norm. Gain over persistence (\%, shrunk), mean and 95\% interval over 20 noise repeats. Purpose: shows what it costs to account for the clipping norm instead of picking it from the data for free.}\label{tab:clip}
 \fittable{generated/tab_clip.tex}
 \end{table}
 
@@ -125,14 +187,14 @@ The exact $\varepsilon$ of one Gaussian release at the calibrated noise is lower
 The correct implementation never exceeds the exact value and at $\varepsilon=4$ is about one unit below it (\CanCorrectFour{} against \CanExactFour). The audit catches a missing clipping step at $\varepsilon\le4$ and halved noise at $\varepsilon=4$. It cannot resolve $\varepsilon=16$: with 20\,000 trials the largest certifiable value is about $\ln 20\,000\approx 9.9$ before the confidence correction.
 This audit checks one mechanism's implementation. It is not a proof of privacy and says nothing about the uncharged pilot or the standardisation step.
 \begin{table}[t]\centering\small
-\caption{Canary audit (one run). Empirical lower bounds on $\varepsilon$ ($\delta=10^{-5}$). Asterisk: the bound exceeds the claimed $\varepsilon$ (bug detected). ``True'' is the actual $\varepsilon$ of the buggy mechanism.}\label{tab:canary}
+\caption{Canary audit (one run). Empirical lower bounds on $\varepsilon$ ($\delta=10^{-5}$). Asterisk: the bound exceeds the claimed $\varepsilon$ (bug detected). ``True'' is the actual $\varepsilon$ of the buggy mechanism. Purpose: checks that the implementation really gives the claimed privacy and that the audit can detect two injected bugs.}\label{tab:canary}
 \fittable{generated/tab_canary.tex}
 \end{table}
 
 \textbf{Fixed-size cohorts.} DP-FedAvg's accountant assumes Poisson client sampling; production systems usually draw fixed-size cohorts. Accounting a cohort of \Cohort{} clients over \Rounds{} rounds without any amplification credit, which is valid for any cohort rule, needs \SigRatioLo--\SigRatioHi{} times the noise (Table~\ref{tab:fixed}).
 At $\varepsilon\le4$ this turns an ineffective model into a clearly harmful one. The one-shot release needs no sampling assumption at all. A fixed-size accountant with amplification was not derived.
 \begin{table}[t]\centering\small
-\caption{Noise multiplier and gain at origin 2014 (3 repeats) for DP-FedAvg with Poisson sampling and amplification against fixed-size cohorts accounted without amplification.}\label{tab:fixed}
+\caption{Noise multiplier and gain at origin 2014 (3 repeats) for DP-FedAvg with Poisson sampling and amplification against fixed-size cohorts accounted without amplification. Purpose: shows how much extra noise is needed when the sampling assumption of the accountant does not hold.}\label{tab:fixed}
 \fittable{generated/tab_fixed.tex}
 \end{table}
 
@@ -140,7 +202,7 @@ At $\varepsilon\le4$ this turns an ineffective model into a clearly harmful one.
 Each state's weights are the pooled solution plus a ridge correction fitted on that state's statistics, with strength $\kappa$ ($\kappa\to\infty$ gives the pooled model). Without privacy, state structure helps by more than a point at both origins (Table~\ref{tab:pool}).
 With privacy it hurts at every budget we tried. Per-state sums need their own noise, and a state with about \StateMed{} clients carries far less signal than the noise. Coarser groups were not tried.
 \begin{table}[t]\centering\small
-\caption{Partial pooling. Gain over persistence (\%, shrunk). Private rows are means over noise repeats.}\label{tab:pool}
+\caption{Partial pooling. Gain over persistence (\%, shrunk). Private rows are means over noise repeats. Purpose: tests whether letting each state deviate from the pooled model helps, without and with privacy.}\label{tab:pool}
 \fittable{generated/tab_pooling.tex}
 \end{table}
 

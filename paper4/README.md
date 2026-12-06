@@ -4,6 +4,7 @@ All data are synthetic or semi-synthetic simulation. There are no human particip
 
 ## Files
 * `main.tex` is in Elsevier `elsarticle` format, `[preprint,12pt,authoryear]`, with highlights, keywords, line numbers, `elsarticle-harv` references and declarations. For a numeric journal, drop `authoryear` and use `elsarticle-num`.
+* `GUIDE.md`: every formula (copied from `main.tex`), figure and table with its purpose and how to read it. Written by `scripts/build_paper_guides.py` and checked by `tests/test_paper_guides.py`, so it cannot go stale.
 * `refs.bib`: page, volume and DOI fields come from search snippets (publisher hosts blocked). **Check every entry before submission.**
 * `make_assets.py`: run `python3 paper4/make_assets.py` from the repo root. It reads eight committed run records (economics, bandit, ope, paper4_extras ×2, paper4_more ×3) and refuses dirty-tree records. It writes `generated/` and `figures/`, and stops if a quoted claim stops being true.
 * Compiled with TeX Live 2023 without errors or undefined references.

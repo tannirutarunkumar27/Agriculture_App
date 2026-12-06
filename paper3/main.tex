@@ -90,7 +90,7 @@ The licence is recorded as CC BY 4.0 in our data notes (to be confirmed from the
 There is also a strong temporal shift (Table~\ref{tab:monthly}): April is wetter than March on both farms, which breaks exchangeability between a March calibration set and an April test stream.
 
 \begin{table}[t]\centering\small
-\caption{Mean volumetric moisture (percentage points) by month and farm, computed from the released file (run record \texttt{sensor\_conformal}).}\label{tab:monthly}
+\caption{Mean volumetric moisture (percentage points) by month and farm, computed from the released file (run record \texttt{sensor\_conformal}). Purpose: documents the March-to-April shift that breaks exchangeability between calibration and test.}\label{tab:monthly}
 \fittable{generated/tab_monthly.tex}
 \end{table}
 
@@ -101,26 +101,81 @@ Two forecasters are compared: a gradient-boosted regressor trained with random c
 Every result is a mean over 4 protocols $\times$ 3 dropout masks (12 cells) of 5-repeat cell means, and ranges over cells are reported where relevant; the per-cell 95\% intervals are in the run records. Closely spaced methods are not ranked.
 
 \begin{table}[t]\centering\small
-\caption{Six-hour-ahead mean absolute error (moisture percentage points) with all channels observed, on April. A learned forecaster does not beat persistence at this horizon on any protocol.}\label{tab:reference}
+\caption{Six-hour-ahead mean absolute error (moisture percentage points) with all channels observed, on April. A learned forecaster does not beat persistence at this horizon on any protocol. Purpose: fixes the point-forecast accuracy that the interval widths are read against.}\label{tab:reference}
 \fittable{generated/tab_reference.tex}
 \end{table}
 
 %==============================================================================
 \section{Methods}\label{sec:methods}
 %==============================================================================
-Let $s_t=|y_t-\hat y_t|$ be the absolute error of the forecast issued for step $t$ and $q_t$ the half-width used at step $t$. Labels arrive with a delay of one horizon (24 steps), so only $s_j$ with $j\le t-24$ may be used at step $t$ in all streaming methods.
+\subsection{Notation and interval rules}\label{sec:notation}
+For step $t$, let $\hat y_t$ be the forecast issued six hours earlier, $s_t=|y_t-\hat y_t|$ its absolute error and $q_t$ the half-width used for step~$t$. The interval is $[\hat y_t-q_t,\ \hat y_t+q_t]$ and the miss indicator is
+\begin{equation}\label{eq:err}
+  \mathrm{err}_t=\mathbf 1\{s_t>q_t\}.
+\end{equation}
+Labels arrive one horizon later, $L=24$ steps, so a streaming method at step $t$ may use $s_j$ and $\mathrm{err}_j$ only for $j\le t-L$. The $n$ March calibration scores are $s^{\mathrm{cal}}_1,\dots,s^{\mathrm{cal}}_n$ with order statistics $s^{\mathrm{cal}}_{(1)}\le\dots\le s^{\mathrm{cal}}_{(n)}$, and $\alpha=0.1$. Each rule below is one line of the code in \texttt{cropdss/exp\_sensor\_*.py}.
 \begin{itemize}
-  \item \textbf{Static} methods use March scores only: the marginal split-conformal quantile calibrated at MCAR 0.2; \emph{bucket} calibration (a quantile per number of missing channels); and a \emph{CP-MDA-style} method that re-masks complete calibration rows to the test pattern. These are analogues of published calibration rules in a regression setting.
-  \item \textbf{ACI} \citep{gibbs2021adaptive}: the working miscoverage level moves by $\gamma(\alpha-\mathrm{err}_{t-24})$ with $\gamma=0.02$ and the half-width is the matching quantile of the March scores. We \emph{cap} the half-width at the largest March score, because the original returns an infinite interval when the level exceeds one; the cap keeps widths finite but means a shift beyond the calibration range cannot be fully repaired.
-  \item \textbf{Recency-weighted conformal} \citep{barber2023beyond}: a weighted quantile of March scores and of the April scores whose labels have arrived, with weight $2^{-\text{age}/h}$ for a half-life $h$ of 3, 7 or 14 days and the test point carrying unit weight at $+\infty$. The half-life can also be chosen on March only.
-  \item \textbf{Quantile tracker}, the proportional term of conformal PID control \citep{angelopoulos2023pid}: $q\leftarrow\max(q+\eta(\mathrm{err}_{t-24}-\alpha),0)$ with step $\eta=c\cdot s_{90}$ and $s_{90}$ the March 90\% score quantile, $c\in\{0.02,0.05,0.10\}$. A \emph{bounded} variant clips $q$ at twice the March 99\% quantile.
-  \item \textbf{Aggregated trackers} (fixed-share weighted averaging of trackers with different steps) and \textbf{SF-OGD} (scale-free online gradient descent on the pinball loss, step $D/\sqrt{\sum g^2}$) are \emph{in the spirit of} \citet{gibbs2024online,bhatnagar2023improved} and are not faithful ports. A first SF-OGD version started its gradient sum at $10^{-12}$ and produced very wide intervals in a smoke run; the initial sum was set to one before the official run. Nothing else was tuned on April.
-  \item \textbf{Mask-aware scores.} \emph{Normalised} scores divide the absolute error by $\sigma(x,\text{mask})$, a boosted model of out-of-fold training residuals of randomly masked inputs; the tracker then runs on the normalised score. \emph{CQR} scores use boosted 5\%/95\% quantiles of the change, with the score $\max(\hat q_{lo}-y,\,y-\hat q_{hi})$ \citep{romano2019conformalized}.
-  \item \textbf{Oracle constant width}: the smallest constant half-width that covers 90\% of the April stream. It is not attainable online and is used only as a width yardstick.
+  \item \textbf{Static} methods use March scores only. The marginal split-conformal half-width, calibrated at MCAR 0.2, is
+  \begin{equation}\label{eq:split}
+    q^{\mathrm{static}}=s^{\mathrm{cal}}_{(k)},\qquad k=\lceil (n+1)(1-\alpha)\rceil .
+  \end{equation}
+  \emph{Bucket} calibration uses one such quantile per number of missing channels, and a \emph{CP-MDA-style} method re-masks complete calibration rows to the test pattern before computing \eqref{eq:split}. These are analogues of published calibration rules in a regression setting.
+  \item \textbf{ACI} \citep{gibbs2021adaptive}. The working miscoverage level moves by the delayed miss indicator and the half-width is the matching March quantile, capped at the largest March score:
+  \begin{equation}\label{eq:aci}
+  \begin{split}
+    \alpha_t&=\alpha_{t-1}+\gamma\,(\alpha-\mathrm{err}_{t-L}),\qquad \gamma=0.02,\\
+    q_t&=s^{\mathrm{cal}}_{(\min\{\lceil (n+1)(1-\alpha_t)\rceil,\,n\})},
+  \end{split}
+  \end{equation}
+  with $q_t=0$ when $\alpha_t\ge 1$. The original method returns an infinite interval when the level exceeds one; the cap keeps widths finite but means a shift beyond the calibration range cannot be fully repaired.
+  \item \textbf{Recency-weighted conformal} \citep{barber2023beyond}. Over the pool of March scores and the April scores whose labels have arrived, with weights that halve every $h$ days,
+  \begin{equation}\label{eq:decay}
+    q_t=\min\Bigl\{s:\ \sum_{j:\,s_j\le s} w_j\ \ge\ (1-\alpha)\Bigl(\sum_j w_j+1\Bigr)\Bigr\},\qquad w_j=2^{-\mathrm{age}_j/h},
+  \end{equation}
+  where the $+1$ is the test point carrying unit weight at $+\infty$, $h\in\{3,7,14\}$ days (or chosen on March only), and the pool maximum is used when the level lies beyond the pool.
+  \item \textbf{Quantile tracker}, the proportional term of conformal PID control \citep{angelopoulos2023pid}:
+  \begin{equation}\label{eq:track}
+    q_t=\max\bigl(q_{t-1}+\eta\,(\mathrm{err}_{t-L}-\alpha),\,0\bigr),\qquad q_0=q^{\mathrm{static}},\quad \eta=c\,s_{90},
+  \end{equation}
+  with $s_{90}$ the March 90\% score quantile and $c\in\{0.02,0.05,0.10\}$ (0.20 in the score study). A \emph{bounded} variant also clips $q_t\le 2\,s_{99}$, the March 99\% quantile.
+  \item \textbf{SF-OGD}, scale-free online gradient descent on the pinball loss, \emph{in the spirit of} \citet{gibbs2024online,bhatnagar2023improved} and not a faithful port:
+  \begin{equation}\label{eq:sfogd}
+  \begin{split}
+    g_t&=\mathrm{err}_{t-L}-\alpha,\qquad G_t=1+\sum_{j\le t} g_j^{2},\\
+    q_t&=\max\bigl(q_{t-1}+D\,g_t/\sqrt{G_t},\,0\bigr),\qquad D=m\,s_{99},
+  \end{split}
+  \end{equation}
+  with $m\in\{0.1,0.25,0.5\}$. A first version started $G_t$ at $10^{-12}$ and produced very wide intervals in a smoke run; the initial value was set to one before the official run. Nothing else was tuned on April.
+  \item \textbf{Aggregated trackers} (fixed-share weighting of $K=4$ trackers \eqref{eq:track} with steps $\{0.01,0.03,0.1,0.3\}\,s_{90}$, also \emph{in the spirit of} the same papers):
+  \begin{equation}\label{eq:ewa}
+  \begin{split}
+    q_t&=\sum_{k=1}^{K} w_{t,k}\,q_{t,k},\qquad
+    \ell_{t,k}=\frac{\rho_{1-\alpha}(s_t-q_{t,k})}{s_{90}},\\
+    w_{t+1,k}&=(1-\lambda)\,\frac{w_{t,k}\,e^{-\kappa\,\ell_{t-L,k}}}{\sum_{i} w_{t,i}\,e^{-\kappa\,\ell_{t-L,i}}}+\frac{\lambda}{K},
+  \end{split}
+  \end{equation}
+  where the loss enters with the label delay $L$, $\rho_\tau(u)=\tau\,u_++(1-\tau)\,u_-$ is the pinball loss, $\lambda=0.01$ and $\kappa\in\{5,20\}$ (both reported, none selected).
+  \item \textbf{Mask-aware scores.} \emph{Normalised} scores divide the error by $\hat\sigma_t=\sigma(x_t,\text{mask}_t)$, a boosted model of out-of-fold training residuals of randomly masked inputs; the tracker \eqref{eq:track} then runs on the normalised score:
+  \begin{equation}\label{eq:norm}
+    z_t=s_t/\hat\sigma_t,\qquad \text{interval}\quad \hat y_t\pm q^{z}_t\,\hat\sigma_t .
+  \end{equation}
+  \emph{CQR} scores \citep{romano2019conformalized} use boosted 5\%/95\% quantiles $\hat l_t,\hat u_t$ of the change, with
+  \begin{equation}\label{eq:cqr}
+    e_t=\max(\hat l_t-y_t,\ y_t-\hat u_t),\qquad \text{interval}\quad [\hat l_t-q^{e}_t,\ \hat u_t+q^{e}_t],
+  \end{equation}
+  where $q^{e}_t$ is the static quantile \eqref{eq:split} of $e$ or the tracker \eqref{eq:track} on $e$ (without the lower clip at zero).
+  \item \textbf{Oracle constant width.} $q^\ast$ is the 90\% empirical quantile of the April scores; the interval width is $2q^\ast$, so ``width / oracle'' is the mean interval width divided by $2q^\ast$. It is not attainable online and is used only as a width yardstick.
 \end{itemize}
-\textbf{Decision layer.} Irrigate at step $t$ when the \emph{lower} bound of the forecast moisture is below a stress level $\theta$; a stress event is a realised moisture below $\theta$. We take $\theta$ to be the 10\% quantile of the April target moisture (a design choice that fixes the event rate at \StressRate\% of steps; there is no agronomic threshold in the data) and report results at the 25\% quantile in the record.
-The cost per step is $r\times$(missed stress events)$+1\times$(false alarms) with $r\in\{2,5,10\}$. A \emph{one-sided tracker} tracks the quantile at level $r/(1+r)$ of the signed error, which is the optimal threshold for this cost structure if the forecast distribution were known.
-Costs are illustrative, not agronomic.
+\textbf{Decision layer.} With lower bound $l_t$ (the lower interval end), irrigate at step $t$ when $l_t<\theta$, where $\theta$ is a stress level and a stress event is $y_t<\theta$. We take $\theta$ to be the 10\% quantile of the April target moisture (a design choice that fixes the event rate at \StressRate\% of steps; there is no agronomic threshold in the data) and report results at the 25\% quantile in the record.
+For a miss-to-false-alarm cost ratio $r\in\{2,5,10\}$ the cost per step over $N$ steps is
+\begin{equation}\label{eq:cost}
+  C_r=\frac1N\sum_{t=1}^{N}\Bigl[\,r\,\mathbf 1\{y_t<\theta,\ l_t\ge\theta\}+\mathbf 1\{y_t\ge\theta,\ l_t<\theta\}\Bigr].
+\end{equation}
+Irrigating costs $1-P(y_t<\theta)$ in expectation and not irrigating costs $r\,P(y_t<\theta)$, so the cost-optimal rule is to irrigate when $P(y_t<\theta\mid x_t)\ge 1/(1+r)$. The \emph{one-sided tracker} implements this by tracking a lower bound that holds with probability $r/(1+r)$:
+\begin{equation}\label{eq:onesided}
+  l_t=\hat y_t-q^{(r)}_t,\qquad q^{(r)}_t\ \text{from \eqref{eq:track} with }\alpha_r=\tfrac{1}{1+r},\ \ \mathrm{err}_t=\mathbf 1\{\hat y_t-y_t>q^{(r)}_t\},
+\end{equation}
+started at the March $r/(1+r)$ quantile of the signed error and with $\eta=0.1\,s_{90}$. Costs are illustrative, not agronomic.
 
 %==============================================================================
 \section{Results}\label{sec:results}
@@ -128,7 +183,7 @@ Costs are illustrative, not agronomic.
 
 \subsection{Static intervals under-cover, with or without mask conditioning}\label{sec:static}
 \begin{table}[t]\centering\small
-\caption{Static calibration rules and ACI on the April stream (12 cells: 4 protocols $\times$ 3 masks). Target coverage 0.90. Width is the mean full interval width in moisture percentage points.}\label{tab:static}
+\caption{Static calibration rules and ACI on the April stream (12 cells: 4 protocols $\times$ 3 masks). Target coverage 0.90. Width is the mean full interval width in moisture percentage points. Purpose: tests whether static rules, with or without mask conditioning, reach 0.90 coverage.}\label{tab:static}
 \fittable{generated/tab_static.tex}
 \end{table}
 Every static rule under-covers on average (Table~\ref{tab:static}); coverage over the 12 cells ranges from \StaticMin{} to \StaticMax{} across the three static rules and two forecasters. The loss is similar for the marginal rule, for bucket calibration and for the CP-MDA-style rule, and bucket calibration improves the worst missing-count bucket only slightly.
@@ -137,16 +192,16 @@ A learned forecaster is not better than persistence for intervals: it has no nar
 
 \begin{figure}[t]\centering
 \includegraphics[width=0.62\textwidth]{figures/static_coverage.pdf}
-\caption{April coverage of the marginal static interval, learned forecaster, by protocol and dropout mask. Dashed line: 0.90 target.}\label{fig:static}
+\caption{April coverage of the marginal static interval, learned forecaster, by protocol and dropout mask. Dashed line: 0.90 target. Purpose: shows which protocol and mask lose the most coverage.}\label{fig:static}
 \end{figure}
 \begin{table}[t]\centering\small
-\caption{Marginal static coverage by protocol, learned forecaster, MCAR 0.2 (mean and 95\% interval over 5 repeats).}\label{tab:staticprot}
+\caption{Marginal static coverage by protocol, learned forecaster, MCAR 0.2 (mean and 95\% interval over 5 repeats). Purpose: the numbers behind Figure~\ref{fig:static}, with uncertainty.}\label{tab:staticprot}
 \fittable{generated/tab_static_protocol.tex}
 \end{table}
 
 \subsection{Drift-aware methods restore coverage; the width is the open problem}\label{sec:drift}
 \begin{table}[t]\centering\small
-\caption{Drift-aware intervals on the April stream, 6-h label delay (12 cells). Width / oracle is relative to the smallest constant width covering 90\% in hindsight. Worst week is the lowest weekly coverage.}\label{tab:drift}
+\caption{Drift-aware intervals on the April stream, 6-h label delay (12 cells). Width / oracle is relative to the smallest constant width covering 90\% in hindsight. Worst week is the lowest weekly coverage. Purpose: compares the drift-aware methods on coverage, width and robustness in one place.}\label{tab:drift}
 \fittable{generated/tab_drift.tex}
 \end{table}
 Table~\ref{tab:drift} and Figure~\ref{fig:frontier} give the coverage--width trade-off. Static coverage is \StaticAugCov{} (learned) overall and falls from \StaticAugFirst{} in the first half of April to \StaticAugSecond{} in the second.
@@ -157,12 +212,12 @@ A smaller step is narrower and under-covers (step 0.02: \TrackSmallCov{} at \Tra
 
 \begin{figure}[t]\centering
 \includegraphics[width=0.98\textwidth]{figures/coverage_width.pdf}
-\caption{Coverage--width trade-off on April for the two forecasters. The star is the hindsight constant width at 0.90 coverage (not attainable online). Trackers with larger steps move up and to the right.}\label{fig:frontier}
+\caption{Coverage--width trade-off on April for the two forecasters. The star is the hindsight constant width at 0.90 coverage (not attainable online). Trackers with larger steps move up and to the right. Purpose: shows the coverage--width trade-off graphically; a method is better the further up and to the left it lies.}\label{fig:frontier}
 \end{figure}
 
 \subsection{Mask-aware scores, bounded and aggregated trackers}\label{sec:scores}
 \begin{table}[t]\centering\small
-\caption{Scores and tracker variants on the April stream (12 cells). Normalised and CQR scores use the tracker on their own score.}\label{tab:scores}
+\caption{Scores and tracker variants on the April stream (12 cells). Normalised and CQR scores use the tracker on their own score. Purpose: tests whether mask-aware scores, bounded trackers or aggregation improve on the plain tracker.}\label{tab:scores}
 \fittable{generated/tab_scores.tex}
 \end{table}
 Table~\ref{tab:scores} compares score functions and tracker variants.
@@ -172,12 +227,12 @@ Table~\ref{tab:scores} compares score functions and tracker variants.
 
 \subsection{What the intervals buy a decision}\label{sec:decision}
 \begin{table}[t]\centering\small
-\caption{Irrigation decision, learned forecaster, $\theta$ = April 10\% moisture quantile (stress events in \StressRate\% of steps). Cost per step at miss:false-alarm ratios 2, 5, 10. Sensitivity and false-alarm rate of the one-sided tracker are shown as $r=2/5/10$.}\label{tab:decision}
+\caption{Irrigation decision, learned forecaster, $\theta$ = April 10\% moisture quantile (stress events in \StressRate\% of steps). Cost per step at miss:false-alarm ratios 2, 5, 10. Sensitivity and false-alarm rate of the one-sided tracker are shown as $r=2/5/10$. Purpose: shows what each interval rule is worth in an irrigation decision.}\label{tab:decision}
 \fittable{generated/tab_decision.tex}
 \end{table}
 \begin{figure}[t]\centering
 \includegraphics[width=0.58\textwidth]{figures/decision_cost.pdf}
-\caption{Decision cost versus cost ratio (learned forecaster).}\label{fig:decision}
+\caption{Decision cost versus cost ratio (learned forecaster). Purpose: shows where intervals start to pay off relative to the point forecast as misses become costlier.}\label{fig:decision}
 \end{figure}
 Table~\ref{tab:decision} and Figure~\ref{fig:decision} give four findings.
 \emph{Intervals pay off when misses are costly}: the point forecast catches only \PointSens{} of stress events and its cost rises to \PointCostTen{} at a ten-to-one ratio, against \OneCostTen{} for the one-sided tracker. At a ratio of two the point forecast (\PointCostTwo{}) is as good as the one-sided tracker (\OneCostTwo{}), so no interval is needed when a miss costs only twice a false alarm.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build one submission zip per manuscript. Each zip holds: main.tex, refs.bib, README.md (novelty, status, target journals, checklist), highlights.txt,
+# Build one submission zip per manuscript. Each zip holds: main.tex, refs.bib, README.md (novelty, status, target journals, checklist), GUIDE.md (every formula, figure and table with its purpose), highlights.txt,
 # generated/ (tables and number macros), figures/, the compiled main.pdf + main.bbl, and supplementary/ (make_assets.py, the run records the numbers come from,
 # the configs that produced them, and the venue/format research report).
 # Needs pdflatex + bibtex (TeX Live with lmodern, adjustbox, elsarticle). Run from the repository root:  scripts/build_submission_zips.sh [paper paper3 ...]
@@ -12,9 +12,10 @@ declare -A NAME=([paper]=paper2_audit_negative_result [paper3]=paper3_conformal_
 declare -A CONFIGS=([paper]="configs/paper1/*.yaml configs/paper2/*.yaml" [paper3]="configs/paper3/sensor_*.yaml" [paper4]="configs/paper4/*.yaml" [paper5]="configs/paper5/*.yaml"
                     [paper6]="configs/real/yield_baselines.yaml configs/real/federated_national_noyear.yaml configs/real/oneshot_dp.yaml configs/real/paper6_more.yaml configs/real/paper6_canary.yaml")
 WANT=("$@"); [ ${#WANT[@]} -eq 0 ] && WANT=(paper paper3 paper4 paper5 paper6)
+python3 scripts/build_paper_guides.py >/dev/null   # GUIDE.md: formulae, figures and tables with their purpose (copied from main.tex, so always current)
 for d in "${WANT[@]}"; do
   n=${NAME[$d]}; P="$TMP/$n"; mkdir -p "$P/supplementary/run_records" "$P/supplementary/configs"
-  cp "$d/main.tex" "$d/refs.bib" "$d/README.md" "$P/"; cp -r "$d/generated" "$d/figures" "$P/"
+  cp "$d/main.tex" "$d/refs.bib" "$d/README.md" "$d/GUIDE.md" "$P/"; cp -r "$d/generated" "$d/figures" "$P/"
   if [ -f "$d/highlights.txt" ]; then cp "$d/highlights.txt" "$P/"
   else sed -n '/\\begin{highlights}/,/\\end{highlights}/p' "$d/main.tex" | sed -n 's/^\\item //p' > "$P/highlights.txt"; fi
   cp "$d/make_assets.py" "$P/supplementary/"

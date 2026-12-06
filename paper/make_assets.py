@@ -276,7 +276,7 @@ ax.set_xlabel("Maximum tree depth")
 ax.set_ylabel("Accuracy")
 ax.set_ylim(0, 1.05)
 fig.tight_layout()
-fig.savefig(FIG / "kaggle_depth.pdf")
+fig.savefig(FIG / "kaggle_depth.pdf", metadata={"CreationDate": None, "ModDate": None})
 plt.close(fig)
 
 fig, ax = plt.subplots(figsize=(3.4, 2.3))
@@ -287,7 +287,7 @@ ax.text(2.45, cid["chance"] + 0.006, "chance", color=RED, fontsize=7, ha="right"
 ax.set_ylabel("Crop-identification accuracy")
 ax.set_ylim(0, 0.2)
 fig.tight_layout()
-fig.savefig(FIG / "agrifield_cropid.pdf")
+fig.savefig(FIG / "agrifield_cropid.pdf", metadata={"CreationDate": None, "ModDate": None})
 plt.close(fig)
 
 order = [("feat:ecocrop", "EcoCrop features"), ("feat:ecocrop_shuffled", "EcoCrop features (shuffled)"), ("feat:advisory", "Rule-table features"),
@@ -305,7 +305,7 @@ for ax, reg, ttl in zip(axes, ("iid", "fewshot_5"), ("i.i.d. split", "5-shot rar
 axes[0].set_yticks(range(len(order)))
 axes[0].set_yticklabels([lab for _, lab in reversed(order)], fontsize=7)
 fig.tight_layout()
-fig.savefig(FIG / "knowledge_arms.pdf")
+fig.savefig(FIG / "knowledge_arms.pdf", metadata={"CreationDate": None, "ModDate": None})
 plt.close(fig)
 
 order2 = [("logit_adjust", "Class-prior logit adjustment"), ("balanced_relaxed", "Balanced weights"), ("soft:oracle_env", "Soft prior, leaky oracle"), ("soft:ecocrop", "Soft prior, EcoCrop"),
@@ -320,6 +320,6 @@ ax.set_yticks(range(len(order2)))
 ax.set_yticklabels([lab for _, lab in reversed(order2)], fontsize=7)
 ax.set_xlabel("Rare-crop recall change at 5 shots (points)")
 fig.tight_layout()
-fig.savefig(FIG / "fewshot_priors.pdf")
+fig.savefig(FIG / "fewshot_priors.pdf", metadata={"CreationDate": None, "ModDate": None})
 plt.close(fig)
 print("generated:", sorted(p.name for p in list(GEN.glob("*")) + list(FIG.glob("*"))))

@@ -120,6 +120,57 @@ Pairwise model differences use the corrected resampled $t$-test \citep{nadeau200
 with frozen hyper-parameters. The AgriField audit is repeated over \AgSeeds{} seeds (fold shuffling and forest randomness); for leave-district-out the five districts, not the seeds, are the sampling units. The knowledge experiments use \KnowRepeats{} repeats (soft priors: \FewRepeats{}), and
 significance of each paired contrast is judged after Holm correction within each regime (\HolmM{} contrasts per column of Table~\ref{tab:know}, \HolmMfew{} per column of Table~\ref{tab:few}). All experiments are seeded, and each run record stores the code revision, a hash of the data, the configuration and the seed.
 
+\subsection{Formulae used in the audit}\label{sec:formulae}
+Each formula below corresponds to a function in \texttt{cropdss/} (\texttt{stats.py}, \texttt{knowledge.py}, \texttt{priors.py}).
+
+\textbf{Paired comparison on resampled folds.} For $J=50$ partitions, let $d_j$ be the accuracy difference of two models on partition $j$, $\bar d$ its mean and $s_d^{2}$ its sample variance. The corrected resampled $t$ statistic \citep{nadeau2003inference} inflates the variance of the naive paired test for the overlap between training sets,
+\begin{equation}\label{eq:nb}
+  t=\frac{\bar d}{\sqrt{\bigl(\tfrac1J+\tfrac{n_{\mathrm{test}}}{n_{\mathrm{train}}}\bigr)\,s_d^{2}}},\qquad t\sim t_{J-1}\ \text{under the null.}
+\end{equation}
+On a single fixed split, McNemar's exact test uses only the $b$ rows that model A gets right and B wrong and the $c$ rows with the reverse; under the null $\min(b,c)$ is binomial with $b+c$ trials and success probability $\tfrac12$,
+\begin{equation}\label{eq:mcnemar}
+  p=\min\Bigl\{1,\ 2\sum_{i=0}^{\min(b,c)}\binom{b+c}{i}2^{-(b+c)}\Bigr\},
+\end{equation}
+which is conservative \citep{fagerland2013mcnemar}. When $m$ paired contrasts are tested within one regime, Holm's step-down adjustment of the ordered $p$-values $p_{(1)}\le\cdots\le p_{(m)}$ is
+\begin{equation}\label{eq:holm}
+  p^{\mathrm{adj}}_{(i)}=\min\Bigl\{1,\ \max_{j\le i}\,(m-j+1)\,p_{(j)}\Bigr\}.
+\end{equation}
+
+\textbf{Agronomic envelopes and margins.} An envelope for crop $c$ and feature $f$ has four numbers $v_{\min}\le o_{\mathrm{lo}}\le o_{\mathrm{hi}}\le v_{\max}$ (survivable and optimal range). The margin of a value $v$ is a trapezoid, equal to $1$ inside the optimal range, falling linearly to $0$ at the survivable limits and $0$ outside,
+\begin{equation}\label{eq:margin}
+  g_{cf}(v)=\begin{cases}
+    1 & o_{\mathrm{lo}}\le v\le o_{\mathrm{hi}},\\
+    (v-v_{\min})/(o_{\mathrm{lo}}-v_{\min}) & v_{\min}\le v<o_{\mathrm{lo}},\\
+    (v_{\max}-v)/(v_{\max}-o_{\mathrm{hi}}) & o_{\mathrm{hi}}<v\le v_{\max},\\
+    0 & \text{otherwise.}
+  \end{cases}
+\end{equation}
+The \emph{margin features} of a row are all $g_{cf}(x_f)$ for the covered (crop, feature) cells. The \emph{violation count} of crop $c$ is the number of its covered features outside the survivable range, and the \emph{hard mask} removes infeasible crops and renormalises,
+\begin{equation}\label{eq:mask}
+  V_c(x)=\sum_{f}\mathbf 1\{x_f\notin[v_{\min,cf},\,v_{\max,cf}]\},\qquad \tilde p_c(x)=\frac{p_c(x)\,\mathbf 1\{V_c(x)=0\}}{\sum_{c'}p_{c'}(x)\,\mathbf 1\{V_{c'}(x)=0\}} ,
+\end{equation}
+and a value exactly on a bound is not a violation. A crop whose envelope the true row violates is therefore deleted for good, which is why hard masks cannot recover from conflicting knowledge.
+
+\textbf{Soft priors and class-prior correction.} A soft prior score aggregates the margins with a small offset $\alpha=0.05$ and is capped so it cannot delete a crop,
+\begin{equation}\label{eq:score}
+  s_c(x)=\max\Bigl\{-3,\ \sum_{f}\log\frac{g_{cf}(x_f)+\alpha}{1+\alpha}\Bigr\}\ \le 0 ,
+\end{equation}
+with cells without a rule counted as $g=1$. With model probabilities $p_c(x)$, the soft margin prior, linear pooling and logit adjustment of the training class frequencies $\pi_c$ \citep{menon2021longtail} are
+\begin{equation}\label{eq:softforms}
+\begin{split}
+  \tilde p^{\mathrm{soft}}_c&\propto \exp\bigl(\log p_c(x)+\lambda\,s_c(x)\bigr),\\
+  \tilde p^{\mathrm{pool}}_c&=(1-w)\,p_c(x)+w\,\mathrm{softmax}_c\bigl(s(x)\bigr),\\
+  \tilde p^{\mathrm{LA}}_c&\propto \exp\bigl(\log p_c(x)-\tau\log\pi_c\bigr).
+\end{split}
+\end{equation}
+Every strength $\lambda,w,\tau$ is chosen from a grid that contains zero (``ignore the prior'') on five-fold out-of-fold probabilities by the class-balanced log-loss, in which every class has equal total weight,
+\begin{equation}\label{eq:cbll}
+  L=-\frac{\sum_i \omega_i\,\log p_{y_i}(x_i)}{\sum_i\omega_i},\qquad \omega_i=\frac1{n_{y_i}},
+\end{equation}
+with ties going to the smallest value.
+
+\textbf{Reported effects.} The effect of a knowledge source on accuracy or rare-class recall is the paired difference against the base model on the same repeat, in percentage points, $\Delta^{\mathrm{src}}=\mathrm{score}(\text{with source})-\mathrm{score}(\text{base})$, and the evidence of \emph{knowledge-specific} benefit is the contrast with its shuffled control, $\Delta^{\mathrm{src}}-\Delta^{\mathrm{shuffled}}$, which is zero if the model gains from the extra features alone.
+
 %==============================================================================
 \section{Audit results}\label{sec:audit}
 %==============================================================================
