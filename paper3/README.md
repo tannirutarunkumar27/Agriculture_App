@@ -6,8 +6,8 @@ Data: EcoIrrigate Kolkata (real sensors, two farms, Jan–Apr 2025). Dropout is 
 * `main.tex` is in Elsevier `elsarticle` format, `[preprint,12pt,authoryear]`, with highlights, keywords, line numbers and an author-year bibliography (`elsarticle-harv`). It includes data/code, competing-interest and generative-AI declarations.
 * `GUIDE.md`: every formula (copied from `main.tex`), figure and table with its purpose and how to read it. Written by `scripts/build_paper_guides.py` and checked by `tests/test_paper_guides.py`, so it cannot go stale.
   For a numeric journal, drop `authoryear` and use `elsarticle-num`.
-* `refs.bib`: entries marked "Snippet-level" carry volume, page and DOI fields seen only in search results. Publisher hosts were blocked, so **check every entry at its DOI/PMLR/NeurIPS page before submission**.
-  `fan2025maskweighted` (arXiv:2512.14221) and `arxiv2609_13864` (closest prior art) have unverified titles and authors.
+* `refs.bib`: `docs/42_reference_verification_report.md` (made by `scripts/verify_refs.py`) records a Crossref/OpenAlex/DataCite check of every entry. Titles, first authors and years match for the VERIFIED ones; arXiv-only entries are confirmed to exist but their published pages and year are not checkable here. The `%` comment above each entry says what was checked. Before submission, still check the arXiv-only and "Snippet-level" entries at their DOI/PMLR/NeurIPS page.
+  `fan2025maskweighted` (arXiv:2512.14221) and `arxiv2609_13864` (closest prior art) were corrected on 2026-12-06 from their OpenAlex records (the earlier titles were paraphrases); both remain preprints and only their abstracts were read.
 * `make_assets.py`: run `python3 paper3/make_assets.py` from the repo root. It reads the committed records `sensor_conformal`, `sensor_drift` and `sensor_scores` and refuses dirty-tree records. It writes `generated/*.tex` and `figures/*.pdf`, and stops if a claim quoted in the text stops being true.
 * Compiled with TeX Live 2023 (pdflatex + bibtex) without errors, undefined references or overfull lines. Author block and declarations are placeholders.
 
@@ -18,7 +18,7 @@ These are empirical results on real IoT data, not new theory:
 3. Mask-aware scores help only a forecaster that ignores the sensors.
 4. A decision-cost layer shows when intervals pay off.
 
-Closest prior art is arXiv 2609.13864 (conformal + water balance for irrigation), seen only as a snippet and with no dropout or drift. Read it before submission.
+Closest prior art is arXiv 2609.13864 (Scariolo; conformal + water balance for irrigation; no dropout or drift). Only its abstract was read, so read the full text before submission.
 
 ## Implementation status
 Done: every experiment and number in the manuscript.

@@ -5,7 +5,7 @@ The paper covers exact attribution baselines, retraining-based faithfulness, cou
 ## Files
 * `main.tex` is in Elsevier `elsarticle` format, `[preprint,12pt,authoryear]`, with highlights, keywords, line numbers, `elsarticle-harv` references and declarations.
 * `GUIDE.md`: every formula (copied from `main.tex`), figure and table with its purpose and how to read it. Written by `scripts/build_paper_guides.py` and checked by `tests/test_paper_guides.py`, so it cannot go stale.
-* `refs.bib`: most entries were written from recollection with uncertain fields omitted (marked UNVERIFIED). **Check every entry.**
+* `refs.bib`: `docs/42_reference_verification_report.md` (made by `scripts/verify_refs.py`) records a Crossref/OpenAlex/DataCite check of every entry. Titles, first authors and years match for the VERIFIED ones; arXiv-only entries are confirmed to exist but their published pages and year are not checkable here. The `%` comment above each entry says what was checked.
 * `make_assets.py`: run `python3 paper5/make_assets.py` from the repo root. It reads five committed run records (explain_kaggle, explain_real, roar, tamper, paper5_more) and refuses dirty-tree records. It stops if a quoted claim stops being true.
 * Compiled with TeX Live 2023 without errors or undefined references.
 

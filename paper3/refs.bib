@@ -5,6 +5,7 @@
 % Entries marked "note = {UNVERIFIED: ...}" are missing fields that were deliberately left out rather than guessed.
 % Before submission: check each entry against its DOI/publisher page and fill the omitted fields.
 
+% checked 2026-12-06 by scripts/verify_refs.py: VERIFIED: title, first author, year and venue fields match the Crossref/OpenAlex record
 @book{vovk2005algorithmic,
   author    = {Vovk, V. and Gammerman, A. and Shafer, G.},
   title     = {Algorithmic Learning in a Random World},
@@ -15,121 +16,127 @@
   note      = {Snippet-level (Springer record); a second edition (2022, DOI 10.1007/978-3-031-06649-8) exists}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: FILLABLE: title and first author match the Crossref/OpenAlex record; missing DOI, volume or pages were added from that record
 @article{lei2018distribution,
   author  = {Lei, J. and G'Sell, M. and Rinaldo, A. and Tibshirani, R. J. and Wasserman, L.},
   title   = {Distribution-free predictive inference for regression},
   journal = {Journal of the American Statistical Association},
   volume  = {113}, number = {523}, pages = {1094--1111},
   year    = {2018},
-  note    = {Snippet-level (RePEc record; arXiv:1604.04173). DOI 10.1080/01621459.2017.1307116 seen only in a secondary source}
+  doi = {10.1080/01621459.2017.1307116}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: FILLABLE: title and first author match the Crossref/OpenAlex record; missing DOI, volume or pages were added from that record
 @article{angelopoulos2023gentle,
   author  = {Angelopoulos, A. N. and Bates, S.},
   title   = {Conformal prediction: A gentle introduction},
   journal = {Foundations and Trends in Machine Learning},
   year    = {2023},
-  note    = {UNVERIFIED: volume and pages omitted}
+  doi = {10.1561/9781638281597}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: PREPRINT ONLY: only an arXiv/SSRN record was found: title, first author and existence confirmed; published volume, pages and year NOT checkable here
 @inproceedings{tibshirani2019covariate,
   author    = {Tibshirani, R. J. and Barber, R. F. and Cand{\`e}s, E. J. and Ramdas, A.},
   title     = {Conformal prediction under covariate shift},
   booktitle = {Advances in Neural Information Processing Systems 32},
-  year      = {2019},
-  note      = {Snippet-level (NeurIPS page; arXiv:1904.06019); pages not seen}
+  year      = {2019}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: VERIFIED: title, first author, year and venue fields match the Crossref/OpenAlex record
 @article{barber2023beyond,
   author  = {Barber, R. F. and Cand{\`e}s, E. J. and Ramdas, A. and Tibshirani, R. J.},
   title   = {Conformal prediction beyond exchangeability},
   journal = {The Annals of Statistics},
   volume  = {51}, number = {2}, pages = {816--845},
   year    = {2023},
-  doi     = {10.1214/23-AOS2276},
-  note    = {Snippet-level (Project Euclid; arXiv:2202.13415)}
+  doi     = {10.1214/23-AOS2276}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: PREPRINT ONLY: only an arXiv/SSRN record was found: title, first author and existence confirmed; published volume, pages and year NOT checkable here
 @inproceedings{gibbs2021adaptive,
   author    = {Gibbs, I. and Cand{\`e}s, E. J.},
   title     = {Adaptive conformal inference under distribution shift},
   booktitle = {Advances in Neural Information Processing Systems},
-  year      = {2021},
-  note      = {UNVERIFIED}
+  year      = {2021}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: PREPRINT ONLY: only an arXiv/SSRN record was found: title, first author and existence confirmed; published volume, pages and year NOT checkable here
 @inproceedings{zaffran2022adaptive,
   author    = {Zaffran, M. and F{\'e}ron, O. and Goude, Y. and Josse, J. and Dieuleveut, A.},
   title     = {Adaptive conformal predictions for time series},
   booktitle = {Proceedings of the 39th International Conference on Machine Learning (ICML)},
   series    = {Proceedings of Machine Learning Research}, volume = {162}, pages = {25834--25866},
-  year      = {2022},
-  note      = {Snippet-level (PMLR page via search summary; arXiv:2202.07282); author order to be checked}
+  year      = {2022}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: FILLABLE: title and first author match the Crossref/OpenAlex record; missing DOI, volume or pages were added from that record
 @inproceedings{angelopoulos2023pid,
   author    = {Angelopoulos, A. N. and Cand{\`e}s, E. J. and Tibshirani, R. J.},
   title     = {Conformal {PID} control for time series prediction},
   booktitle = {Advances in Neural Information Processing Systems 36},
   year      = {2023},
-  note      = {Snippet-level (NeurIPS poster page; arXiv:2307.16895); volume number and pages UNVERIFIED}
+  pages = {23047--23074},
+  doi = {10.52202/075280-1000}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: PREPRINT ONLY: only an arXiv/SSRN record was found: title, first author and existence confirmed; published volume, pages and year NOT checkable here
 @article{gibbs2024online,
   author  = {Gibbs, I. and Cand{\`e}s, E. J.},
   title   = {Conformal inference for online prediction with arbitrary distribution shifts},
   journal = {Journal of Machine Learning Research},
   volume  = {25}, number = {162}, pages = {1--36},
-  year    = {2024},
-  note    = {Snippet-level (JMLR page; arXiv:2208.08401)}
+  year    = {2024}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: PREPRINT ONLY: only an arXiv/SSRN record was found: title, first author and existence confirmed; published volume, pages and year NOT checkable here
 @inproceedings{bhatnagar2023improved,
   author    = {Bhatnagar, A. and Wang, H. and Xiong, C. and Bai, Y.},
   title     = {Improved online conformal prediction via strongly adaptive online learning},
   booktitle = {Proceedings of the 40th International Conference on Machine Learning (ICML)},
   series    = {Proceedings of Machine Learning Research}, volume = {202}, pages = {2337--2363},
-  year      = {2023},
-  note      = {Snippet-level (PMLR page; arXiv:2302.07869)}
+  year      = {2023}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: PREPRINT ONLY: only an arXiv/SSRN record was found: title, first author and existence confirmed; published volume, pages and year NOT checkable here
 @inproceedings{romano2019conformalized,
   author    = {Romano, Y. and Patterson, E. and Cand{\`e}s, E. J.},
   title     = {Conformalized quantile regression},
   booktitle = {Advances in Neural Information Processing Systems 32},
   pages     = {3543--3553},
-  year      = {2019},
-  note      = {Snippet-level (NeurIPS metadata; arXiv:1905.03222)}
+  year      = {2019}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: PREPRINT ONLY: only an arXiv/SSRN record was found: title, first author and existence confirmed; published volume, pages and year NOT checkable here
 @inproceedings{zaffran2023missing,
   author    = {Zaffran, M. and Dieuleveut, A. and Josse, J. and Romano, Y.},
   title     = {Conformal prediction with missing values},
   booktitle = {Proceedings of the 40th International Conference on Machine Learning (ICML)},
   series    = {Proceedings of Machine Learning Research}, volume = {202}, pages = {40578--40604},
-  year      = {2023},
-  note      = {Snippet-level (PMLR page; arXiv:2306.02732). Introduces CP-MDA}
+  year      = {2023}
 }
 
+% checked 2026-12-06 via OpenAlex record of arXiv:2512.14221: title, authors and date taken from that record (the earlier title was a paraphrase). Preprint; not peer reviewed as far as the record shows.
 @misc{fan2025maskweighted,
-  author = {Fan and others},
-  title  = {Mask-conditional weighted conformal prediction with missing data},
+  author = {Fan, Jiarong and Park, Juhyun and Vo, Thi Phuong Thuy and Brunel, Nicolas},
+  title  = {Mask-Conditional Conformal Prediction: Valid Uncertainty For All Missing Data Mechanisms},
   year   = {2025},
-  note   = {arXiv:2512.14221 (identifier from the authors' code repository, docs/14). Title, full author list and year UNVERIFIED; the paper itself was not readable. Replace before submission}
+  note   = {arXiv:2512.14221}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: VERIFIED: title, first author, year and venue fields match the Crossref/OpenAlex record
 @misc{ecoirrigate2025,
   key          = {EcoIrrigate},
   title        = {{EcoIrrigate}: Multi-sensor soil moisture monitoring dataset from {Kolkata, India} ({Jan--Apr} 2025)},
   howpublished = {Mendeley Data, version 1},
   year         = {2026},
-  doi          = {10.17632/8x4v7yy3ds.1},
-  note         = {Title, DOI and date (23 Feb 2026) snippet-level; dataset authors and licence UNVERIFIED. Associated manuscript: ``From Rule-Based to Deep Learning: Multi-Task Sensor Calibration and Soil Moisture Forecasting for Precision Irrigation'' (not found)}
+  doi          = {10.17632/8x4v7yy3ds.1}
 }
 
+% checked 2026-12-06 via OpenAlex record of arXiv:2609.13864 (dated 2026-09-12): title and author taken from that record (the earlier title was a paraphrase). Preprint.
 @misc{arxiv2609_13864,
-  key    = {arXiv:2609.13864},
-  title  = {Physics-based water balance with random-forest correction and conformal prediction intervals for smart irrigation},
+  author = {Scariolo, Andrea},
+  title  = {An Uncertainty-Aware Hybrid Mathematical-Machine-Learning Model for Smart Irrigation Decision Support},
   year   = {2026},
-  note   = {arXiv:2609.13864. Seen only as a search snippet: title paraphrased, authors UNVERIFIED, not peer reviewed. Read and replace before submission}
+  note   = {arXiv:2609.13864}
 }

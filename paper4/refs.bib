@@ -3,14 +3,16 @@
 % result snippets of the official venue (docs/research/research_notes/Journal formats for crop AI papers/venues_paper_4.md) but no landing page
 % was opened. Entries marked UNVERIFIED have fields omitted rather than guessed. Check every entry against its publisher record before submission.
 
+% checked 2026-12-06 by scripts/verify_refs.py: FILLABLE: title and first author match the Crossref/OpenAlex record; missing DOI, volume or pages were added from that record
 @inproceedings{li2010contextual,
   author    = {Li, L. and Chu, W. and Langford, J. and Schapire, R. E.},
   title     = {A contextual-bandit approach to personalized news article recommendation},
   booktitle = {Proceedings of the 19th International Conference on World Wide Web (WWW)},
   year      = {2010}, pages = {661--670},
-  note      = {Snippet-level: WWW 2010 pp. 661--670, arXiv:1003.0146; ACM DOI not seen}
+  doi = {10.1145/1772690.1772758}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: FILLABLE: title and first author match the Crossref/OpenAlex record; missing DOI, volume or pages were added from that record
 @inproceedings{garivier2011upper,
   author    = {Garivier, A. and Moulines, E.},
   title     = {On upper-confidence bound policies for switching bandit problems},
@@ -18,65 +20,66 @@
   publisher = {Springer},
   year      = {2011},
   doi       = {10.1007/978-3-642-24412-4_16},
-  note      = {Snippet-level; pages not seen}
+  pages = {174--188}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: PREPRINT ONLY: only an arXiv/SSRN record was found: title, first author and existence confirmed; published volume, pages and year NOT checkable here
 @inproceedings{russac2019weighted,
   author    = {Russac, Y. and Vernade, C. and Capp{\'e}, O.},
   title     = {Weighted linear bandits for non-stationary environments},
   booktitle = {Advances in Neural Information Processing Systems 32},
-  year      = {2019},
-  note      = {Snippet-level: NeurIPS 32, arXiv:1909.09146; page numbers conflict between sources, omitted}
+  year      = {2019}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: PREPRINT ONLY: only an arXiv/SSRN record was found: title, first author and existence confirmed; published volume, pages and year NOT checkable here
 @inproceedings{agrawal2013thompson,
   author    = {Agrawal, S. and Goyal, N.},
   title     = {Thompson sampling for contextual bandits with linear payoffs},
   booktitle = {Proceedings of the 30th International Conference on Machine Learning},
-  year      = {2013},
-  note      = {UNVERIFIED: written from memory; volume and pages omitted}
+  year      = {2013}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: PREPRINT ONLY: only an arXiv/SSRN record was found: title, first author and existence confirmed; published volume, pages and year NOT checkable here
 @inproceedings{dudik2011doubly,
   author    = {Dud{\'\i}k, M. and Langford, J. and Li, L.},
   title     = {Doubly robust policy evaluation and learning},
   booktitle = {Proceedings of the 28th International Conference on Machine Learning},
-  year      = {2011},
-  note      = {Snippet-level: ICML 2011, arXiv:1103.4601; pages not seen}
+  year      = {2011}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: VERIFIED: title, first author, year and venue fields match the Crossref/OpenAlex record
 @inproceedings{swaminathan2015self,
   author    = {Swaminathan, A. and Joachims, T.},
   title     = {The self-normalized estimator for counterfactual learning},
   booktitle = {Advances in Neural Information Processing Systems 28},
-  year      = {2015}, pages = {3231--3239},
-  note      = {Snippet-level}
+  year      = {2015}, pages = {3231--3239}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: PREPRINT ONLY: only an arXiv/SSRN record was found: title, first author and existence confirmed; published volume, pages and year NOT checkable here
 @inproceedings{wang2017optimal,
   author    = {Wang, Y.-X. and Agarwal, A. and Dud{\'\i}k, M.},
   title     = {Optimal and adaptive off-policy evaluation in contextual bandits},
   booktitle = {Proceedings of the 34th International Conference on Machine Learning, PMLR 70},
-  year      = {2017}, pages = {3589--3597},
-  note      = {Snippet-level; arXiv:1612.01205}
+  year      = {2017}, pages = {3589--3597}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: VERIFIED: title, first author, year and venue fields match the Crossref/OpenAlex record
 @inproceedings{su2020doubly,
   author    = {Su, Y. and Dimakopoulou, M. and Krishnamurthy, A. and Dud{\'\i}k, M.},
   title     = {Doubly robust off-policy evaluation with shrinkage},
   booktitle = {Proceedings of the 37th International Conference on Machine Learning, PMLR 119},
-  year      = {2020}, pages = {9167--9176},
-  note      = {Snippet-level; arXiv:1907.09623}
+  year      = {2020}, pages = {9167--9176}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: PREPRINT ONLY: only an arXiv/SSRN record was found: title, first author and existence confirmed; published volume, pages and year NOT checkable here
 @inproceedings{thomas2016data,
   author    = {Thomas, P. S. and Brunskill, E.},
   title     = {Data-efficient off-policy policy evaluation for reinforcement learning},
   booktitle = {Proceedings of the 33rd International Conference on Machine Learning, PMLR 48},
-  year      = {2016}, pages = {2139--2148},
-  note      = {Snippet-level; arXiv:1604.00923}
+  year      = {2016}, pages = {2139--2148}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: PREPRINT ONLY: only an arXiv/SSRN record was found: title, first author and existence confirmed; published volume, pages and year NOT checkable here
 @inproceedings{kallus2019intrinsically,
   author    = {Kallus, N. and Uehara, M.},
   title     = {Intrinsically efficient, stable, and bounded off-policy evaluation for reinforcement learning},
@@ -85,35 +88,40 @@
   note      = {Snippet-level: arXiv:1906.03735; author must confirm this is the intended Kallus--Uehara paper}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: VERIFIED: title, first author, year and venue fields match the Crossref/OpenAlex record
 @article{page1954continuous,
   author  = {Page, E. S.},
   title   = {Continuous inspection schemes},
   journal = {Biometrika},
   year    = {1954}, volume = {41}, number = {1--2}, pages = {100--115},
-  doi     = {10.1093/biomet/41.1-2.100},
-  note    = {Snippet-level; some bibliographies give pages 100--114}
+  doi     = {10.1093/biomet/41.1-2.100}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: PREPRINT ONLY: only an arXiv/SSRN record was found: title, first author and existence confirmed; published volume, pages and year NOT checkable here
 @inproceedings{saito2021open,
   author    = {Saito, Y. and Aihara, S. and Matsutani, M. and Narita, Y.},
   title     = {Open Bandit Dataset and Pipeline: Towards realistic and reproducible off-policy evaluation},
   booktitle = {NeurIPS 2021 Datasets and Benchmarks Track},
-  year      = {2021},
-  note      = {Snippet-level: arXiv:2008.07146; author list from memory, check}
+  year      = {2021}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: FILLABLE: title and first author match the Crossref/OpenAlex record; missing DOI, volume or pages were added from that record
 @article{rockafellar2000optimization,
   author  = {Rockafellar, R. T. and Uryasev, S.},
   title   = {Optimization of conditional value-at-risk},
   journal = {Journal of Risk},
   year    = {2000},
-  note    = {UNVERIFIED: written from memory; volume and pages omitted}
+  volume = {2},
+  number = {3},
+  pages = {21--41},
+  doi = {10.21314/jor.2000.038}
 }
 
+% checked 2026-12-06 by scripts/verify_refs.py: FILLABLE: title and first author match the Crossref/OpenAlex record; missing DOI, volume or pages were added from that record
 @article{angelopoulos2023gentle,
   author  = {Angelopoulos, A. N. and Bates, S.},
   title   = {Conformal prediction: A gentle introduction},
   journal = {Foundations and Trends in Machine Learning},
   year    = {2023},
-  note    = {UNVERIFIED: volume and pages omitted}
+  doi = {10.1561/9781638281597}
 }

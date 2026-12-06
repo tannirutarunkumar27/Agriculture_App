@@ -73,8 +73,8 @@ conformal PID control \citep{angelopoulos2023pid} adds integral and scorecaster 
 our scale-free online-gradient variant and our aggregation of trackers are \emph{in the spirit of} these methods and are \textbf{not} faithful ports (see Section~\ref{sec:methods}). Conformalised quantile regression \citep{romano2019conformalized} supplies the second score we use.
 
 \textbf{Missing values.} \citet{zaffran2023missing} study conformal prediction with missing inputs and show that calibrating per mask (or on masked calibration data) gives mask-conditional validity, with a cost in width.
-Their CP-MDA methods re-mask calibration rows to the test pattern; \citet{fan2025maskweighted} propose a mask-conditional weighted alternative. We implement analogues of these calibration rules in a regression setting, \textbf{not} the published algorithms: we compared with the authors' reference code only for the classification analogue, and could not read the papers themselves.
-\textbf{Conformal intervals for irrigation.} The closest prior work we found is a 2026 preprint that adds a random-forest correction to a water-balance model and reports conformal 90\% intervals, with conformalised quantile regression giving a lower interval score than constant-width conformal \citep{arxiv2609_13864}. It does not study sensor dropout or drift, and we could read only its search-result summary.
+Their CP-MDA methods re-mask calibration rows to the test pattern; \citet{fan2025maskweighted} propose a mask-conditional alternative that reweights calibration scores after multiple imputation. We implement analogues of these calibration rules in a regression setting, \textbf{not} the published algorithms: we compared with the authors' reference code only for the classification analogue, and could not read the papers themselves.
+\textbf{Conformal intervals for irrigation.} The closest prior work we found is a 2026 preprint by \citet{arxiv2609_13864} that corrects a water-balance model with a random forest and attaches 90\% conformal intervals; conformalised quantile regression was better calibrated and 11\% sharper than constant-width conformal there. It uses one rainfed station and a chronological split, and does not study sensor dropout or drift; we read its abstract only, not the full text.
 \textbf{Data.} The EcoIrrigate dataset \citep{ecoirrigate2025} is a two-farm, 15-minute sensor release; the associated manuscript reports learned forecasters but we could not obtain it, so no comparison with its error figures is made.
 
 %==============================================================================
@@ -250,7 +250,7 @@ Table~\ref{tab:decision} and Figure~\ref{fig:decision} give four findings.
   \item \textbf{Methods are analogues, not ports.} The static mask-conditional methods and the aggregated and scale-free learners are our implementations of ideas, not the published algorithms; we did not compare with the authors' code.
   \item \textbf{Decision costs and $\theta$ are illustrative.} They are not agronomic thresholds and the stress rate is fixed by construction.
   \item \textbf{Moisture is sensor-derived.} The ``calibrated'' moisture is not gravimetric ground truth.
-  \item \textbf{Citations are unverified.} The bibliography was written without access to publisher records; each entry must be checked before submission.
+  \item \textbf{Citations are only partly verified.} Each entry was matched to a Crossref or OpenAlex record by title and first author, but arXiv-only matches confirm existence, not the published volume, pages or year; see the comments above each entry in \texttt{refs.bib}.
 \end{itemize}
 
 %==============================================================================

@@ -11,9 +11,13 @@ REPORT="$ROOT/docs/research/reports/Journal formats for crop AI papers.md"
 declare -A NAME=([paper]=paper2_audit_negative_result [paper3]=paper3_conformal_soil_moisture [paper4]=paper4_bandits_ope [paper5]=paper5_verifiable_explanations [paper6]=paper6_federated_dp_yield)
 declare -A CONFIGS=([paper]="configs/paper1/*.yaml configs/paper2/*.yaml" [paper3]="configs/paper3/sensor_*.yaml" [paper4]="configs/paper4/*.yaml" [paper5]="configs/paper5/*.yaml"
                     [paper6]="configs/real/yield_baselines.yaml configs/real/federated_national_noyear.yaml configs/real/oneshot_dp.yaml configs/real/paper6_more.yaml configs/real/paper6_canary.yaml")
-WANT=("$@"); [ ${#WANT[@]} -eq 0 ] && WANT=(paper paper3 paper4 paper5 paper6)
+WANT=("$@"); [ ${#WANT[@]} -eq 0 ] && WANT=(kg_hybrid paper paper3 paper4 paper5 paper6)
 python3 scripts/build_paper_guides.py >/dev/null   # GUIDE.md: formulae, figures and tables with their purpose (copied from main.tex, so always current)
 for d in "${WANT[@]}"; do
+  if [ "$d" = kg_hybrid ]; then   # Paper 1: source only (sn-jnl class, figures and sn-bibliography.bib live in the owner's Overleaf)
+    n=paper1_kg_hybrid_source_only; P="$TMP/$n"; mkdir -p "$P"; cp paper/kg_hybrid/main.tex paper/kg_hybrid/extra_refs.bib paper/kg_hybrid/README.md paper/kg_hybrid/KG_HYBRID_REVISION_NOTES.md "$P/"
+    ( cd "$TMP" && TZ=UTC find "$n" -exec touch -d "2026-01-01 00:00:00" {} + && rm -f "$OUT/$n.zip" && zip -qrX "$OUT/$n.zip" "$n" ); echo "built submission/$n.zip (source only, not compiled)"; continue
+  fi
   n=${NAME[$d]}; P="$TMP/$n"; mkdir -p "$P/supplementary/run_records" "$P/supplementary/configs"
   cp "$d/main.tex" "$d/refs.bib" "$d/README.md" "$d/GUIDE.md" "$P/"; cp -r "$d/generated" "$d/figures" "$P/"
   if [ -f "$d/highlights.txt" ]; then cp "$d/highlights.txt" "$P/"
