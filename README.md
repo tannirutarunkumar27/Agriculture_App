@@ -70,7 +70,7 @@ Results land in `results/<run>/metrics.json` with git SHA, data hash and seed (s
 Documentation index: `docs/README.md`; per-paper goals and status: `docs/11_paper_goals.md`.
 
 ## Farmer app (`app/`)
-An installable web app (PWA) with a small API: farmers answer six picture questions in one of 12 Indian languages (with read-aloud) and see which crops suit the field, why, and which decision factors were NOT considered. It is guidance only and has not been validated on farms; translations are machine drafts awaiting native-speaker review. See `app/README.md` and `docs/44_farmer_app.md`.
+An installable web app (PWA) with a small API: farmers answer up to nine picture questions (six core, three optional soil ones) in one of 12 Indian languages (with read-aloud) and see which crops suit the field, why, and which decision factors were NOT considered. It is guidance only and has not been validated on farms; translations are machine drafts awaiting native-speaker review. See `app/README.md` and `docs/44_farmer_app.md`.
 
 ## License
 MIT (add a `LICENSE` file before publishing).

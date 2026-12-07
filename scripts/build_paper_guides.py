@@ -178,7 +178,7 @@ G["paper6"] = dict(
 
 # ---------------------------------------------------------------------------------------------------------------------------------- extraction
 G["paper7"] = dict(
-    title="Paper 7: A replay-validated digital twin prototype for field soil moisture",
+    title="Paper 7: A Replay-Evaluated Digital Shadow Prototype for Field Soil Moisture: Persistence Is Hard to Beat",
     EQ={
         "eq:ra": ("Extraterrestrial radiation", "FAO-56 radiation at the top of the atmosphere from latitude and day of year; the input to the evaporation formula.", "cropdss/twin.py: extraterrestrial_radiation"),
         "eq:et0": ("Hargreaves reference evapotranspiration", "Daily evaporative demand from air temperature only (the file has no humidity, wind or radiation), converted from MJ to mm.", "cropdss/twin.py: hargreaves_et0, daily_et0"),

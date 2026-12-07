@@ -19,6 +19,9 @@ const STEPS = [
   { id: "ph", q: "q_ph", swatch: { acidic: "#e08a2e", neutral: "#4caf50", alkaline: "#5b6bd6" }, opts: [["acidic", "", "ph_acidic"], ["neutral", "", "ph_neutral"], ["alkaline", "", "ph_alkaline"]], card: true },
   { id: "rainfall", q: "q_rain", opts: [["low", "💧", "rain_low"], ["medium", "💧💧", "rain_medium"], ["high", "🌧️", "rain_high"], ["vhigh", "🌊", "rain_vhigh"]] },
   { id: "temperature", q: "q_temp", opts: [["cool", "🧥", "temp_cool"], ["warm", "🌤️", "temp_warm"], ["hot", "🔥", "temp_hot"]] },
+  { id: "texture", q: "q_texture", opts: [["light", "🏖️", "texture_light"], ["medium", "🟤", "texture_medium"], ["heavy", "🧱", "texture_heavy"]] },
+  { id: "drainage", q: "q_drain", opts: [["poor", "🌊", "drain_poor"], ["good", "💧", "drain_good"], ["excessive", "🏜️", "drain_excessive"]] },
+  { id: "salinity", q: "q_salt", opts: [["low", "✅", "salt_low"], ["medium", "🧂", "salt_medium"], ["high", "⚠️", "salt_high"]] },
   { id: "previous", q: "q_prev", crops: true },
 ];
 
@@ -117,6 +120,7 @@ function buildRequest() {
   if (a.season) req.season = a.season;
   if (a.irrigation) req.irrigation = a.irrigation;
   if (a.previous) req.previous_crop = a.previous;
+  for (const k of ["texture", "drainage", "salinity"]) if (a[k]) req[k] = a[k];
   return req;
 }
 
@@ -139,7 +143,8 @@ async function submit() {
 function reasonText(r, kind) {
   const key = `${kind}_${r.code}`;
   const o = r.optimum || [0, 0];
-  return t(key, { lo: fmt(o[0]), hi: fmt(o[1]) });
+  const best = (r.classes || []).map((c) => t(`cls_${c}`)).join(" / ");
+  return t(key, { lo: fmt(o[0]), hi: fmt(o[1]), best });
 }
 
 function cropCard(a) {

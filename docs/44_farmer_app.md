@@ -21,7 +21,8 @@ Paper 2's audit found the Kaggle crop labels behave like independent draws, so a
 * **Voice** was not tested (headless Chromium has no voices); the code reports a missing voice instead of failing silently.
 * **Agronomy is not validated:** global EcoCrop ranges, my picture-to-number mappings (`app/web/classes.json`) and season/family tables (`app/server/data/crop_tables.json`) need agronomist review; no farmer-outcome evidence exists. Run an extension-officer pilot (docs/43 stage 7: ethics, consent, DPDP) before public launch.
 * **EcoCrop licence** for redistributing derived envelopes is unresolved (`cropdss/ecocrop.py`), so `envelopes.csv` is built at deploy time and gitignored.
-* Not in v1: prices/profit, N-P-K and texture (the Soil Health Card values are not used; EcoCrop has no fertility ranges to compare), pests, weather forecast, location, accounts.
+* Soil texture, drainage and salinity are optional picture questions (advisor-0.2; EcoCrop letter-code classes, assumptions listed in `46_farmer_factor_audit.md`). `POST /api/v1/irrigation` gives a when-to-irrigate decision from a sensor reading.
+* Not in v1: prices/profit, N-P-K (the Soil Health Card values are not used; EcoCrop has no fertility ranges to compare), pests, weather forecast, location, accounts.
 
 ## What the owner must supply
 Hosting and a domain with HTTPS; native-speaker reviewers per language; an agronomist's review of the three assumption tables; an extension partner for a pilot; later, real price and sowing-window data (docs/43).

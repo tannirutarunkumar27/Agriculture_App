@@ -27,6 +27,56 @@ COLS = {"temperature": ("TMIN", "TOPMN", "TOPMX", "TMAX"), "ph": ("PHMIN", "PHOP
 DATA = Path(__file__).parent / "data"
 ENVELOPES_CSV = DATA / "envelopes.csv"            # generated, gitignored: EcoCrop's redistribution licence is unresolved (cropdss/ecocrop.py)
 TABLES_JSON = DATA / "crop_tables.json"
+SOIL_JSON = DATA / "soil_rules.json"              # generated, gitignored for the same licence reason as envelopes.csv
+
+# EcoCrop letter codes -> the classes a farmer can answer. Texture: L light, M medium, H heavy, W wide (all three), O organic (not a class we ask about, ignored).
+# Drainage: I imperfect, W well, E excessive; this table has no "poor" code, so a field where water stands for days is matched to I (nearest available class: an approximation).
+# Salinity: L low, M medium, H high; the table gives classes, not dS/m, so no numeric threshold is claimed.
+_TEXTURE = {"L": "light", "M": "medium", "H": "heavy"}
+_DRAINAGE = {"I": "poor", "W": "good", "E": "excessive"}
+_SALINITY = {"L": "low", "M": "medium", "H": "high"}
+_ORDER = {"texture": ("light", "medium", "heavy"), "drainage": ("poor", "good", "excessive"), "salinity": ("low", "medium", "high")}
+
+
+def _classes(value, table: dict, wide_means_all: bool) -> set[str] | None:
+    if value is None or (isinstance(value, float) and pd.isna(value)) or not str(value).strip():
+        return None
+    toks = str(value).upper().split()
+    if wide_means_all and "W" in toks:
+        return set(table.values())
+    out = {table[t] for t in toks if t in table}
+    return out or None
+
+
+def build_soil_rules(df: pd.DataFrame) -> dict:
+    """crop -> feature -> {optimal, tolerated} from the EcoCrop optimum (TEXT, DRA, SAL) and absolute-range (TEXTR, DRAR, SALR) columns. The tolerated set always contains the
+    optimal set. A crop with no parseable class for a feature has no rule for it (it is then never judged on that feature)."""
+    rules: dict = {}
+    for crop, (prefix, name) in APP_TAXA.items():
+        m = df[df["SCIENTNAME"].astype(str).str.startswith(prefix)]
+        if name is not None:
+            m = m[m["NAME"] == name]
+        if len(m) != 1:
+            raise ValueError(f"{crop}: expected exactly 1 EcoCrop row for {prefix!r}/{name!r}, found {len(m)}")
+        row = m.iloc[0]
+        for feat, (c_opt, c_abs, table, wide) in {"texture": ("TEXT", "TEXTR", _TEXTURE, True), "drainage": ("DRA", "DRAR", _DRAINAGE, False), "salinity": ("SAL", "SALR", _SALINITY, False)}.items():
+            opt, tol = _classes(row[c_opt], table, wide), _classes(row[c_abs], table, wide)
+            if opt is None and tol is None:
+                continue
+            opt = opt if opt is not None else tol
+            tol = (tol or set()) | opt
+            rules.setdefault(crop, {})[feat] = {"optimal": [c for c in _ORDER[feat] if c in opt], "tolerated": [c for c in _ORDER[feat] if c in tol]}
+    return rules
+
+
+def load_soil(json_path: Path | str | None = None, rds_path: Path | str | None = None) -> dict:
+    """Soil rules from the generated JSON, else built from an ecocrop.rds, else {} (the app then simply does not offer the soil questions' effect)."""
+    p = Path(json_path) if json_path else SOIL_JSON
+    if p.exists():
+        return json.loads(p.read_text())
+    if rds_path and Path(rds_path).exists():
+        return build_soil_rules(ecocrop.read_table(rds_path))
+    return {}
 
 
 def build_app_kb(df: pd.DataFrame) -> KnowledgeBase:

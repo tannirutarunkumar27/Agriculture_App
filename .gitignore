@@ -70,4 +70,5 @@ data/external/
 
 # App: derived from FAO EcoCrop, redistribution licence unresolved
 app/server/data/envelopes.csv
+app/server/data/soil_rules.json
 app/web/locales/review_*.csv

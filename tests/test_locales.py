@@ -9,7 +9,8 @@ from cropdss.advisor import FACTOR_IDS
 
 LOC = Path(__file__).resolve().parent.parent / "app" / "web" / "locales"
 LANGS = ["en", "hi", "te", "ta", "kn", "ml", "bn", "mr", "gu", "pa", "or", "as"]
-REASONS = ["temperature_low", "temperature_high", "ph_low", "ph_high", "rainfall_low", "rainfall_high", "season_off"]
+REASONS = ["temperature_low", "temperature_high", "ph_low", "ph_high", "rainfall_low", "rainfall_high", "season_off",
+           "texture_off", "texture_marginal", "drainage_off", "drainage_marginal", "salinity_off", "salinity_marginal"]
 NOTES = ["rainfall_low_irrigated_ok", "after_legume", "same_family"]
 NOTICES = ["not_validated", "many_fit", "none_fit"]
 

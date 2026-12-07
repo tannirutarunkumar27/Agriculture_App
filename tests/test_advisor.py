@@ -97,3 +97,64 @@ def test_bad_inputs_are_rejected_not_guessed():
         adv().advise({"temperature": 20.0, "salinity": 3.0})
     with pytest.raises(ValueError):
         adv().advise({"temperature": (30.0, 10.0), "ph": 6.5})
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------- soil texture, drainage, salinity
+SOIL = {"rice": {"texture": (["medium", "heavy"], ["light", "medium", "heavy"]), "drainage": (["poor"], ["poor", "good"]), "salinity": (["low"], ["low", "medium"])},
+        "wheat": {"texture": (["medium"], ["medium", "heavy"]), "drainage": (["good"], ["good", "excessive"]), "salinity": (["low"], ["low", "medium", "high"])}}      # gram: no soil rules
+
+
+def soil_adv():
+    return adv(soil_rules=SOIL)
+
+
+def test_soil_class_inside_optimal_tolerated_or_outside_gives_good_marginal_unfit():
+    base = {"temperature": 22.0, "ph": 6.5}
+    t = lambda **soil: tiers(soil_adv().advise(base, soil=soil))  # noqa: E731
+    assert t(texture="medium")["wheat"] == "good"
+    assert t(texture="heavy")["wheat"] == "marginal"                           # tolerated, not optimal
+    assert t(texture="light")["wheat"] == "unfit"                              # outside the tolerated classes
+    assert t(drainage="poor")["wheat"] == "unfit" and t(drainage="poor")["rice"] == "good"
+    assert t(salinity="high")["wheat"] == "marginal" and t(salinity="high")["rice"] == "unfit"
+
+
+def test_soil_reasons_carry_the_value_and_the_best_classes():
+    res = soil_adv().advise({"temperature": 22.0, "ph": 6.5}, soil={"texture": "light", "salinity": "medium"})
+    wheat = next(a for a in res.advice if a.crop == "wheat")
+    r = next(r for r in wheat.reasons if r.code == "texture_off")
+    assert r.value == "light" and r.classes == ("medium",) and r.feature == "texture"
+    rice = next(a for a in res.advice if a.crop == "rice")
+    assert any(r.code == "salinity_marginal" and r.value == "medium" for r in rice.reasons)
+
+
+def test_a_crop_without_a_soil_rule_is_never_penalised_for_soil():
+    res = soil_adv().advise({"temperature": 22.0, "ph": 6.5}, soil={"texture": "light", "drainage": "poor", "salinity": "high"})
+    gram = next(a for a in res.advice if a.crop == "gram")
+    assert not any(r.feature in ("texture", "drainage", "salinity") for r in gram.reasons)
+
+
+def test_soil_answers_count_as_informative_inputs_and_as_a_used_factor():
+    only_soil = soil_adv().advise({}, soil={"texture": "medium", "drainage": "good"})
+    assert not only_soil.abstained and "soil_texture_organic_carbon_salinity" in only_soil.factors_used
+    one = soil_adv().advise({"ph": 6.5}, soil={"texture": "medium"})
+    assert not one.abstained                                                   # one numeric answer plus one soil answer are two informative inputs
+    assert soil_adv().advise({"ph": 6.5}).abstained
+    assert "soil_texture_organic_carbon_salinity" in soil_adv().advise({"ph": 6.5, "temperature": 20}).factors_missing
+
+
+def test_without_a_soil_table_soil_answers_are_ignored_and_not_counted():
+    res = adv().advise({"ph": 6.5}, soil={"texture": "medium"})
+    assert res.abstained                                                       # the answer could not be used, so it is not counted
+    res2 = adv().advise({"ph": 6.5, "temperature": 20}, soil={"texture": "medium"})
+    assert "soil_texture_organic_carbon_salinity" not in res2.factors_used
+
+
+def test_bad_soil_input_and_bad_rules_are_rejected():
+    with pytest.raises(ValueError):
+        soil_adv().advise({"ph": 6.5, "temperature": 20}, soil={"texture": "rocky"})
+    with pytest.raises(ValueError):
+        soil_adv().advise({"ph": 6.5, "temperature": 20}, soil={"colour": "red"})
+    with pytest.raises(ValueError):
+        Advisor(kb(), soil_rules={"rice": {"texture": (["heavy"], ["light"])}})       # optimal not inside tolerated
+    with pytest.raises(ValueError):
+        Advisor(kb(), soil_rules={"rice": {"texture": (["sandy"], ["sandy"])}})        # unknown class

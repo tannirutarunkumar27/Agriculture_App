@@ -25,9 +25,13 @@ import numpy as np
 from .knowledge import KnowledgeBase, trapezoid
 from .recommend import FACTORS
 
-ENGINE_VERSION = "advisor-0.1"
+ENGINE_VERSION = "advisor-0.2"
 TIERS = ("good", "marginal", "unfit")
 GOOD_MARGIN = 0.5            # a trapezoid margin of at least 0.5 (mid-ramp or better) counts as "suits"
+# Categorical soil conditions the farmer can describe without a lab (EcoCrop-style): the classes in each, ordered.
+SOIL_CLASSES: dict[str, tuple[str, ...]] = {"texture": ("light", "medium", "heavy"), "drainage": ("poor", "good", "excessive"), "salinity": ("low", "medium", "high")}
+SOIL_MARGIN = {"optimal": 1.0, "tolerated": 0.25, "outside": 0.0}     # score contribution of a categorical match (the numeric trapezoid margins live in 0..1 too)
+SoilRules = Mapping[str, Mapping[str, tuple[Sequence[str], Sequence[str]]]]    # crop -> feature -> (optimal classes, tolerated classes)
 
 
 def factor_id(name: str) -> str:
@@ -47,6 +51,8 @@ class Reason:
     given: tuple[float, float] | None = None         # the farmer's value or interval
     optimum: tuple[float, float] | None = None       # the crop's optimal range
     tolerance: tuple[float, float] | None = None     # the crop's absolute range (outside = cannot grow)
+    value: str | None = None                         # a categorical answer ("light", "poor", "high") for the soil features
+    classes: tuple[str, ...] | None = None           # the crop's best classes for that feature
 
 
 @dataclass
@@ -93,15 +99,27 @@ class Advisor:
     (absent crop = no season rule); ``crop_family`` and ``legumes`` drive the rotation notes."""
 
     def __init__(self, kb: KnowledgeBase, crop_seasons: Mapping[str, Sequence[str]] | None = None, crop_family: Mapping[str, str] | None = None,
-                 legumes: Sequence[str] = (), min_features: int = 2, many_fit: int = 10):
+                 legumes: Sequence[str] = (), min_features: int = 2, many_fit: int = 10, soil_rules: SoilRules | None = None):
         self.kb = kb
+        self.soil_rules = {c: {f: (tuple(o), tuple(t)) for f, (o, t) in fr.items()} for c, fr in (soil_rules or {}).items()}
+        for c, fr in self.soil_rules.items():
+            for f, (o, t) in fr.items():
+                if f not in SOIL_CLASSES or not set(o) | set(t) <= set(SOIL_CLASSES[f]) or not set(o) <= set(t):
+                    raise ValueError(f"bad soil rule for {c}/{f}: optimal classes must be a subset of the tolerated classes, both within {SOIL_CLASSES.get(f)}")
         self.seasons = {c: set(s) for c, s in (crop_seasons or {}).items()}
         self.family, self.legumes = dict(crop_family or {}), set(legumes)
         self.min_features, self.many_fit = min_features, many_fit
 
-    def advise(self, numeric: Mapping[str, object], season: str | None = None, irrigation: str | None = None, previous_crop: str | None = None) -> AdvisorResult:
+    def advise(self, numeric: Mapping[str, object], season: str | None = None, irrigation: str | None = None, previous_crop: str | None = None,
+               soil: Mapping[str, str | None] | None = None) -> AdvisorResult:
         if irrigation not in (None, "irrigated", "rainfed"):
             raise ValueError("irrigation must be 'irrigated', 'rainfed' or None")
+        soil_given = {f: v for f, v in (soil or {}).items() if v is not None}
+        for f, v in soil_given.items():
+            if f not in SOIL_CLASSES or v not in SOIL_CLASSES[f]:
+                raise ValueError(f"soil {f!r} must be one of {SOIL_CLASSES.get(f)}, got {v!r}")
+        if soil_given and not self.soil_rules:
+            soil_given = {}                                     # no soil table is loaded: the answers cannot be used, so they are neither used nor counted
         given = {f: _as_interval(v) for f, v in numeric.items() if v is not None and f in self.kb.features}
         unknown = [f for f, v in numeric.items() if v is not None and f not in self.kb.features]
         if unknown:
@@ -113,11 +131,13 @@ class Advisor:
             used_names.add("previous crop / rotation")
         if irrigation is not None:
             used_names.add("irrigation / water availability")
+        if soil_given:
+            used_names.add("soil texture / organic carbon / salinity")
         used = [factor_id(k) for k in FACTORS if k in used_names]
         missing = [factor_id(k) for k in FACTORS if k not in used_names]
-        if len(given) < self.min_features:
+        if len(given) + len(soil_given) < self.min_features:
             return AdvisorResult([], True, "insufficient_info", used, missing, ["not_validated"])
-        advice = [self._one(c, given, season, irrigation, previous_crop) for c in self.kb.crops]
+        advice = [self._one(c, given, season, irrigation, previous_crop, soil_given) for c in self.kb.crops]
         order = {t: i for i, t in enumerate(TIERS)}
         advice.sort(key=lambda a: (order[a.tier], -(a.score if a.score is not None else -1.0), a.crop))
         notices = ["not_validated"]
@@ -127,7 +147,7 @@ class Advisor:
             notices.append("none_fit")
         return AdvisorResult(advice, False, None, used, missing, notices)
 
-    def _one(self, crop: str, given: Mapping[str, tuple[float, float]], season, irrigation, previous_crop) -> CropAdvice:
+    def _one(self, crop: str, given: Mapping[str, tuple[float, float]], season, irrigation, previous_crop, soil_given: Mapping[str, str] = {}) -> CropAdvice:  # noqa: B006
         reasons: list[Reason] = []
         notes: list[Reason] = []
         worsts: list[float] = []
@@ -152,6 +172,20 @@ class Advisor:
             elif worst < GOOD_MARGIN:
                 r.code = f"{feat}_{'low' if below else 'high'}"
                 reasons.append(r)
+        for feat, val in soil_given.items():
+            rule = self.soil_rules.get(crop, {}).get(feat)
+            if rule is None:
+                continue                                      # no published class for this crop and feature: not judged, never penalised
+            opt, tol = rule
+            if val in opt:
+                worsts.append(SOIL_MARGIN["optimal"])
+            elif val in tol:
+                worsts.append(SOIL_MARGIN["tolerated"])
+                reasons.append(Reason(f"{feat}_marginal", feat, value=val, classes=tuple(opt)))
+            else:
+                worsts.append(SOIL_MARGIN["outside"])
+                reasons.append(Reason(f"{feat}_off", feat, value=val, classes=tuple(opt)))
+                unfit = True
         tier = "unfit" if unfit else ("marginal" if reasons else "good")
         if season is not None and crop in self.seasons and season not in self.seasons[crop]:
             reasons.append(Reason("season_off"))
@@ -165,4 +199,4 @@ class Advisor:
         return CropAdvice(crop, tier, min(worsts) if worsts else None, reasons, notes)
 
 
-__all__ = ["ENGINE_VERSION", "TIERS", "FACTOR_IDS", "factor_id", "Reason", "CropAdvice", "AdvisorResult", "Advisor"]
+__all__ = ["ENGINE_VERSION", "TIERS", "SOIL_CLASSES", "FACTOR_IDS", "factor_id", "Reason", "CropAdvice", "AdvisorResult", "Advisor"]

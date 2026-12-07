@@ -15,10 +15,11 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from cropdss import irrigation
 from cropdss.advisor import ENGINE_VERSION, FACTOR_IDS, Advisor, AdvisorResult
 from cropdss.knowledge import KnowledgeBase
 
-from .crops import load_kb, load_tables
+from .crops import load_kb, load_soil, load_tables
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 SEASONS = ("kharif", "rabi", "zaid")
@@ -50,6 +51,9 @@ class AdviceRequest(BaseModel):
     season: Literal["kharif", "rabi", "zaid"] | None = None
     irrigation: Literal["irrigated", "rainfed"] | None = None
     previous_crop: str | None = Field(default=None, max_length=40)
+    texture: Literal["light", "medium", "heavy"] | None = None
+    drainage: Literal["poor", "good", "excessive"] | None = None
+    salinity: Literal["low", "medium", "high"] | None = None
 
     @model_validator(mode="after")
     def _limits(self):
@@ -63,8 +67,28 @@ class AdviceRequest(BaseModel):
         return self
 
 
+class IrrigationRequest(BaseModel):
+    """A soil-moisture reading with the sensor's limits. All moisture values are percent volumetric water content as the sensor reports it."""
+
+    model_config = ConfigDict(extra="forbid")
+    theta: Number = Field(ge=0, le=100)
+    field_capacity: Number = Field(ge=0, le=100)
+    wilting_point: Number = Field(ge=0, le=100)
+    root_depth_mm: Number = Field(gt=0, le=3000)
+    allowable_depletion: Number | None = Field(default=None, gt=0, lt=1)
+    efficiency: Number | None = Field(default=None, gt=0, le=1)
+    half_width_pp: Number = Field(default=0.0, ge=0, le=50)
+    forecast_rain_mm: Number = Field(default=0.0, ge=0, le=1000)
+
+    @model_validator(mode="after")
+    def _order(self):
+        if not self.wilting_point < self.field_capacity:
+            raise ValueError("wilting_point must be below field_capacity")
+        return self
+
+
 def _reason(r) -> dict:
-    return {"code": r.code, "feature": r.feature, "given": r.given, "optimum": r.optimum, "tolerance": r.tolerance}
+    return {"code": r.code, "feature": r.feature, "given": r.given, "optimum": r.optimum, "tolerance": r.tolerance, "value": r.value, "classes": list(r.classes) if r.classes else None}
 
 
 def _payload(res: AdvisorResult, req: AdviceRequest) -> dict:
@@ -73,10 +97,12 @@ def _payload(res: AdvisorResult, req: AdviceRequest) -> dict:
             "factors_used": res.factors_used, "factors_missing": res.factors_missing, "notices": res.notices}
 
 
-def create_app(kb: KnowledgeBase | None = None, tables: dict | None = None, serve_web: bool = True, cors_origins: list[str] | None = None) -> FastAPI:
+def create_app(kb: KnowledgeBase | None = None, tables: dict | None = None, serve_web: bool = True, cors_origins: list[str] | None = None, soil: dict | None = None) -> FastAPI:
+    if soil is None and kb is None:
+        soil = load_soil(rds_path=os.environ.get("ECOCROP_RDS"))
     kb = kb or load_kb(rds_path=os.environ.get("ECOCROP_RDS"))
     t = tables if tables is not None else load_tables()
-    advisor = Advisor(kb, t.get("seasons"), t.get("family"), t.get("legumes", ()))
+    advisor = Advisor(kb, t.get("seasons"), t.get("family"), t.get("legumes", ()), soil_rules={c: {f: (r["optimal"], r["tolerated"]) for f, r in fr.items()} for c, fr in (soil or {}).items()})
     app = FastAPI(title="Crop advice API", version=ENGINE_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
     origins = cors_origins if cors_origins is not None else [o for o in os.environ.get("APP_ORIGINS", "").split(",") if o]
     if origins:
@@ -88,15 +114,21 @@ def create_app(kb: KnowledgeBase | None = None, tables: dict | None = None, serv
 
     @app.get("/api/v1/crops")
     def crops():
-        return {"crops": list(kb.crops), "factors": list(FACTOR_IDS), "seasons": list(SEASONS)}
+        return {"crops": list(kb.crops), "factors": list(FACTOR_IDS), "seasons": list(SEASONS), "soil_rules_loaded": bool(soil)}
 
     @app.post("/api/v1/advice")
     def advice(req: AdviceRequest):
         if req.previous_crop is not None and req.previous_crop not in kb.crops:
             raise HTTPException(status_code=422, detail="unknown previous_crop")
         numeric = {f: ((v.lo, v.hi) if isinstance(v, Interval) else v) for f in ("temperature", "ph", "rainfall") if (v := getattr(req, f)) is not None}
-        res = advisor.advise(numeric, req.season, req.irrigation, req.previous_crop)
+        res = advisor.advise(numeric, req.season, req.irrigation, req.previous_crop, {"texture": req.texture, "drainage": req.drainage, "salinity": req.salinity})
         return _payload(res, req)
+
+    @app.post("/api/v1/irrigation")
+    def irrigation_advice(req: IrrigationRequest):
+        d = irrigation.decide(req.theta, req.field_capacity, req.wilting_point, req.root_depth_mm, req.allowable_depletion, req.efficiency, req.half_width_pp, req.forecast_rain_mm)
+        return {"validated": False, "engine_version": irrigation.ENGINE_VERSION, "state": d.state, "codes": d.codes, "trigger": d.trigger, "deficit_pp": d.deficit_pp, "net_mm": d.net_mm,
+                "gross_mm": d.gross_mm, "half_width_pp": d.half_width_pp, "assumptions": d.assumptions}
 
     if serve_web and WEB.exists():
         @app.get("/sw.js", include_in_schema=False)

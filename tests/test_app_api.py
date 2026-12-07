@@ -57,3 +57,21 @@ def test_nothing_is_persisted(tmp_path, monkeypatch):
     assert set(os.listdir(tmp_path)) == before
     src = (Path(__file__).resolve().parent.parent / "app" / "server" / "main.py").read_text()
     assert "logging" not in src and "open(" not in src          # the service neither logs nor writes request data
+
+
+IRR = {"theta": 15.0, "field_capacity": 30.0, "wilting_point": 10.0, "root_depth_mm": 400.0}
+
+
+def test_irrigation_endpoint_decides_and_reports_assumptions():
+    j = client().post("/api/v1/irrigation", json={**IRR, "half_width_pp": 1.0}).json()
+    assert j["validated"] is False and j["state"] == "irrigate_now" and j["trigger"] == 20.0 and j["net_mm"] == 60.0 and "p_default" in j["assumptions"]
+    ok = client().post("/api/v1/irrigation", json={**IRR, "theta": 26.0}).json()
+    assert ok["state"] == "ok"
+    rain = client().post("/api/v1/irrigation", json={**IRR, "forecast_rain_mm": 500.0, "allowable_depletion": 0.5, "efficiency": 1.0}).json()
+    assert rain["state"] == "wait_for_rain" and rain["net_mm"] == 0.0
+
+
+@pytest.mark.parametrize("patch", [{"theta": 120}, {"theta": -1}, {"wilting_point": 35}, {"root_depth_mm": 0}, {"allowable_depletion": 1.0}, {"efficiency": 0}, {"half_width_pp": -1},
+                                   {"forecast_rain_mm": -3}, {"extra": 1}, {"theta": "NaN"}])
+def test_irrigation_bad_input_is_rejected(patch):
+    assert client().post("/api/v1/irrigation", json={**IRR, **patch}).status_code == 422

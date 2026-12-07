@@ -13,10 +13,11 @@ The library has no trustworthy end-to-end answer. The only crop model uses the s
 | 2. Real covariates | run the existing weather join on the Manipur yield panel; SHC and irrigation features | Not started. Needs NASA POWER download (script exists), SHC and DES irrigation CSVs from the owner or an allowed network |
 | 3. Real economics | Agmarknet/MSP/cost loaders, procurement probability | Not started. Needs data.gov.in or CEDA access |
 | 4. Seasonal outlook | IMD tercile probabilities as scenario weights | Not started. No API; manual PDF extraction |
-| 5. Twin prototype | `cropdss/twin.py`, `cropdss/exp_twin.py`, config `configs/paper7/twin_kolkata.yaml`, tests, run record, Paper 7 manuscript | **Done as a replay-validated prototype** (see below) |
+| 5. Twin prototype | `cropdss/twin.py`, `cropdss/exp_twin.py`, config `configs/paper7/twin_kolkata.yaml`, tests, run record, Paper 7 manuscript | **Done as a replay-evaluated digital-shadow prototype** (see below and `45_twin_robustness.md`) |
 | 6. Twin-to-recommendation coupling | crop-model yield distributions into the economics slot | Blocked: needs crop-labelled field data, rain and irrigation logs |
 | 7. Human and field validation | extension-officer study, pilot, DPDP consent | Blocked: ethics, partners, legal |
 | 8. Farmer app (added) | `app/` installable PWA + FastAPI, `cropdss/advisor.py` (knowledge-only suitability, abstention, unused-factor list), 12 locales, read-aloud; docs/44 | **Built and browser-tested locally**; translations are machine drafts needing native review; not deployed; advice not validated |
+| 9. Farmer-factor audit (added) | soil texture/drainage/salinity in the advisor (`advisor-0.2`), `cropdss/irrigation.py` + `POST /api/v1/irrigation`, `cropdss/events.py` + `scripts/make_event_log_template.py`; docs/46 | **Built and tested**; class mappings and irrigation defaults are unverified assumptions; not validated on farms |
 
 ## Twin prototype: what it is and what it found
 One-layer FAO-56 water balance (Hargreaves ET0, Ks stress, first-order drainage), scalar extended Kalman filter with an optional random-walk crop coefficient, conformal intervals, an irrigation what-if (`rollout`, `schedule_irrigation`). The research report prefers an ensemble Kalman filter; with a scalar state and a linear-in-state observation the EKF is an adequate first version, and the ensemble filter is left as a documented upgrade.
