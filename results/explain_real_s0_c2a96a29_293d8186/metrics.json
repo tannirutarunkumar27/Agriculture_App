@@ -1,0 +1,457 @@
+{
+  "run_id": "explain_real_s0_c2a96a29_293d8186",
+  "experiment": "explain_real",
+  "seed": 0,
+  "config": {
+    "experiment": "explain_real",
+    "parts": [
+      "yield_model",
+      "yield_model_agro"
+    ],
+    "seed": 0,
+    "n_repeats": 5,
+    "state": "Manipur",
+    "era": [
+      2008,
+      2018
+    ],
+    "train_end": 2014,
+    "test_years": [
+      2017,
+      2018
+    ],
+    "n_rows": 30,
+    "n_perm": 60,
+    "noise_frac": 0.01,
+    "cf_rows": 20,
+    "support_k": 5,
+    "support_quantiles": [
+      0.99,
+      0.9,
+      0.7
+    ],
+    "panel_data": "data/external/crop-wise-area-production-yield.csv",
+    "kaggle_data": "KG-Hybrid/data/raw/Crop_recommendation.csv",
+    "weather_csv": "data/external/nasa_power_manipur_seasons.csv",
+    "soil_csv": "data/soil/soilgrids_districts.csv",
+    "out_dir": "results"
+  },
+  "data_hash": "293d8186fe70896300d647cde4e8ca152896a8c5fb06795a3324e2a590ab4807",
+  "git_sha": "cfdd0ebae9bd0b682829f68c52b6ad4f2abf8167",
+  "git_dirty": false,
+  "created_utc": "2026-12-07T10:33:08+00:00",
+  "metrics": {
+    "protocol": {
+      "parts": [
+        "yield_model",
+        "yield_model_agro"
+      ],
+      "repeats": 5,
+      "state": "Manipur",
+      "train_end": 2014,
+      "test_years": [
+        2017,
+        2018
+      ],
+      "n_perm": 60,
+      "rows_explained": 30,
+      "cf_rows": 20,
+      "support": {
+        "k": 5,
+        "quantiles": [
+          0.99,
+          0.9,
+          0.7
+        ]
+      },
+      "yield_model": "random_forest_reg_100 on real_apy.FEATURES (integer codes for crop/season/district), target log yield",
+      "note": "global permutation importance is computed on validation (gap) years; faithfulness is also checked with random-row baselines and TreeSHAP; support test = resemblance to observed training conditions, not agronomic feasibility or actionability"
+    },
+    "results": {
+      "yield_model/shapley:gain_deletion": {
+        "mean": 0.295091657996129,
+        "lo": 0.27032352168635565,
+        "hi": 0.3198597943059024,
+        "n": 5
+      },
+      "yield_model/shapley:gain_insertion": {
+        "mean": 0.2531684817326747,
+        "lo": 0.20217662939676573,
+        "hi": 0.30416033406858367,
+        "n": 5
+      },
+      "yield_model/shapley:gain_deletion_random_row_baseline": {
+        "mean": 0.4161714805472562,
+        "lo": 0.35010665345136516,
+        "hi": 0.4822363076431473,
+        "n": 5
+      },
+      "yield_model/shapley:gain_insertion_random_row_baseline": {
+        "mean": 0.4815296294016231,
+        "lo": 0.4175600237847636,
+        "hi": 0.5454992350184826,
+        "n": 5
+      },
+      "yield_model/perm_global:gain_deletion": {
+        "mean": 0.2975513413526176,
+        "lo": 0.27212137342329523,
+        "hi": 0.32298130928194,
+        "n": 5
+      },
+      "yield_model/perm_global:gain_insertion": {
+        "mean": 0.2590589577330661,
+        "lo": 0.20981210915503012,
+        "hi": 0.30830580631110205,
+        "n": 5
+      },
+      "yield_model/perm_global:gain_deletion_random_row_baseline": {
+        "mean": 0.40034175166726793,
+        "lo": 0.301499365689697,
+        "hi": 0.4991841376448389,
+        "n": 5
+      },
+      "yield_model/perm_global:gain_insertion_random_row_baseline": {
+        "mean": 0.4751181057497257,
+        "lo": 0.39290091522309945,
+        "hi": 0.5573352962763519,
+        "n": 5
+      },
+      "yield_model/treeshap_vs_sampling_spearman": {
+        "mean": 0.9276969696969697,
+        "lo": 0.9238085263531638,
+        "hi": 0.9315854130407756,
+        "n": 5
+      },
+      "yield_model/treeshap_vs_sampling_rel_l1": {
+        "mean": 0.2460571149406261,
+        "lo": 0.19965282950360538,
+        "hi": 0.2924614003776468,
+        "n": 5
+      },
+      "yield_model/additivity_gap": {
+        "mean": 2.0171364578658313e-16,
+        "lo": 1.405340275344368e-16,
+        "hi": 2.6289326403872947e-16,
+        "n": 5
+      },
+      "yield_model/stability_noise_spearman": {
+        "mean": 0.9904848484848486,
+        "lo": 0.9864184346849375,
+        "hi": 0.9945512622847598,
+        "n": 5
+      },
+      "yield_model/stability_seed_spearman": {
+        "mean": 0.9058181818181819,
+        "lo": 0.8940471388966048,
+        "hi": 0.9175892247397589,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:year0": {
+        "mean": 0.029714506501181286,
+        "lo": 0.026285699540969886,
+        "hi": 0.03314331346139268,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:crop_code": {
+        "mean": 0.09778791078236593,
+        "lo": 0.07484493691103328,
+        "hi": 0.12073088465369858,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:season_code": {
+        "mean": 0.21515721556275755,
+        "lo": 0.20151779315945603,
+        "hi": 0.22879663796605906,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:district_code": {
+        "mean": 0.0020091355803349476,
+        "lo": 0.0016190244892902782,
+        "hi": 0.002399246671379617,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:lag1": {
+        "mean": 0.34273828487606084,
+        "lo": 0.31692427763954123,
+        "hi": 0.36855229211258045,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:lag2": {
+        "mean": 0.01651279793710858,
+        "lo": 0.012834206597444754,
+        "hi": 0.020191389276772408,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:hist_mean": {
+        "mean": 0.027622543973161544,
+        "lo": 0.013629271044041954,
+        "hi": 0.04161581690228113,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:last3_mean": {
+        "mean": 0.05875707427725048,
+        "lo": 0.04376192993087423,
+        "hi": 0.07375221862362673,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:area_lag1": {
+        "mean": 0.004683316253398991,
+        "lo": 0.0038991872132184764,
+        "hi": 0.005467445293579506,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:peer_lag1": {
+        "mean": 0.20114825044088286,
+        "lo": 0.17011374550789488,
+        "hi": 0.23218275537387084,
+        "n": 5
+      },
+      "yield_model/mean_abs_shapley_share:hist_n": {
+        "mean": 0.0038689638154970124,
+        "lo": 0.002161950556470939,
+        "hi": 0.005575977074523086,
+        "n": 5
+      },
+      "yield_model/test_rmse": {
+        "mean": 0.17593806206138066,
+        "lo": 0.175189187791549,
+        "hi": 0.17668693633121232,
+        "n": 5
+      },
+      "yield_model/persistence_rmse": {
+        "mean": 0.09499162115457728,
+        "lo": 0.09499162115457728,
+        "hi": 0.09499162115457728,
+        "n": 5
+      },
+      "yield_model_agro/shapley:gain_deletion": {
+        "mean": 0.37953365443846304,
+        "lo": 0.3656546180928931,
+        "hi": 0.39341269078403296,
+        "n": 5
+      },
+      "yield_model_agro/shapley:gain_insertion": {
+        "mean": 0.31879332508299885,
+        "lo": 0.2505159379292757,
+        "hi": 0.387070712236722,
+        "n": 5
+      },
+      "yield_model_agro/shapley:gain_deletion_random_row_baseline": {
+        "mean": 0.4746267694450757,
+        "lo": 0.38456007277781257,
+        "hi": 0.5646934661123388,
+        "n": 5
+      },
+      "yield_model_agro/shapley:gain_insertion_random_row_baseline": {
+        "mean": 0.40046264099949,
+        "lo": 0.21131634991522746,
+        "hi": 0.5896089320837525,
+        "n": 5
+      },
+      "yield_model_agro/perm_global:gain_deletion": {
+        "mean": 0.36090728773607,
+        "lo": 0.3328794242134018,
+        "hi": 0.38893515125873823,
+        "n": 5
+      },
+      "yield_model_agro/perm_global:gain_insertion": {
+        "mean": 0.3217319012177561,
+        "lo": 0.25606640840306705,
+        "hi": 0.3873973940324451,
+        "n": 5
+      },
+      "yield_model_agro/perm_global:gain_deletion_random_row_baseline": {
+        "mean": 0.4673492219452429,
+        "lo": 0.3677694253942699,
+        "hi": 0.5669290184962159,
+        "n": 5
+      },
+      "yield_model_agro/perm_global:gain_insertion_random_row_baseline": {
+        "mean": 0.40381119869258103,
+        "lo": 0.20885027776272172,
+        "hi": 0.5987721196224404,
+        "n": 5
+      },
+      "yield_model_agro/treeshap_vs_sampling_spearman": {
+        "mean": 0.9063768115942029,
+        "lo": 0.8880644137990242,
+        "hi": 0.9246892093893816,
+        "n": 5
+      },
+      "yield_model_agro/treeshap_vs_sampling_rel_l1": {
+        "mean": 0.24334162530290587,
+        "lo": 0.2230945646260431,
+        "hi": 0.26358868597976864,
+        "n": 5
+      },
+      "yield_model_agro/additivity_gap": {
+        "mean": 1.8947806286936004e-16,
+        "lo": 1.5681211041732141e-16,
+        "hi": 2.2214401532139866e-16,
+        "n": 5
+      },
+      "yield_model_agro/stability_noise_spearman": {
+        "mean": 0.9897826086956524,
+        "lo": 0.9880219974660474,
+        "hi": 0.9915432199252574,
+        "n": 5
+      },
+      "yield_model_agro/stability_seed_spearman": {
+        "mean": 0.878056653491436,
+        "lo": 0.8622362691800006,
+        "hi": 0.8938770378028714,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:year0": {
+        "mean": 0.007100172339021438,
+        "lo": 0.005437972831600555,
+        "hi": 0.00876237184644232,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:crop_code": {
+        "mean": 0.09753362245538867,
+        "lo": 0.07350282832713653,
+        "hi": 0.12156441658364081,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:season_code": {
+        "mean": 0.10234685115059132,
+        "lo": 0.08450945815805351,
+        "hi": 0.12018424414312913,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:district_code": {
+        "mean": 0.0006692119869893223,
+        "lo": 0.0005289305511217797,
+        "hi": 0.0008094934228568649,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:lag1": {
+        "mean": 0.33384195549643764,
+        "lo": 0.29221342529022587,
+        "hi": 0.3754704857026494,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:lag2": {
+        "mean": 0.013379237576177528,
+        "lo": 0.008447734619386863,
+        "hi": 0.018310740532968193,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:hist_mean": {
+        "mean": 0.02576246792119976,
+        "lo": 0.012933821578479627,
+        "hi": 0.038591114263919896,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:last3_mean": {
+        "mean": 0.05540841266020051,
+        "lo": 0.041676784087410164,
+        "hi": 0.06914004123299085,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:area_lag1": {
+        "mean": 0.0040794429253185206,
+        "lo": 0.00306691748294376,
+        "hi": 0.005091968367693281,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:peer_lag1": {
+        "mean": 0.21050342551215984,
+        "lo": 0.16811805304427035,
+        "hi": 0.2528887979800493,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:hist_n": {
+        "mean": 0.0028710576325236964,
+        "lo": 0.0018824876941346616,
+        "hi": 0.003859627570912731,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:rain_total_mm": {
+        "mean": 0.021277498735885903,
+        "lo": 0.016185865764136897,
+        "hi": 0.02636913170763491,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:rainy_days": {
+        "mean": 0.09773664068301427,
+        "lo": 0.07895480220416455,
+        "hi": 0.11651847916186399,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:dry_spell_max": {
+        "mean": 0.0032032047773934863,
+        "lo": 0.0024175038388794595,
+        "hi": 0.003988905715907513,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:t_mean": {
+        "mean": 0.005387608312733679,
+        "lo": 0.004750070532952426,
+        "hi": 0.006025146092514932,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:t_max": {
+        "mean": 0.005012498264475787,
+        "lo": 0.002990685431177231,
+        "hi": 0.007034311097774344,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:t_min": {
+        "mean": 0.0009096842985576156,
+        "lo": 0.0003473604650230718,
+        "hi": 0.0014720081320921594,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:rh": {
+        "mean": 0.006570250442015646,
+        "lo": 0.004290783268215522,
+        "hi": 0.00884971761581577,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:ph_h2o": {
+        "mean": 0.000858337938393789,
+        "lo": 0.000660122457502126,
+        "hi": 0.001056553419285452,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:total_n_g_kg": {
+        "mean": 0.0037754118803269613,
+        "lo": 0.002884994994573854,
+        "hi": 0.004665828766080069,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:soc_g_kg": {
+        "mean": 0.0008017619556722241,
+        "lo": 0.0007324596457150164,
+        "hi": 0.0008710642656294318,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:clay_pct": {
+        "mean": 0.0004675983232812284,
+        "lo": 0.0003583580588307015,
+        "hi": 0.0005768385877317553,
+        "n": 5
+      },
+      "yield_model_agro/mean_abs_shapley_share:sand_pct": {
+        "mean": 0.0005036467322410961,
+        "lo": 0.00032629179077915053,
+        "hi": 0.0006810016737030416,
+        "n": 5
+      },
+      "yield_model_agro/test_rmse": {
+        "mean": 0.1760227934153385,
+        "lo": 0.17439802691907574,
+        "hi": 0.17764755991160125,
+        "n": 5
+      },
+      "yield_model_agro/persistence_rmse": {
+        "mean": 0.09499162115457728,
+        "lo": 0.09499162115457728,
+        "hi": 0.09499162115457728,
+        "n": 5
+      }
+    }
+  }
+}

@@ -11,6 +11,7 @@
 \usepackage{lineno}
 
 \input{generated/macros.tex}
+\input{generated/macros_agro.tex}
 \newcommand{\fittable}[1]{\begin{adjustbox}{max width=\linewidth}\input{#1}\end{adjustbox}}
 \setlength{\emergencystretch}{3em}
 \journal{[Target journal, see README]}
@@ -63,7 +64,7 @@ Human-AI studies find that explanations often fail to improve decisions over sho
 
 \section{Models and data}\label{sec:data}
 \textbf{Crop classifier.} A small gradient-boosted classifier on the Kaggle Crop Recommendation table (22 crops, 7 soil and weather features), explained on 40 held-out rows per repeat over 10 repeats; the background is the training data. Attributions are stable: the rank correlation under 1\% input noise is \StabNoise{} and across seeds \StabSeed{}.
-\textbf{Yield regressor.} A random forest on real district crop statistics for Manipur (train to 2014, test 2017--2018). It is dominated by last year's yield (\LagShare\% of mean $|$Shapley$|$) and does not beat persistence on the test years (RMSE \YldRMSE{} against \PersRMSE{}); it is explained, not recommended.
+\textbf{Yield regressor.} A random forest on real district crop statistics for Manipur (train to 2014, test 2017--2018). It is dominated by last year's yield (\LagShare\% of mean $|$Shapley$|$) and does not beat persistence on the test years (RMSE \YldRMSE{} against \PersRMSE{}); it is explained, not recommended. We repeated the audit after adding the target season's gridded weather (NASA POWER \citep{nasa_power}: rainfall, rainy days, longest dry spell, temperature, relative humidity) and modelled SoilGrids topsoil columns (pH, total nitrogen, organic carbon, clay, sand \citep{poggio2021soilgrids}) to the same forest: the weather columns take \AgroWxShare\% of the attribution mass (\AgroRainyShare\% on the number of rainy days alone) and the soil columns \AgroSoilShare\%, last year's yield still takes \AgroLagShare\%, and the test RMSE is \AgroRMSE{}, still above persistence's \PersRMSE{}. Attribution mass says where the model looks, not that the weather is informative: the extra columns do not lower the error, and a district-level soil value that is constant across years can only act as a district label. Deletion gain is \AgroDelAgro{} against \AgroDelLags{} without the columns, and seed-to-seed rank stability falls from \AgroSeedLags{} to \AgroSeedAgro{}. The weather is a gridded product and the soil a modelled map, so none of this tests explanations against measured nitrogen, phosphorus, potassium, rainfall or humidity.
 \textbf{Synthetic benchmark.} Eight features, four relevant, additive or interaction targets, feature correlation 0 or 0.6, and a random forest or gradient-boosted model; exact interventional Shapley values are computed by enumerating all $2^8$ coalitions against a fixed background.
 
 \section{Methods and formulae}\label{sec:methods}
@@ -176,7 +177,7 @@ We did not test this, and nothing above depends on it. A within-subject study wi
 \section{Limitations}\label{sec:limits}
 \begin{itemize}
 \item The crop classifier is trained on a saturated benchmark; its explanations are easy to verify but may not transfer to real recommendation data.
-\item The yield model does not beat persistence; we explain it as a test object only.
+\item The yield model does not beat persistence, with or without weather and soil columns; we explain it as a test object only.
 \item ROAR/KAR use 3 repeats; only the KAR $k=1$ contrast is clear. Counterfactual plausibility is resemblance to training data, not agronomic feasibility; an agronomist actionability review is missing.
 \item DiCE and margin-aware counterfactuals are not compared. No user study was run, so no claim is made about helping users. Citations were matched to Crossref and OpenAlex records but not to publisher pages.
 \item \textbf{No field data and no expert or farmer validation.} The explanations are checked mathematically (faithfulness, tamper detection) on the augmented Kaggle table and on Manipur district statistics, not on field measurements of N, P, K, rainfall and humidity from several states; no extension officer or agronomist has judged them, and the user study has not been run.

@@ -29,6 +29,7 @@ Fresh-row log-MAE, recent calibration, 20 repeats (Paper 2 table 5):
 * **But the Tamil Nadu win is a win over a weak baseline.** On all test rows the model scores 0.456 against 0.463 for the district-crop's own history mean (0.626 for persistence); after the screen 0.286 against 0.322. Persistence is poor there because year-to-year values are noisy, not because the model is good. Do not describe it as "a model that forecasts Tamil Nadu yields well".
 * **Two rescue attempts failed and are reported as negatives.** A forest on the year-to-year change with a shrink factor chosen on calibration years only ties persistence (Kerala 0.190 versus 0.191). A calibration-year selector among persistence / direct / shrunk picks persistence in 100 % of Tamil Nadu repeats, forfeiting the gain.
 * **Federated (Manipur):** persistence 0.055 beats every learned arm; FedAvg moves from 0.137 (lags) to 0.162 with weather, 0.141 with soil, 0.164 with both. More columns hurt a small linear model.
+* **Explanations (Paper 5, Manipur):** with weather and soil columns added, weather takes 14 % of the mean |Shapley| mass (10 % on rainy days alone), soil 0.6 %, last year's yield 33 %; test RMSE 0.176 is still above persistence's 0.095. Attribution mass shows where the model looks, not that the columns are informative.
 * The temporal-regime intervals use 5 repeats (`n_repeats // 4` by design), the random-row and leave-district ones 20.
 
 ## 3. What cannot be done from this environment (needs the owner)

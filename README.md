@@ -72,5 +72,8 @@ Documentation index: `docs/README.md`; per-paper goals and status: `docs/11_pape
 ## Farmer app (`app/`)
 An installable web app (PWA) with a small API: farmers answer up to nine picture questions (six core, three optional soil ones) in one of 12 Indian languages (with read-aloud) and see which crops suit the field, why, and which decision factors were NOT considered. It is guidance only and has not been validated on farms; translations are machine drafts awaiting native-speaker review. See `app/README.md` and `docs/44_farmer_app.md`.
 
+## Data limits and validation status
+No field-measured N, P, K, rain-gauge rainfall or humidity-logger data from several states, and no real expert review, are in this repository; the papers say so. What exists instead: real DES/UPAg district yields for Kerala, Tamil Nadu and Manipur, **gridded** NASA POWER weather, **modelled** SoilGrids soil (pH, total N, organic C, clay, sand; no P or K) in `data/soil/`, a multi-site field-data schema and validator, and an expert-review toolkit with pre-declared acceptance criteria. See `docs/48` (audit), `docs/49` (field campaign protocol), `docs/50` (expert protocol), `docs/51` (soil results and what still needs the owner).
+
 ## License
 MIT (add a `LICENSE` file before publishing).
