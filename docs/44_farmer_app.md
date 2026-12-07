@@ -23,7 +23,7 @@ Paper 2's audit found the Kaggle crop labels behave like independent draws, so a
 * **EcoCrop licence** for redistributing derived envelopes is unresolved (`cropdss/ecocrop.py`), so `envelopes.csv` is built at deploy time and gitignored.
 * Soil texture, drainage and salinity are optional picture questions (advisor-0.2; EcoCrop letter-code classes, assumptions listed in `46_farmer_factor_audit.md`). `POST /api/v1/irrigation` gives a when-to-irrigate decision from a sensor reading.
 * Soil Health Card N, P, K (kg/ha) can be typed in (advisor-0.3): they are shown as low / medium / high **status** using unverified cut points (`NUTRIENT_LIMITS`), and never change which crops suit, because no crop-specific nutrient range is available. Not enough on their own to produce advice.
-* Not in v1: prices/profit, crop-specific fertiliser doses, pests, weather forecast, location, accounts.
+* Not in v1: prices/profit, crop-specific fertiliser doses, pests, weather forecast. (Location-based climate and optional farmer accounts with several fields were added later: see `52_farmer_app_system_design.md`.)
 
 ## What the owner must supply
 Hosting and a domain with HTTPS; native-speaker reviewers per language; an agronomist's review of the three assumption tables; an extension partner for a pilot; later, real price and sowing-window data (docs/43).

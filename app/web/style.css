@@ -173,3 +173,7 @@ input::placeholder{color:var(--ink-2);font-weight:500;opacity:.8}
 .clim li{display:flex;gap:.6rem;align-items:center;min-height:2.6rem;font-size:1.1rem;font-weight:700;border-bottom:1px dashed var(--rule)}
 .clim li:last-child{border-bottom:0}
 .clim .src{padding:0 .9rem .6rem;font-size:.78rem;color:var(--ink-2)}
+
+/* home: a thin band of the same patchwork fields, so the list of plots sits under the land it describes */
+.hero.strip{height:5.2rem;margin:0 -1rem .9rem;border-top:3px solid var(--ink);background-position:center 62%}
+@media (min-width:36rem){.hero.strip{margin-inline:0;border-radius:1rem}}

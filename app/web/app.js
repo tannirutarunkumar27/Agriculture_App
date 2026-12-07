@@ -120,7 +120,7 @@ function renderLang() {
 
 function renderHome() {
   const acct = store.account();
-  const kids = [header(false), h("div", { class: "homehead" }, h("h1", { class: "q" }, t("home_title")), h("p", { class: "lede" }, t("tagline")))];
+  const kids = [header(false), h("div", { class: "hero strip", role: "img", "aria-label": "Fields seen from above" }), h("div", { class: "homehead" }, h("h1", { class: "q" }, t("home_title")), h("p", { class: "lede" }, t("tagline")))];
   kids.push(message());
   if (state.fields.length) {
     kids.push(h("ul", { class: "plots" }, state.fields.map((f) => h("li", { class: `plot land-${f.land_type || "none"}` },
