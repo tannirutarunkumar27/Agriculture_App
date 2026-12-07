@@ -8,6 +8,8 @@ pip install -e '.[app]' pyreadr
 python scripts/export_envelopes.py          # builds app/server/data/envelopes.csv from FAO EcoCrop (downloads the 77 KB table if absent)
 uvicorn app.server.main:app --no-access-log # open http://localhost:8000 ; "Add to Home screen" installs it
 ```
+**No server needed (static build):** `python scripts/build_static_app.py --dist dist/app` writes `app/web/engine-data.json` and copies the web app to `dist/app`. The app then computes advice in the phone (`app/web/engine.js`, a JavaScript port of the engine checked against Python by `tests/test_engine_js_parity.py`) and only falls back to the API if that file is missing. `dist/app` can be put on any static HTTPS host (Cloudflare Pages, or GitHub Pages from a public repo). **Before any public deploy, settle the EcoCrop licence (below): `engine-data.json` holds the envelopes and every phone downloads it.**
+
 Farmers install it by opening your HTTPS link in Chrome and choosing "Add to Home screen" (or "Install app"). It needs HTTPS in production. `docker build -f app/Dockerfile -t crop-advisor .` builds a deployable image (hosting is your choice; I could not deploy it from here).
 
 ## What it is and is not
@@ -24,4 +26,4 @@ All 11 non-English locale files are **machine drafts written by an AI model** (`
 `app/server` (FastAPI: `/api/v1/advice`, `/crops`, `/health`, serves `app/web`), `app/web` (vanilla ES modules, no build step; `sw.js` makes it work offline), `cropdss/advisor.py` (engine), tests `tests/test_advisor.py`, `test_app_api.py`, `test_locales.py`, `test_app_pwa.py`.
 
 ## Known limits
-Offline, the app opens and shows the last advice, but cannot compute new advice without the server (a JavaScript port of the engine is the next step if you need that). EcoCrop's redistribution licence is unresolved, so `envelopes.csv` is generated at build time and gitignored. Crops are those of the Kaggle table plus 14 common Indian crops; regional varieties, vegetables beyond potato/onion/brinjal/okra, and tea/rubber/spices are not included.
+With the static build, new advice works offline; with the server-only setup, offline shows the last advice only. EcoCrop's redistribution licence is unresolved (the envelopes come via Recocrop's GPL-3 package, values modified from FAO; FAO states no licence), so `envelopes.csv` and `engine-data.json` are generated at build time and gitignored. Options and other open data, voice, icon and hosting choices are in `docs/research/reports/Open source repos for farmer app.md`. Read-aloud uses the browser's speech engine, which is missing in some in-app browsers (Android WebView); several crops share an icon. Crops are those of the Kaggle table plus 14 common Indian crops; regional varieties, vegetables beyond potato/onion/brinjal/okra, and tea/rubber/spices are not included.

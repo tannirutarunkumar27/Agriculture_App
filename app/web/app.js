@@ -9,6 +9,7 @@ const banner = document.getElementById("banner");
 let CLASSES = null;
 let LOCAL = null;          // in-browser engine (engine.js + engine-data.json): advice without a server or network; null if the data file is absent
 const state = { screen: "lang", step: 0, ans: {}, result: null, offlineResult: false };
+let SPEECH = () => "";       // what the speaker button in the header reads on the current screen (same place on every screen)
 
 const CROP_ICON = {
   rice: "🌾", maize: "🌽", chickpea: "🌱", kidneybeans: "🌱", pigeonpeas: "🌱", mothbeans: "🌱", mungbean: "🌱", blackgram: "🌱", lentil: "🌱", pomegranate: "🔴", banana: "🍌", mango: "🥭",
@@ -54,19 +55,17 @@ function show(...nodes) {
 function bar(...btns) { document.body.append(h("div", { class: "bar" }, ...btns)); }
 function setBanner(msg) { banner.hidden = !msg; banner.textContent = msg || ""; }
 
-function listenButton(textFn) {
-  const b = h("button", { class: "btn ghost", type: "button", style: "margin-top:.8rem", onclick: () => {
-    if (!speak(textFn(), i18n.bcp47)) setBanner(t("voice_missing")), setTimeout(() => setBanner(navigator.onLine ? "" : t("offline_banner")), 4000);
-  } }, "🔊 ", t("listen"));
-  return b;
-}
 
 function header() {
   const cur = LANGS.find(([c]) => c === i18n.code)?.[1] || "English";
-  return h("div", { class: "row", style: "justify-content:space-between" },
-    h("button", { class: "btn ghost", type: "button", style: "min-height:2.6rem", onclick: () => { state.screen = "lang"; render(); } }, "🌐 ", cur),
-    i18n.isDraft ? h("span", { class: "badge" }, t("draft_badge")) : null);
+  return h("div", { class: "head" },
+    h("button", { class: "btn ghost", type: "button", onclick: () => { state.screen = "lang"; render(); } }, "🌐 ", cur),
+    i18n.isDraft ? h("span", { class: "badge" }, t("draft_badge")) : h("span"),
+    h("button", { class: "btn ghost speak", type: "button", "aria-label": t("listen"), onclick: () => {
+      if (!speak(SPEECH(), i18n.bcp47)) setBanner(t("voice_missing")), setTimeout(() => setBanner(navigator.onLine ? "" : t("offline_banner")), 4000);
+    } }, "🔊 ", t("listen")));
 }
+const privacyLine = () => h("p", { class: "muted small" }, "🔒 ", t(LOCAL ? "privacy_local" : "privacy_server"));
 
 // ------------------------------------------------------------------ screens
 function renderLang() {
@@ -110,8 +109,11 @@ function stepNode(s) {
         const b = document.querySelector(".bar .primary"); if (b) b.textContent = state.ans.phCard !== undefined || state.ans.ph ? t("next") : t("skip");
       } })));
   }
-  kids.push(listenButton(() => [t(s.q), ...(s.opts || []).map((o) => t(o[2]))].join(". ")));
-  if (state.step === 0 && !window.matchMedia("(display-mode: standalone)").matches) kids.push(h("p", { class: "muted" }, "📲 ", t("install_hint")));
+  SPEECH = () => [t(s.q), ...(s.opts || []).map((o) => t(o[2]))].join(". ");
+  if (state.step === 0) {
+    kids.push(privacyLine());
+    if (!window.matchMedia("(display-mode: standalone)").matches) kids.push(h("p", { class: "muted small" }, "📲 ", t("install_hint")));
+  }
   return kids;
 }
 
@@ -165,9 +167,24 @@ function reasonText(r, kind) {
   return t(key, { lo: fmt(o[0]), hi: fmt(o[1]), best });
 }
 
+const TIER_MARK = { good: "✔", marginal: "⚠", unfit: "✖" };
+
+function answersSummary() {
+  const a = state.ans, items = [];
+  for (const s of STEPS) {
+    if (s.crops) { if (a.previous) items.push([CROP_ICON[a.previous] || "🌱", `${t(s.q)} ${i18n.crop(a.previous)}`]); continue; }
+    if (s.id === "ph" && a.phCard !== undefined) { items.push(["🧪", `pH ${fmt(a.phCard)}`]); continue; }
+    if (s.numeric) { for (const [k, key] of s.numeric) if (a.nutr && a.nutr[k] !== undefined) items.push(["🧾", `${t(key)}: ${fmt(a.nutr[k])}`]); continue; }
+    const o = (s.opts || []).find(([v]) => v === a[s.id]);
+    if (o) items.push([o[1] || "🧪", t(o[2])]);
+  }
+  if (!items.length) return null;
+  return h("details", {}, h("summary", {}, t("your_answers"), ` (${items.length})`), h("ul", { class: "answers" }, items.map(([ico, txt]) => h("li", {}, h("span", { class: "ico" }, ico), txt))));
+}
+
 function cropCard(a) {
   const body = [...a.reasons.map((r) => reasonText(r, "reason")), ...a.notes.map((n) => reasonText(n, "note"))];
-  return h("div", { class: "card" }, h("div", { class: "crop" }, h("span", { class: "ico" }, CROP_ICON[a.crop] || "🌱"), h("b", {}, i18n.crop(a.crop))),
+  return h("div", { class: `card t-${a.tier}` }, h("div", { class: "crop" }, h("span", { class: "ico" }, CROP_ICON[a.crop] || "🌱"), h("b", {}, i18n.crop(a.crop))),
     body.length ? h("details", {}, h("summary", {}, t("why")), h("ul", {}, body.map((x) => h("li", {}, x)))) : null);
 }
 
@@ -189,14 +206,16 @@ function renderResult() {
     if (nut.length) kids.push(h("section", { class: "notice" }, h("b", {}, t("nutrient_title")), h("ul", {}, nut.map(([k, v]) => h("li", {}, `${t(`npk_${k}`)}: ${t(`nutrient_${v.class}`)} (${v.value})`))), h("p", { class: "muted" }, t("nutrient_note"))));
     for (const tier of ["good", "marginal", "unfit"]) {
       const list = res.advice.filter((a) => a.tier === tier);
-      if (tier === "unfit") { kids.push(h("section", { class: "tier-unfit" }, h("details", {}, h("summary", {}, t("tier_unfit"), ` (${list.length})`), ...list.map(cropCard)))); continue; }
-      kids.push(h("section", { class: `tier-${tier}` }, h("h2", {}, t(`tier_${tier}`), ` (${list.length})`), ...(list.length ? list.map(cropCard) : [h("p", { class: "muted" }, t("no_crops_in_tier"))])));
+      if (tier === "unfit") { kids.push(h("section", { class: "tier-unfit" }, h("details", {}, h("summary", {}, h("span", { class: "mark", "aria-hidden": "true" }, TIER_MARK.unfit), t("tier_unfit"), ` (${list.length})`), ...list.map(cropCard)))); continue; }
+      kids.push(h("section", { class: `tier-${tier}` }, h("h2", {}, h("span", { class: "mark", "aria-hidden": "true" }, TIER_MARK[tier]), t(`tier_${tier}`), ` (${list.length})`), ...(list.length ? list.map(cropCard) : [h("p", { class: "muted" }, t("no_crops_in_tier"))])));
     }
   }
   kids.push(h("div", { class: "notice" }, "⚠️ ", t("notice_not_validated")));
   kids.push(h("details", {}, h("summary", {}, t("used_title"), ` (${res.factors_used.length})`), h("ul", {}, res.factors_used.map((f) => h("li", {}, i18n.factor(f))))));
   kids.push(h("details", {}, h("summary", {}, t("missing_title"), ` (${res.factors_missing.length})`), h("ul", {}, res.factors_missing.map((f) => h("li", {}, i18n.factor(f))))));
-  kids.push(listenButton(() => resultSpeech(res)));
+  kids.push(answersSummary());
+  kids.push(privacyLine());
+  SPEECH = () => resultSpeech(res);
   show(...kids);
   bar(h("button", { class: "btn primary", type: "button", onclick: () => { state.ans = {}; state.step = 0; state.screen = "step"; setBanner(""); render(); } }, t("new_field")));
 }
@@ -217,6 +236,7 @@ async function boot() {
   window.addEventListener("online", () => setBanner(""));
   window.addEventListener("offline", () => setBanner(t("offline_banner")));
   if (!navigator.onLine) setBanner(t("offline_banner"));
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch { /* ask once, silently: keeps the last advice from being evicted */ }
   render();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }

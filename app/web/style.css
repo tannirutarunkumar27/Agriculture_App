@@ -1,5 +1,6 @@
 :root{--bg:#f4f7f2;--fg:#17261c;--muted:#4b5d50;--card:#fff;--line:#c9d6cc;--accent:#1b6b3a;--accent-fg:#fff;--good:#1b6b3a;--warn:#8a5a00;--bad:#a12626;--focus:#0b57d0}
-@media (prefers-color-scheme:dark){:root{--bg:#101a14;--fg:#e9f2ea;--muted:#a9bcae;--card:#18271e;--line:#2f4536;--accent:#58c27d;--accent-fg:#0b1a10;--good:#58c27d;--warn:#e0b04a;--bad:#f08a8a;--focus:#8ab4f8}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a14;--fg:#e9f2ea;--muted:#a9bcae;--card:#18271e;--line:#2f4536;--accent:#58c27d;--accent-fg:#0b1a10;--good:#58c27d;--warn:#e0b04a;--bad:#f08a8a;--focus:#8ab4f8}}
+:root[data-theme=dark]{--bg:#101a14;--fg:#e9f2ea;--muted:#a9bcae;--card:#18271e;--line:#2f4536;--accent:#58c27d;--accent-fg:#0b1a10;--good:#58c27d;--warn:#e0b04a;--bad:#f08a8a;--focus:#8ab4f8}
 *{box-sizing:border-box}
 html{font-size:18px}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Noto Sans","Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Telugu","Noto Sans Tamil","Noto Sans Kannada","Noto Sans Malayalam","Noto Sans Gujarati","Noto Sans Gurmukhi","Noto Sans Oriya","Segoe UI",Roboto,sans-serif;line-height:1.5}
@@ -32,3 +33,11 @@ ul{margin:.3rem 0;padding-inline-start:1.2rem}
 .langs .opt{justify-content:center;font-size:1.25rem}
 .sw{display:inline-block;width:2rem;height:2rem;border-radius:50%;border:2px solid var(--line);flex:none}
 @media (prefers-reduced-motion:no-preference){.progress>i{transition:width .25s}}
+.head{display:flex;gap:.5rem;align-items:center;justify-content:space-between}
+.head .btn{min-height:3rem;white-space:nowrap;flex:none;padding:.4rem .7rem;gap:.3rem}
+.head .badge{flex:1 1 auto;min-width:0;text-align:center;font-size:.75rem}
+.head .speak{border-color:var(--accent);color:var(--accent)}
+.small{font-size:.85rem}
+.mark{display:inline-block;width:1.4em;font-weight:700}
+.card.t-good{border-inline-start:6px solid var(--good)}.card.t-marginal{border-inline-start:6px solid var(--warn)}.card.t-unfit{border-inline-start:6px solid var(--bad)}
+.answers{list-style:none;padding:0}.answers li{display:flex;gap:.6rem;align-items:center;min-height:2.4rem}.answers .ico{font-size:1.4rem;width:1.8rem;text-align:center}
