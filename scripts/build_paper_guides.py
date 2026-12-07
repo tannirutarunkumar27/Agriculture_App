@@ -197,7 +197,12 @@ G["paper7"] = dict(
         "tab:transfer": ("Tests whether the failure comes from poor calibration on one farm.", "24-h MAE with parameters from the same farm or the other; neither beats persistence."),
         "tab:outage": ("Compares fills of simulated sensor outages.", "Error over the outage and at its end, and coverage at the end; interpolation is non-causal."),
         "tab:structure": ("Consistency checks of the what-if behaviour.", "Mass-balance residual, monotonicity in dose and demand, and the share of steps flagged as water inputs."),
-        "tab:diagnosis": ("Shows why the twin fails: demand rose, the dry-down did not (farm 1), and water inputs are frequent.", "Per farm and period: event-free windows, dry-down per day, ET0, positive increments (water inputs seen) and mean moisture."),
+        "tab:baselines": ("Tests whether any method, simple or learned, beats persistence, with uncertainty on every ratio.", "April MAE divided by persistence's with 95% paired block-bootstrap intervals; bold means the interval is wholly below 1; the last row is a non-causal upper bound that is told the future water inputs."),
+        "tab:conformal": ("Shows that the 72 h adaptive-conformal collapse comes from the interval cap, not from the method.", "Static, capped-ACI, uncapped-ACI and quantile-tracker coverage on the sparse April stream, the share of steps where the cap binds and the constant half-width that would reach 0.90."),
+        "tab:reconcile": ("Reconciles the static and adaptive coverage reported in Paper 3 and here.", "Persistence coverage at 6 h, nominal 0.90, from Paper 3's record and from this paper on a dense and a sparse stream; differences are stream length and sampling, not a contradiction."),
+        "tab:sensitivity": ("Tests whether any reasonable parameter choice rescues the twin.", "Range of the 24-h MAE ratio over the listed changes, and the best case with Kc and a redistribution loss tuned on the test month, an optimistic bound."),
+        "tab:diagnosis": ("Shows why the twin fails: demand rose but the dry-down did not (farm 1), and the sensed water inputs are mostly noise.", "Per farm and period: event-free windows, dry-down per day, ET0, the positive-increment sum against its noise floor, the water implied by persistent rises, and mean moisture."),
+        "tab:artefacts": ("Checks whether the sensed rises are noise, thermal artefacts or persistent changes, and whether they can be called rain or irrigation.", "Persistent-rise counts and sizes, the noise-only expectation, and circular-shift tests against temperature and the hour of day."),
     },
 )
 
