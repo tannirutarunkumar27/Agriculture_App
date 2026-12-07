@@ -1,11 +1,13 @@
 import { I18n, LANGS } from "./i18n.js";
 import { speak, stopSpeaking, voiceAvailable, voicesReady } from "./speech.js";
 import { getLang, setLang, saveLast, loadLast } from "./offline.js";
+import { Advisor } from "./engine.js";
 
 const i18n = new I18n();
 const root = document.getElementById("app");
 const banner = document.getElementById("banner");
 let CLASSES = null;
+let LOCAL = null;          // in-browser engine (engine.js + engine-data.json): advice without a server or network; null if the data file is absent
 const state = { screen: "lang", step: 0, ans: {}, result: null, offlineResult: false };
 
 const CROP_ICON = {
@@ -136,13 +138,17 @@ function buildRequest() {
   return req;
 }
 
+async function adviseRemote(request) {
+  const r = await fetch("api/v1/advice", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(request) });
+  if (!r.ok) throw new Error("http " + r.status);
+  return r.json();
+}
+
 async function submit() {
   show(h("p", {}, "⏳ ", t("loading")));
   const request = buildRequest();
   try {
-    const r = await fetch("api/v1/advice", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(request) });
-    if (!r.ok) throw new Error("http " + r.status);
-    const result = await r.json();
+    const result = LOCAL ? LOCAL.advise(request) : await adviseRemote(request);    // the phone computes the advice itself when it has the crop table
     saveLast({ request, result, lang: i18n.code, at: Date.now() });
     state.result = result; state.offlineResult = false; setBanner(""); state.screen = "result"; render();
   } catch (e) {
@@ -204,6 +210,7 @@ function render() {
 // ------------------------------------------------------------------ boot
 async function boot() {
   CLASSES = await (await fetch("classes.json")).json();
+  try { const r = await fetch("engine-data.json"); if (r.ok) LOCAL = new Advisor(await r.json()); } catch { LOCAL = null; }
   await voicesReady();
   const saved = getLang();
   if (saved) { await i18n.use(saved); state.screen = "step"; } else { await i18n.use("en"); }

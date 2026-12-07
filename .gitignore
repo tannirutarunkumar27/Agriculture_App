@@ -72,3 +72,4 @@ data/external/
 app/server/data/envelopes.csv
 app/server/data/soil_rules.json
 app/web/locales/review_*.csv
+app/web/engine-data.json
