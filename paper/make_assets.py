@@ -75,8 +75,10 @@ few, few_id, few_sha = load("fewshot_priors")
 forn, forn_id, forn_sha = load("kaggle_forensics")
 kct, kct_id, kct_sha = load("knowledge_controls")
 sbm, sbm_id, sbm_sha = load("second_benchmark")
-RW_IDS = {"Kerala": "apy_forecast_s0_4fb90e50_89cba6d0", "Tamil Nadu": "apy_forecast_s0_ea91a47a_90488a05", "Manipur": "apy_forecast_s0_6fce586e_ecb78e2f"}
+RW_IDS = {"Kerala": "apy_forecast_s0_5164e4f5_e880151e", "Tamil Nadu": "apy_forecast_s0_61c192ce_3122ef02", "Manipur": "apy_forecast_s0_61df6252_f2d236ee"}
 RW = {st: load_id(rid) for st, rid in RW_IDS.items()}
+RWS_IDS = {"Kerala": "apy_forecast_s0_e5865dc4_e880151e", "Tamil Nadu": "apy_forecast_s0_4fd964c8_3122ef02", "Manipur": "apy_forecast_s0_afb5be51_f2d236ee"}
+RWS = {st: load_id(rid) for st, rid in RWS_IDS.items()}
 RUNS = {"kaggle_audit": (kag_id, kag_sha), "agrifield_audit": (agr_id, agr_sha), "knowledge_kaggle": (kno_id, kno_sha), "fewshot_priors": (few_id, few_sha),
         "kaggle_forensics": (forn_id, forn_sha), "knowledge_controls": (kct_id, kct_sha), "second_benchmark": (sbm_id, sbm_sha),
         **{f"apy_weather_{st.replace(' ', '_')}": (RW[st][1], RW[st][2]) for st in RW}}
@@ -123,25 +125,41 @@ M["AgSuitNoCrop"] = pct(suit["climate_soil+npk_rain (no crop)"]["mean"], 1)
 M["AgSuitNpkOnly"] = pct(suit["crop+npk_rain (no climate/soil)"]["mean"], 1)
 def realwx_assets() -> dict:
     """Table and macros for the real multi-state yield panels with gridded weather; asserts the sentences main.tex writes about them."""
-    RWROWS, RWD, RWCLAIM = [], [], {}
+    RWROWS, RWD, RWCLAIM, RWCOV = [], [], {}, []
+    ARMS = (("results", "lags"), ("results_with_weather", "weather"), ("results_with_soil", "soil"), ("results_with_weather_soil", "weather_soil"))
     for state, (rwm, _rid, _sha) in RW.items():
         pr = rwm["protocol"]
         for cond, lab in (("temporal_recent", "recent calibration"), ("temporal_stale", "stale calibration")):
-            a, w = rwm["results"][cond], rwm["results_with_weather"][cond]
-            pers, lag, wx = a["mae_log_persistence_fresh"]["mean"], a["mae_log_model_fresh"]["mean"], w["mae_log_model_fresh"]["mean"]
-            RWD.append(wx - lag)
-            RWCLAIM[(state, cond)] = (pers, lag, wx)
-            RWROWS.append(f"{state} ({len(pr['districts'])} districts, {format(pr['n_rows_modelled'], ',').replace(',', chr(92) + ',')} rows) & {lab} & {pers:.3f} & {lag:.3f} & {wx:.3f} & {a['coverage_fresh']['mean']:.3f} & {w['coverage_fresh']['mean']:.3f} \\\\")
-    write("tab_realwx.tex", "\\begin{tabular}{llccccc}\n\\toprule\n & & \\multicolumn{3}{c}{Fresh-row log-MAE} & \\multicolumn{2}{c}{Fresh-row coverage} \\\\\nState & Test regime & Persistence & Lags only & Lags + weather & Lags only & Lags + weather \\\\\n\\midrule\n"
+            res = {k: rwm[key][cond] for key, k in ARMS}
+            pers = res["lags"]["mae_log_persistence_fresh"]["mean"]
+            mae = {k: res[k]["mae_log_model_fresh"]["mean"] for k in res}
+            RWD.extend(mae[k] - mae["lags"] for k in ("weather", "soil", "weather_soil"))
+            RWCOV.extend(res[k]["coverage_fresh"]["mean"] - res["lags"]["coverage_fresh"]["mean"] for k in ("weather", "soil", "weather_soil"))
+            RWCLAIM[(state, cond)] = (pers, mae)
+            RWROWS.append(f"{state} ({len(pr['districts'])} districts, {format(pr['n_rows_modelled'], ',').replace(',', chr(92) + ',')} rows) & {lab} & {pers:.3f} & {mae['lags']:.3f} & {mae['weather']:.3f} & {mae['soil']:.3f} & {mae['weather_soil']:.3f} \\\\")
+    write("tab_realwx.tex", "\\begin{tabular}{llccccc}\n\\toprule\n & & & \\multicolumn{4}{c}{Random forest, fresh-row log-MAE} \\\\\nState & Test regime & Persistence & Lags only & + weather & + soil & + weather + soil \\\\\n\\midrule\n"
           + "\n".join(RWROWS) + "\n\\bottomrule\n\\end{tabular}\n")
     RWN = {k: v[0]["protocol"] for k, v in RW.items()}
     out = {"RwStates": len(RW), "RwDistricts": sum(len(v["districts"]) for v in RWN.values()), "RwRows": f"{sum(v['n_rows_modelled'] for v in RWN.values()):,}".replace(",", "\\,"),
-              "RwMaxDelta": f"{max(abs(x) for x in RWD):.3f}", "RwBetter": sum(x < -0.002 for x in RWD), "RwWorse": sum(x > 0.002 for x in RWD), "RwSame": sum(abs(x) <= 0.002 for x in RWD),
-              "RwTNpers": f"{RWCLAIM[('Tamil Nadu', 'temporal_recent')][0]:.3f}", "RwTNmodel": f"{RWCLAIM[('Tamil Nadu', 'temporal_recent')][2]:.3f}"}
+              "RwComparisons": len(RWD), "RwMaxDelta": f"{max(abs(x) for x in RWD):.3f}", "RwMaxCovDelta": f"{max(abs(x) for x in RWCOV):.3f}",
+              "RwBetter": sum(x < -0.002 for x in RWD), "RwWorse": sum(x > 0.002 for x in RWD), "RwSame": sum(abs(x) <= 0.002 for x in RWD),
+              "RwTNpers": f"{RWCLAIM[('Tamil Nadu', 'temporal_recent')][0]:.3f}", "RwTNmodel": f"{RWCLAIM[('Tamil Nadu', 'temporal_recent')][1]['weather_soil']:.3f}"}
+    # sensitivity: outcome-independent screen of implausible yields, all-row scoring, and the shrinkage / selector negatives (Tamil Nadu and Kerala, recent calibration)
+    tn_s = RWS["Tamil Nadu"][0]["results"]["temporal_recent"]
+    tn = RW["Tamil Nadu"][0]["results"]["temporal_recent"]
+    ke = RW["Kerala"][0]["results"]["temporal_recent"]
+    out.update({"RwScreenedOut": sum(v[0]["protocol"]["n_rows_screened_out"] for v in RWS.values()),
+                "RwTNscrPers": f"{tn_s['mae_log_persistence_fresh']['mean']:.3f}", "RwTNscrModel": f"{tn_s['mae_log_model_fresh']['mean']:.3f}",
+                "RwTNallModel": f"{tn['mae_log_model_all']['mean']:.3f}", "RwTNallHist": f"{tn['mae_log_history_mean_all']['mean']:.3f}", "RwTNallPers": f"{tn['mae_log_persistence_all']['mean']:.3f}",
+                "RwTNscrAllModel": f"{tn_s['mae_log_model_all']['mean']:.3f}", "RwTNscrAllHist": f"{tn_s['mae_log_history_mean_all']['mean']:.3f}",
+                "RwKeShrunk": f"{ke['delta_model']['shrunk']['mean']:.3f}", "RwKePers": f"{ke['delta_model']['persistence']['mean']:.3f}",
+                "RwTNselPicksPers": pct(tn["delta_model"]["picked_persistence"]["mean"], 0)})
+    assert all(RWS[k][0]["results"][c]["mae_log_persistence_fresh"]["mean"] < min(RWS[k][0][key][c]["mae_log_model_fresh"]["mean"] for key, _ in ARMS) for k in ("Kerala", "Manipur") for c in ("temporal_recent", "temporal_stale")), "screening should not change the ordering in Kerala and Manipur"
+    assert all(max(RWS["Tamil Nadu"][0][key][c]["mae_log_model_fresh"]["mean"] for key, _ in ARMS) < RWS["Tamil Nadu"][0]["results"][c]["mae_log_persistence_fresh"]["mean"] for c in ("temporal_recent", "temporal_stale")), "screening should not change the ordering in Tamil Nadu"
     # the sentences written about this table in main.tex are asserted here
-    assert all(RWCLAIM[(k, c)][0] < min(RWCLAIM[(k, c)][1], RWCLAIM[(k, c)][2]) for k in ("Kerala", "Manipur") for c in ("temporal_recent", "temporal_stale")), "persistence should beat both models on fresh rows in Kerala and Manipur"
-    assert all(max(RWCLAIM[("Tamil Nadu", c)][1:]) < RWCLAIM[("Tamil Nadu", c)][0] for c in ("temporal_recent", "temporal_stale")), "both models should beat persistence on fresh rows in Tamil Nadu"
-    assert max(abs(x) for x in RWD) < 0.03, "weather should change fresh-row log-MAE by less than 0.03 in every cell"
+    assert all(RWCLAIM[(k, c)][0] < min(RWCLAIM[(k, c)][1].values()) for k in ("Kerala", "Manipur") for c in ("temporal_recent", "temporal_stale")), "persistence should beat every model on fresh rows in Kerala and Manipur"
+    assert all(max(RWCLAIM[("Tamil Nadu", c)][1].values()) < RWCLAIM[("Tamil Nadu", c)][0] for c in ("temporal_recent", "temporal_stale")), "every model should beat persistence on fresh rows in Tamil Nadu"
+    assert max(abs(x) for x in RWD) < 0.05, "weather or soil should change fresh-row log-MAE by less than 0.05 in every cell"
     return out
 
 

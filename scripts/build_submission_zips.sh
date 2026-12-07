@@ -9,8 +9,8 @@ ROOT=$(pwd); OUT="$ROOT/submission"; TMP=$(mktemp -d); mkdir -p "$OUT"
 REPORT="$ROOT/docs/research/reports/Journal formats for crop AI papers.md"
 # directory -> zip name (the owner's numbering: Paper 2 = audit/negative result, Paper 3 = conformal soil moisture, 4 = bandits/OPE, 5 = explanations, 6 = federated DP, 7 = digital twin)
 declare -A NAME=([paper]=paper2_audit_negative_result [paper3]=paper3_conformal_soil_moisture [paper4]=paper4_bandits_ope [paper5]=paper5_verifiable_explanations [paper6]=paper6_federated_dp_yield [paper7]=paper7_digital_twin_soil_moisture)
-declare -A CONFIGS=([paper]="configs/paper1/*.yaml configs/paper2/*.yaml configs/real/apy_kerala.yaml configs/real/apy_tamilnadu.yaml configs/real/apy_manipur_weather.yaml" [paper3]="configs/paper3/sensor_*.yaml" [paper4]="configs/paper4/*.yaml" [paper5]="configs/paper5/*.yaml"
-                    [paper6]="configs/real/yield_baselines.yaml configs/real/federated_national_noyear.yaml configs/real/oneshot_dp.yaml configs/real/paper6_more.yaml configs/real/paper6_canary.yaml"
+declare -A CONFIGS=([paper]="configs/paper1/*.yaml configs/paper2/*.yaml configs/real/apy_kerala.yaml configs/real/apy_tamilnadu.yaml configs/real/apy_manipur_weather.yaml configs/real/apy_*_screened.yaml" [paper3]="configs/paper3/sensor_*.yaml" [paper4]="configs/paper4/*.yaml" [paper5]="configs/paper5/*.yaml"
+                    [paper6]="configs/real/yield_baselines.yaml configs/real/federated_national_noyear.yaml configs/real/oneshot_dp.yaml configs/real/paper6_more.yaml configs/real/paper6_canary.yaml configs/real/federated_manipur_agro.yaml"
                     [paper7]="configs/paper7/*.yaml")
 WANT=("$@"); [ ${#WANT[@]} -eq 0 ] && WANT=(kg_hybrid paper paper3 paper4 paper5 paper6 paper7)
 python3 scripts/build_paper_guides.py >/dev/null   # GUIDE.md: formulae, figures and tables with their purpose (copied from main.tex, so always current)

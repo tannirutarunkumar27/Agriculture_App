@@ -11,6 +11,7 @@
 \usepackage{lineno}
 
 \input{generated/macros.tex}
+\input{generated/macros_agro.tex}
 \newcommand{\fittable}[1]{\begin{adjustbox}{max width=\linewidth}\input{#1}\end{adjustbox}}
 \setlength{\emergencystretch}{3em}
 \journal{[Target journal, see README]}
@@ -234,6 +235,13 @@ With privacy it hurts at every budget we tried. Per-state sums need their own no
 \fittable{generated/tab_pooling.tex}
 \end{table}
 
+\section{Gridded weather and modelled soil in the federated yield model}\label{sec:agro}
+The panel above has no weather or soil columns, which a reviewer would reasonably ask for. On the Manipur panel (nine districts as clients) we added the target season's gridded weather from NASA POWER \citep{nasa_power} (rainfall, rainy days, longest dry spell, mean, maximum and minimum temperature, relative humidity) and SoilGrids 2.0 \citep{poggio2021soilgrids} topsoil pH, total nitrogen, organic carbon, clay and sand at the district-headquarters pixel, and re-ran the same federated linear model. Both sources are modelled or reanalysis products, not a rain gauge, a humidity logger or a laboratory soil test, and SoilGrids has no phosphorus or potassium and its nitrogen is total, not plant-available. Persistence stays ahead of every learned arm on fresh rows, and the extra columns do not help (Table~\ref{tab:agro}): FedAvg moves from \AgroFedLags{} to \AgroFedWx{} with weather, \AgroFedSoil{} with soil and \AgroFedBoth{} with both, against \AgroPers{} for persistence. With few districts and a covariate that is constant across years for soil, a larger linear model has more to overfit than to learn; this is a negative result for this panel and not a statement about weather or soil in general. Each added column also enlarges the clipped vector that a differentially private release would have to protect, so the privacy cost per parameter would rise; we did not run the private arms with these columns.
+\begin{table}[t]\centering\small
+\caption{Fresh-row MAE (log scale, lower is better) on the Manipur panel, late temporal split, with and without gridded weather and modelled soil among the features. Purpose: tests whether the covariates that practitioners ask for rescue the learned arms against persistence.}\label{tab:agro}
+\fittable{generated/tab_agro.tex}
+\end{table}
+
 \section{Discussion and limitations}\label{sec:disc}
 The main lesson is ordering. A persistence-first protocol exposed a feature bug that no privacy analysis would have found, and fixing it was worth more than any federated or private training choice. The second lesson is that the baseline that shares nothing is hard to beat on this panel (Section~\ref{sec:baselines}), so a case for federation here would have to rest on settings we did not test.
 Among private methods, releasing sufficient statistics once is simpler, needs no sampling assumption and beats DP-FedAvg at moderate budgets. Its weaknesses are a linear model class and $\varepsilon=1$, where nothing we tried beats persistence.
@@ -241,11 +249,11 @@ Among private methods, releasing sufficient statistics once is simpler, needs no
 \begin{itemize}
 \item The federation is simulated on public, already aggregated statistics. No partner, network or real client was involved, and the privacy unit (a district) is an administrative unit, not a person.
 \item Only one panel and two to five origins are used, and the intervals cover noise repeats only.
-\item Weather and remote-sensing covariates were not available to us.
+\item Remote-sensing covariates were not used, and the only weather and soil columns we tried (Section~\ref{sec:agro}) are gridded or modelled products for one state.
 \item Several data-dependent quantities are not charged: the pooled standardisation, the pilot clip in some arms, the total row count in the base ridge, and in the private partial-pooling arm the curvature scale that sets $\kappa$, which is computed from the true per-state sums. The last one favours the private arm, so its reported loss is, if anything, understated.
 \item The boosted model has no federated or private counterpart.
 \item The local-only comparison uses point estimates and the shrinkage factor of the pooled model; no interval across districts is reported, and because the data are district aggregates it says nothing about farm-level data.
-\item \textbf{No field covariates, no real federation, no expert review.} The clients are administrative district aggregates; no measured N, P, K, rainfall or humidity enters the model. Gridded weather (NASA POWER) is available to us for three states but was not used in the federated experiments. No domain expert has reviewed the forecasting task or how its output would be used.
+\item \textbf{No field covariates, no real federation, no expert review.} The clients are administrative district aggregates; no measured N, P, K, rainfall or humidity enters the model. Gridded weather (NASA POWER) and modelled soil (SoilGrids) were added for one state only (Section~\ref{sec:agro}), without privacy, and did not help. No domain expert has reviewed the forecasting task or how its output would be used.
 \end{itemize}
 
 \section*{Data and code availability}
