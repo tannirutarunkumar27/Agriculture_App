@@ -9,6 +9,8 @@ Each zip contains `main.tex`, `refs.bib`, `GUIDE.md` (every formula, figure and 
 | `paper4_bandits_ope.zip` | Feasibility sets, safe bandits, off-policy evaluation (simulation) | `elsarticle`, author-year | TMLR (DSS / EJOR / SAT) |
 | `paper5_verifiable_explanations.zip` | Verifiable explanations, counterfactuals, tamper detection | `elsarticle`, author-year | AIA / ESWA / Neural Computing and Applications |
 | `paper6_federated_dp_yield.zip` | Federated + DP district yield forecasting | `elsarticle`, author-year | TMLR (AIA / SAT) |
+| `paper7_digital_twin_soil_moisture.zip` | Replay-evaluated digital shadow for soil moisture: the twin loses to persistence; a learned median forecaster wins at 6 h only (`docs/45`) | `elsarticle` (see its README) | Venue not yet chosen; check Guides for Authors |
+| `crop_advisor_app.zip` | Farmer app (PWA + API, 12 languages) and the `cropdss` code it needs; not a paper | n/a | n/a |
 
 Numbering follows `docs/16` §1: **Paper 1** is your KG-Hybrid Springer Nature manuscript (`paper/kg_hybrid/`, `sn-jnl` template; its figures and `sn-bibliography.bib` live in your Overleaf, so it cannot be built here and has no zip in this folder), **Paper 2** is the audit paper above, and Papers 3-6 are the elsarticle manuscripts.
 

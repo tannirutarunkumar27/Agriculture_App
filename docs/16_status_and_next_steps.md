@@ -1,4 +1,4 @@
-# Status and next steps (current plan, updated 2026-12-04)
+# Status and next steps (SUPERSEDED by `47_project_status_and_next_steps.md`; kept for history, updated 2026-12-04)
 
 *Branch: `main` (all work is pushed there, authored as the owner only). Evidence is in `results/*/metrics.json` (git SHA, data hash, config, seed).
 Test status: 257 tests pass, `ruff check cropdss tests scripts` clean (whole-repo ruff is not: KG-Hybrid and paper directories). CI workflow is pushed but has **never run**. Code audit: `docs/26`; novelty and per-paper remaining work: `docs/27`.*
