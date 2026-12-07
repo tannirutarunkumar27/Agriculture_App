@@ -13,6 +13,7 @@ Reproduce: `python -m cropdss.run configs/paper7/twin_robust.yaml` (needs the Ec
 | Sensitivity | One-at-a-time changes of every fixed constant, and a (Kc × redistribution-loss) grid tuned on the test month as an optimistic bound | 24-h ratio stays between 1.52 and 3.06; the test-tuned best is 1.00, reached by switching evaporation off, i.e. by becoming persistence |
 | Sensor-artefact checks | Persistent-rise detector on a median-filtered series, noise-only expectation of positive increments, circular-shift tests against temperature and hour of day | See the correction below |
 | Penman–Monteith, gridded-rain, second season | **Code only** (see "Not run") | Not run |
+| "Beat the existing results" | New experiment `twin_improved` (below) | A learned median forecaster beats persistence at 6 h on both farms; nothing beats it at 24 h; the twin does not help |
 
 ## Coverage reconciliation (6 h persistence, nominal 0.90)
 | stream | farm 1 static | farm 1 ACI | farm 2 static | farm 2 ACI |
@@ -34,3 +35,22 @@ The record states `"status": "not run"` for these, with the reason.
 
 ## Limits that stay
 One season, two farms, one city; soil moisture only; air temperature only (no humidity, wind, radiation, rain); extended not ensemble Kalman filter; conformal guarantees do not hold under the shift seen here; the what-if interface is consistency-tested, not validated against interventions; the SWIM2 and persistence-paper comparisons rest on abstract-level reading (`docs/research/reports/Twin results versus literature.md`).
+
+## Improved forecaster: what beats persistence (`twin_improved`)
+Code `cropdss/exp_twin_improved.py`, config `configs/paper7/twin_improved.yaml`, tests `tests/test_exp_twin_improved.py`, official record `results/twin_improved_s0_792e1564_e3feb1a6/metrics.json` (clean tree, git sha `9d451eb`). Reproduce: `python -m cropdss.run configs/paper7/twin_improved.yaml`.
+
+Method: gradient boosting with an absolute-error loss (it predicts the conditional median) of the h-step change of moisture, from the hour of day and the changes of the sensed moisture over 1 h, 4 h, 24 h and above the 6-h minimum. Fitted on January–February; hyperparameters fixed, not searched; the method reported as "selected" is the one with the lowest March MAE, so April never chooses anything.
+
+| April MAE / persistence MAE (paired 95% interval), origins every 6 h | farm 1 | farm 2 |
+|---|---|---|
+| 6 h, median boosting | 0.74 [0.58, 0.85] | 0.74 [0.62, 0.83] |
+| 24 h, median boosting | 1.01 [0.89, 1.17] | 0.99 [0.82, 1.10] |
+| 72 h, median boosting | 0.92 [0.83, 1.05] | 0.93 [0.84, 1.05] |
+| 6 h, same plus the twin's forecast, demand and innovation | 0.93 [0.76, 1.06] | 0.92 [0.78, 1.03] |
+| 6 h, persistence + β × the twin's forecast change | 1.56 [1.06, 2.16] | 1.64 [1.20, 2.12] |
+
+* **Beats persistence at 6 h** on both farms, on the sparse and on an hourly stream, and in each of the nine March–April weeks. It ties the diurnal climatology shift on farm 1 (1.03 relative to it) and beats it on farm 2 (0.85). Its static intervals are about 40% narrower than persistence's on the hourly stream (0.54 against 0.90 pp on farm 1, 0.57 against 0.96 on farm 2), with adaptive coverage of at least 0.88.
+* **Does not beat persistence at 24 h**, and the 72-h point gain (0.92, 0.93) has intervals that include 1 and disappears on farm 1 when refitted on January–March (1.01).
+* **The twin does not help.** Giving the learner the twin's forecast makes it significantly worse at 6 h (1.24–1.25 times the learner without it). The median-regressed weight on the twin's forecast change is positive in every cell (some in-sample skill), but the shrunk twin is worse than persistence in April.
+* **Selection on March fails at long horizons.** At 6 h it picks the learner on both farms, correctly. At 24 h it picks a twin variant on both farms (April ratios 1.08 and 1.52) and at 72 h on farm 2 the shrunk twin (1.26): March does not predict April.
+* **Disclosure.** An exploratory script with the same settings was run and its April numbers were seen before the experiment was written. Nothing was tuned on them, but the feature set was chosen after that look. Two farms, one season.
