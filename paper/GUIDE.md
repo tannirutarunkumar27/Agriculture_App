@@ -201,11 +201,11 @@ L=-\frac{\sum_i \omega_i\,\log p_{y_i}(x_i)}{\sum_i\omega_i},\qquad \omega_i=\fr
 
 **How to read it.** Rows are state and calibration regime; the three log-MAE columns compare persistence, the lag-only forest and the lag-plus-weather forest (lower is better, fresh rows only); the two coverage columns compare nominal-0.90 interval coverage. Differences between the last two columns in each group are the effect of the weather; they are small and of both signs.
 
-**Columns.** Fresh-row log-MAE; Fresh-row coverage State; Test regime; Persistence; Lags only; Lags + weather; Lags only; Lags + weather
+**Columns.** Random forest, fresh-row log-MAE State; Test regime; Persistence; Lags only; + weather; + soil; + weather + soil
 
 **Rows.** Kerala (14 districts, 2165 rows); Kerala (14 districts, 2165 rows); Tamil Nadu (31 districts, 7230 rows); Tamil Nadu (31 districts, 7230 rows); Manipur (9 districts, 2000 rows); Manipur (9 districts, 2000 rows)
 
-**Caption in the paper.** Gridded rainfall, humidity and temperature do not reliably improve a yield forecast over lagged yields in three states. Fresh-row log-MAE (lower is better) of persistence and of the random forest without and with the target season's weather, and the empirical coverage of the nominal 0.90 conformal intervals, test years 2017--2018. ``Recent'' calibrates on 2015--2016, ``stale'' on a random half of the training years. Means over repeats of the model fit.
+**Caption in the paper.** Gridded weather and modelled soil do not reliably improve a yield forecast over lagged yields in three states. Fresh-row log-MAE (lower is better) of persistence and of the random forest on lagged yields alone, with the target season's gridded weather, with modelled district soil (SoilGrids pH, total N, organic carbon, clay, sand), and with both; test years 2017--2018. ``Recent'' calibrates on 2015--2016, ``stale'' on a random half of the training years. Means over repeats of the model fit.
 
 ### Table 6: `generated/tab_violations.tex`  (`tab:viol`)
 
