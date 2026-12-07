@@ -100,6 +100,42 @@ def et0_steps(ts: pd.Series, temp, lat_deg: float, dt_h: float = 0.25, mode: str
     return et_day.reindex(ts.dt.normalize()).to_numpy() * diurnal_weights(ts, lat_deg, dt_h)
 
 
+# ----------------------------------------------------------------------------------------------------------------- Penman-Monteith (FAO-56 eq. 6)
+def saturation_vapour_pressure(t):
+    """FAO-56 eq. 11, kPa, air temperature in degrees C."""
+    t = np.asarray(t, float)
+    return 0.6108 * np.exp(17.27 * t / (t + 237.3))
+
+
+def penman_monteith_et0(tmin, tmax, doy, lat_deg: float, rs_mj, u2_ms, rh_mean=None, ea_kpa=None, elev_m: float = 6.0, albedo: float = 0.23):
+    """Daily FAO-56 Penman-Monteith reference evapotranspiration (mm/day, eq. 6) with G = 0.
+
+    Inputs: daily min/max air temperature (C), day of year, latitude, incoming shortwave radiation ``rs_mj`` (MJ m-2 day-1), wind speed at 2 m ``u2_ms`` (m/s), and either the actual
+    vapour pressure ``ea_kpa`` or the mean relative humidity ``rh_mean`` (%; eq. 19 variant, ea = RHmean/100 * es). Net radiation follows eqs. 37-39 and 21-23 (clear-sky radiation
+    from Ra and elevation, cloudiness from Rs/Rso). A reference grass surface, so no crop coefficient is applied here."""
+    tmin, tmax = np.asarray(tmin, float), np.asarray(tmax, float)
+    tmean = (tmin + tmax) / 2.0
+    es = (saturation_vapour_pressure(tmax) + saturation_vapour_pressure(tmin)) / 2.0
+    if ea_kpa is None:
+        if rh_mean is None:
+            raise ValueError("give ea_kpa or rh_mean")
+        ea = np.asarray(rh_mean, float) / 100.0 * es
+    else:
+        ea = np.asarray(ea_kpa, float)
+    ra = extraterrestrial_radiation(doy, lat_deg)
+    rso = (0.75 + 2e-5 * elev_m) * ra
+    rs = np.asarray(rs_mj, float)
+    rns = (1.0 - albedo) * rs
+    rnl = 4.903e-9 * (((tmax + 273.16) ** 4 + (tmin + 273.16) ** 4) / 2.0) * (0.34 - 0.14 * np.sqrt(np.clip(ea, 0.0, None))) * (1.35 * np.clip(rs / np.maximum(rso, 1e-9), 0.3, 1.0) - 0.35)
+    rn = rns - rnl
+    pressure = 101.3 * ((293.0 - 0.0065 * elev_m) / 293.0) ** 5.26
+    gamma = 0.000665 * pressure
+    delta = 4098.0 * saturation_vapour_pressure(tmean) / (tmean + 237.3) ** 2
+    u2 = np.asarray(u2_ms, float)
+    et0 = (0.408 * delta * rn + gamma * 900.0 / (tmean + 273.0) * u2 * (es - ea)) / (delta + gamma * (1.0 + 0.34 * u2))
+    return np.maximum(0.0, et0)
+
+
 # ----------------------------------------------------------------------------------------------------------------- process model
 def stress_coefficient(theta, prm: TwinParams):
     """FAO-56 eq. 84 in moisture units: 1 while the depletion is within the readily available water, then linear to 0 at the wilting point."""
@@ -135,14 +171,16 @@ def rollout(theta0, et0_future, prm: TwinParams, dt_h: float = 0.25, inputs=None
 
 
 # ----------------------------------------------------------------------------------------------------------------- state estimation
-def run_filter(theta_obs, et0_mm, prm: TwinParams, q: float, r: float, dt_h: float = 0.25, gate: float = 4.0, theta_init: float | None = None, q_kc: float = 0.0) -> dict:
+def run_filter(theta_obs, et0_mm, prm: TwinParams, q: float, r: float, dt_h: float = 0.25, gate: float = 4.0, theta_init: float | None = None, q_kc: float = 0.0, input_mm=None) -> dict:
     """Causal extended Kalman filter. State: soil moisture (pp) and, if ``q_kc > 0``, the crop coefficient (a random walk with variance ``q_kc`` per step), so the twin can
     re-calibrate its own evaporative demand from the sensor stream (joint state-and-parameter estimation). ``theta_obs`` has NaN where the sensor is out. ``q``/``r``: process and
     measurement variance (pp^2 per step). A reading more than ``gate`` predicted standard deviations away is treated as an unmodelled water input (rain or irrigation) or a sensor
     jump: the moisture state is reset to the reading (the coefficient is kept) and the step is flagged in ``event``. During an outage both states are only propagated and their
-    variances grow."""
+    variances grow. ``input_mm`` (optional, one value per step) is a recorded or reconstructed water input (rain + irrigation, mm) that the process model applies at that step;
+    omitted, the twin is told of no water input at all (the setting of the main experiment)."""
     y = np.asarray(theta_obs, float)
     n = len(y)
+    inp = np.zeros(n) if input_mm is None else np.nan_to_num(np.asarray(input_mm, float))
     x, kcs, pvar, event = np.empty(n), np.empty(n), np.empty(n), np.zeros(n, bool)
     first = np.flatnonzero(np.isfinite(y))
     th = float(theta_init if theta_init is not None else (y[first[0]] if len(first) else prm.theta_fc))
@@ -151,9 +189,9 @@ def run_filter(theta_obs, et0_mm, prm: TwinParams, q: float, r: float, dt_h: flo
     P = np.array([[r, 0.0], [0.0, 10.0 * q_kc if adapt else 0.0]])
     eps = 1e-4
     for t in range(n):
-        xp = float(step(th, et0_mm[t], 0.0, prm, dt_h, kc))
-        f_th = (float(step(th + eps, et0_mm[t], 0.0, prm, dt_h, kc)) - xp) / eps
-        f_kc = (float(step(th, et0_mm[t], 0.0, prm, dt_h, kc + eps)) - xp) / eps if adapt else 0.0
+        xp = float(step(th, et0_mm[t], inp[t], prm, dt_h, kc))
+        f_th = (float(step(th + eps, et0_mm[t], inp[t], prm, dt_h, kc)) - xp) / eps
+        f_kc = (float(step(th, et0_mm[t], inp[t], prm, dt_h, kc + eps)) - xp) / eps if adapt else 0.0
         F = np.array([[f_th, f_kc], [0.0, 1.0]])
         Pp = F @ P @ F.T + np.array([[q, 0.0], [0.0, q_kc]])
         if np.isfinite(y[t]):
@@ -230,4 +268,4 @@ def schedule_irrigation(theta0: float, et0_future, prm: TwinParams, dt_h: float 
     return plan
 
 
-__all__ = ["TwinParams", "hargreaves_et0", "extraterrestrial_radiation", "daily_et0", "diurnal_weights", "et0_steps", "stress_coefficient", "step", "rollout", "run_filter", "noise_scales", "fit_params", "dry_windows", "schedule_irrigation"]
+__all__ = ["TwinParams", "hargreaves_et0", "penman_monteith_et0", "saturation_vapour_pressure", "extraterrestrial_radiation", "daily_et0", "diurnal_weights", "et0_steps", "stress_coefficient", "step", "rollout", "run_filter", "noise_scales", "fit_params", "dry_windows", "schedule_irrigation"]

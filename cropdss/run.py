@@ -162,6 +162,19 @@ def _twin(cfg: dict):
     return exp_twin.run(csv, **kw), [csv]
 
 
+def _twin_robust(cfg: dict):
+    from . import exp_twin_robust
+
+    csv = REPO_ROOT / cfg["data"]
+    kw = {k: (tuple(v) if isinstance(v, list) else v) for k, v in cfg.items() if k not in ("experiment", "out_dir", "data", "seed")}
+    files = [csv]
+    for key in ("weather_csv", "input_log_csv"):                                   # optional owner-supplied files are part of the data hash when used
+        if cfg.get(key):
+            kw[key] = str(REPO_ROOT / cfg[key])
+            files.append(REPO_ROOT / cfg[key])
+    return exp_twin_robust.run(csv, seed=cfg["seed"], **kw), files
+
+
 def _federated_national(cfg: dict):
     from . import exp_federated_national
 
@@ -334,7 +347,7 @@ def _explain_kaggle(cfg: dict):
     return exp_explain.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 5), **kw), [csv]
 
 
-EXPERIMENTS = {"explain_kaggle": _explain_kaggle, "privacy_apy": _privacy_apy, "federated_apy": _federated_apy, "apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "ope_real": _ope_real, "twin": _twin, "sanity": _sanity, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "missing_extras": _missing_extras, "sensor_conformal": _sensor_conformal, "sensor_drift": _sensor_drift, "paper4_extras": _paper4_extras, "paper4_more": _paper4_more, "paper5_more": _paper5_more, "paper6_more": _paper6_more, "federated_national": _federated_national, "yield_baselines": _yield_baselines, "oneshot_dp": _oneshot_dp, "knowledge_controls": _knowledge_controls, "second_benchmark": _second_benchmark, "sensor_scores": _sensor_scores, "explain_real": _explain_real, "kaggle_audit": _kaggle_audit, "kaggle_forensics": _kaggle_forensics, "roar": _roar, "tamper": _tamper, "agrifield_audit": _agrifield_audit,
+EXPERIMENTS = {"explain_kaggle": _explain_kaggle, "privacy_apy": _privacy_apy, "federated_apy": _federated_apy, "apy_forecast": _apy_forecast, "ope_synthetic": _ope_synthetic, "ope_real": _ope_real, "twin": _twin, "twin_robust": _twin_robust, "sanity": _sanity, "shift_panel": _shift_panel, "economics_synthetic": _economics_synthetic, "bandit_synthetic": _bandit_synthetic, "fewshot_priors": _fewshot_priors, "missing_conformal": _missing_conformal, "missing_extras": _missing_extras, "sensor_conformal": _sensor_conformal, "sensor_drift": _sensor_drift, "paper4_extras": _paper4_extras, "paper4_more": _paper4_more, "paper5_more": _paper5_more, "paper6_more": _paper6_more, "federated_national": _federated_national, "yield_baselines": _yield_baselines, "oneshot_dp": _oneshot_dp, "knowledge_controls": _knowledge_controls, "second_benchmark": _second_benchmark, "sensor_scores": _sensor_scores, "explain_real": _explain_real, "kaggle_audit": _kaggle_audit, "kaggle_forensics": _kaggle_forensics, "roar": _roar, "tamper": _tamper, "agrifield_audit": _agrifield_audit,
                "conformal_kaggle": _conformal_kaggle, "knowledge_kaggle": _knowledge_kaggle}
 
 

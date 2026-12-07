@@ -1,0 +1,17 @@
+# Paper 7 robustness study (docs/45): paired bootstrap against persistence, extra baselines, conformal cap diagnostics, sensitivity, sensor-artefact checks,
+# oracle water-input ablation. Same split and origins as twin_kolkata.yaml. The CSV is not committed (data/external/, see docs/28).
+# Optional owner-supplied files (not in the repository; leave unset if you have none):
+#   weather_csv:   data/external/weather_kolkata_daily.csv   (date, tmin, tmax, rh_mean, wind_ms, rs_mj, precip_mm; scripts/download_nasa_power_kolkata.py writes it)
+#   input_log_csv: data/external/irrigation_log.csv          (timestamp, mm, optional farm_id)
+experiment: twin_robust
+seed: 0
+alpha: 0.1
+train_end: "2025-03-01"
+cal_end: "2025-04-01"
+horizons_h: [6, 24, 72]
+stride_steps: 24
+lat_deg: 22.57
+n_boot: 2000
+paper3_record: results/sensor_conformal_s0_315a895c_e3feb1a6/metrics.json
+data: data/external/kolkata_unified_dataset.csv
+out_dir: results
