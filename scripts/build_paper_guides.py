@@ -173,6 +173,7 @@ G["paper6"] = dict(
         "tab:fixed": ("Shows how much extra noise is needed when the accountant's sampling assumption does not hold.", "Noise multiplier and gain for Poisson sampling against fixed-size cohorts accounted without amplification; the ratio column is the extra noise."),
         "tab:accounting": ("Shows what noise each mechanism needs for the same claimed budget, and that the claimed epsilon is conservative.", "Noise multiplier sigma of DP-FedAvg, the one-shot release and fixed-size cohorts at claimed epsilon 1, 4 and 16, and the epsilon of the DP-FedAvg noise under the tight conversion; larger sigma means more noise for the same claimed budget."),
         "tab:baselines": ("Shows what sharing and privacy cost against the free option of not sharing.", "Gain of the pooled model, the local-only model and the one-shot private release at the rolling origins; compare the local-only row with the private rows at 2012 and 2014."),
+        "tab:agro": ("Tests whether gridded weather and modelled soil rescue the learned arms against persistence on the Manipur panel.", "Fresh-row MAE of persistence, central ridge, local models and FedAvg with lags only and with weather, soil or both; persistence wins every row and weather raises the error."),
         "tab:pool": ("Tests whether letting each state deviate from the pooled model helps, without and with privacy.", "Gain for national, partially pooled and private versions at two origins; private partial pooling hurts."),
     },
 )
