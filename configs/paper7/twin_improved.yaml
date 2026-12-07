@@ -1,0 +1,14 @@
+# Paper 7, improved forecaster (docs/45): median-regression gradient boosting on diurnal and recent-change features, with and without twin features, against
+# persistence and the diurnal shift. Same split and origins as twin_kolkata.yaml. The CSV is not committed (data/external/, see docs/28).
+experiment: twin_improved
+seed: 0
+alpha: 0.1
+train_end: "2025-03-01"
+cal_end: "2025-04-01"
+horizons_h: [6, 24, 72]
+stride_steps: 24
+dense_stride: 4
+lat_deg: 22.57
+n_boot: 2000
+data: data/external/kolkata_unified_dataset.csv
+out_dir: results
