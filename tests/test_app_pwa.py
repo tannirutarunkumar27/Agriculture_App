@@ -40,3 +40,18 @@ def test_class_intervals_are_ordered_and_inside_api_limits():
         lo_lim, hi_lim = LIMITS[feat]
         for name, (lo, hi) in c[feat].items():
             assert lo < hi and lo_lim <= lo and hi <= hi_lim, (feat, name)
+
+
+def test_every_icon_and_font_the_app_uses_is_shipped_with_its_licence():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("vendor", WEB.parents[1] / "scripts" / "vendor_ui_assets.py")
+    v = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(v)
+    used = {f"{v.emoji_hex(e)}.svg" for e in v.app_emoji((WEB / "app.js").read_text(encoding="utf-8"))}
+    shipped = set(json.loads((WEB / "icons" / "om" / "list.json").read_text()))
+    assert used == shipped, used ^ shipped
+    assert all((WEB / "icons" / "om" / f).is_file() for f in shipped)
+    assert (WEB / "icons" / "om" / "LICENSE.txt").is_file() and (WEB / "fonts" / "OFL.txt").is_file()
+    fonts = re.findall(r"url\((fonts/[^)]+)\)", (WEB / "fonts.css").read_text())
+    assert fonts and all((WEB / f).is_file() for f in fonts)
+    assert "OpenMoji" in (WEB / "app.js").read_text(encoding="utf-8")   # CC BY-SA credit shown in the app
