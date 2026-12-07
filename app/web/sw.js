@@ -1,6 +1,6 @@
 // Service worker: caches the app shell, the picture icons, the language files and (if present) the crop table, so the app opens AND gives new advice offline. API calls are never cached.
 const VERSION = "v3";
-const SHELL = ["./", "index.html", "style.css", "fonts.css", "icons/om/list.json", "app.js", "engine.js", "i18n.js", "speech.js", "offline.js", "classes.json", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
+const SHELL = ["./", "index.html", "style.css", "fonts.css", "art/fields.svg", "icons/om/list.json", "app.js", "engine.js", "i18n.js", "speech.js", "offline.js", "classes.json", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
 const LANGS = ["en", "hi", "te", "ta", "kn", "ml", "bn", "mr", "gu", "pa", "or", "as"];
 
 self.addEventListener("install", (e) => {

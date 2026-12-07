@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" preserveAspectRatio="xMidYMid slice">
+  <!-- Smallholder fields seen from above: plots of paddy, wheat, mustard, ploughed soil and fallow, split by bunds, with a canal. Drawn for Crop Advisor; same licence as the app code. -->
+  <defs>
+    <pattern id="rows" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M0 4h8" stroke="#2c6b33" stroke-width="2.2" opacity=".55"/></pattern>
+    <pattern id="rows2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-62)"><path d="M0 3.5h7" stroke="#b78a1e" stroke-width="2" opacity=".55"/></pattern>
+    <pattern id="furrow" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><path d="M0 4.5h9" stroke="#7a4b2c" stroke-width="2.6" opacity=".6"/></pattern>
+    <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)"><circle cx="5" cy="5" r="1.8" fill="#2c6b33" opacity=".5"/></pattern>
+    <pattern id="mustard" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><circle cx="3" cy="3" r="1.3" fill="#c98f00" opacity=".6"/></pattern>
+  </defs>
+  <rect width="480" height="200" fill="#eef0e4"/>
+  <g stroke="#f2f4f9" stroke-width="4" stroke-linejoin="round">
+    <path d="M-10 -10H150L132 70L-10 82Z" fill="#4a9a4f"/>      <path d="M-10 -10H150L132 70L-10 82Z" fill="url(#rows)"/>
+    <path d="M150 -10H286L270 58L132 70Z" fill="#e7c25a"/>      <path d="M150 -10H286L270 58L132 70Z" fill="url(#rows2)"/>
+    <path d="M286 -10H400L392 46L270 58Z" fill="#b97a4c"/>      <path d="M286 -10H400L392 46L270 58Z" fill="url(#furrow)"/>
+    <path d="M400 -10H490V40L392 46Z" fill="#7fb24f"/>          <path d="M400 -10H490V40L392 46Z" fill="url(#dots)"/>
+    <path d="M-10 82L132 70L124 132L-10 150Z" fill="#f2b705"/>  <path d="M-10 82L132 70L124 132L-10 150Z" fill="url(#mustard)"/>
+    <path d="M132 70L270 58L262 120L124 132Z" fill="#3f8a45"/>  <path d="M132 70L270 58L262 120L124 132Z" fill="url(#dots)"/>
+    <path d="M270 58L392 46L388 104L262 120Z" fill="#d9e6b8"/>
+    <path d="M392 46L490 40V100L388 104Z" fill="#9c6340"/>      <path d="M392 46L490 40V100L388 104Z" fill="url(#furrow)"/>
+    <path d="M-10 150L124 132L118 210H-10Z" fill="#8bbd57"/>    <path d="M-10 150L124 132L118 210H-10Z" fill="url(#rows)"/>
+    <path d="M124 132L262 120L256 210H118Z" fill="#c4874f"/>    <path d="M124 132L262 120L256 210H118Z" fill="url(#furrow)"/>
+    <path d="M262 120L388 104L384 210H256Z" fill="#e7c25a"/>    <path d="M262 120L388 104L384 210H256Z" fill="url(#rows2)"/>
+    <path d="M388 104L490 100V210H384Z" fill="#4a9a4f"/>        <path d="M388 104L490 100V210H384Z" fill="url(#rows)"/>
+  </g>
+  <path d="M-10 118C60 108 92 92 128 101S206 140 262 120S330 76 392 74S450 92 490 80" fill="none" stroke="#2f5f9e" stroke-width="9" stroke-linecap="round"/>
+  <path d="M-10 118C60 108 92 92 128 101S206 140 262 120S330 76 392 74S450 92 490 80" fill="none" stroke="#7fb0e0" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  <g fill="#2e6b30"><circle cx="138" cy="74" r="9"/><circle cx="148" cy="68" r="7"/><circle cx="386" cy="108" r="8"/><circle cx="266" cy="124" r="6"/></g>
+</svg>

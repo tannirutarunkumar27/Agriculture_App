@@ -73,7 +73,7 @@ const privacyLine = () => h("p", { class: "aside" }, ico("🔒", "ico xs"), t(LO
 
 // ------------------------------------------------------------------ screens
 function renderLang() {
-  show(h("div", { class: "masthead" }, h("div", { class: "brand" }, ico("🌾", "ico lg"), h("h1", {}, "Crop Advisor")), h("p", {}, "Choose your language"), h("p", { lang: "hi" }, "अपनी भाषा चुनें")),
+  show(h("div", { class: "masthead" }, h("div", { class: "hero", role: "img", "aria-label": "Fields seen from above" }), h("div", { class: "brand" }, ico("🌾", "ico lg"), h("h1", {}, "Crop Advisor")), h("p", {}, "Choose your language"), h("p", { lang: "hi" }, "अपनी भाषा चुनें")),
     h("div", { class: "langs" }, LANGS.map(([code, name]) => h("button", { class: "lang", type: "button", lang: code, onclick: async () => {
       await i18n.use(code); setLang(code); state.screen = "step"; state.step = 0; render();
     } }, h("span", { class: "glyph", "aria-hidden": "true" }, LANG_GLYPH[code]), h("span", { class: "name" }, name)))),
