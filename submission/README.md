@@ -15,6 +15,7 @@ Each zip contains `main.tex`, `refs.bib`, `GUIDE.md` (every formula, figure and 
 Numbering follows `docs/16` §1: **Paper 1** is your KG-Hybrid Springer Nature manuscript (`paper/kg_hybrid/`, `sn-jnl` template; its figures and `sn-bibliography.bib` live in your Overleaf, so it cannot be built here and has no zip in this folder), **Paper 2** is the audit paper above, and Papers 3-6 are the elsarticle manuscripts.
 
 ## Status (honest)
+* **Real-world data and expert validation (all papers):** none of these papers uses field-measured N, P, K, rainfall and humidity from several locations, and no expert review has been run. Each manuscript now says so in its limitations; the tooling and protocols to close both gaps are in `docs/48`-`docs/50`.
 * **Implementation:** every experiment quoted in each manuscript is done. Each number comes from committed clean-tree run records, and the generators stop if a quoted claim stops being true.
 * **What is not done:** the items below need outside input; they are listed per paper in each README.
   * Papers 1+2: a literature census and a second real dataset.

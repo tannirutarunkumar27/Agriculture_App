@@ -54,6 +54,9 @@ class AdviceRequest(BaseModel):
     texture: Literal["light", "medium", "heavy"] | None = None
     drainage: Literal["poor", "good", "excessive"] | None = None
     salinity: Literal["low", "medium", "high"] | None = None
+    n_kg_ha: Number | None = Field(default=None, ge=0, le=2000)          # Soil Health Card values; status only, see cropdss.advisor.NUTRIENT_LIMITS
+    p_kg_ha: Number | None = Field(default=None, ge=0, le=500)
+    k_kg_ha: Number | None = Field(default=None, ge=0, le=3000)
 
     @model_validator(mode="after")
     def _limits(self):
@@ -94,7 +97,7 @@ def _reason(r) -> dict:
 def _payload(res: AdvisorResult, req: AdviceRequest) -> dict:
     return {"validated": False, "engine_version": ENGINE_VERSION, "abstained": res.abstained, "abstain_reason": res.abstain_reason,
             "advice": [{"crop": a.crop, "tier": a.tier, "score": a.score, "reasons": [_reason(r) for r in a.reasons], "notes": [_reason(n) for n in a.notes]} for a in res.advice],
-            "factors_used": res.factors_used, "factors_missing": res.factors_missing, "notices": res.notices}
+            "factors_used": res.factors_used, "factors_missing": res.factors_missing, "notices": res.notices, "nutrients": res.nutrients}
 
 
 def create_app(kb: KnowledgeBase | None = None, tables: dict | None = None, serve_web: bool = True, cors_origins: list[str] | None = None, soil: dict | None = None) -> FastAPI:
@@ -121,7 +124,8 @@ def create_app(kb: KnowledgeBase | None = None, tables: dict | None = None, serv
         if req.previous_crop is not None and req.previous_crop not in kb.crops:
             raise HTTPException(status_code=422, detail="unknown previous_crop")
         numeric = {f: ((v.lo, v.hi) if isinstance(v, Interval) else v) for f in ("temperature", "ph", "rainfall") if (v := getattr(req, f)) is not None}
-        res = advisor.advise(numeric, req.season, req.irrigation, req.previous_crop, {"texture": req.texture, "drainage": req.drainage, "salinity": req.salinity})
+        res = advisor.advise(numeric, req.season, req.irrigation, req.previous_crop, {"texture": req.texture, "drainage": req.drainage, "salinity": req.salinity},
+                             {"n": req.n_kg_ha, "p": req.p_kg_ha, "k": req.k_kg_ha})
         return _payload(res, req)
 
     @app.post("/api/v1/irrigation")

@@ -158,3 +158,27 @@ def test_bad_soil_input_and_bad_rules_are_rejected():
         Advisor(kb(), soil_rules={"rice": {"texture": (["heavy"], ["light"])}})       # optimal not inside tolerated
     with pytest.raises(ValueError):
         Advisor(kb(), soil_rules={"rice": {"texture": (["sandy"], ["sandy"])}})        # unknown class
+
+
+def test_nutrient_classes_are_status_only_and_never_change_tiers():
+    from cropdss.advisor import NUTRIENT_LIMITS, nutrient_class
+    for k, (lo, hi) in NUTRIENT_LIMITS.items():
+        assert nutrient_class(k, lo - 0.01) == "low" and nutrient_class(k, lo) == "medium" and nutrient_class(k, hi) == "medium" and nutrient_class(k, hi + 0.01) == "high"
+    base = adv().advise({"temperature": 30.0, "ph": 6.5, "rainfall": 1600.0})
+    withn = adv().advise({"temperature": 30.0, "ph": 6.5, "rainfall": 1600.0}, nutrients={"n": 100.0, "p": 5.0, "k": 400.0})
+    assert tiers(base) == tiers(withn) and [a.score for a in base.advice] == [a.score for a in withn.advice]
+    assert withn.nutrients == {"n": {"value": 100.0, "class": "low"}, "p": {"value": 5.0, "class": "low"}, "k": {"value": 400.0, "class": "high"}}
+    assert "soil_n_p_k" in withn.factors_used and "soil_n_p_k" not in base.factors_used
+
+
+def test_partial_nutrients_reported_but_factor_not_counted_and_not_enough_to_answer():
+    res = adv().advise({"temperature": 30.0, "ph": 6.5}, nutrients={"n": 300.0})
+    assert res.nutrients["n"]["class"] == "medium" and "soil_n_p_k" not in res.factors_used
+    only = adv().advise({}, nutrients={"n": 300.0, "p": 12.0, "k": 150.0})
+    assert only.abstained and only.nutrients and only.abstain_reason == "insufficient_info"      # nutrients alone are not a basis for suitability
+
+
+@pytest.mark.parametrize("bad", [{"n": -1.0}, {"p": float("nan")}, {"k": 1e6}, {"x": 5.0}, {"n": "high"}])
+def test_bad_nutrients_rejected(bad):
+    with pytest.raises(ValueError):
+        adv().advise({"temperature": 30.0, "ph": 6.5}, nutrients=bad)

@@ -1,0 +1,877 @@
+{
+  "run_id": "apy_forecast_s0_ea91a47a_90488a05",
+  "experiment": "apy_forecast",
+  "seed": 0,
+  "config": {
+    "experiment": "apy_forecast",
+    "seed": 0,
+    "n_repeats": 20,
+    "alpha": 0.1,
+    "state": "Tamil Nadu",
+    "era": [
+      2008,
+      2018
+    ],
+    "train_end": 2014,
+    "cal_years": [
+      2015,
+      2016
+    ],
+    "test_years": [
+      2017,
+      2018
+    ],
+    "data": "data/external/crop-wise-area-production-yield.csv",
+    "weather_csv": "data/external/nasa_power_tamilnadu_seasons.csv",
+    "out_dir": "results"
+  },
+  "data_hash": "90488a050770e725344f0e1bd4e8058fe6208ee101c9ba049ead107c05429f29",
+  "git_sha": "66033bd0d8620adfea1b47faf893514862aa5933",
+  "git_dirty": false,
+  "created_utc": "2026-12-07T04:47:24+00:00",
+  "metrics": {
+    "protocol": {
+      "state": "Tamil Nadu",
+      "era": [
+        2008,
+        2018
+      ],
+      "n_rows_modelled": 7230,
+      "n_keys": 1749,
+      "districts": [
+        "Ariyalur",
+        "Coimbatore",
+        "Cuddalore",
+        "Dharmapuri",
+        "Dindigul",
+        "Erode",
+        "Kancheepuram",
+        "Kanniyakumari",
+        "Karur",
+        "Krishnagiri",
+        "Madurai",
+        "Nagapattinam",
+        "Namakkal",
+        "Perambalur",
+        "Pudukkottai",
+        "Ramanathapuram",
+        "Salem",
+        "Sivaganga",
+        "Thanjavur",
+        "The Nilgiris",
+        "Theni",
+        "Thiruvallur",
+        "Thiruvarur",
+        "Thoothukkudi",
+        "Tiruchirappalli",
+        "Tirunelveli",
+        "Tiruppur",
+        "Tiruvannamalai",
+        "Vellore",
+        "Viluppuram",
+        "Virudhunagar"
+      ],
+      "alpha": 0.1,
+      "repeats": 20,
+      "train_end": 2014,
+      "cal_years": [
+        2015,
+        2016
+      ],
+      "test_years": [
+        2017,
+        2018
+      ],
+      "model": "random_forest_100 on lag features",
+      "features": [
+        "year0",
+        "crop_code",
+        "season_code",
+        "district_code",
+        "lag1",
+        "lag2",
+        "hist_mean",
+        "last3_mean",
+        "area_lag1",
+        "peer_lag1",
+        "hist_n"
+      ],
+      "target": "log yield (t/ha)",
+      "data_note": "observed-practice statistics; yield = production/area; no soil or price covariates; weather = NASA POWER gridded rainfall, humidity and temperature of the target season (a nowcast), no gauge or field-sensor data"
+    },
+    "audit": {
+      "rows_raw": 29051,
+      "years_raw": [
+        1997,
+        2022
+      ],
+      "districts": 38,
+      "crops_raw": 86,
+      "seasons": [
+        "Autumn",
+        "Kharif",
+        "Rabi",
+        "Summer",
+        "Total",
+        "Whole Year",
+        "Winter"
+      ],
+      "duplicate_keys": 0,
+      "total_season_rows": 3866,
+      "yield_equals_production_over_area_rel_err": {
+        "median": 8.958933316064905e-05,
+        "p99": 0.0028262017817409983
+      },
+      "zero_yield_rows": 1353,
+      "missing_production_rows": 486,
+      "rows_per_year": {
+        "1997": 811,
+        "1998": 703,
+        "1999": 712,
+        "2000": 681,
+        "2001": 310,
+        "2002": 1388,
+        "2003": 1452,
+        "2004": 774,
+        "2005": 808,
+        "2006": 778,
+        "2007": 763,
+        "2008": 804,
+        "2009": 809,
+        "2010": 392,
+        "2011": 1094,
+        "2012": 390,
+        "2013": 1397,
+        "2014": 1431,
+        "2015": 1415,
+        "2016": 1413,
+        "2017": 1662,
+        "2018": 1621,
+        "2019": 1681,
+        "2020": 1937,
+        "2021": 1937,
+        "2022": 1888
+      },
+      "crops_per_year": {
+        "1997": 32,
+        "1998": 35,
+        "1999": 38,
+        "2000": 36,
+        "2001": 12,
+        "2002": 74,
+        "2003": 72,
+        "2004": 35,
+        "2005": 39,
+        "2006": 35,
+        "2007": 34,
+        "2008": 34,
+        "2009": 34,
+        "2010": 14,
+        "2011": 36,
+        "2012": 14,
+        "2013": 34,
+        "2014": 34,
+        "2015": 35,
+        "2016": 36,
+        "2017": 38,
+        "2018": 38,
+        "2019": 38,
+        "2020": 38,
+        "2021": 37,
+        "2022": 38
+      },
+      "era": [
+        2008,
+        2018
+      ],
+      "era_rows_clean": 10024,
+      "era_keys": 1971,
+      "era_keys_complete": 27,
+      "yoy_ratio_quantiles": {
+        "0.01": 0.1182306178669815,
+        "0.05": 0.4177553300565192,
+        "0.5": 1.0,
+        "0.95": 2.5172823341042507,
+        "0.99": 8.946166543222935
+      },
+      "carry_forward_by_year": {
+        "1998": {
+          "n_pairs": 317,
+          "identical_yield_share": 0.06624605678233439,
+          "identical_area_share": 0.0031545741324921135
+        },
+        "1999": {
+          "n_pairs": 569,
+          "identical_yield_share": 0.012302284710017574,
+          "identical_area_share": 0.005272407732864675
+        },
+        "2000": {
+          "n_pairs": 593,
+          "identical_yield_share": 0.2715008431703204,
+          "identical_area_share": 0.011804384485666104
+        },
+        "2001": {
+          "n_pairs": 301,
+          "identical_yield_share": 0.0,
+          "identical_area_share": 0.006644518272425249
+        },
+        "2002": {
+          "n_pairs": 306,
+          "identical_yield_share": 0.016339869281045753,
+          "identical_area_share": 0.00980392156862745
+        },
+        "2003": {
+          "n_pairs": 905,
+          "identical_yield_share": 0.03535911602209945,
+          "identical_area_share": 0.026519337016574586
+        },
+        "2004": {
+          "n_pairs": 701,
+          "identical_yield_share": 0.052781740370898715,
+          "identical_area_share": 0.021398002853067047
+        },
+        "2005": {
+          "n_pairs": 710,
+          "identical_yield_share": 0.03380281690140845,
+          "identical_area_share": 0.029577464788732393
+        },
+        "2006": {
+          "n_pairs": 371,
+          "identical_yield_share": 0.0673854447439353,
+          "identical_area_share": 0.05660377358490566
+        },
+        "2007": {
+          "n_pairs": 727,
+          "identical_yield_share": 0.03163686382393398,
+          "identical_area_share": 0.02888583218707015
+        },
+        "2008": {
+          "n_pairs": 718,
+          "identical_yield_share": 0.04178272980501393,
+          "identical_area_share": 0.033426183844011144
+        },
+        "2009": {
+          "n_pairs": 713,
+          "identical_yield_share": 0.03927068723702665,
+          "identical_area_share": 0.02664796633941094
+        },
+        "2010": {
+          "n_pairs": 90,
+          "identical_yield_share": 0.0,
+          "identical_area_share": 0.011111111111111112
+        },
+        "2011": {
+          "n_pairs": 196,
+          "identical_yield_share": 0.0,
+          "identical_area_share": 0.00510204081632653
+        },
+        "2012": {
+          "n_pairs": 195,
+          "identical_yield_share": 0.0,
+          "identical_area_share": 0.005128205128205128
+        },
+        "2013": {
+          "n_pairs": 280,
+          "identical_yield_share": 0.0,
+          "identical_area_share": 0.0035714285714285713
+        },
+        "2014": {
+          "n_pairs": 968,
+          "identical_yield_share": 0.024793388429752067,
+          "identical_area_share": 0.01859504132231405
+        },
+        "2015": {
+          "n_pairs": 1038,
+          "identical_yield_share": 0.029865125240847785,
+          "identical_area_share": 0.030828516377649325
+        },
+        "2016": {
+          "n_pairs": 966,
+          "identical_yield_share": 0.010351966873706004,
+          "identical_area_share": 0.021739130434782608
+        },
+        "2017": {
+          "n_pairs": 935,
+          "identical_yield_share": 0.017112299465240642,
+          "identical_area_share": 0.026737967914438502
+        },
+        "2018": {
+          "n_pairs": 1131,
+          "identical_yield_share": 0.029177718832891247,
+          "identical_area_share": 0.028293545534924844
+        },
+        "2019": {
+          "n_pairs": 1153,
+          "identical_yield_share": 0.040763226366001735,
+          "identical_area_share": 0.03902862098872507
+        },
+        "2020": {
+          "n_pairs": 1194,
+          "identical_yield_share": 0.025963149078726967,
+          "identical_area_share": 0.02847571189279732
+        },
+        "2021": {
+          "n_pairs": 1344,
+          "identical_yield_share": 0.022321428571428572,
+          "identical_area_share": 0.020089285714285716
+        },
+        "2022": {
+          "n_pairs": 1328,
+          "identical_yield_share": 0.02635542168674699,
+          "identical_area_share": 0.030120481927710843
+        }
+      },
+      "share_yoy_changes_over_2x": 0.15671178442816341
+    },
+    "crosscheck": {},
+    "results": {
+      "random_rows": {
+        "coverage": {
+          "mean": 0.9015486725663717,
+          "lo": 0.8980534652822165,
+          "hi": 0.9050438798505269,
+          "n": 20
+        },
+        "coverage_fresh": {
+          "mean": 0.8998704783779286,
+          "lo": 0.8963051627715278,
+          "hi": 0.9034357939843293,
+          "n": 20
+        },
+        "share_carry_forward": {
+          "mean": 0.02386615044247788,
+          "lo": 0.022654108735118757,
+          "hi": 0.025078192149837003,
+          "n": 20
+        },
+        "width_factor": {
+          "mean": 1.8150514333765184,
+          "lo": 1.7960901441696908,
+          "hi": 1.834012722583346,
+          "n": 20
+        },
+        "mae_t_ha": {
+          "mean": 102.71884962670552,
+          "lo": 94.16103842811188,
+          "hi": 111.27666082529916,
+          "n": 20
+        },
+        "mae_persistence": {
+          "mean": 110.32281645464602,
+          "lo": 102.80258006478365,
+          "hi": 117.84305284450838,
+          "n": 20
+        },
+        "mae_history_mean": {
+          "mean": 105.42763736678641,
+          "lo": 97.66091365578485,
+          "hi": 113.19436107778797,
+          "n": 20
+        },
+        "mae_log_model_fresh": {
+          "mean": 0.25585027407963523,
+          "lo": 0.2520885277703651,
+          "hi": 0.25961202038890535,
+          "n": 20
+        },
+        "mae_log_persistence_fresh": {
+          "mean": 0.44183259957030724,
+          "lo": 0.4332036386444961,
+          "hi": 0.45046156049611835,
+          "n": 20
+        }
+      },
+      "temporal_stale": {
+        "coverage": {
+          "mean": 0.8071636011616651,
+          "lo": 0.7904778937121314,
+          "hi": 0.8238493086111988,
+          "n": 5
+        },
+        "coverage_fresh": {
+          "mean": 0.803569657907784,
+          "lo": 0.7864907957223848,
+          "hi": 0.8206485200931832,
+          "n": 5
+        },
+        "share_carry_forward": {
+          "mean": 0.023717328170377527,
+          "lo": 0.023717328170377527,
+          "hi": 0.023717328170377527,
+          "n": 5
+        },
+        "width_factor": {
+          "mean": 1.683606964448098,
+          "lo": 1.6467886848095687,
+          "hi": 1.7204252440866272,
+          "n": 5
+        },
+        "mae_t_ha": {
+          "mean": 94.34350194868645,
+          "lo": 87.29967714890428,
+          "hi": 101.38732674846862,
+          "n": 5
+        },
+        "mae_persistence": {
+          "mean": 98.54250871248787,
+          "lo": 98.54250871248787,
+          "hi": 98.54250871248787,
+          "n": 5
+        },
+        "mae_history_mean": {
+          "mean": 99.54850620411113,
+          "lo": 99.54850620411113,
+          "hi": 99.54850620411113,
+          "n": 5
+        },
+        "mae_log_model_fresh": {
+          "mean": 0.45614973043760665,
+          "lo": 0.44404210815152156,
+          "hi": 0.46825735272369173,
+          "n": 5
+        },
+        "mae_log_persistence_fresh": {
+          "mean": 0.6417196933616284,
+          "lo": 0.6417196933616284,
+          "hi": 0.6417196933616284,
+          "n": 5
+        },
+        "n_test": 2066,
+        "coverage_by_test_year": {
+          "2017": 0.7480213903743316,
+          "2018": 0.8560565870910699
+        }
+      },
+      "temporal_recent": {
+        "coverage": {
+          "mean": 0.9437560503388189,
+          "lo": 0.9419331300209598,
+          "hi": 0.9455789706566781,
+          "n": 5
+        },
+        "coverage_fresh": {
+          "mean": 0.942389687654933,
+          "lo": 0.9405224822128424,
+          "hi": 0.9442568930970237,
+          "n": 5
+        },
+        "share_carry_forward": {
+          "mean": 0.023717328170377527,
+          "lo": 0.023717328170377527,
+          "hi": 0.023717328170377527,
+          "n": 5
+        },
+        "width_factor": {
+          "mean": 2.9872533926665623,
+          "lo": 2.941905722605948,
+          "hi": 3.0326010627271764,
+          "n": 5
+        },
+        "mae_t_ha": {
+          "mean": 91.97093684169405,
+          "lo": 90.87963018668404,
+          "hi": 93.06224349670407,
+          "n": 5
+        },
+        "mae_persistence": {
+          "mean": 98.54250871248787,
+          "lo": 98.54250871248787,
+          "hi": 98.54250871248787,
+          "n": 5
+        },
+        "mae_history_mean": {
+          "mean": 99.54850620411113,
+          "lo": 99.54850620411113,
+          "hi": 99.54850620411113,
+          "n": 5
+        },
+        "mae_log_model_fresh": {
+          "mean": 0.4629021317984132,
+          "lo": 0.46090759659956326,
+          "hi": 0.4648966669972632,
+          "n": 5
+        },
+        "mae_log_persistence_fresh": {
+          "mean": 0.6417196933616284,
+          "lo": 0.6417196933616284,
+          "hi": 0.6417196933616284,
+          "n": 5
+        },
+        "n_test": 2066,
+        "coverage_by_test_year": {
+          "2017": 0.934331550802139,
+          "2018": 0.9515473032714412
+        }
+      },
+      "leave_district": {
+        "coverage": {
+          "mean": 0.8964994162016674,
+          "lo": 0.8780475614738655,
+          "hi": 0.9149512709294693,
+          "n": 31
+        },
+        "coverage_fresh": {
+          "mean": 0.894010554866877,
+          "lo": 0.8747987119565734,
+          "hi": 0.9132223977771805,
+          "n": 31
+        },
+        "share_carry_forward": {
+          "mean": 0.025848152255255854,
+          "lo": 0.01920751820862117,
+          "hi": 0.03248878630189054,
+          "n": 31
+        },
+        "width_factor": {
+          "mean": 1.7698185180570665,
+          "lo": 1.7555276772734116,
+          "hi": 1.7841093588407213,
+          "n": 31
+        },
+        "mae_t_ha": {
+          "mean": 117.4411070894135,
+          "lo": 86.7266829307217,
+          "hi": 148.15553124810532,
+          "n": 31
+        },
+        "mae_persistence": {
+          "mean": 115.31834286743795,
+          "lo": 92.03255525803664,
+          "hi": 138.60413047683926,
+          "n": 31
+        },
+        "mae_history_mean": {
+          "mean": 108.52165055131121,
+          "lo": 86.74027859047206,
+          "hi": 130.30302251215036,
+          "n": 31
+        },
+        "mae_log_model_fresh": {
+          "mean": 0.24918575540256394,
+          "lo": 0.22365754177954728,
+          "hi": 0.2747139690255806,
+          "n": 31
+        },
+        "mae_log_persistence_fresh": {
+          "mean": 0.43951507409129215,
+          "lo": 0.4044214130005915,
+          "hi": 0.4746087351819928,
+          "n": 31
+        },
+        "worst_district_coverage": 0.7696969696969697,
+        "per_district_coverage": {
+          "Ariyalur": 0.9015544041450777,
+          "Coimbatore": 0.8802816901408451,
+          "Cuddalore": 0.8866396761133604,
+          "Dharmapuri": 0.9259259259259259,
+          "Dindigul": 0.8404907975460123,
+          "Erode": 0.9175627240143369,
+          "Kancheepuram": 0.9679144385026738,
+          "Kanniyakumari": 0.8839285714285714,
+          "Karur": 0.9,
+          "Krishnagiri": 0.9487179487179487,
+          "Madurai": 0.9264705882352942,
+          "Nagapattinam": 0.896,
+          "Namakkal": 0.9214285714285714,
+          "Perambalur": 0.8401639344262295,
+          "Pudukkottai": 0.9523809523809523,
+          "Ramanathapuram": 0.7696969696969697,
+          "Salem": 0.956081081081081,
+          "Sivaganga": 0.9090909090909091,
+          "Thanjavur": 0.9104477611940298,
+          "The Nilgiris": 0.8363636363636363,
+          "Theni": 0.8771929824561403,
+          "Thiruvallur": 0.9707317073170731,
+          "Thiruvarur": 0.9478260869565217,
+          "Thoothukkudi": 0.8303571428571429,
+          "Tiruchirappalli": 0.8880597014925373,
+          "Tirunelveli": 0.8639705882352942,
+          "Tiruppur": 0.8366336633663366,
+          "Tiruvannamalai": 0.9219330855018587,
+          "Vellore": 0.9418181818181818,
+          "Viluppuram": 0.9418181818181818,
+          "Virudhunagar": 0.8
+        }
+      }
+    },
+    "results_with_weather": {
+      "random_rows": {
+        "coverage": {
+          "mean": 0.8995298672566371,
+          "lo": 0.8954931267535563,
+          "hi": 0.9035666077597179,
+          "n": 20
+        },
+        "coverage_fresh": {
+          "mean": 0.8977448677511763,
+          "lo": 0.893547176156516,
+          "hi": 0.9019425593458367,
+          "n": 20
+        },
+        "share_carry_forward": {
+          "mean": 0.02386615044247788,
+          "lo": 0.022654108735118757,
+          "hi": 0.025078192149837003,
+          "n": 20
+        },
+        "width_factor": {
+          "mean": 1.810973347932513,
+          "lo": 1.7904561564846488,
+          "hi": 1.831490539380377,
+          "n": 20
+        },
+        "mae_t_ha": {
+          "mean": 101.59990348392222,
+          "lo": 93.28997299238662,
+          "hi": 109.90983397545781,
+          "n": 20
+        },
+        "mae_persistence": {
+          "mean": 110.32281645464602,
+          "lo": 102.80258006478365,
+          "hi": 117.84305284450838,
+          "n": 20
+        },
+        "mae_history_mean": {
+          "mean": 105.42763736678641,
+          "lo": 97.66091365578485,
+          "hi": 113.19436107778797,
+          "n": 20
+        },
+        "mae_log_model_fresh": {
+          "mean": 0.2636734403550438,
+          "lo": 0.259858114899183,
+          "hi": 0.26748876581090464,
+          "n": 20
+        },
+        "mae_log_persistence_fresh": {
+          "mean": 0.44183259957030724,
+          "lo": 0.4332036386444961,
+          "hi": 0.45046156049611835,
+          "n": 20
+        }
+      },
+      "temporal_stale": {
+        "coverage": {
+          "mean": 0.8028073572120039,
+          "lo": 0.7829443619656176,
+          "hi": 0.8226703524583903,
+          "n": 5
+        },
+        "coverage_fresh": {
+          "mean": 0.7989092711948438,
+          "lo": 0.7784245130507037,
+          "hi": 0.8193940293389839,
+          "n": 5
+        },
+        "share_carry_forward": {
+          "mean": 0.023717328170377527,
+          "lo": 0.023717328170377527,
+          "hi": 0.023717328170377527,
+          "n": 5
+        },
+        "width_factor": {
+          "mean": 1.6725602939681437,
+          "lo": 1.631659165509728,
+          "hi": 1.7134614224265594,
+          "n": 5
+        },
+        "mae_t_ha": {
+          "mean": 96.54514033406748,
+          "lo": 86.20678108834811,
+          "hi": 106.88349957978686,
+          "n": 5
+        },
+        "mae_persistence": {
+          "mean": 98.54250871248787,
+          "lo": 98.54250871248787,
+          "hi": 98.54250871248787,
+          "n": 5
+        },
+        "mae_history_mean": {
+          "mean": 99.54850620411113,
+          "lo": 99.54850620411113,
+          "hi": 99.54850620411113,
+          "n": 5
+        },
+        "mae_log_model_fresh": {
+          "mean": 0.4544515681977098,
+          "lo": 0.44295357188269935,
+          "hi": 0.4659495645127203,
+          "n": 5
+        },
+        "mae_log_persistence_fresh": {
+          "mean": 0.6417196933616284,
+          "lo": 0.6417196933616284,
+          "hi": 0.6417196933616284,
+          "n": 5
+        },
+        "n_test": 2066,
+        "coverage_by_test_year": {
+          "2017": 0.7435294117647059,
+          "2018": 0.8518125552608311
+        }
+      },
+      "temporal_recent": {
+        "coverage": {
+          "mean": 0.9454017424975799,
+          "lo": 0.943259958682858,
+          "hi": 0.9475435263123019,
+          "n": 5
+        },
+        "coverage_fresh": {
+          "mean": 0.9440753594447198,
+          "lo": 0.9418815441937453,
+          "hi": 0.9462691746956943,
+          "n": 5
+        },
+        "share_carry_forward": {
+          "mean": 0.023717328170377527,
+          "lo": 0.023717328170377527,
+          "hi": 0.023717328170377527,
+          "n": 5
+        },
+        "width_factor": {
+          "mean": 2.976856598922408,
+          "lo": 2.907525206311164,
+          "hi": 3.046187991533652,
+          "n": 5
+        },
+        "mae_t_ha": {
+          "mean": 90.47468748368125,
+          "lo": 89.77475035093671,
+          "hi": 91.17462461642579,
+          "n": 5
+        },
+        "mae_persistence": {
+          "mean": 98.54250871248787,
+          "lo": 98.54250871248787,
+          "hi": 98.54250871248787,
+          "n": 5
+        },
+        "mae_history_mean": {
+          "mean": 99.54850620411113,
+          "lo": 99.54850620411113,
+          "hi": 99.54850620411113,
+          "n": 5
+        },
+        "mae_log_model_fresh": {
+          "mean": 0.4576820486463956,
+          "lo": 0.4566686369891925,
+          "hi": 0.4586954603035987,
+          "n": 5
+        },
+        "mae_log_persistence_fresh": {
+          "mean": 0.6417196933616284,
+          "lo": 0.6417196933616284,
+          "hi": 0.6417196933616284,
+          "n": 5
+        },
+        "n_test": 2066,
+        "coverage_by_test_year": {
+          "2017": 0.9360427807486632,
+          "2018": 0.9531388152077808
+        }
+      },
+      "leave_district": {
+        "coverage": {
+          "mean": 0.896402537874809,
+          "lo": 0.8790345554552895,
+          "hi": 0.9137705202943284,
+          "n": 31
+        },
+        "coverage_fresh": {
+          "mean": 0.8945169716542241,
+          "lo": 0.8765445260452744,
+          "hi": 0.9124894172631737,
+          "n": 31
+        },
+        "share_carry_forward": {
+          "mean": 0.025848152255255854,
+          "lo": 0.01920751820862117,
+          "hi": 0.03248878630189054,
+          "n": 31
+        },
+        "width_factor": {
+          "mean": 1.7942757925600012,
+          "lo": 1.7810809430496022,
+          "hi": 1.8074706420704003,
+          "n": 31
+        },
+        "mae_t_ha": {
+          "mean": 117.94467582055915,
+          "lo": 85.69715127031583,
+          "hi": 150.19220037080248,
+          "n": 31
+        },
+        "mae_persistence": {
+          "mean": 115.31834286743795,
+          "lo": 92.03255525803664,
+          "hi": 138.60413047683926,
+          "n": 31
+        },
+        "mae_history_mean": {
+          "mean": 108.52165055131121,
+          "lo": 86.74027859047206,
+          "hi": 130.30302251215036,
+          "n": 31
+        },
+        "mae_log_model_fresh": {
+          "mean": 0.25862853437775535,
+          "lo": 0.2333434747605892,
+          "hi": 0.2839135939949215,
+          "n": 31
+        },
+        "mae_log_persistence_fresh": {
+          "mean": 0.43951507409129215,
+          "lo": 0.4044214130005915,
+          "hi": 0.4746087351819928,
+          "n": 31
+        },
+        "worst_district_coverage": 0.7636363636363637,
+        "per_district_coverage": {
+          "Ariyalur": 0.8963730569948186,
+          "Coimbatore": 0.8767605633802817,
+          "Cuddalore": 0.8906882591093117,
+          "Dharmapuri": 0.9259259259259259,
+          "Dindigul": 0.8680981595092024,
+          "Erode": 0.910394265232975,
+          "Kancheepuram": 0.946524064171123,
+          "Kanniyakumari": 0.875,
+          "Karur": 0.908,
+          "Krishnagiri": 0.9413919413919414,
+          "Madurai": 0.9264705882352942,
+          "Nagapattinam": 0.84,
+          "Namakkal": 0.9178571428571428,
+          "Perambalur": 0.8442622950819673,
+          "Pudukkottai": 0.9523809523809523,
+          "Ramanathapuram": 0.7636363636363637,
+          "Salem": 0.9628378378378378,
+          "Sivaganga": 0.9264069264069265,
+          "Thanjavur": 0.900497512437811,
+          "The Nilgiris": 0.8454545454545455,
+          "Theni": 0.8736842105263158,
+          "Thiruvallur": 0.9658536585365853,
+          "Thiruvarur": 0.9304347826086956,
+          "Thoothukkudi": 0.8392857142857143,
+          "Tiruchirappalli": 0.8992537313432836,
+          "Tirunelveli": 0.8676470588235294,
+          "Tiruppur": 0.8415841584158416,
+          "Tiruvannamalai": 0.9256505576208178,
+          "Vellore": 0.9527272727272728,
+          "Viluppuram": 0.9418181818181818,
+          "Virudhunagar": 0.8315789473684211
+        }
+      }
+    },
+    "weather_features": [
+      "rain_total_mm",
+      "rainy_days",
+      "dry_spell_max",
+      "t_mean",
+      "t_max",
+      "t_min",
+      "rh"
+    ]
+  }
+}

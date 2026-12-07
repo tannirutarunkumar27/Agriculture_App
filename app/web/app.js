@@ -22,6 +22,7 @@ const STEPS = [
   { id: "texture", q: "q_texture", opts: [["light", "🏖️", "texture_light"], ["medium", "🟤", "texture_medium"], ["heavy", "🧱", "texture_heavy"]] },
   { id: "drainage", q: "q_drain", opts: [["poor", "🌊", "drain_poor"], ["good", "💧", "drain_good"], ["excessive", "🏜️", "drain_excessive"]] },
   { id: "salinity", q: "q_salt", opts: [["low", "✅", "salt_low"], ["medium", "🧂", "salt_medium"], ["high", "⚠️", "salt_high"]] },
+  { id: "npk", q: "q_npk", opts: [], numeric: [["n", "npk_n", 2000], ["p", "npk_p", 500], ["k", "npk_k", 3000]] },
   { id: "previous", q: "q_prev", crops: true },
 ];
 
@@ -88,6 +89,16 @@ function stepNode(s) {
     kids.push(h("div", { class: "grid one" }, s.opts.map(([v, icon, key]) => h("button", { class: "opt", type: "button", "aria-pressed": sel === v ? "true" : "false", onclick: () => pick(v) },
       s.swatch ? h("span", { class: "sw", style: `background:${s.swatch[v]}` }) : h("span", { class: "ico" }, icon), t(key)))));
   }
+  if (s.numeric) {
+    state.ans.nutr = state.ans.nutr || {};
+    for (const [k, key, max] of s.numeric) {
+      kids.push(h("label", { class: "row" }, h("span", {}, t(key)), h("input", { type: "number", inputmode: "decimal", min: 0, max, step: "any", value: state.ans.nutr[k] ?? "", "aria-label": t(key),
+        oninput: (e) => {
+          const x = parseFloat(e.target.value); state.ans.nutr[k] = Number.isFinite(x) && x >= 0 && x <= max ? x : undefined;
+          const b = document.querySelector(".bar .primary"); if (b) b.textContent = Object.values(state.ans.nutr).some((v) => v !== undefined) ? t("next") : t("skip");
+        } })));
+    }
+  }
   if (s.card) {
     const [lo, hi] = CLASSES.ph_card_range;
     kids.push(h("label", { class: "row" }, h("span", {}, t("ph_card")), h("input", { type: "number", inputmode: "decimal", min: lo, max: hi, step: "0.1", value: state.ans.phCard ?? "", "aria-label": t("ph_card"),
@@ -105,7 +116,7 @@ function stepNode(s) {
 function renderStep() {
   const s = STEPS[state.step];
   show(...stepNode(s));
-  const answered = state.ans[s.id] !== undefined || (s.id === "ph" && state.ans.phCard !== undefined);
+  const answered = state.ans[s.id] !== undefined || (s.id === "ph" && state.ans.phCard !== undefined) || (s.id === "npk" && Object.values(state.ans.nutr || {}).some((v) => v !== undefined));
   const last = state.step === STEPS.length - 1;
   bar(state.step > 0 ? h("button", { class: "btn", type: "button", onclick: () => { state.step--; render(); } }, t("back")) : null,
     h("button", { class: "btn primary", type: "button", onclick: () => { if (last) submit(); else { state.step++; render(); } } }, last ? t("show_crops") : answered ? t("next") : t("skip")));
@@ -121,6 +132,7 @@ function buildRequest() {
   if (a.irrigation) req.irrigation = a.irrigation;
   if (a.previous) req.previous_crop = a.previous;
   for (const k of ["texture", "drainage", "salinity"]) if (a[k]) req[k] = a[k];
+  for (const k of ["n", "p", "k"]) if (a.nutr && a.nutr[k] !== undefined) req[`${k}_kg_ha`] = a.nutr[k];
   return req;
 }
 
@@ -167,6 +179,8 @@ function renderResult() {
     kids.push(h("div", { class: "notice" }, h("b", {}, t("abstain_title")), h("p", {}, t("abstain_body"))));
   } else {
     for (const n of res.notices) if (n !== "not_validated") kids.push(h("div", { class: "notice" }, t(`notice_${n}`)));
+    const nut = Object.entries(res.nutrients || {});
+    if (nut.length) kids.push(h("section", { class: "notice" }, h("b", {}, t("nutrient_title")), h("ul", {}, nut.map(([k, v]) => h("li", {}, `${t(`npk_${k}`)}: ${t(`nutrient_${v.class}`)} (${v.value})`))), h("p", { class: "muted" }, t("nutrient_note"))));
     for (const tier of ["good", "marginal", "unfit"]) {
       const list = res.advice.filter((a) => a.tier === tier);
       if (tier === "unfit") { kids.push(h("section", { class: "tier-unfit" }, h("details", {}, h("summary", {}, t("tier_unfit"), ` (${list.length})`), ...list.map(cropCard)))); continue; }

@@ -24,7 +24,7 @@ No result number in any manuscript changed in this audit; all still trace to the
 | When to irrigate and how much | **Added now** (`cropdss/irrigation.py`, `POST /api/v1/irrigation`) | FAO-56 allowable-depletion rule with an uncertainty band and an optional rain credit. |
 | Rain and irrigation records (the missing input behind the twin's failure) | **Tool added** (`cropdss/events.py`, `scripts/make_event_log_template.py`) | Detects candidate wetting events from the sensor, writes a labelling sheet, reads back a log the twin can use. A person must label the events; unlabelled rows are never used. |
 | Sensor health (stuck values, spikes, gaps, out-of-range) | **Added now** | Same script, `health` command. |
-| Soil N-P-K (Soil Health Card) | Missed | EcoCrop has no fertility ranges; needs a source with licence and crop-specific thresholds. |
+| Soil N-P-K (Soil Health Card) | **Status only (added in `advisor-0.3`, see `docs/48`)** | Typed values are classed low/medium/high with unverified cut points and do not change a crop's tier; EcoCrop has no fertility ranges, so crop-specific suitability and doses still need a licensed, citable source. |
 | Prices, MSP, profit | Missed | Only synthetic prices exist. Needs real mandi/MSP data. |
 | Pests and disease | Missed | Needs a pest-pressure data source and local expertise. |
 | Crop duration against season length, frost, heat spells | Missed | Needs crop-calendar and forecast data. |

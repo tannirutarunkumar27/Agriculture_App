@@ -75,3 +75,14 @@ def test_irrigation_endpoint_decides_and_reports_assumptions():
                                    {"forecast_rain_mm": -3}, {"extra": 1}, {"theta": "NaN"}])
 def test_irrigation_bad_input_is_rejected(patch):
     assert client().post("/api/v1/irrigation", json={**IRR, **patch}).status_code == 422
+
+
+def test_nutrients_through_the_api_are_status_only():
+    c = client()
+    base = c.post("/api/v1/advice", json={"temperature": 20, "ph": 6.5}).json()
+    j = c.post("/api/v1/advice", json={"temperature": 20, "ph": 6.5, "n_kg_ha": 120, "p_kg_ha": 30, "k_kg_ha": 90}).json()
+    assert j["nutrients"] == {"n": {"value": 120.0, "class": "low"}, "p": {"value": 30.0, "class": "high"}, "k": {"value": 90.0, "class": "low"}}
+    assert [(a["crop"], a["tier"]) for a in j["advice"]] == [(a["crop"], a["tier"]) for a in base["advice"]]
+    assert base["nutrients"] == {} and j["validated"] is False
+    for bad in ({"n_kg_ha": -5}, {"p_kg_ha": 9999}, {"k_kg_ha": "lots"}, {"nitrogen": 5}):
+        assert c.post("/api/v1/advice", json={"temperature": 20, "ph": 6.5, **bad}).status_code == 422

@@ -245,6 +245,7 @@ Among private methods, releasing sufficient statistics once is simpler, needs no
 \item Several data-dependent quantities are not charged: the pooled standardisation, the pilot clip in some arms, the total row count in the base ridge, and in the private partial-pooling arm the curvature scale that sets $\kappa$, which is computed from the true per-state sums. The last one favours the private arm, so its reported loss is, if anything, understated.
 \item The boosted model has no federated or private counterpart.
 \item The local-only comparison uses point estimates and the shrinkage factor of the pooled model; no interval across districts is reported, and because the data are district aggregates it says nothing about farm-level data.
+\item \textbf{No field covariates, no real federation, no expert review.} The clients are administrative district aggregates; no measured N, P, K, rainfall or humidity enters the model. Gridded weather (NASA POWER) is available to us for three states but was not used in the federated experiments. No domain expert has reviewed the forecasting task or how its output would be used.
 \end{itemize}
 
 \section*{Data and code availability}

@@ -38,6 +38,15 @@ def load(prefix: str):
     return r["metrics"], Path(paths[0]).parent.name, (r["git_sha"] or "")[:7]
 
 
+def load_id(run_id: str):
+    """Load one run by its full id (used where several runs share an experiment name, e.g. one per state)."""
+    path = ROOT / "results" / run_id / "metrics.json"
+    r = json.load(open(path))
+    if r.get("git_dirty"):
+        sys.exit(f"{path} was produced from a dirty tree; re-run it from a clean commit")
+    return r["metrics"], run_id, (r["git_sha"] or "")[:7]
+
+
 def tm(t: str) -> str:
     """ASCII hyphen-minus -> \\textminus in generated text cells (numbers only)."""
     return t.replace("-", "\\textminus{}")
@@ -66,8 +75,11 @@ few, few_id, few_sha = load("fewshot_priors")
 forn, forn_id, forn_sha = load("kaggle_forensics")
 kct, kct_id, kct_sha = load("knowledge_controls")
 sbm, sbm_id, sbm_sha = load("second_benchmark")
+RW_IDS = {"Kerala": "apy_forecast_s0_4fb90e50_89cba6d0", "Tamil Nadu": "apy_forecast_s0_ea91a47a_90488a05", "Manipur": "apy_forecast_s0_6fce586e_ecb78e2f"}
+RW = {st: load_id(rid) for st, rid in RW_IDS.items()}
 RUNS = {"kaggle_audit": (kag_id, kag_sha), "agrifield_audit": (agr_id, agr_sha), "knowledge_kaggle": (kno_id, kno_sha), "fewshot_priors": (few_id, few_sha),
-        "kaggle_forensics": (forn_id, forn_sha), "knowledge_controls": (kct_id, kct_sha), "second_benchmark": (sbm_id, sbm_sha)}
+        "kaggle_forensics": (forn_id, forn_sha), "knowledge_controls": (kct_id, kct_sha), "second_benchmark": (sbm_id, sbm_sha),
+        **{f"apy_weather_{st.replace(' ', '_')}": (RW[st][1], RW[st][2]) for st in RW}}
 
 
 def write(name: str, text: str):
@@ -109,6 +121,31 @@ M["AgSuitNoNPK"] = pct(suit["crop+climate_soil (no NPK/rain)"]["mean"], 1)
 M["AgSuitAll"] = pct(suit["crop+climate_soil+npk_rain"]["mean"], 1)
 M["AgSuitNoCrop"] = pct(suit["climate_soil+npk_rain (no crop)"]["mean"], 1)
 M["AgSuitNpkOnly"] = pct(suit["crop+npk_rain (no climate/soil)"]["mean"], 1)
+def realwx_assets() -> dict:
+    """Table and macros for the real multi-state yield panels with gridded weather; asserts the sentences main.tex writes about them."""
+    RWROWS, RWD, RWCLAIM = [], [], {}
+    for state, (rwm, _rid, _sha) in RW.items():
+        pr = rwm["protocol"]
+        for cond, lab in (("temporal_recent", "recent calibration"), ("temporal_stale", "stale calibration")):
+            a, w = rwm["results"][cond], rwm["results_with_weather"][cond]
+            pers, lag, wx = a["mae_log_persistence_fresh"]["mean"], a["mae_log_model_fresh"]["mean"], w["mae_log_model_fresh"]["mean"]
+            RWD.append(wx - lag)
+            RWCLAIM[(state, cond)] = (pers, lag, wx)
+            RWROWS.append(f"{state} ({len(pr['districts'])} districts, {format(pr['n_rows_modelled'], ',').replace(',', chr(92) + ',')} rows) & {lab} & {pers:.3f} & {lag:.3f} & {wx:.3f} & {a['coverage_fresh']['mean']:.3f} & {w['coverage_fresh']['mean']:.3f} \\\\")
+    write("tab_realwx.tex", "\\begin{tabular}{llccccc}\n\\toprule\n & & \\multicolumn{3}{c}{Fresh-row log-MAE} & \\multicolumn{2}{c}{Fresh-row coverage} \\\\\nState & Test regime & Persistence & Lags only & Lags + weather & Lags only & Lags + weather \\\\\n\\midrule\n"
+          + "\n".join(RWROWS) + "\n\\bottomrule\n\\end{tabular}\n")
+    RWN = {k: v[0]["protocol"] for k, v in RW.items()}
+    out = {"RwStates": len(RW), "RwDistricts": sum(len(v["districts"]) for v in RWN.values()), "RwRows": f"{sum(v['n_rows_modelled'] for v in RWN.values()):,}".replace(",", "\\,"),
+              "RwMaxDelta": f"{max(abs(x) for x in RWD):.3f}", "RwBetter": sum(x < -0.002 for x in RWD), "RwWorse": sum(x > 0.002 for x in RWD), "RwSame": sum(abs(x) <= 0.002 for x in RWD),
+              "RwTNpers": f"{RWCLAIM[('Tamil Nadu', 'temporal_recent')][0]:.3f}", "RwTNmodel": f"{RWCLAIM[('Tamil Nadu', 'temporal_recent')][2]:.3f}"}
+    # the sentences written about this table in main.tex are asserted here
+    assert all(RWCLAIM[(k, c)][0] < min(RWCLAIM[(k, c)][1], RWCLAIM[(k, c)][2]) for k in ("Kerala", "Manipur") for c in ("temporal_recent", "temporal_stale")), "persistence should beat both models on fresh rows in Kerala and Manipur"
+    assert all(max(RWCLAIM[("Tamil Nadu", c)][1:]) < RWCLAIM[("Tamil Nadu", c)][0] for c in ("temporal_recent", "temporal_stale")), "both models should beat persistence on fresh rows in Tamil Nadu"
+    assert max(abs(x) for x in RWD) < 0.03, "weather should change fresh-row log-MAE by less than 0.03 in every cell"
+    return out
+
+
+M.update(realwx_assets())
 write("macros.tex", "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in M.items()))
 
 # ------------------------------------------------------------------ Table 1: Kaggle repeated CV

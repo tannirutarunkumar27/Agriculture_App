@@ -224,6 +224,7 @@ Noise-robust \emph{persistent rises}, which stay above the pre-rise level a day 
 \item The extended Kalman filter, not an ensemble filter, was used; the observation is the state, so we expect little difference, but we did not test it.
 \item ``Dry'' strata are defined from the future and flatter every method. The quantile tracker's step size was fixed in advance and not tuned.
 \item Equation numbers of FAO-56 are as reported in open implementations; we could not open the original, and its bibliography entry is marked unverified. The Hargreaves entry was matched in Crossref by title and authors; its volume and pages were not independently confirmed. The Kritzinger et al.\ definitions of shadow and twin are used as commonly cited; their wording was not checked against the full text. The references on persistence benchmarks and SWIM2 were checked against Crossref records and read at abstract level only.
+\item \textbf{No field-measured N, P, K, rainfall or humidity, no other state, no expert validation.} Only soil moisture and an interpolated air temperature exist for two farms in one city; we have no on-site rainfall, humidity, nutrient or irrigation record and no farm in Kerala, Tamil Nadu or elsewhere. No agronomist or farmer has reviewed the model, the irrigation rule or the what-if interface. A schema and collection protocol for such a campaign are in the repository (\texttt{docs/49}).
 \end{itemize}
 
 \section*{Data and code availability}

@@ -25,12 +25,24 @@ import numpy as np
 from .knowledge import KnowledgeBase, trapezoid
 from .recommend import FACTORS
 
-ENGINE_VERSION = "advisor-0.2"
+ENGINE_VERSION = "advisor-0.3"
 TIERS = ("good", "marginal", "unfit")
 GOOD_MARGIN = 0.5            # a trapezoid margin of at least 0.5 (mid-ramp or better) counts as "suits"
 # Categorical soil conditions the farmer can describe without a lab (EcoCrop-style): the classes in each, ordered.
 SOIL_CLASSES: dict[str, tuple[str, ...]] = {"texture": ("light", "medium", "heavy"), "drainage": ("poor", "good", "excessive"), "salinity": ("low", "medium", "high")}
 SOIL_MARGIN = {"optimal": 1.0, "tolerated": 0.25, "outside": 0.0}     # score contribution of a categorical match (the numeric trapezoid margins live in 0..1 too)
+# Soil-test fertility classes for available N, P, K in kg/ha (the Soil Health Card convention). The cut points are the commonly quoted Indian soil-test ratings (alkaline-permanganate
+# N, Olsen P, ammonium-acetate K) and are an UNVERIFIED PLACEHOLDER: a state may use different ones. They describe the SOIL, not a crop: no crop-specific nutrient tolerance range is
+# available to us, so nutrients never change a crop's tier and are reported as status only.
+NUTRIENT_LIMITS: dict[str, tuple[float, float]] = {"n": (280.0, 560.0), "p": (10.0, 25.0), "k": (108.0, 280.0)}
+NUTRIENT_MAX = {"n": 2000.0, "p": 500.0, "k": 3000.0}      # plausibility only (unit or typing errors)
+
+
+def nutrient_class(name: str, value: float) -> str:
+    lo, hi = NUTRIENT_LIMITS[name]
+    return "low" if value < lo else ("medium" if value <= hi else "high")
+
+
 SoilRules = Mapping[str, Mapping[str, tuple[Sequence[str], Sequence[str]]]]    # crop -> feature -> (optimal classes, tolerated classes)
 
 
@@ -74,6 +86,7 @@ class AdvisorResult:
     notices: list[str]
     validated: bool = False
     engine_version: str = ENGINE_VERSION
+    nutrients: dict[str, dict] = field(default_factory=dict)       # {"n": {"value": 310.0, "class": "medium"}, ...}; status only, never used for a crop's tier
 
 
 def _as_interval(v) -> tuple[float, float]:
@@ -111,9 +124,18 @@ class Advisor:
         self.min_features, self.many_fit = min_features, many_fit
 
     def advise(self, numeric: Mapping[str, object], season: str | None = None, irrigation: str | None = None, previous_crop: str | None = None,
-               soil: Mapping[str, str | None] | None = None) -> AdvisorResult:
+               soil: Mapping[str, str | None] | None = None, nutrients: Mapping[str, float | None] | None = None) -> AdvisorResult:
         if irrigation not in (None, "irrigated", "rainfed"):
             raise ValueError("irrigation must be 'irrigated', 'rainfed' or None")
+        nut = {}
+        for k, v in (nutrients or {}).items():
+            if v is None:
+                continue
+            if k not in NUTRIENT_LIMITS:
+                raise ValueError(f"nutrients must be among {list(NUTRIENT_LIMITS)}, got {k!r}")
+            if not isinstance(v, (int, float, np.floating, np.integer)) or not np.isfinite(v) or v < 0 or v > NUTRIENT_MAX[k]:
+                raise ValueError(f"nutrient {k!r} must be a number in 0..{NUTRIENT_MAX[k]:g} kg/ha, got {v!r}")
+            nut[k] = {"value": float(v), "class": nutrient_class(k, float(v))}
         soil_given = {f: v for f, v in (soil or {}).items() if v is not None}
         for f, v in soil_given.items():
             if f not in SOIL_CLASSES or v not in SOIL_CLASSES[f]:
@@ -133,10 +155,12 @@ class Advisor:
             used_names.add("irrigation / water availability")
         if soil_given:
             used_names.add("soil texture / organic carbon / salinity")
+        if len(nut) == len(NUTRIENT_LIMITS):
+            used_names.add("soil N, P, K")                    # reported as status; only counted as considered when all three are given
         used = [factor_id(k) for k in FACTORS if k in used_names]
         missing = [factor_id(k) for k in FACTORS if k not in used_names]
         if len(given) + len(soil_given) < self.min_features:
-            return AdvisorResult([], True, "insufficient_info", used, missing, ["not_validated"])
+            return AdvisorResult([], True, "insufficient_info", used, missing, ["not_validated"], nutrients=nut)
         advice = [self._one(c, given, season, irrigation, previous_crop, soil_given) for c in self.kb.crops]
         order = {t: i for i, t in enumerate(TIERS)}
         advice.sort(key=lambda a: (order[a.tier], -(a.score if a.score is not None else -1.0), a.crop))
@@ -145,7 +169,7 @@ class Advisor:
             notices.append("many_fit")
         if not any(a.tier == "good" for a in advice):
             notices.append("none_fit")
-        return AdvisorResult(advice, False, None, used, missing, notices)
+        return AdvisorResult(advice, False, None, used, missing, notices, nutrients=nut)
 
     def _one(self, crop: str, given: Mapping[str, tuple[float, float]], season, irrigation, previous_crop, soil_given: Mapping[str, str] = {}) -> CropAdvice:  # noqa: B006
         reasons: list[Reason] = []
@@ -199,4 +223,4 @@ class Advisor:
         return CropAdvice(crop, tier, min(worsts) if worsts else None, reasons, notes)
 
 
-__all__ = ["ENGINE_VERSION", "TIERS", "SOIL_CLASSES", "FACTOR_IDS", "factor_id", "Reason", "CropAdvice", "AdvisorResult", "Advisor"]
+__all__ = ["ENGINE_VERSION", "TIERS", "SOIL_CLASSES", "FACTOR_IDS", "factor_id", "NUTRIENT_LIMITS", "nutrient_class", "Reason", "CropAdvice", "AdvisorResult", "Advisor"]
