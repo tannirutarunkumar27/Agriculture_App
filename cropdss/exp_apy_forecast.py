@@ -122,5 +122,5 @@ def run(csv_path, state: str = "Manipur", seed: int = 0, n_repeats: int = 20, al
                          "districts": sorted(df["district"].unique().tolist()), "alpha": alpha, "repeats": n_repeats, "train_end": train_end,
                          "cal_years": list(cal_years), "test_years": list(test_years), "model": "random_forest_100 on lag features",
                          "features": real_apy.FEATURES, "target": "log yield (t/ha)",
-                         "data_note": "observed-practice statistics; yield = production/area; no weather/soil/price covariates"},
+                         "data_note": "observed-practice statistics; yield = production/area; no soil or price covariates" + ("; weather = NASA POWER gridded rainfall, humidity and temperature of the target season (a nowcast), no gauge or field-sensor data" if wfeats else "; no weather covariates")},
             "audit": audit, "crosscheck": crosscheck or {}, "results": results, **({"results_with_weather": results_w, "weather_features": wfeats} if results_w else {})}

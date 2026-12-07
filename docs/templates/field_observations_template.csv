@@ -1,0 +1,2 @@
+site_id,state,district,latitude,longitude,date,season,source,consent_or_licence_id,temp_c,ph,n_kg_ha,p_kg_ha,k_kg_ha,rain_mm,rh_pct,oc_pct,ec_dsm,texture,drainage,salinity_class,irrigation,crop,sowing_date,harvest_date,yield_kg_ha,rain_annual_mm,notes
+EXAMPLE-DELETE-ME,Kerala,Thrissur,10.53,76.21,2025-06-15,kharif,"example only, not a measurement",n/a,,,,,,,,,,,,,,,,,,,

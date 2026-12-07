@@ -1,0 +1,16 @@
+# REAL multi-state data: conformal yield intervals on the Kerala district x crop x season panel (DES / UPAg), paired lag-only vs lag + NASA POWER weather (rain, humidity, temperature).
+# data/external/ is gitignored (licence terms unconfirmed): get the panel from the UPAg/DES portal and run scripts/download_nasa_power_states.py (Kerala, Tamil Nadu) or
+# scripts/download_nasa_power_manipur.py --start 20000101 --end 20200331 --first-year 2000 --last-year 2019 to create the weather file.
+# POWER is a GRIDDED product, not a rain gauge or a field humidity sensor; districts inside one grid cell share identical weather. Soil N, P, K are not available here.
+experiment: apy_forecast
+seed: 0
+n_repeats: 20
+alpha: 0.1
+state: Kerala
+era: [2008, 2018]
+train_end: 2014
+cal_years: [2015, 2016]
+test_years: [2017, 2018]
+data: data/external/crop-wise-area-production-yield.csv
+weather_csv: data/external/nasa_power_kerala_seasons.csv
+out_dir: results
