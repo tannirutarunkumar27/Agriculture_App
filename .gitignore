@@ -73,3 +73,8 @@ app/server/data/envelopes.csv
 app/server/data/soil_rules.json
 app/web/locales/review_*.csv
 app/web/engine-data.json
+
+# farmer accounts database (personal data): never commit
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

@@ -128,3 +128,48 @@ input[type=number]{font:inherit;font-weight:700;min-height:3.2rem;width:8rem;bor
 .fold summary::before,.t-unfit summary.band::before{content:"";flex:none;width:.6rem;height:.6rem;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(-45deg);margin-inline-end:.35rem}
 .fold[open] summary::before,.t-unfit details[open] summary.band::before{transform:rotate(45deg)}
 .fold summary::-webkit-details-marker,.band::-webkit-details-marker{display:none}
+
+/* ---------- my fields: each plot is a card whose left edge is ploughed in the colour of its land type */
+:root{--wet:#2f7d8c;--dry:#b07a1e;--garden:#2e7a33;--hill:#6b5b8c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--wet:#6cc0cf;--dry:#e0b35a;--garden:#7cc77f;--hill:#b4a6dc}}
+:root[data-theme=dark]{--wet:#6cc0cf;--dry:#e0b35a;--garden:#7cc77f;--hill:#b4a6dc}
+.chip.icon{padding:.25rem .5rem;margin-inline-start:auto}
+.homehead{margin-bottom:.4rem}
+.plots{list-style:none;margin:.8rem 0;padding:0;display:grid;gap:.7rem}
+.plot{--land:var(--ink-2);position:relative;background:var(--surface);border:2px solid var(--rule);border-radius:1rem;padding:.7rem .9rem .8rem 1.5rem;overflow:hidden}
+.plot::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:.75rem;background:repeating-linear-gradient(180deg,var(--land) 0 6px,transparent 6px 9px)}
+.land-wet{--land:var(--wet)}.land-dry{--land:var(--dry)}.land-garden{--land:var(--garden)}.land-hill{--land:var(--hill)}
+.plot-id{display:flex;gap:.7rem;align-items:center}
+.plot-id b{font-size:1.2rem;line-height:1.2}
+.plot-id p{color:var(--ink-2);font-size:.9rem}
+.plot-act{display:flex;gap:.5rem;margin-top:.6rem}
+.btn.sm{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:3rem;font-size:1rem;flex:1}
+.btn.wide{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;max-width:none;margin:.6rem 0;padding:.4rem .8rem}
+.btn.danger{border-color:var(--laterite);color:var(--laterite)}
+.btn.armed{background:var(--laterite);color:var(--surface)}
+.empty-home{display:flex;gap:.8rem;align-items:center;margin:1rem 0;padding:1rem;border:2px dashed var(--rule);border-radius:1rem;color:var(--ink-2)}
+.acct{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:1rem 0 .2rem;padding-top:.8rem;border-top:1px solid var(--rule)}
+.acct p{flex:1 1 10rem;color:var(--ink-2);font-size:.92rem}
+.acct .btn{flex:0 0 auto;padding:0 1rem}
+
+/* ---------- forms */
+.field.stack{flex-direction:column;align-items:stretch;gap:.25rem}
+.field.stack>span{flex:none}
+input[type=text],input[type=tel],input[type=password],select{font:inherit;font-weight:700;min-height:3.2rem;width:100%;border:2px solid var(--ink-2);border-radius:.7rem;padding:.3rem .7rem;background:var(--surface);color:var(--ink)}
+input::placeholder{color:var(--ink-2);font-weight:500;opacity:.8}
+.consent{display:flex;gap:.7rem;align-items:flex-start;margin:.9rem 0;font-size:.95rem}
+.consent input{width:1.6rem;height:1.6rem;flex:none;margin-top:.2rem;accent-color:var(--ink)}
+.linkish{background:none;border:0;padding:.5rem 0;min-height:3rem;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;font-weight:700}
+.grid.two{grid-template-columns:1fr 1fr}
+.picks{display:grid;gap:.2rem;margin:.6rem 0}
+.gps{border-width:3px;font-size:1.1rem}
+
+/* ---------- climate card: read off the satellite, like a weather board at the mandi */
+.clim{margin:1rem 0;border:2px solid var(--ink);border-radius:1rem;background:var(--surface);overflow:hidden}
+.clim h2{display:flex;align-items:center;gap:.5rem;margin:0;padding:.5rem .9rem;background:var(--ink);color:var(--paper);font-size:1.05rem;font-weight:800}
+.clim h2 .ico{background:var(--paper);border-radius:50%;padding:.1rem}
+.clim .seas{margin-inline-start:auto;padding:0 .6rem;border-radius:1rem;background:var(--haldi);color:var(--on-haldi);font-size:.9rem}
+.clim ul{list-style:none;margin:0;padding:.4rem .9rem}
+.clim li{display:flex;gap:.6rem;align-items:center;min-height:2.6rem;font-size:1.1rem;font-weight:700;border-bottom:1px dashed var(--rule)}
+.clim li:last-child{border-bottom:0}
+.clim .src{padding:0 .9rem .6rem;font-size:.78rem;color:var(--ink-2)}

@@ -25,12 +25,40 @@ def test_service_worker_precaches_files_that_exist_and_every_language():
     assert sorted(re.findall(r'\["(\w+)", "', i18n)) == sorted(langs)
 
 
-def test_app_never_sets_html_from_data_and_never_stores_more_than_language_and_last_advice():
-    app = (WEB / "app.js").read_text()
-    assert "innerHTML" not in app and "insertAdjacentHTML" not in app and "eval(" not in app
-    off = (WEB / "offline.js").read_text()
-    assert set(re.findall(r'"(cropadvisor\.\w+)"', off)) == {"cropadvisor.lang", "cropadvisor.last"}
-    assert "geolocation" not in app and "XMLHttpRequest" not in app
+def test_app_never_sets_html_from_data_and_stores_only_the_four_known_keys():
+    js = {p.name: p.read_text() for p in WEB.glob("*.js")}
+    for name, src in js.items():
+        assert "innerHTML" not in src and "insertAdjacentHTML" not in src and "eval(" not in src, name
+        assert "XMLHttpRequest" not in src and "sendBeacon" not in src, name
+        if name != "offline.js":
+            assert "localStorage" not in src, f"{name}: storage goes through offline.js"
+    keys = set(re.findall(r'"(cropadvisor\.\w+)"', js["offline.js"]))
+    assert keys == {"cropadvisor.lang", "cropadvisor.last", "cropadvisor.fields", "cropadvisor.account"}
+
+
+def test_location_is_asked_in_one_place_and_coarsened_before_use():
+    js = {p.name: p.read_text() for p in WEB.glob("*.js")}
+    assert [n for n, s in js.items() if "geolocation" in s] == ["place.js"]
+    place = js["place.js"]
+    assert "round1(p.coords.latitude)" in place and "round1(p.coords.longitude)" in place      # 0.1 degree, about 11 km
+    assert "Math.round(x * 10) / 10" in place
+    assert "enableHighAccuracy: false" in place
+    # the only outside host the app talks to is NASA POWER, and only with the rounded point
+    hosts = {h for s in js.values() for h in re.findall(r"https://([\w.-]+)", s)}
+    assert hosts == {"power.larc.nasa.gov"}
+    assert "round1(lon)" in place and "round1(lat)" in place and 'credentials: "omit"' in place
+
+
+def test_places_table_covers_india_with_sane_climate():
+    d = json.loads((WEB / "places.json").read_text())
+    assert len(d["states"]) == 36 and len(d["districts"]) > 700
+    assert "ODbL" in d["_licence"] and "NASA POWER" in d["_licence"]
+    for name, si, lat, lon, t, rain, rh in d["districts"]:
+        assert 0 <= si < 36 and 6 <= lat <= 38 and 68 <= lon <= 98, name
+        assert len(t) == len(rain) == len(rh) == 12
+        assert all(-25 < x < 40 for x in t) and all(0 <= x < 60 for x in rain) and all(5 < x <= 100 for x in rh), name
+    annual = {r[0]: sum(r[5]) * 30.44 for r in d["districts"]}
+    assert annual["Jaisalmer"] < 400 < 2000 < annual["East Khasi Hills"]                      # desert dry, Meghalaya wet
 
 
 def test_class_intervals_are_ordered_and_inside_api_limits():

@@ -1,4 +1,5 @@
-"""Farmer-app API. Stateless: nothing from a request is stored or logged; the response is a pure function of the request and the server's envelope table.
+"""Farmer-app API. Advice is stateless: nothing from an advice request is stored or logged; the response is a pure function of the request and the
+server's envelope table. Accounts and fields (app/server/accounts.py) are the only stored data, kept only after the farmer consents, and deletable.
 
 Run:  uvicorn app.server.main:app          (from the repository root; needs `pip install -e '.[app]'` and app/server/data/envelopes.csv, see scripts/export_envelopes.py)
 """
@@ -19,6 +20,7 @@ from cropdss import irrigation
 from cropdss.advisor import ENGINE_VERSION, FACTOR_IDS, Advisor, AdvisorResult
 from cropdss.knowledge import KnowledgeBase
 
+from .accounts import Store, make_router
 from .crops import load_kb, load_soil, load_tables
 
 WEB = Path(__file__).resolve().parent.parent / "web"
@@ -100,7 +102,8 @@ def _payload(res: AdvisorResult, req: AdviceRequest) -> dict:
             "factors_used": res.factors_used, "factors_missing": res.factors_missing, "notices": res.notices, "nutrients": res.nutrients}
 
 
-def create_app(kb: KnowledgeBase | None = None, tables: dict | None = None, serve_web: bool = True, cors_origins: list[str] | None = None, soil: dict | None = None) -> FastAPI:
+def create_app(kb: KnowledgeBase | None = None, tables: dict | None = None, serve_web: bool = True, cors_origins: list[str] | None = None, soil: dict | None = None,
+               accounts_db: str | None = None) -> FastAPI:
     if soil is None and kb is None:
         soil = load_soil(rds_path=os.environ.get("ECOCROP_RDS"))
     kb = kb or load_kb(rds_path=os.environ.get("ECOCROP_RDS"))
@@ -109,11 +112,14 @@ def create_app(kb: KnowledgeBase | None = None, tables: dict | None = None, serv
     app = FastAPI(title="Crop advice API", version=ENGINE_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
     origins = cors_origins if cors_origins is not None else [o for o in os.environ.get("APP_ORIGINS", "").split(",") if o]
     if origins:
-        app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["POST", "GET"], allow_headers=["content-type"])
+        app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["POST", "GET", "PUT", "DELETE"], allow_headers=["content-type", "authorization"])
+    db_path = accounts_db if accounts_db is not None else os.environ.get("ACCOUNTS_DB", "")
+    if db_path:                                                # no database path: advice-only server, nothing stored
+        app.include_router(make_router(Store(db_path)))
 
     @app.get("/api/v1/health")
     def health():
-        return {"status": "ok", "engine_version": ENGINE_VERSION, "crops": len(kb.crops)}
+        return {"status": "ok", "engine_version": ENGINE_VERSION, "crops": len(kb.crops), "accounts": bool(db_path)}
 
     @app.get("/api/v1/crops")
     def crops():
@@ -144,7 +150,8 @@ def create_app(kb: KnowledgeBase | None = None, tables: dict | None = None, serv
 
 
 def _default_app() -> FastAPI:
-    return create_app()
+    default_db = str(Path(__file__).resolve().parent / "data" / "accounts.sqlite")   # gitignored; ACCOUNTS_DB="" turns accounts off
+    return create_app(accounts_db=os.environ.get("ACCOUNTS_DB", default_db))
 
 
 def __getattr__(name):                                          # lazy: `uvicorn app.server.main:app` builds the app; importing the module for tests does not need envelopes.csv
