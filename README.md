@@ -5,6 +5,13 @@
 > the repository's own result files — see [`docs/01_audit_research_level.md`](docs/01_audit_research_level.md).
 > The research direction and paper plan are in [`docs/`](docs/).
 
+## Try the farmer app
+
+**Preview link: <https://claude.ai/artifact/XuGDVYbnPWWoKu3tcULbcH>** (Crop Advisor, 12 languages). This is a preview copy hosted on claude.ai: the district picker,
+fields and advice work there, but GPS location, the live NASA climate call and sign-in need the real deployment
+(see [`app/README.md`](app/README.md)). The owner may need to share the page from its Share menu before others can open it.
+The advice is not validated on farms.
+
 ## Goal
 
 Recommend **which crop a farmer should grow**, taking into account everything a real decision

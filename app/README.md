@@ -2,6 +2,8 @@
 
 Guidance on which crops suit a field, in 12 languages (English, हिन्दी, తెలుగు, தமிழ், ಕನ್ನಡ, മലയാളം, বাংলা, मराठी, ગુજરાતી, ਪੰਜਾਬੀ, ଓଡ଼ିଆ, অসমীয়া), with picture buttons and read-aloud. **It is guidance, not validated advice**: see "What it is and is not".
 
+**Preview:** <https://claude.ai/artifact/XuGDVYbnPWWoKu3tcULbcH> (static copy on claude.ai; no GPS, live NASA climate or sign-in there, and it may need sharing from its Share menu before others can open it).
+
 ## Run it
 ```bash
 pip install -e '.[app]' pyreadr
