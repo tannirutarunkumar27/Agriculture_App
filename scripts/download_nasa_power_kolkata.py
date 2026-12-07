@@ -21,7 +21,6 @@ import time
 from pathlib import Path
 
 import pandas as pd
-import requests
 
 REPO = Path(__file__).resolve().parent.parent
 URL = "https://power.larc.nasa.gov/api/temporal/daily/point"
@@ -30,6 +29,8 @@ RENAME = {"T2M_MAX": "tmax", "T2M_MIN": "tmin", "RH2M": "rh_mean", "WS2M": "wind
 
 
 def fetch(lat, lon, start, end, community="AG", retries=4, timeout=120):
+    import requests  # imported here so that parse() can be used and tested without it
+
     last = None
     for attempt in range(retries):
         try:
