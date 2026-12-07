@@ -19,9 +19,11 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
 
 from . import explain as ex
-from . import real_apy, stats
+from . import real_apy, stats, weather
 from .constants import FEATURES, HARD_BOUNDS
 from .models import PRESETS
+
+SOIL_FEATURES = ["ph_h2o", "total_n_g_kg", "soc_g_kg", "clay_pct", "sand_pct"]
 
 
 def _dev_fn(model, base_row):
@@ -32,10 +34,18 @@ def _dev_fn(model, base_row):
     return f
 
 
-def _yield_part(raw, rep_seed, panel_csv, state, era, train_end, test_years, n_rows, n_perm, noise_frac):
+def _yield_part(raw, rep_seed, panel_csv, state, era, train_end, test_years, n_rows, n_perm, noise_frac, tag="yield_model", weather_csv=None, soil_csv=None):
     df = real_apy.encode(real_apy.add_lag_features(real_apy.clean_panel(real_apy.load_panel(panel_csv, state))))
     df = df[(df["year0"] >= era[0]) & (df["year0"] <= era[1])].reset_index(drop=True)
-    feats = real_apy.FEATURES
+    feats = list(real_apy.FEATURES)
+    if weather_csv is not None:
+        df = weather.join_weather(df, pd.read_csv(weather_csv)).reset_index(drop=True)
+        feats += [f for f in weather.WEATHER_FEATURES if f in df.columns and df[f].notna().all()]
+    if soil_csv is not None:
+        sdf = pd.read_csv(soil_csv)
+        sdf = sdf[sdf["state"] == state].drop(columns=["state", "lat", "lon", "sample_note"], errors="ignore")
+        df = df.merge(sdf, on="district", how="left").reset_index(drop=True)
+        feats += [f for f in SOIL_FEATURES if f in df.columns and df[f].notna().all()]
     X, y = df[feats].to_numpy(float), df["log_y"].to_numpy(float)
     tr, te = (df["year0"] <= train_end).to_numpy(), df["year0"].isin(test_years).to_numpy()
     model = PRESETS["random_forest_reg_100"](rep_seed).fit(X[tr], y[tr])
@@ -70,28 +80,28 @@ def _yield_part(raw, rep_seed, panel_csv, state, era, train_end, test_years, n_r
     for name, att in (("shapley", Phi), ("perm_global", np.tile(perm_imp, (len(rows), 1)))):
         fa = ex.faithfulness(f, Xr, att, base, n_random=10, seed=rep_seed)
         for k in ("gain_deletion", "gain_insertion"):
-            raw.setdefault(f"yield_model/{name}:{k}", []).append(fa[k])
+            raw.setdefault(f"{tag}/{name}:{k}", []).append(fa[k])
         # the same check with five RANDOM training rows as the 'removed' value instead of the mean row (the mean row is not a plausible field-crop)
         alt = [ex.faithfulness(_dev_fn(model, b), Xr, att, b, n_random=10, seed=rep_seed) for b in bg_rows]
         for k in ("gain_deletion", "gain_insertion"):
-            raw.setdefault(f"yield_model/{name}:{k}_random_row_baseline", []).append(float(np.mean([a[k] for a in alt])))
+            raw.setdefault(f"{tag}/{name}:{k}_random_row_baseline", []).append(float(np.mean([a[k] for a in alt])))
     try:                                                                                           # independent implementation: interventional TreeSHAP
         import shap
         bg = X[tr][g.choice(int(tr.sum()), size=min(100, int(tr.sum())), replace=False)]
         tsv = np.asarray(shap.TreeExplainer(model, bg, feature_perturbation="interventional").shap_values(Xr, check_additivity=False))
-        raw.setdefault("yield_model/treeshap_vs_sampling_spearman", []).append(float(np.nanmean([ex.spearman(np.abs(a), np.abs(b)) for a, b in zip(Phi, tsv, strict=True)])))
-        raw.setdefault("yield_model/treeshap_vs_sampling_rel_l1", []).append(float(np.abs(Phi - tsv).sum() / np.abs(tsv).sum()))
+        raw.setdefault(f"{tag}/treeshap_vs_sampling_spearman", []).append(float(np.nanmean([ex.spearman(np.abs(a), np.abs(b)) for a, b in zip(Phi, tsv, strict=True)])))
+        raw.setdefault(f"{tag}/treeshap_vs_sampling_rel_l1", []).append(float(np.abs(Phi - tsv).sum() / np.abs(tsv).sum()))
     except Exception:                                                                              # shap not installed: the check is skipped, not faked
         pass
-    raw.setdefault("yield_model/additivity_gap", []).append(float(np.mean(gaps)))
-    raw.setdefault("yield_model/stability_noise_spearman", []).append(float(np.nanmean(stab_n)))
-    raw.setdefault("yield_model/stability_seed_spearman", []).append(float(np.nanmean(stab_s)))
+    raw.setdefault(f"{tag}/additivity_gap", []).append(float(np.mean(gaps)))
+    raw.setdefault(f"{tag}/stability_noise_spearman", []).append(float(np.nanmean(stab_n)))
+    raw.setdefault(f"{tag}/stability_seed_spearman", []).append(float(np.nanmean(stab_s)))
     share = np.abs(Phi).mean(axis=0)
     share = share / share.sum()
     for name, v in zip(feats, share, strict=True):
-        raw.setdefault(f"yield_model/mean_abs_shapley_share:{name}", []).append(float(v))
-    raw.setdefault("yield_model/test_rmse", []).append(float(np.sqrt(np.mean((np.asarray(model.predict(X[te])) - y[te]) ** 2))))
-    raw.setdefault("yield_model/persistence_rmse", []).append(float(np.sqrt(np.mean((df["lag1"].to_numpy()[te] - y[te]) ** 2))))
+        raw.setdefault(f"{tag}/mean_abs_shapley_share:{name}", []).append(float(v))
+    raw.setdefault(f"{tag}/test_rmse", []).append(float(np.sqrt(np.mean((np.asarray(model.predict(X[te])) - y[te]) ** 2))))
+    raw.setdefault(f"{tag}/persistence_rmse", []).append(float(np.sqrt(np.mean((df["lag1"].to_numpy()[te] - y[te]) ** 2))))
 
 
 def _feasibility_part(raw, rep_seed, csv, n_rows, k, quantiles):
@@ -130,13 +140,15 @@ def _feasibility_part(raw, rep_seed, csv, n_rows, k, quantiles):
 
 def run(panel_csv, kaggle_csv, seed: int = 0, n_repeats: int = 5, state: str = "Manipur", era=(2008, 2018), train_end: int = 2014, test_years=(2017, 2018),
         n_rows: int = 30, n_perm: int = 60, noise_frac: float = 0.01, cf_rows: int = 20, support_k: int = 5, support_quantiles=(0.99, 0.9, 0.7),
-        parts=("yield_model", "feasibility")) -> dict:
+        parts=("yield_model", "feasibility"), weather_csv=None, soil_csv=None) -> dict:
     warnings.filterwarnings("ignore")
     raw: dict = {}
     for rep in range(n_repeats):
         s = seed + rep
         if "yield_model" in parts:
             _yield_part(raw, s, panel_csv, state, era, train_end, tuple(test_years), n_rows, n_perm, noise_frac)
+        if "yield_model_agro" in parts:                      # the same audit with real gridded weather and modelled soil columns added to the features
+            _yield_part(raw, s, panel_csv, state, era, train_end, tuple(test_years), n_rows, n_perm, noise_frac, tag="yield_model_agro", weather_csv=weather_csv, soil_csv=soil_csv)
         if "feasibility" in parts:
             _feasibility_part(raw, s, kaggle_csv, cf_rows, support_k, tuple(support_quantiles))
     summary = {k: stats.mean_ci([v for v in vs if np.isfinite(v)]) if np.isfinite(vs).any() else None for k, vs in raw.items()}

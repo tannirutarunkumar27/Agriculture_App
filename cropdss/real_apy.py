@@ -39,6 +39,17 @@ def clean_panel(df: pd.DataFrame) -> pd.DataFrame:
     return d.reset_index(drop=True)
 
 
+def screen_implausible(df: pd.DataFrame, lo: float = 0.02, hi: float = 50.0) -> pd.DataFrame:
+    """Drop rows whose yield is below ``lo`` or above ``hi`` times the crop's median yield in the state panel (all years).
+
+    The rule uses the LEVEL of the reported yield against its own crop only, never the next year's value, so it does not look at the forecast target's change. It removes
+    reporting artefacts such as Tamil Nadu cotton (lint) in 2017, whose yields are about zero in 38 district rows (median 0.0 t/ha against 1.5-3 t/ha in every other year);
+    left in, such rows dominate every error that is computed against last year's yield. Default thresholds (50x either way) are a plausibility screen, not an agronomic bound."""
+    med = df.groupby("crop")["yield_t_ha"].transform("median")
+    keep = (df["yield_t_ha"] >= lo * med) & (df["yield_t_ha"] <= hi * med)
+    return df[keep].reset_index(drop=True)
+
+
 def audit_panel(df: pd.DataFrame, era=(2008, 2018)) -> dict:
     """Facts about the raw (uncleaned) state panel that decide what can be claimed from it."""
     key = ["district", "crop", "season", "year0"]

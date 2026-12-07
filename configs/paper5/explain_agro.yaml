@@ -1,0 +1,22 @@
+# Paper 5: explanation audit of the REAL Manipur yield model with real gridded weather (NASA POWER) and MODELLED soil (SoilGrids) columns added to the features.
+# Question: when the model has rainfall, humidity, temperature, pH, total N, organic C, clay and sand available, how much attribution mass do the explanations put on them versus the
+# lag features, and do the faithfulness / stability checks still hold? Not a claim that the model uses weather or soil correctly. See docs/51.
+experiment: explain_real
+parts: [yield_model, yield_model_agro]
+seed: 0
+n_repeats: 5
+state: Manipur
+era: [2008, 2018]
+train_end: 2014
+test_years: [2017, 2018]
+n_rows: 30
+n_perm: 60
+noise_frac: 0.01
+cf_rows: 20
+support_k: 5
+support_quantiles: [0.99, 0.9, 0.7]
+panel_data: data/external/crop-wise-area-production-yield.csv
+kaggle_data: KG-Hybrid/data/raw/Crop_recommendation.csv
+weather_csv: data/external/nasa_power_manipur_seasons.csv
+soil_csv: data/soil/soilgrids_districts.csv
+out_dir: results

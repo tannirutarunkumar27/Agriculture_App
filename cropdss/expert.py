@@ -176,8 +176,17 @@ def _consensus(ratings: pd.DataFrame, min_raters: int) -> pd.Series:
     return cons[g.size() >= min_raters].astype(int)
 
 
-def analyse(key: pd.DataFrame, ratings: pd.DataFrame, min_raters: int = 2, n_boot: int = 2000, seed: int = 0) -> dict:
-    """Agreement statistics from a private ``key`` and long-form ``ratings``. Repeated items are used only for self-consistency, never for the headline comparison."""
+#: Acceptance criteria to FIX BEFORE the sheets go out (docs/50). alpha 0.667 is the "tentative conclusions" convention of Krippendorff (Hayes & Krippendorff 2007, secondary-source
+#: level here); the other three are planning defaults chosen by us, not literature values. They exist so that a result cannot be declared a pass after it has been seen.
+DEFAULT_CRITERIA = {"min_raters": 3, "alpha_min": 0.667, "kappa_w_ci_lower_min": 0.4, "harmful_ci_upper_max": 0.05}
+
+
+def analyse(key: pd.DataFrame, ratings: pd.DataFrame, min_raters: int = 2, n_boot: int = 2000, seed: int = 0, criteria: dict | None = None) -> dict:
+    """Agreement statistics from a private ``key`` and long-form ``ratings``. Repeated items are used only for self-consistency, never for the headline comparison.
+
+    Besides the headline comparison it reports (i) leave-one-expert-out sensitivity of the advisor-vs-consensus rates (needs >= 3 experts), (ii) a worst-case bound that treats every
+    'unsure' rating as the most adverse label, and (iii) a pass/fail read-out against ``criteria`` (default ``DEFAULT_CRITERIA``). Nothing here says the advisor is correct: with fewer
+    experts or scenarios than the criteria need, the read-out says the study is not informative rather than failing it."""
     unknown = sorted(set(ratings["item_id"]) - set(key["item_id"]))
     if unknown:
         raise ValueError(f"ratings reference unknown item ids: {unknown[:5]}")
@@ -241,6 +250,35 @@ def analyse(key: pd.DataFrame, ratings: pd.DataFrame, min_raters: int = 2, n_boo
         if len(d) >= 10:
             per_rater[r] = {"n": int(len(d)), "kappa_w_vs_advisor": weighted_kappa(d["item_id"].map(adv_by_item).map(RANK), d["rating"].map(RANK))}
     out["per_rater_vs_advisor"] = per_rater
+
+    # sensitivity 1: drop each expert in turn (the lower-median consensus is conservative by design, so check that no single expert drives the result)
+    def point(sub):
+        c2 = _consensus(sub, min_raters)
+        if len(c2) == 0:
+            return None
+        k3 = originals.set_index("item_id").loc[c2.index]
+        a2, cc = k3["advisor_tier"].map(RANK).to_numpy(), c2.to_numpy()
+        return {"n_items": int(len(c2)), "exact": float(np.mean(a2 == cc)), "optimistic": float(np.mean(a2 > cc)), "harmful": float(np.mean((a2 == RANK["good"]) & (cc == RANK["unfit"])))}
+    if len(raters) >= 3:
+        out["leave_one_expert_out"] = {r: point(rat[rat["rater"] != r]) for r in raters}
+    # sensitivity 2: every 'unsure' counts as the label most adverse to the advisor (unfit when the advisor said good, else good), as a worst-case bound on the harmful rate
+    uns = rat[rat["rating"] == UNSURE]
+    if len(uns):
+        adv_lab = originals.set_index("item_id")["advisor_tier"]
+        worst = rat.copy()
+        worst.loc[worst["rating"] == UNSURE, "rating"] = worst.loc[worst["rating"] == UNSURE, "item_id"].map(lambda i: "unfit" if adv_lab[i] == "good" else "good")
+        out["unsure_worst_case"] = point(worst)
+
+    # pre-declared read-out
+    crit = {**DEFAULT_CRITERIA, **(criteria or {})}
+    a = out["krippendorff_alpha_ordinal"]
+    hv, kw = out["advisor_vs_consensus"]["harmful"], out["advisor_vs_consensus"]["kappa_w"]
+    checks = {"enough_experts": out["n_raters"] >= crit["min_raters"], "alpha_reaches_min": bool(np.isfinite(a) and a >= crit["alpha_min"]),
+              "kappa_w_ci_lower_ok": bool(kw["ci95"][0] >= crit["kappa_w_ci_lower_min"]), "harmful_ci_upper_ok": bool(hv["ci95"][1] <= crit["harmful_ci_upper_max"])}
+    informative = checks["enough_experts"] and checks["alpha_reaches_min"]
+    out["acceptance"] = {"criteria": crit, "checks": checks, "informative": bool(informative),
+                         "verdict": ("not informative: too few experts or experts disagree too much for their consensus to serve as a reference" if not informative
+                                     else ("meets all pre-declared criteria" if all(checks.values()) else "informative but does not meet every pre-declared criterion"))}
 
     # where they disagree most
     dis = pd.DataFrame({"item_id": cons.index, "advisor": k2["advisor_tier"].to_numpy(), "consensus": [LABELS[c] for c in con], "crop": k2["crop"].to_numpy()})

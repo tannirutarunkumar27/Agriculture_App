@@ -1,0 +1,20 @@
+# REAL multi-state data: conformal yield intervals on the Tamil Nadu district x crop x season panel (DES / UPAg), paired lag-only vs lag + NASA POWER weather (rain, humidity, temperature).
+# data/external/ is gitignored (licence terms unconfirmed): get the panel from the UPAg/DES portal and run scripts/download_nasa_power_states.py (Kerala, Tamil Nadu) or
+# scripts/download_nasa_power_manipur.py --start 20000101 --end 20200331 --first-year 2000 --last-year 2019 to create the weather file.
+# POWER is a GRIDDED product, not a rain gauge or a field humidity sensor; districts inside one grid cell share identical weather. Soil N, P, K are not available here.
+experiment: apy_forecast
+seed: 0
+n_repeats: 20
+alpha: 0.1
+state: Tamil Nadu
+era: [2008, 2018]
+train_end: 2014
+cal_years: [2015, 2016]
+test_years: [2017, 2018]
+data: data/external/crop-wise-area-production-yield.csv
+weather_csv: data/external/nasa_power_tamilnadu_seasons.csv
+# Added: MODELLED SoilGrids topsoil (pH, total N, organic C, clay, sand) at the district-headquarters pixel (scripts/download_soilgrids_districts.py); not a laboratory
+# measurement and not plant-available N, P, K (see docs/49, docs/51). Adds the arms lags+soil and lags+weather+soil to the paired run.
+soil_csv: data/soil/soilgrids_districts.csv
+screen_implausible: true   # sensitivity: drop rows whose yield is <2% or >50x the crop median (real_apy.screen_implausible); see docs/51
+out_dir: results

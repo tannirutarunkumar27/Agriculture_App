@@ -13,4 +13,7 @@ cal_years: [2015, 2016]
 test_years: [2017, 2018]
 data: data/external/crop-wise-area-production-yield.csv
 weather_csv: data/external/nasa_power_manipur_seasons.csv
+# Added: MODELLED SoilGrids topsoil (pH, total N, organic C, clay, sand) at the district-headquarters pixel (scripts/download_soilgrids_districts.py); not a laboratory
+# measurement and not plant-available N, P, K (see docs/49, docs/51). Adds the arms lags+soil and lags+weather+soil to the paired run.
+soil_csv: data/soil/soilgrids_districts.csv
 out_dir: results

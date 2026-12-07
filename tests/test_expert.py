@@ -133,3 +133,16 @@ def test_advisor_tiers_passes_soil_separately_and_drops_abstentions():
     assert out.to_dict("records") == [{"scenario_id": "a", "crop": "rice", "advisor_tier": "good"}]
     assert out.attrs["abstained"] == ["b"]
     assert seen[0] == ({"ph": 6.5}, "kharif", {"texture": "heavy"}) and seen[1][2] is None
+
+
+def test_acceptance_readout_and_sensitivities():
+    scen, tiers = _fixture(60)
+    sheets, key = ex.make_review_package(scen, tiers, n_raters=3, per_tier=40, repeat_frac=0.1, seed=1)
+    good = ex.analyse(key, ex.read_ratings(_fill(sheets, key, 0.95, 1)), n_boot=200)
+    rand = ex.analyse(key, ex.read_ratings(_fill(sheets, key, 0.0, 2)), n_boot=200)
+    assert len(good["leave_one_expert_out"]) == 3 and all(v is not None for v in good["leave_one_expert_out"].values())
+    assert good["acceptance"]["checks"]["enough_experts"] and good["acceptance"]["informative"]
+    assert not rand["acceptance"]["informative"] and "not informative" in rand["acceptance"]["verdict"]     # random experts cannot define a reference
+    two = ex.analyse(key, ex.read_ratings({k: v for k, v in list(_fill(sheets, key, 0.95, 1).items())[:2]}), n_boot=100)
+    assert not two["acceptance"]["checks"]["enough_experts"] and not two["acceptance"]["informative"]        # fewer experts than the criteria need
+    assert ex.DEFAULT_CRITERIA["alpha_min"] == 0.667

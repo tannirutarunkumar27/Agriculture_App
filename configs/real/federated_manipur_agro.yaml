@@ -1,0 +1,23 @@
+# Paper 6 on REAL data with agronomic covariates: the nine Manipur districts as clients, linear model on lag features alone vs + NASA POWER weather vs + SoilGrids modelled soil vs both.
+# All feature sets are scored on the SAME rows (the weather join drops seasons with missing days). POWER is gridded (not a rain gauge or humidity logger); SoilGrids is a MODELLED
+# map at the district-headquarters pixel (not a laboratory measurement, no plant-available N, P, K). Simulation only: no secure aggregation, no differential privacy. See docs/51.
+experiment: federated_apy
+seed: 0
+n_repeats: 10
+state: Manipur
+era: [2008, 2018]
+train_end: 2014
+test_years: [2017, 2018]
+early_train_end: 2011
+early_test_years: [2012, 2013]
+rounds: 60
+epochs: 2
+lr: 0.05
+lam: 0.01
+mu: 0.1
+batch: 32
+finetune_epochs: 3
+data: data/external/crop-wise-area-production-yield.csv
+weather_csv: data/external/nasa_power_manipur_seasons.csv
+soil_csv: data/soil/soilgrids_districts.csv
+out_dir: results

@@ -16,17 +16,19 @@ from __future__ import annotations
 import warnings
 
 import numpy as np
+import pandas as pd
 
 from . import federated as fl
-from . import real_apy, stats
+from . import real_apy, stats, weather
 
 CAT = ("crop", "season")
+SOIL_FEATURES = ["ph_h2o", "total_n_g_kg", "soc_g_kg", "clay_pct", "sand_pct"]
 
 
-def build_matrix(df, cols):
-    """Design matrix + target + metadata from the lag-feature frame (before standardisation)."""
+def build_matrix(df, cols, extra=()):
+    """Design matrix + target + metadata from the lag-feature frame (before standardisation). ``extra`` = names of additional numeric columns (weather, soil)."""
     num = np.column_stack([df["lag2"] - df["lag1"], df["hist_mean"] - df["lag1"], df["last3_mean"] - df["lag1"], df["peer_lag1"] - df["lag1"],
-                           df["area_lag1"], df["year0"].to_numpy(float)])
+                           df["area_lag1"], df["year0"].to_numpy(float)] + [df[c].to_numpy(float) for c in extra])
     dummies = np.column_stack([(df[c].to_numpy() == v).astype(float) for c in CAT for v in cols[c]])
     return np.hstack([num, dummies]), (df["log_y"] - df["lag1"]).to_numpy(float)
 
@@ -48,13 +50,46 @@ def _mae(w, X, y, fresh):
 
 
 def run(csv_path, state: str = "Manipur", seed: int = 0, n_repeats: int = 10, era=(2008, 2018), train_end: int = 2014, test_years=(2017, 2018),
-        early_train_end: int = 2011, early_test_years=(2012, 2013), rounds: int = 60, epochs: int = 2, lr: float = 0.05, lam: float = 0.01, mu: float = 0.1, batch: int = 32, finetune_epochs: int = 3) -> dict:
+        early_train_end: int = 2011, early_test_years=(2012, 2013), rounds: int = 60, epochs: int = 2, lr: float = 0.05, lam: float = 0.01, mu: float = 0.1, batch: int = 32, finetune_epochs: int = 3, weather_csv=None, soil_csv=None, screen_implausible: bool = False) -> dict:
     warnings.filterwarnings("ignore")
     df = real_apy.clean_panel(real_apy.load_panel(csv_path, state))
+    if screen_implausible:
+        df = real_apy.screen_implausible(df)
     df = real_apy.encode(real_apy.add_lag_features(df))                      # fills missing 2nd lag / peer signal with the last observation
     df = df[(df["year0"] >= era[0]) & (df["year0"] <= era[1])].reset_index(drop=True)
+    extras = {"lags": []}
+    if weather_csv is not None:
+        df = weather.join_weather(df, pd.read_csv(weather_csv)).reset_index(drop=True)
+        wf = [f for f in weather.WEATHER_FEATURES if f in df.columns and df[f].notna().all()]
+    else:
+        wf = []
+    if soil_csv is not None:
+        sdf = pd.read_csv(soil_csv)
+        sdf = sdf[sdf["state"] == state].drop(columns=["state", "lat", "lon", "sample_note"], errors="ignore")
+        df = df.merge(sdf, on="district", how="left").reset_index(drop=True)
+        sf = [f for f in SOIL_FEATURES if f in df.columns and df[f].notna().all()]
+    else:
+        sf = []
+    if wf:
+        extras["lags_weather"] = wf
+    if sf:
+        extras["lags_soil"] = sf
+    if wf and sf:
+        extras["lags_weather_soil"] = wf + sf
+    kw = dict(state=state, era=era, seed=seed, n_repeats=n_repeats, train_end=train_end, test_years=test_years, early_train_end=early_train_end,
+              early_test_years=early_test_years, rounds=rounds, epochs=epochs, lr=lr, lam=lam, mu=mu, batch=batch, finetune_epochs=finetune_epochs)
+    runs = {name: _arms(df, ex, **kw) for name, ex in extras.items()}
+    out = runs["lags"]
+    if len(runs) > 1:
+        out["extra_feature_sets"] = {n: {"features": extras[n], "n_params": r["protocol"]["n_params"], "results": r["results"]} for n, r in runs.items() if n != "lags"}
+        out["protocol"]["note"] += "; extra feature sets are scored on the SAME rows (after the weather join drops seasons with missing days)"
+    return out
+
+
+def _arms(df, extra, state, era, seed, n_repeats, train_end, test_years, early_train_end, early_test_years, rounds, epochs, lr, lam, mu, batch, finetune_epochs) -> dict:
+    """The full set of federated arms and protocols on one frame and one feature set (``extra`` = additional numeric columns)."""
     cols = {c: sorted(df[c].unique()) for c in CAT}
-    X0, y0 = build_matrix(df, cols)
+    X0, y0 = build_matrix(df, cols, extra)
     fresh_all = ~df["carry"].to_numpy(bool)
     districts = sorted(df["district"].unique())
     yr = df["year0"].to_numpy()
@@ -74,7 +109,7 @@ def run(csv_path, state: str = "Manipur", seed: int = 0, n_repeats: int = 10, er
         out.setdefault(pname, {})
         tr_mask = yr <= t_end
         te_mask = np.isin(yr, t_years)
-        Xs_tr, (Xs_all,) = _standardise(X0[tr_mask], [X0])
+        Xs_tr, (Xs_all,) = _standardise(X0[tr_mask], [X0], 6 + len(extra))
         ytr = y0[tr_mask]
         client_idx = {d: np.flatnonzero(tr_mask & (dist == d)) for d in districts}
         test_idx = {d: np.flatnonzero(te_mask & (dist == d)) for d in districts}
@@ -115,7 +150,7 @@ def run(csv_path, state: str = "Manipur", seed: int = 0, n_repeats: int = 10, er
         res = {a: ([], []) for a in ("persistence", "central", "fedavg", "fedprox")}
         for held in districts:
             tr = dist != held
-            Xs_tr2, (Xs_te,) = _standardise(X0[tr], [X0[~tr]])
+            Xs_tr2, (Xs_te,) = _standardise(X0[tr], [X0[~tr]], 6 + len(extra))
             ytr2, yte = y0[tr], y0[~tr]
             fr = fresh_all[~tr]
             cl2 = [(Xs_tr2[dist[tr] == d], ytr2[dist[tr] == d]) for d in districts if d != held]

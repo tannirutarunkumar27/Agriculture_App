@@ -1,0 +1,56 @@
+state,district,lat,lon,sample_note,clay_pct,total_n_g_kg,ph_h2o,sand_pct,soc_g_kg
+Kerala,Alappuzha,9.49,76.33,median of 1 unmasked pixels on a 0.05 degree ring,34.533,2.943,5.5,36.767,43.233
+Kerala,Ernakulam,9.98,76.28,median of 1 unmasked pixels on a 0.05 degree ring,36.033,3.103,5.4,30.267,44.6
+Kerala,Idukki,9.85,76.97,headquarters pixel,34.533,3.227,5.3,38.533,36.433
+Kerala,Kannur,11.87,75.37,median of 1 unmasked pixels on a 0.05 degree ring,31.7,2.513,5.7,41.733,37.933
+Kerala,Kasaragod,12.5,74.99,median of 2 unmasked pixels on a 0.05 degree ring,33.2,2.523,5.783,45.817,36.017
+Kerala,Kollam,8.89,76.61,median of 2 unmasked pixels on a 0.05 degree ring,33.35,2.918,5.467,32.6,42.8
+Kerala,Kottayam,9.59,76.52,median of 4 unmasked pixels on a 0.05 degree ring,32.067,2.827,5.4,33.9,41.417
+Kerala,Kozhikode,11.26,75.78,median of 2 unmasked pixels on a 0.05 degree ring,33.183,4.342,5.65,47.0,34.833
+Kerala,Malappuram,11.07,76.07,headquarters pixel,29.467,2.74,5.5,48.233,39.167
+Kerala,Palakkad,10.78,76.65,median of 4 unmasked pixels on a 0.05 degree ring,28.55,3.408,5.617,48.45,29.967
+Kerala,Pathanamthitta,9.26,76.78,headquarters pixel,30.333,2.267,5.2,37.867,26.2
+Kerala,Thiruvananthapuram,8.52,76.94,median of 2 unmasked pixels on a 0.05 degree ring,33.617,2.985,5.417,35.717,47.183
+Kerala,Thrissur,10.53,76.21,median of 3 unmasked pixels on a 0.05 degree ring,31.133,2.517,5.533,43.067,35.533
+Kerala,Wayanad,11.61,76.08,headquarters pixel,31.167,2.927,5.6,43.7,26.167
+Manipur,Bishnupur,24.63,93.77,headquarters pixel,33.067,2.157,5.433,30.767,23.6
+Manipur,Chandel,24.32,94.0,headquarters pixel,26.267,2.28,5.3,33.8,29.467
+Manipur,Churachandpur,24.33,93.68,headquarters pixel,31.733,2.227,5.5,31.467,24.367
+Manipur,Imphal East,24.8,93.97,headquarters pixel,28.367,1.823,5.6,35.933,25.267
+Manipur,Imphal West,24.8,93.94,median of 3 unmasked pixels on a 0.05 degree ring,33.333,1.793,5.6,29.667,23.867
+Manipur,Senapati,25.27,94.02,median of 4 unmasked pixels on a 0.05 degree ring,33.967,9.127,5.4,30.0,38.55
+Manipur,Tamenglong,24.99,93.5,median of 4 unmasked pixels on a 0.05 degree ring,31.917,6.705,5.0,34.017,34.517
+Manipur,Thoubal,24.64,94.01,headquarters pixel,33.133,1.797,5.6,32.167,20.9
+Manipur,Ukhrul,25.1,94.36,median of 4 unmasked pixels on a 0.05 degree ring,32.0,4.96,5.367,29.483,31.583
+Tamil Nadu,Ariyalur,11.14,79.08,median of 4 unmasked pixels on a 0.05 degree ring,35.617,1.663,7.3,35.233,23.083
+Tamil Nadu,Chennai,13.08,80.27,median of 1 unmasked pixels on a 0.1 degree ring,34.867,2.527,6.967,34.4,31.867
+Tamil Nadu,Coimbatore,11.0,76.96,median of 1 unmasked pixels on a 0.05 degree ring,26.067,1.497,6.7,48.3,16.7
+Tamil Nadu,Cuddalore,11.75,79.77,headquarters pixel,33.133,1.77,6.9,32.633,24.233
+Tamil Nadu,Dharmapuri,12.13,78.16,median of 4 unmasked pixels on a 0.05 degree ring,31.533,1.547,6.867,40.733,17.183
+Tamil Nadu,Dindigul,10.37,77.98,median of 4 unmasked pixels on a 0.05 degree ring,29.333,1.838,7.233,44.233,21.4
+Tamil Nadu,Erode,11.34,77.72,median of 4 unmasked pixels on a 0.05 degree ring,30.967,1.563,6.75,35.6,18.1
+Tamil Nadu,Kancheepuram,12.83,79.7,median of 4 unmasked pixels on a 0.05 degree ring,32.917,1.742,6.917,37.017,22.567
+Tamil Nadu,Kanniyakumari,8.18,77.43,headquarters pixel,35.333,2.923,6.2,36.233,35.967
+Tamil Nadu,Karur,10.96,78.08,median of 4 unmasked pixels on a 0.05 degree ring,31.4,1.54,7.133,35.1,27.867
+Tamil Nadu,Krishnagiri,12.52,78.21,median of 4 unmasked pixels on a 0.05 degree ring,31.95,1.577,6.7,39.917,16.15
+Tamil Nadu,Madurai,9.92,78.12,median of 4 unmasked pixels on a 0.05 degree ring,32.583,2.033,7.267,41.45,20.5
+Tamil Nadu,Nagapattinam,10.77,79.84,median of 2 unmasked pixels on a 0.05 degree ring,31.333,2.667,6.7,34.3,43.633
+Tamil Nadu,Namakkal,11.22,78.17,median of 4 unmasked pixels on a 0.05 degree ring,30.633,1.732,7.117,36.667,17.567
+Tamil Nadu,Perambalur,11.23,78.88,headquarters pixel,36.033,1.763,7.3,37.067,19.9
+Tamil Nadu,Pudukkottai,10.38,78.82,median of 4 unmasked pixels on a 0.05 degree ring,35.017,2.073,7.383,35.75,23.033
+Tamil Nadu,Ramanathapuram,9.37,78.83,median of 4 unmasked pixels on a 0.05 degree ring,34.267,2.41,7.2,31.45,39.3
+Tamil Nadu,Salem,11.66,78.15,median of 3 unmasked pixels on a 0.05 degree ring,36.033,1.69,6.767,36.667,18.2
+Tamil Nadu,Sivaganga,9.85,78.48,headquarters pixel,32.967,2.01,7.167,35.267,21.733
+Tamil Nadu,Thanjavur,10.79,79.14,median of 4 unmasked pixels on a 0.05 degree ring,37.533,1.812,7.45,34.167,21.7
+Tamil Nadu,The Nilgiris,11.41,76.7,median of 4 unmasked pixels on a 0.05 degree ring,30.017,3.295,5.85,36.517,52.2
+Tamil Nadu,Theni,10.01,77.48,median of 4 unmasked pixels on a 0.05 degree ring,33.05,1.947,6.85,42.283,23.5
+Tamil Nadu,Thiruvallur,13.14,79.91,median of 4 unmasked pixels on a 0.05 degree ring,34.8,1.73,6.967,36.75,23.85
+Tamil Nadu,Thiruvarur,10.77,79.64,headquarters pixel,31.967,2.44,6.833,32.467,28.1
+Tamil Nadu,Thoothukkudi,8.76,78.13,median of 2 unmasked pixels on a 0.05 degree ring,32.25,1.628,7.05,36.933,38.7
+Tamil Nadu,Tiruchirappalli,10.79,78.7,median of 3 unmasked pixels on a 0.05 degree ring,36.733,1.62,7.467,35.533,17.367
+Tamil Nadu,Tirunelveli,8.73,77.7,median of 4 unmasked pixels on a 0.05 degree ring,35.383,1.688,6.95,39.85,21.633
+Tamil Nadu,Tiruppur,11.11,77.34,median of 2 unmasked pixels on a 0.05 degree ring,29.85,1.435,7.5,41.583,16.117
+Tamil Nadu,Tiruvannamalai,12.23,79.07,median of 4 unmasked pixels on a 0.05 degree ring,31.683,1.703,6.983,37.0,20.167
+Tamil Nadu,Vellore,12.92,79.13,median of 4 unmasked pixels on a 0.05 degree ring,32.65,1.567,7.067,36.267,18.567
+Tamil Nadu,Viluppuram,11.94,79.49,median of 4 unmasked pixels on a 0.05 degree ring,35.533,1.78,7.033,37.083,24.583
+Tamil Nadu,Virudhunagar,9.59,77.96,median of 4 unmasked pixels on a 0.05 degree ring,35.9,2.232,7.533,37.233,26.033

@@ -237,8 +237,9 @@ def _explain_real(cfg: dict):
     from . import exp_explain_real
 
     panel, kaggle = REPO_ROOT / cfg["panel_data"], REPO_ROOT / cfg["kaggle_data"]
-    kw = {k: (tuple(v) if isinstance(v, list) else v) for k, v in cfg.items() if k not in ("experiment", "out_dir", "panel_data", "kaggle_data")}
-    return exp_explain_real.run(panel, kaggle, **kw), [panel, kaggle]
+    kw = {k: (tuple(v) if isinstance(v, list) else v) for k, v in cfg.items() if k not in ("experiment", "out_dir", "panel_data", "kaggle_data", "weather_csv", "soil_csv")}
+    extra = {k: REPO_ROOT / cfg[k] for k in ("weather_csv", "soil_csv") if cfg.get(k)}
+    return exp_explain_real.run(panel, kaggle, **kw, **extra), [panel, kaggle, *extra.values()]
 
 
 def _fewshot_priors(cfg: dict):
@@ -321,8 +322,9 @@ def _apy_forecast(cfg: dict):
     if cfg.get("crosscheck"):
         cc = real_apy.crosscheck(real_apy.load_panel(csv, cfg.get("state", "Manipur")), cfg["crosscheck"])
     wcsv = REPO_ROOT / cfg["weather_csv"] if cfg.get("weather_csv") else None
-    metrics = exp_apy_forecast.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 20), crosscheck=cc, weather_csv=wcsv, **kw)
-    return metrics, [csv] + ([wcsv] if wcsv else [])
+    scsv = REPO_ROOT / cfg["soil_csv"] if cfg.get("soil_csv") else None
+    metrics = exp_apy_forecast.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 20), crosscheck=cc, weather_csv=wcsv, soil_csv=scsv, screen_implausible=bool(cfg.get("screen_implausible", False)), **kw)
+    return metrics, [csv] + [p for p in (wcsv, scsv) if p]
 
 
 def _federated_apy(cfg: dict):
@@ -333,7 +335,8 @@ def _federated_apy(cfg: dict):
     for k in ("era", "test_years", "early_test_years"):
         if k in cfg:
             kw[k] = tuple(cfg[k])
-    return exp_federated.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 10), **kw), [csv]
+    extra = {k: REPO_ROOT / cfg[k] for k in ("weather_csv", "soil_csv") if cfg.get(k)}
+    return exp_federated.run(csv, seed=cfg["seed"], n_repeats=cfg.get("n_repeats", 10), **kw, **extra, screen_implausible=bool(cfg.get("screen_implausible", False))), [csv, *extra.values()]
 
 
 def _privacy_apy(cfg: dict):
