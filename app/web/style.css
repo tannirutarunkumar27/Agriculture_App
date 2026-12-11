@@ -177,3 +177,41 @@ input::placeholder{color:var(--ink-2);font-weight:500;opacity:.8}
 /* home: a thin band of the same patchwork fields, so the list of plots sits under the land it describes */
 .hero.strip{height:5.2rem;margin:0 -1rem .9rem;border-top:3px solid var(--ink);background-position:center 62%}
 @media (min-width:36rem){.hero.strip{margin-inline:0;border-radius:1rem}}
+
+/* ---------- share */
+.share-row{display:flex;margin:-.2rem 0 .6rem}
+.share-row .btn{flex:0 0 auto;padding:0 1.1rem}
+
+/* ---------- pointer devices: a hover cue on everything tappable */
+@media (hover:hover){
+  .opt:not([aria-pressed=true]):hover,.chip:hover,.plot:hover{border-color:var(--ink)}
+  .btn:not(.primary):hover{background:var(--surface)}
+  .btn.primary:hover{filter:brightness(1.05)}
+  .card summary:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+}
+
+/* ---------- laptops and tablets: use the width instead of a phone column in the middle of a blank page */
+@media (min-width:48rem){
+  html{font-size:18px}
+  main{max-width:56rem;padding:1.25rem 2rem 8rem}
+  .hero{height:15rem}
+  .hero.strip{height:6rem}
+  .brand{margin-top:-2.6rem}
+  .langs{grid-template-columns:repeat(6,1fr)}
+  .grid.one{grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+  .grid.tiles{grid-template-columns:repeat(auto-fill,minmax(9rem,1fr))}
+  .plots{grid-template-columns:repeat(2,1fr)}
+  .tiers{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;align-items:start}
+  .tiers .tier{margin:0}
+  .tiers .t-unfit{grid-column:1/-1}
+  .bar{padding-inline:max(1rem,calc((100vw - 56rem) / 2 + 2rem))}
+  .btn{max-width:18rem}
+}
+
+/* ---------- print: the result as a clean page, without the controls */
+@media print{
+  body{background:#fff;color:#000}
+  .bar,.head,#banner,.share-row,.hero,.aside{display:none!important}
+  main{max-width:none;padding:0}
+  .tier,.stamp,.clim{break-inside:avoid}
+}

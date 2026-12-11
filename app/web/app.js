@@ -6,6 +6,9 @@ import * as place from "./place.js";
 import * as store from "./fields.js";
 
 const i18n = new I18n();
+let installEvent = null;     // Chrome's "install app" prompt, kept until the farmer taps our own button
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; if (state.screen === "home") render(); });
+window.addEventListener("appinstalled", () => { installEvent = null; if (state.screen === "home") render(); });
 const root = document.getElementById("app");
 const banner = document.getElementById("banner");
 let CLASSES = null;
@@ -75,7 +78,21 @@ function show(...nodes) {
 }
 function bar(...btns) { document.body.append(h("div", { class: "bar" }, ...btns)); }
 function setBanner(msg) { banner.hidden = !msg; banner.textContent = msg || ""; }
-const go = (screen, extra = {}) => { Object.assign(state, { screen, msg: "" }, extra); render(); };
+// Browser/phone Back button: every screen change is a history entry, so Back goes to the previous screen instead of leaving the app.
+let idx = 0;
+const snap = () => ({ idx, screen: state.screen, flow: state.flow, step: state.step });
+function commit(replace = false) {
+  try { if (replace) history.replaceState(snap(), ""); else { idx++; history.pushState(snap(), ""); } } catch { /* sandboxed frame: fall back to the in-app buttons */ }
+}
+window.addEventListener("popstate", (e) => {
+  const s = e.state;
+  if (!s || typeof s.idx !== "number") return;
+  idx = s.idx;
+  Object.assign(state, { screen: s.screen, flow: s.flow, step: s.step, msg: "" });
+  if (s.screen === "result" && !state.result) state.screen = "home";
+  render();
+});
+const go = (screen, extra = {}) => { const same = state.screen === screen; Object.assign(state, { screen, msg: "" }, extra); commit(same); render(); };
 // A destructive button needs a second tap; the first tap changes its words to say so.
 function twoTap(label, again, act, cls = "btn") {
   let armed = false;
@@ -106,6 +123,8 @@ function toField(a) {
   return { id: a.id, name: (a.name || "").trim() || t("field_default_name"), land_type: a.land, area_acres: a.area, district: a.district, lat: a.lat, lon: a.lon, irrigation: a.irrigation,
     ph_class: a.ph, ph: a.phCard, texture: a.texture, drainage: a.drainage, salinity: a.salinity, n_kg_ha: n.n, p_kg_ha: n.p, k_kg_ha: n.k, rain_mm: a.rain_mm, previous_crop: a.previous };
 }
+// The place table spells states with macrons (Tamil Nādu, Bihār). People write and search them without, so show them without; stored keys keep the table's spelling.
+const plain = (x) => x.normalize("NFD").replace(/\p{M}/gu, "");
 const districtName = (key) => (key ? key.split("|")[1] : "");
 
 // ------------------------------------------------------------------ screens
@@ -134,7 +153,9 @@ function renderHome() {
   kids.push(h("div", { class: "acct" }, ico(acct ? "👤" : "📱", "ico sm"), h("p", {}, acct ? t("signed_in_as", { name: acct.name || "" }) : t("on_phone_only")),
     state.server || acct ? h("button", { class: "btn sm", type: "button", onclick: () => go("account", { acctMode: "signin" }) }, acct ? t("account") : t("sign_in")) : null));
   kids.push(privacyLine());
-  if (!window.matchMedia("(display-mode: standalone)").matches) kids.push(h("p", { class: "aside" }, ico("📲", "ico xs"), t("install_hint")));
+  if (installEvent) {
+    kids.push(h("button", { class: "btn wide", type: "button", onclick: async () => { const ev = installEvent; installEvent = null; try { await ev.prompt(); await ev.userChoice; } catch { /* dismissed */ } render(); } }, ico("📲", "ico sm"), t("install_app")));
+  } else if (!window.matchMedia("(display-mode: standalone)").matches) kids.push(h("p", { class: "aside" }, ico("📲", "ico xs"), t("install_hint")));
   SPEECH = () => [t("home_title"), ...state.fields.map((f) => f.name), state.fields.length ? "" : t("home_empty")].join(". ");
   show(...kids);
   bar(h("button", { class: "btn primary", type: "button", onclick: () => editField(null) }, t("add_field")));
@@ -209,7 +230,7 @@ async function loadClimate(a) {
 }
 
 function climateCard(c, sc, season) {
-  const src = c.source === "live" ? t("clim_source_live") : t("clim_source_district", { place: `${c.district}, ${c.state}` });
+  const src = c.source === "live" ? t("clim_source_live") : t("clim_source_district", { place: `${c.district}, ${plain(c.state)}` });
   return h("section", { class: "clim", "aria-live": "polite" },
     h("h2", {}, ico("🛰️", "ico sm"), t(season ? "clim_title_season" : "clim_title"), season ? h("span", { class: "seas" }, t(`season_${season}`).split(" (")[0]) : null),
     h("ul", {},
@@ -237,7 +258,7 @@ function whereStep() {
     state.stateIdx = Number(e.target.value); state.districts = await place.districtsOf(state.stateIdx); render();
   } }, h("option", { value: "" }, t("pick_state")));
   P.then((pl) => {
-    pl.states.map((s, i) => [s, i]).sort((x, y) => x[0].localeCompare(y[0])).forEach(([s, i]) => stateSel.append(h("option", { value: String(i) }, s)));
+    pl.states.map((s, i) => [plain(s), i]).sort((x, y) => x[0].localeCompare(y[0])).forEach(([s, i]) => stateSel.append(h("option", { value: String(i) }, s)));
     if (state.stateIdx != null) stateSel.value = String(state.stateIdx);
   });
   const distSel = h("select", { "aria-label": t("pick_district"), disabled: !state.districts.length, onchange: async (e) => {
@@ -296,10 +317,14 @@ function renderStep() {
   const list = steps(), s = list[state.step];
   show(...stepNode(s));
   const last = state.step === list.length - 1;
-  const back = () => { state.msg = ""; if (state.step > 0) { state.step--; render(); } else go("home"); };
+  const back = () => {
+    state.msg = "";
+    if (idx > 0 && history.state?.idx === idx) return history.back();                      // same as the phone's Back button
+    if (state.step > 0) { state.step--; render(); } else go("home");
+  };
   const next = async () => {
     state.msg = "";
-    if (!last) { state.step++; return render(); }
+    if (!last) { state.step++; commit(); return render(); }
     if (state.flow === "advice") return submit();
     try {
       const rec = await store.saveField(toField(state.ans));
@@ -361,13 +386,13 @@ async function submit() {
     const result = LOCAL ? LOCAL.advise(request) : await adviseRemote(request);    // the phone computes the advice itself when it has the crop table
     state.used = { clim, sc, season: state.adv.season, field: f };
     saveLast({ request, result, used: state.used, lang: i18n.code, at: Date.now() });
-    state.result = result; state.offlineResult = false; setBanner(""); state.screen = "result"; render();
+    state.result = result; state.offlineResult = false; setBanner(""); state.screen = "result"; commit(); render();
     if ((state.adv.previous || undefined) !== (f.previous_crop || undefined)) {               // remember the previous crop for next time
       store.saveField({ ...f, previous_crop: state.adv.previous }).then((rec) => { state.fields = state.fields.map((x) => (x.id === rec.id ? rec : x)); state.field = rec; }).catch(() => {});
     }
   } catch (e) {
     const last = loadLast();
-    if (last) { state.result = last.result; state.used = last.used || null; state.offlineResult = true; setBanner(t("offline_banner")); state.screen = "result"; render(); }
+    if (last) { state.result = last.result; state.used = last.used || null; state.offlineResult = true; setBanner(t("offline_banner")); state.screen = "result"; commit(); render(); }
     else { setBanner(""); show(h("div", { class: "notice" }, ico("⚠️", "ico sm"), h("p", {}, t(navigator.onLine ? "error_generic" : "needs_internet")))); bar(h("button", { class: "btn primary", type: "button", onclick: () => go("step") }, t("back"))); }
   }
 }
@@ -408,9 +433,26 @@ function resultSpeech(res) {
   return [t("results_title"), good.length ? `${t("tier_good")}: ${good.join(", ")}` : null, marg.length ? `${t("tier_marginal")}: ${marg.slice(0, 8).join(", ")}` : null, t("notice_not_validated")].filter(Boolean).join(". ");
 }
 
+// Plain-text summary of the advice for WhatsApp or SMS: crop names by tier, plus the not-validated line. Nothing leaves the phone unless the farmer taps Share.
+function shareText(res, used) {
+  const names = (tier) => res.advice.filter((a) => a.tier === tier).map((a) => i18n.crop(a.crop));
+  const good = names("good"), marg = names("marginal");
+  return [used?.field ? `${t("results_title")}: ${used.field.name}` : t("results_title"), good.length ? `${t("tier_good")}: ${good.join(", ")}` : null,
+    marg.length ? `${t("tier_marginal")}: ${marg.join(", ")}` : null, t("notice_not_validated")].filter(Boolean).join("\n");
+}
+async function shareResult(res, used) {
+  const text = shareText(res, used);
+  try {
+    if (navigator.share) { await navigator.share({ text }); return; }
+    await navigator.clipboard.writeText(text);
+    setBanner(t("copied")); setTimeout(() => setBanner(navigator.onLine ? "" : t("offline_banner")), 2500);
+  } catch { /* the farmer closed the share sheet, or the browser blocks clipboard */ }
+}
+
 function renderResult() {
   const res = state.result, used = state.used;
   const kids = [header(), h("h1", { class: "q" }, used?.field ? `${t("results_title")}: ${used.field.name}` : t("results_title"))];
+  if (!res.abstained) kids.push(h("div", { class: "share-row" }, h("button", { class: "btn sm", type: "button", onclick: () => shareResult(res, used) }, ico("📲", "ico xs"), t("share"))));
   if (used?.clim && used.sc) kids.push(climateCard(used.clim, used.sc, used.season));
   else if (used) kids.push(h("div", { class: "notice" }, ico("📍", "ico sm"), h("p", {}, t("no_place"))));
   if (res.abstained) {
@@ -477,6 +519,7 @@ async function boot() {
   window.addEventListener("offline", () => setBanner(t("offline_banner")));
   if (!navigator.onLine) setBanner(t("offline_banner"));
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch { /* ask once, silently: keeps the fields and last advice from being evicted */ }
+  commit(true);                                                                              // the first entry carries the screen the app opened on
   render();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   state.server = await store.serverAccounts();

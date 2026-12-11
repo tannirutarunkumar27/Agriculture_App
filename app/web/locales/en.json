@@ -154,7 +154,10 @@
     "err_locked": "Too many wrong tries. Wait 15 minutes.",
     "err_exists": "This number already has an account. Sign in.",
     "err_input": "Check the number (10 digits) and the PIN (4 to 6 numbers).",
-    "err_network": "Could not reach the server. Check the internet and try again."
+    "err_network": "Could not reach the server. Check the internet and try again.",
+    "share": "Share",
+    "copied": "Copied",
+    "install_app": "Install app"
   },
   "crops": {
     "rice": "Rice",

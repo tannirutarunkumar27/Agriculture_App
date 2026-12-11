@@ -83,3 +83,25 @@ def test_every_icon_and_font_the_app_uses_is_shipped_with_its_licence():
     fonts = re.findall(r"url\((fonts/[^)]+)\)", (WEB / "fonts.css").read_text())
     assert fonts and all((WEB / f).is_file() for f in fonts)
     assert "OpenMoji" in (WEB / "app.js").read_text(encoding="utf-8")   # CC BY-SA credit shown in the app
+
+
+def test_manifest_identity_and_background_match_the_app():
+    m = json.loads((WEB / "manifest.webmanifest").read_text())
+    assert m["id"] and m["lang"] == "en"
+    css = (WEB / "style.css").read_text()
+    assert f"--paper:{m['background_color']}" in css                 # splash screen colour equals the page colour
+
+
+def test_back_button_stays_inside_the_app_and_share_is_user_initiated():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert 'addEventListener("popstate"' in js and "history.pushState" in js            # Back goes to the previous screen, not out of the app
+    assert "navigator.share" in js and "onclick: () => shareResult" in js              # nothing is shared unless the farmer taps the button
+    for key in ("share", "copied", "install_app"):
+        assert f'"{key}"' in js or f"t(\"{key}\")" in js
+    sw = (WEB / "sw.js").read_text()
+    assert 'VERSION = "v5"' in sw                                                       # shell changed: old caches are replaced
+
+
+def test_place_names_are_shown_without_macrons_but_keys_keep_the_table_spelling():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert "const plain =" in js and "plain(c.state)" in js
