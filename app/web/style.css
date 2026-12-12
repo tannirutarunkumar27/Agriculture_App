@@ -48,7 +48,7 @@ img.ico.mk{width:1.5rem;height:1.5rem}
 .lang .name{font-size:.95rem;color:var(--ink-2)}
 .lang:hover{border-color:var(--ink)}
 .lang:active{background:var(--haldi);border-color:var(--ink)}
-.credits{font-size:.72rem;color:var(--ink-2);font-family:var(--sys)}
+.credits{font-size:.82rem;color:var(--ink-2);font-family:var(--sys)}
 
 /* ---------- header: language on the left, listen on the right, same place on every screen */
 .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.9rem}
@@ -219,3 +219,9 @@ input::placeholder{color:var(--ink-2);font-weight:500;opacity:.8}
   main{max-width:none;padding:0}
   .tier,.stamp,.clim{break-inside:avoid}
 }
+
+/* ---------- the verdict is the one big thing on the result page: crops that suit are set at hero scale, everything else stays quiet */
+.t-good .card>.crop,.t-good .card summary{min-height:5rem}
+.t-good .crop b{font-size:1.55rem;line-height:1.15}
+.t-good .crop img.ico{width:3.6rem;height:3.6rem}
+.t-good .band{font-size:1.3rem}

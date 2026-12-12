@@ -105,3 +105,10 @@ def test_back_button_stays_inside_the_app_and_share_is_user_initiated():
 def test_place_names_are_shown_without_macrons_but_keys_keep_the_table_spelling():
     js = (WEB / "app.js").read_text(encoding="utf-8")
     assert "const plain =" in js and "plain(c.state)" in js
+
+
+def test_result_page_leads_with_the_verdict_and_keeps_the_stamp_before_the_evidence():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    body = js[js.index("function renderResult()"):]
+    tiers, stamp, clim = body.index('class: "tiers"'), body.index('class: "stamp"'), body.index("kids.push(climateCard(")
+    assert tiers < stamp < clim                     # advice, then the not-validated stamp, then the climate evidence

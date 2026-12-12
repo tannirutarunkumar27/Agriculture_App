@@ -463,8 +463,7 @@ function renderResult() {
   const res = state.result, used = state.used;
   const kids = [header(), h("h1", { class: "q" }, used?.field ? `${t("results_title")}: ${used.field.name}` : t("results_title"))];
   kids.push(seasonChips(used));
-  if (used?.clim && used.sc) kids.push(climateCard(used.clim, used.sc, used.season));
-  else if (used) kids.push(h("div", { class: "notice" }, ico("📍", "ico sm"), h("p", {}, t("no_place"))));
+  if (used && !(used.clim && used.sc)) kids.push(h("div", { class: "notice" }, ico("📍", "ico sm"), h("p", {}, t("no_place"))));
   if (res.abstained) {
     kids.push(h("div", { class: "notice" }, ico("❔", "ico sm"), h("div", {}, h("b", {}, t("abstain_title")), h("p", {}, t("abstain_body")))));
   } else {
@@ -481,6 +480,7 @@ function renderResult() {
     kids.push(tiers);
   }
   kids.push(h("div", { class: "stamp" }, ico("⚠️", "ico sm"), h("p", {}, t("notice_not_validated"))));
+  if (used?.clim && used.sc) kids.push(climateCard(used.clim, used.sc, used.season));            // the evidence follows the verdict, not the other way round
   kids.push(h("details", { class: "fold" }, h("summary", {}, t("used_title"), h("span", { class: "count" }, res.factors_used.length)), h("ul", {}, res.factors_used.map((f) => h("li", {}, i18n.factor(f))))));
   kids.push(h("details", { class: "fold" }, h("summary", {}, t("missing_title"), h("span", { class: "count" }, res.factors_missing.length)), h("ul", {}, res.factors_missing.map((f) => h("li", {}, i18n.factor(f))))));
   kids.push(answersSummary(used?.field));
