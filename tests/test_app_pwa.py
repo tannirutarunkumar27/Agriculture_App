@@ -99,7 +99,7 @@ def test_back_button_stays_inside_the_app_and_share_is_user_initiated():
     for key in ("share", "copied", "install_app"):
         assert f'"{key}"' in js or f"t(\"{key}\")" in js
     sw = (WEB / "sw.js").read_text()
-    assert 'VERSION = "v5"' in sw                                                       # shell changed: old caches are replaced
+    assert 'VERSION = "v6"' in sw                                                       # shell changed: old caches are replaced
 
 
 def test_place_names_are_shown_without_macrons_but_keys_keep_the_table_spelling():

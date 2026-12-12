@@ -386,7 +386,7 @@ async function submit() {
     const result = LOCAL ? LOCAL.advise(request) : await adviseRemote(request);    // the phone computes the advice itself when it has the crop table
     state.used = { clim, sc, season: state.adv.season, field: f };
     saveLast({ request, result, used: state.used, lang: i18n.code, at: Date.now() });
-    state.result = result; state.offlineResult = false; setBanner(""); state.screen = "result"; commit(); render();
+    const rerun = state.screen === "result"; state.result = result; state.offlineResult = false; setBanner(""); state.screen = "result"; commit(rerun); render();
     if ((state.adv.previous || undefined) !== (f.previous_crop || undefined)) {               // remember the previous crop for next time
       store.saveField({ ...f, previous_crop: state.adv.previous }).then((rec) => { state.fields = state.fields.map((x) => (x.id === rec.id ? rec : x)); state.field = rec; }).catch(() => {});
     }
@@ -449,10 +449,20 @@ async function shareResult(res, used) {
   } catch (e) { if (e?.name !== "AbortError") setBanner(t("error_generic")); }       // closing the share sheet is not an error; a blocked clipboard is
 }
 
+// Season filter chips (Material 3 filter-chip pattern): compare seasons on the same field without walking back through the steps.
+function seasonChips(used) {
+  if (!used?.field || state.offlineResult) return null;
+  return h("div", { class: "seasons", role: "group", "aria-label": t("q_season") }, ["kharif", "rabi", "zaid"].map((s) =>
+    h("button", { class: "sea", type: "button", title: t(`season_${s}`), "aria-pressed": used.season === s ? "true" : "false", onclick: () => {
+      if (used.season === s) return;
+      state.adv = { ...state.adv, season: s }; state.field = used.field; submit();
+    } }, t(`season_${s}`).split(" (")[0])));
+}
+
 function renderResult() {
   const res = state.result, used = state.used;
   const kids = [header(), h("h1", { class: "q" }, used?.field ? `${t("results_title")}: ${used.field.name}` : t("results_title"))];
-  if (!res.abstained) kids.push(h("div", { class: "share-row" }, h("button", { class: "btn sm", type: "button", onclick: () => shareResult(res, used) }, ico("📲", "ico xs"), t("share"))));
+  kids.push(seasonChips(used));
   if (used?.clim && used.sc) kids.push(climateCard(used.clim, used.sc, used.season));
   else if (used) kids.push(h("div", { class: "notice" }, ico("📍", "ico sm"), h("p", {}, t("no_place"))));
   if (res.abstained) {
@@ -479,7 +489,7 @@ function renderResult() {
   show(...kids);
   reveal(root.querySelector(".tiers"));
   bar(h("button", { class: "btn", type: "button", onclick: () => { setBanner(""); go("home"); } }, t("home")),
-    used?.field ? h("button", { class: "btn primary", type: "button", onclick: () => { setBanner(""); startAdvice(used.field); } }, t("other_season")) : null);
+    res.abstained ? null : h("button", { class: "btn primary", type: "button", onclick: () => shareResult(res, used) }, ico("📲", "ico xs"), t("share")));
 }
 
 // One orchestrated moment: the result panels are dealt onto the table, top tier first, crops following one by one.
