@@ -3,14 +3,15 @@
 Everything for the two-week validation sprint. Start with the website.
 
 ## Deployed links
-- Daily tracker: https://tokenscope-sprint.vercel.app/
-- Report tool (MVP, runs in your browser, nothing is uploaded): https://tokenscope-sprint.vercel.app/mvp
+- **Report tool (the product, runs in your browser, nothing is uploaded):** https://tokenscope-mvp.vercel.app/
+- **Daily sprint tracker (personal, not part of the product):** https://tokenscope-sprint.vercel.app/
 
-These are on Vercel with login protection on, so you must be signed in to the owning Vercel account to open them.
-The deployment is not connected to Git: after changing `startup/site/` or `startup/plan.json`, redeploy it.
+They are separate Vercel projects with login protection on, so you must be signed in to the owning Vercel account to open them.
+Neither is connected to Git: after changing `startup/mvp-site/` or `startup/site/`, redeploy.
 
 | Folder | What it is |
 |---|---|
+| `mvp-site/` | The product page only: the browser report tool (`index.html` + `tokenscope_core.js`). Deployed as the report tool. |
 | `site/index.html` | Daily tracker: today's tasks, what to study and why, a research question, what you should have by tonight, numbers to log, streaks, scorecard. Open the file in a browser (works on a phone). Progress stays on your device. |
 | `plan.json` | The 14-day plan. Edit this, then run `python3 startup/build_site.py` to refresh the site. |
 | `reminders/` | Daily reminders: calendar file, one-tap WhatsApp, and an automatic Twilio sender. See its README for limits. |
