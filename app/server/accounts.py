@@ -144,10 +144,11 @@ def make_router(store: Store) -> APIRouter:
         phone = normalise_phone(body.phone)
         salt = secrets.token_bytes(16)
         fid = secrets.token_hex(8)
+        pin_hash = store.pin_hash(body.pin, salt)              # the slow hash runs before the lock, so one request cannot hold up all the others
         with store.lock, store._db() as c:
             try:
                 c.execute("INSERT INTO farmers(id, phone_key, pin_salt, pin_hash, name, created) VALUES(?,?,?,?,?,?)",
-                          (fid, store.phone_key(phone), salt, store.pin_hash(body.pin, salt), body.name.strip(), time.time()))
+                          (fid, store.phone_key(phone), salt, pin_hash, body.name.strip(), time.time()))
             except sqlite3.IntegrityError:
                 raise HTTPException(status_code=409, detail="this phone number already has an account; sign in") from None
             return {"token": store.new_session(c, fid), "name": body.name.strip()}
@@ -155,16 +156,18 @@ def make_router(store: Store) -> APIRouter:
     @r.post("/auth/login")
     def login(body: Credentials):
         phone = normalise_phone(body.phone)
+        with store._db() as c:
+            row = c.execute("SELECT id, pin_salt, pin_hash, name, locked_until FROM farmers WHERE phone_key=?", (store.phone_key(phone),)).fetchone()
+        if row is None:
+            store.pin_hash(body.pin, b"0" * 16)               # same work either way, so timing does not reveal which numbers have accounts
+            raise HTTPException(status_code=401, detail="wrong phone number or PIN")
+        fid, salt, ph, name, locked = row
+        if locked > time.time():
+            raise HTTPException(status_code=429, detail="too many wrong PINs; try again in 15 minutes")
+        good = hmac.compare_digest(store.pin_hash(body.pin, salt), ph)       # slow hash outside the lock
         with store.lock, store._db() as c:
-            row = c.execute("SELECT id, pin_salt, pin_hash, name, fails, locked_until FROM farmers WHERE phone_key=?", (store.phone_key(phone),)).fetchone()
-            if row is None:
-                store.pin_hash(body.pin, b"0" * 16)           # same work either way, so timing does not reveal which numbers have accounts
-                raise HTTPException(status_code=401, detail="wrong phone number or PIN")
-            fid, salt, ph, name, fails, locked = row
-            if locked > time.time():
-                raise HTTPException(status_code=429, detail="too many wrong PINs; try again in 15 minutes")
-            if not hmac.compare_digest(store.pin_hash(body.pin, salt), ph):
-                fails += 1
+            if not good:
+                fails = c.execute("SELECT fails FROM farmers WHERE id=?", (fid,)).fetchone()[0] + 1      # read and write under the lock: concurrent guesses all count
                 c.execute("UPDATE farmers SET fails=?, locked_until=? WHERE id=?", (0 if fails >= MAX_FAILS else fails, time.time() + LOCK_SECONDS if fails >= MAX_FAILS else 0, fid))
                 raise HTTPException(status_code=401, detail="wrong phone number or PIN")
             c.execute("UPDATE farmers SET fails=0, locked_until=0 WHERE id=?", (fid,))

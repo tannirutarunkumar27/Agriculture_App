@@ -446,7 +446,7 @@ async function shareResult(res, used) {
     if (navigator.share) { await navigator.share({ text }); return; }
     await navigator.clipboard.writeText(text);
     setBanner(t("copied")); setTimeout(() => setBanner(navigator.onLine ? "" : t("offline_banner")), 2500);
-  } catch { /* the farmer closed the share sheet, or the browser blocks clipboard */ }
+  } catch (e) { if (e?.name !== "AbortError") setBanner(t("error_generic")); }       // closing the share sheet is not an error; a blocked clipboard is
 }
 
 function renderResult() {
