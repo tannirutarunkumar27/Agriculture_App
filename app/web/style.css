@@ -1,21 +1,22 @@
-/* Crop Advisor. Ink and paper of a Soil Health Card, haldi-yellow action like a painted farm sign, three tier colours from the field:
-   paddy green (suits), haldi amber (with care), laterite red (does not suit). Lettering: Baloo (fonts.css). */
+/* Crop Advisor, theme "Paddy & Marigold" (built with the theme-factory skill from anthropics/skills, from its Botanical Garden theme: fern green, marigold, terracotta).
+   Deep-fern ink on a pale celadon paper, marigold for the one main action, and the three tier colours from the field: paddy green (suits), marigold-amber (with care), terracotta (does not suit).
+   Every text/background pair is at least 4.5:1 (checked for light and dark). Lettering: Baloo (fonts.css), because it carries all twelve scripts. */
 @import url("fonts.css");
 :root{
-  --paper:#f2f4f9;--surface:#fff;--ink:#1d2758;--ink-2:#4a5383;--rule:#d3d8e8;
-  --haldi:#f4b400;--on-haldi:#1d2758;--paddy:#2e7a33;--amber:#8a5d00;--laterite:#ae3a1d;
-  --good-bg:#e5f2e3;--warn-bg:#fbf1d6;--bad-bg:#f8e4de;--focus:#0b57d0;
-  --furrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='64' viewBox='0 0 160 64'%3E%3Cg fill='none' stroke='%231d2758' stroke-opacity='.05' stroke-width='1.5'%3E%3Cpath d='M0 8c40-6 80 6 160 0M0 24c40-6 80 6 160 0M0 40c40-6 80 6 160 0M0 56c40-6 80 6 160 0'/%3E%3C/g%3E%3C/svg%3E");
+  --paper:#eef3ea;--surface:#fff;--ink:#1d3a2a;--ink-2:#48604f;--rule:#cddacb;
+  --haldi:#f9a620;--on-haldi:#1d3a2a;--paddy:#2b6a40;--amber:#7a5200;--laterite:#ad4125;
+  --good-bg:#e1f0df;--warn-bg:#fcf0d0;--bad-bg:#f9e2da;--focus:#0b57d0;
+  --furrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='64' viewBox='0 0 160 64'%3E%3Cg fill='none' stroke='%231d3a2a' stroke-opacity='.05' stroke-width='1.5'%3E%3Cpath d='M0 8c40-6 80 6 160 0M0 24c40-6 80 6 160 0M0 40c40-6 80 6 160 0M0 56c40-6 80 6 160 0'/%3E%3C/g%3E%3C/svg%3E");
   --sys:system-ui,-apple-system,"Noto Sans","Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Telugu","Noto Sans Tamil","Noto Sans Kannada","Noto Sans Malayalam","Noto Sans Gujarati","Noto Sans Gurmukhi","Noto Sans Oriya",sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --paper:#11152e;--surface:#1a1f42;--ink:#eceefb;--ink-2:#aeb4da;--rule:#2f3668;
-  --haldi:#f4b400;--on-haldi:#1d2758;--paddy:#7cc77f;--amber:#f2c24a;--laterite:#f08f72;
-  --good-bg:#1d3326;--warn-bg:#352c14;--bad-bg:#3a1f1c;--focus:#8ab4f8;--furrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='64' viewBox='0 0 160 64'%3E%3Cg fill='none' stroke='%23eceefb' stroke-opacity='.045' stroke-width='1.5'%3E%3Cpath d='M0 8c40-6 80 6 160 0M0 24c40-6 80 6 160 0M0 40c40-6 80 6 160 0M0 56c40-6 80 6 160 0'/%3E%3C/g%3E%3C/svg%3E")}}
+  --paper:#0f1d15;--surface:#172a1f;--ink:#e9f2e8;--ink-2:#a9c0ae;--rule:#2b4636;
+  --haldi:#f9a620;--on-haldi:#1d3a2a;--paddy:#8fd19b;--amber:#f2c24a;--laterite:#f2977a;
+  --good-bg:#1b3524;--warn-bg:#33290f;--bad-bg:#3a201a;--focus:#8ab4f8;--furrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='64' viewBox='0 0 160 64'%3E%3Cg fill='none' stroke='%23e9f2e8' stroke-opacity='.045' stroke-width='1.5'%3E%3Cpath d='M0 8c40-6 80 6 160 0M0 24c40-6 80 6 160 0M0 40c40-6 80 6 160 0M0 56c40-6 80 6 160 0'/%3E%3C/g%3E%3C/svg%3E")}}
 :root[data-theme=dark]{
-  --paper:#11152e;--surface:#1a1f42;--ink:#eceefb;--ink-2:#aeb4da;--rule:#2f3668;
-  --haldi:#f4b400;--on-haldi:#1d2758;--paddy:#7cc77f;--amber:#f2c24a;--laterite:#f08f72;
-  --good-bg:#1d3326;--warn-bg:#352c14;--bad-bg:#3a1f1c;--focus:#8ab4f8;--furrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='64' viewBox='0 0 160 64'%3E%3Cg fill='none' stroke='%23eceefb' stroke-opacity='.045' stroke-width='1.5'%3E%3Cpath d='M0 8c40-6 80 6 160 0M0 24c40-6 80 6 160 0M0 40c40-6 80 6 160 0M0 56c40-6 80 6 160 0'/%3E%3C/g%3E%3C/svg%3E")}
+  --paper:#0f1d15;--surface:#172a1f;--ink:#e9f2e8;--ink-2:#a9c0ae;--rule:#2b4636;
+  --haldi:#f9a620;--on-haldi:#1d3a2a;--paddy:#8fd19b;--amber:#f2c24a;--laterite:#f2977a;
+  --good-bg:#1b3524;--warn-bg:#33290f;--bad-bg:#3a201a;--focus:#8ab4f8;--furrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='64' viewBox='0 0 160 64'%3E%3Cg fill='none' stroke='%23e9f2e8' stroke-opacity='.045' stroke-width='1.5'%3E%3Cpath d='M0 8c40-6 80 6 160 0M0 24c40-6 80 6 160 0M0 40c40-6 80 6 160 0M0 56c40-6 80 6 160 0'/%3E%3C/g%3E%3C/svg%3E")}
 
 *{box-sizing:border-box}
 html{font-size:19px;-webkit-text-size-adjust:100%}
@@ -35,7 +36,7 @@ img.ico.mk{width:1.5rem;height:1.5rem}
 /* ---------- language screen: each language's own first letter, so the farmer finds their script without reading */
 .masthead{padding:0 0 .25rem}
 /* hero: an aerial patchwork of small fields (art/fields.svg), full bleed, the brand badge sitting on its lower edge */
-.hero{height:11rem;margin:-.75rem -1rem 0;background:url(art/fields.svg) center/cover no-repeat,#cfe0b4;border-bottom:3px solid var(--ink)}
+.hero{height:11rem;margin:-.75rem -1rem 0;background:url(art/fields.svg) center/cover no-repeat,#c9e0b8;border-bottom:3px solid var(--ink)}
 .brand{position:relative;display:flex;align-items:flex-end;gap:.7rem;margin:-2.2rem 0 .6rem}
 .brand .ico.lg{box-sizing:content-box;width:3.2rem;height:3.2rem;padding:.45rem;background:var(--paper);border:3px solid var(--ink);border-radius:50%}
 .masthead .brand h1{font-size:2rem;white-space:nowrap;padding-bottom:.15rem}
@@ -74,7 +75,7 @@ h1.q{font-size:1.7rem;font-weight:800;line-height:1.2;margin:.15rem 0 .4rem;text
 .opt .lbl{flex:1}
 .opt .tick{width:1.6rem;height:1.6rem;flex:none;border-radius:50%;border:2px solid var(--rule)}
 .opt[aria-pressed=true]{background:var(--haldi);color:var(--on-haldi);border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
-.opt[aria-pressed=true] .tick{border-color:var(--ink);background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23f4b400' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat}
+.opt[aria-pressed=true] .tick{border-color:var(--ink);background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23f9a620' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat}
 .opt.tile{flex-direction:column;justify-content:center;text-align:center;gap:.3rem;min-height:6.2rem;padding:.6rem .4rem;font-size:.95rem}
 .sw{width:2.6rem;height:2.6rem;flex:none;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 2px var(--rule)}
 .field{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.7rem 0;font-weight:600}

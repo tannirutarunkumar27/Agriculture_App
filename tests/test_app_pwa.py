@@ -99,7 +99,7 @@ def test_back_button_stays_inside_the_app_and_share_is_user_initiated():
     for key in ("share", "copied", "install_app"):
         assert f'"{key}"' in js or f"t(\"{key}\")" in js
     sw = (WEB / "sw.js").read_text()
-    assert 'VERSION = "v6"' in sw                                                       # shell changed: old caches are replaced
+    assert 'VERSION = "v7"' in sw                                                       # shell changed: old caches are replaced
 
 
 def test_place_names_are_shown_without_macrons_but_keys_keep_the_table_spelling():
@@ -112,3 +112,39 @@ def test_result_page_leads_with_the_verdict_and_keeps_the_stamp_before_the_evide
     body = js[js.index("function renderResult()"):]
     tiers, stamp, clim = body.index('class: "tiers"'), body.index('class: "stamp"'), body.index("kids.push(climateCard(")
     assert tiers < stamp < clim                     # advice, then the not-validated stamp, then the climate evidence
+
+
+def _lum(h):
+    h = h.lstrip("#")
+    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def _ratio(a, b):
+    la, lb = sorted((_lum(a), _lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def test_theme_tokens_keep_text_at_aa_contrast_in_light_and_dark():
+    css = (WEB / "style.css").read_text()
+    blocks = re.findall(r"(:root\{|:root:not\(\[data-theme=light\]\)\{)(.*?)\}\}?\n", css, re.S)
+    light = dict(re.findall(r"--([\w-]+):(#[0-9a-fA-F]{3,6})", css[css.index(":root{"):css.index("@media (prefers-color-scheme:dark)")]))
+    dark = dict(re.findall(r"--([\w-]+):(#[0-9a-fA-F]{3,6})", css[css.index(":root[data-theme=dark]{"):css.index("*{box-sizing")]))
+    light["surface"] = "#ffffff"
+    for name, t in (("light", light), ("dark", dark)):
+        pairs = [("ink", "paper"), ("ink", "surface"), ("ink-2", "paper"), ("ink-2", "surface"), ("on-haldi", "haldi"),
+                 ("paddy", "good-bg"), ("amber", "warn-bg"), ("laterite", "bad-bg"), ("laterite", "surface"), ("paddy", "surface")]
+        for fg, bg in pairs:
+            assert _ratio(t[fg], t[bg]) >= 4.5, f"{name}: {fg} {t[fg]} on {bg} {t[bg]} = {_ratio(t[fg], t[bg]):.2f}"
+
+
+def test_art_and_icons_exist_and_the_manifest_colours_match_the_theme():
+    m = json.loads((WEB / "manifest.webmanifest").read_text())
+    css = (WEB / "style.css").read_text()
+    assert f"--ink:{m['theme_color']}" in css and f"--paper:{m['background_color']}" in css
+    assert f'content="{m["theme_color"]}"' in (WEB / "index.html").read_text()
+    from struct import unpack
+    for name, size in (("icon-192.png", 192), ("icon-512.png", 512), ("icon-maskable-512.png", 512)):
+        head = (WEB / "icons" / name).read_bytes()[:24]
+        assert head[:8] == b"\x89PNG\r\n\x1a\n" and unpack(">II", head[16:24]) == (size, size)
