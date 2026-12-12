@@ -2,6 +2,13 @@
 
 Everything for the two-week validation sprint. Start with the website.
 
+## Deployed links
+- Daily tracker: https://tokenscope-sprint.vercel.app/
+- Report tool (MVP, runs in your browser, nothing is uploaded): https://tokenscope-sprint.vercel.app/mvp
+
+These are on Vercel with login protection on, so you must be signed in to the owning Vercel account to open them.
+The deployment is not connected to Git: after changing `startup/site/` or `startup/plan.json`, redeploy it.
+
 | Folder | What it is |
 |---|---|
 | `site/index.html` | Daily tracker: today's tasks, what to study and why, a research question, what you should have by tonight, numbers to log, streaks, scorecard. Open the file in a browser (works on a phone). Progress stays on your device. |
