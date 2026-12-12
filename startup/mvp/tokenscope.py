@@ -134,11 +134,13 @@ def parse_csv(path, default_user):
                     return int(float(row.get(k) or 0))
                 except ValueError:
                     return 0
-            recs.append(_rec(row.get("timestamp", ""), row.get("user") or default_user,
-                             row.get("task") or "unknown", row.get("project") or "unknown",
-                             row.get("model", ""), n("input_tokens"), n("output_tokens"),
-                             n("cache_read_tokens"), n("cache_write_tokens"), 0,
-                             n("thinking_tokens"), row.get("task") or ""))
+            r = _rec(row.get("timestamp", ""), row.get("user") or default_user,
+                     row.get("task") or "unknown", row.get("project") or "unknown",
+                     row.get("model", ""), n("input_tokens"), n("output_tokens"),
+                     n("cache_read_tokens"), n("cache_write_tokens"), 0,
+                     n("thinking_tokens"), row.get("task") or "")
+            if r["inp"] + r["out"] + r["cr"] + r["cw5"] > 0:
+                recs.append(r)
     return recs
 
 

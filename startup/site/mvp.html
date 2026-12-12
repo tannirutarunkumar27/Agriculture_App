@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tokenscope report tool</title>
+<style>
+:root{--bg:#f6f5f0;--card:#fff;--ink:#1b1f23;--mut:#666;--line:#e3e0d6;--acc:#2f7d4f;--warn:#c4561a}
+@media (prefers-color-scheme:dark){:root{--bg:#14171a;--card:#1d2226;--ink:#eceff1;--mut:#9aa5ad;--line:#2d343a;--acc:#58c283;--warn:#ff9a62}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:18px;margin:0}main{max-width:900px;margin:0 auto;padding:14px 14px 80px}
+a{color:var(--acc)}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+h2{font-size:18px;margin:18px 0 6px}.mut{color:var(--mut);font-size:14px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:28px 14px;text-align:center;cursor:pointer;background:var(--card)}
+.drop.on{border-color:var(--acc)}
+.btn{display:inline-block;padding:10px 16px;border:0;border-radius:8px;background:var(--acc);color:#fff;font:inherit;cursor:pointer;margin:4px 6px 4px 0}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+input[type=text]{padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;width:100%}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}.stat b{display:block;font-size:24px}
+table{width:100%;border-collapse:collapse;background:var(--card)}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}.n{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:var(--acc);border-radius:5px}
+.find{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:8px;padding:10px 14px;margin:10px 0}
+.find .k{font-weight:700}.find .sav{float:right;color:var(--warn)}
+.note{background:#fff7e0;color:#4a3b00;border:1px solid #ecd58a;border-radius:8px;padding:8px 12px;font-size:13px}
+.priv{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:8px 12px;font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>Tokenscope report tool</h1><a href="index.html">&larr; Daily tracker</a></header>
+<main>
+<div class="priv"><b>Private by design.</b> Your files are read inside this browser tab and are never uploaded. Only token counts, model names, timestamps and session IDs are used. Prompt text is never read.</div>
+<div class="card">
+  <label class="mut">Name to show for Claude Code log files (optional)<input type="text" id="user" placeholder="me"></label>
+  <p></p>
+  <div class="drop" id="drop"><b>Drop files here, or tap to choose</b><br><span class="mut">Claude Code logs (.jsonl, found in ~/.claude/projects) or a usage CSV</span>
+    <input type="file" id="file" multiple accept=".jsonl,.csv,.json,.txt" hidden></div>
+  <p><button class="btn alt" id="demo">Try with sample data</button>
+  <a class="mut" href="#" id="tpl">Download the CSV format</a></p>
+  <p class="mut">CSV columns: timestamp, user, task, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens (thinking_tokens optional).</p>
+</div>
+<div id="out"></div>
+</main>
+<script src="tokenscope_core.js"></script>
+<script>
+const $ = s => document.querySelector(s), T = window.Tokenscope;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = x => "$" + x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const drop = $("#drop"), file = $("#file");
+drop.onclick = () => file.click();
+file.onchange = () => handle([...file.files]);
+["dragover", "dragenter"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add("on"); }));
+["dragleave", "drop"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove("on"); }));
+drop.addEventListener("drop", ev => handle([...ev.dataTransfer.files]));
+$("#demo").onclick = () => run([{ name: "demo.csv", text: demoCsv() }]);
+$("#tpl").onclick = e => { e.preventDefault(); const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([TEMPLATE], { type: "text/csv" })); a.download = "usage_template.csv"; a.click(); };
+const TEMPLATE = "timestamp,user,task,model,input_tokens,output_tokens,cache_read_tokens,cache_write_tokens,thinking_tokens\n2026-12-01T09:00:00Z,alice,fix-login-bug,claude-sonnet,12,800,30000,2000,0\n2026-12-01T09:03:00Z,alice,fix-login-bug,claude-sonnet,9,650,32000,1500,0\n";
+function demoCsv() {  // synthetic data, regenerated each time
+  const P = { alice: ["claude-sonnet", .92, 30000, 900, 6], bob: ["claude-opus", .35, 45000, 220, 6], carol: ["claude-sonnet", .88, 150000, 1100, 4], dave: ["claude-haiku", .9, 15000, 400, 5] };
+  const r = (a, b) => a + Math.random() * (b - a), rows = ["timestamp,user,task,model,input_tokens,output_tokens,cache_read_tokens,cache_write_tokens,thinking_tokens"];
+  for (const [u, [m, hit, ctx0, out0, ns]] of Object.entries(P)) for (let s = 1; s <= ns; s++) {
+    const calls = Math.floor(r(15, 50)), day = 1 + Math.floor(r(0, 9));
+    for (let i = 0; i < calls; i++) { const ctx = ctx0 * (0.6 + 0.8 * i / calls) * r(.9, 1.1), cr = Math.floor(ctx * hit * r(.9, 1)), out = Math.floor(out0 * r(.5, 1.5));
+      rows.push(`2026-12-0${day}T${String(9 + (i / 20 | 0)).padStart(2, "0")}:00:00Z,${u},${u}-task-${s},${m},${Math.floor(r(2, 30))},${out},${cr},${Math.floor(ctx - cr)},0`); }
+  }
+  return rows.join("\n");
+}
+async function handle(files) { run(await Promise.all(files.map(async f => ({ name: f.name, text: await f.text() })))); }
+
+function run(inputs) {
+  const user = $("#user").value.trim() || "me", found = new Map(); let recs = [];
+  for (const f of inputs) {
+    if (/\.csv$/i.test(f.name)) recs = recs.concat(T.parseCSV(f.text, user));
+    else T.parseJSONL(f.text, user, f.name.replace(/\.[^.]+$/, ""), found);
+  }
+  recs = recs.concat([...found.values()]);
+  const out = $("#out");
+  if (!recs.length) { out.innerHTML = '<div class="note">No usage records found in those files. Use Claude Code .jsonl logs or the CSV format above.</div>'; return; }
+  const s = T.summarize(recs), d = T.detect(s), t = s.total;
+  const bars = (dim, limit, label) => {
+    const items = Object.entries(s.by[dim]).sort((a, b) => b[1].cost - a[1].cost).slice(0, limit), mx = (items[0] && items[0][1].cost) || 1;
+    return `<h2>${label}</h2><table>${items.map(([k, a]) => `<tr><td>${esc(dim === "session" ? k.split("\u0000").join(" / ") : k)}</td><td class="n">${money(a.cost)}</td><td class="n">${a.calls.toLocaleString()}</td><td style="width:30%"><div class="bar" style="width:${a.cost / mx * 100}%"></div></td></tr>`).join("")}</table>`;
+  };
+  out.innerHTML = `<div class="note">Dollar figures are list-price <b>estimates</b> (not invoices) and savings are heuristic what-ifs. Measure any fix against a baseline before claiming it. Edit prices in the page source if your plan differs.</div>
+  <div class="stats"><div class="stat">Estimated spend<b>${money(t.cost)}</b></div><div class="stat">API calls<b>${t.calls.toLocaleString()}</b></div>
+  <div class="stat">Waste flagged<b>${money(d.potential)}</b>${t.cost ? Math.round(d.potential / t.cost * 100) : 0}% of spend</div></div>
+  <h2>Findings (each needs human approval)</h2>
+  ${d.findings.slice(0, 15).map(f => `<div class="find"><div class="k">${esc(f.kind)}<span class="sav">save ~${money(f.estSaving)}</span></div>
+    <div class="mut">${esc(f.user)} &middot; ${esc(f.session.slice(0, 40))} &middot; ${esc(f.project)} &middot; session cost ${money(f.sessionCost)}</div>
+    <p>${esc(f.detail)}</p><p><b>Suggested fix:</b> ${esc(f.fix)}</p></div>`).join("") || "<p>No waste patterns detected.</p>"}
+  ${bars("user", 10, "Cost per user")}${bars("session", 12, "Cost per task (session)")}${bars("model", 10, "Cost per model")}${bars("day", 14, "Cost per day")}`;
+}
+</script>
+</body>
+</html>
