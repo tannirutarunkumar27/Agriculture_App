@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tokenscope sprint tracker</title>
+<style>
+:root{--bg:#f6f5f0;--card:#fff;--ink:#1b1f23;--mut:#666;--line:#e3e0d6;--acc:#2f7d4f;--warn:#c4561a}
+@media (prefers-color-scheme:dark){:root{--bg:#14171a;--card:#1d2226;--ink:#eceff1;--mut:#9aa5ad;--line:#2d343a;--acc:#58c283;--warn:#ff9a62}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:18px;margin:0}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:14px}
+nav{display:flex;gap:4px;padding:8px 12px;overflow-x:auto;border-bottom:1px solid var(--line)}
+nav button{flex:1;min-width:86px;padding:9px 8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:inherit;cursor:pointer}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:760px;margin:0 auto;padding:14px 14px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+h2{font-size:20px;margin:4px 0 6px} h3{font-size:15px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.mut{color:var(--mut);font-size:14px}
+label.row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+label.row:first-of-type{border-top:0}
+input[type=checkbox]{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--acc)}
+a{color:var(--acc)} .why{display:block;color:var(--mut);font-size:13px}
+textarea,input[type=text],input[type=number],input[type=date],input[type=time],input[type=tel]{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:96px}
+.btn{display:inline-block;padding:10px 16px;border:0;border-radius:8px;background:var(--acc);color:#fff;font:inherit;cursor:pointer;text-decoration:none;margin:4px 6px 4px 0}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.done{background:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cell{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;background:var(--card);cursor:pointer}
+.cell.done{background:var(--acc);color:#fff;border-color:var(--acc)} .cell.missed{background:transparent;border-style:dashed;color:var(--warn)} .cell.today{outline:2px solid var(--ink)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{flex:1;min-width:120px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}.stat b{display:block;font-size:26px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--acc)}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{background:#fff7e0;color:#4a3b00;border:1px solid #ecd58a;border-radius:8px;padding:8px 12px;font-size:13px}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px}
+details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tokenscope sprint</h1>
+  <div><span class="pill" id="hDay"></span> <span class="pill" id="hStreak"></span></div>
+</header>
+<nav id="tabs"></nav>
+<main id="view"></main>
+<script src="plan.js"></script>
+<script>
+const PLAN = window.PLAN, KEY = "tokenscope_tracker_v1";
+const $ = (s, el = document) => el.querySelector(s);
+const N = PLAN.days.length;
+
+/* ---------- state ---------- */
+function todayStr(d = new Date()) {
+  const p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+function parseD(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+function addDays(s, n) { const d = parseD(s); d.setDate(d.getDate() + n); return todayStr(d); }
+function diffDays(a, b) { return Math.round((parseD(b) - parseD(a)) / 86400000); }
+
+let S = load();
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.days) return s; } catch (e) {}
+  return { start: todayStr(), phone: "", siteUrl: "", time: "09:00", days: {} };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+function rec(day) {
+  const k = String(day);
+  if (!S.days[k]) S.days[k] = { tasks: [], study: [], notes: "", metrics: {}, done: false };
+  return S.days[k];
+}
+function currentDay() { return Math.min(N, Math.max(1, diffDays(S.start, todayStr()) + 1)); }
+let viewDay = currentDay();
+let tab = "today";
+
+/* ---------- streaks ---------- */
+function stats() {
+  const elapsed = Math.min(N, Math.max(0, diffDays(S.start, todayStr()) + 1));
+  let done = 0, longest = 0, run = 0;
+  for (let i = 1; i <= elapsed; i++) {
+    if (rec(i).done) { done++; run++; longest = Math.max(longest, run); } else run = 0;
+  }
+  let cur = 0, i = elapsed;
+  if (i >= 1 && !rec(i).done) i--;             // today not finished yet: don't break the streak
+  for (; i >= 1 && rec(i).done; i--) cur++;
+  return { elapsed, done, cur, longest, pct: elapsed ? Math.round(done / elapsed * 100) : 0 };
+}
+function totals() {
+  const t = {};
+  for (let i = 1; i <= N; i++) for (const [k, v] of Object.entries(rec(i).metrics || {})) t[k] = (t[k] || 0) + (Number(v) || 0);
+  return t;
+}
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function dayMessage(n) {
+  const d = PLAN.days[n - 1];
+  const lines = [`Day ${n}/${N}: ${d.title}`, `Goal: ${d.goal}`, "", "Today:"];
+  d.tasks.forEach((t, i) => lines.push(`${i + 1}) ${t}`));
+  lines.push("", "Study: " + d.study.map(s => s.t).join("; "));
+  lines.push("", "By tonight: " + d.deliverable);
+  if (S.siteUrl) lines.push("", "Log your day: " + S.siteUrl);
+  return lines.join("\n");
+}
+
+/* ---------- views ---------- */
+function render() {
+  const st = stats();
+  $("#hDay").textContent = `Day ${currentDay()}/${N}`;
+  $("#hStreak").textContent = `Streak ${st.cur}`;
+  $("#tabs").innerHTML = [["today", "Today"], ["progress", "Progress"], ["plan", "Plan"], ["remind", "WhatsApp"]]
+    .map(([k, l]) => `<button data-t="${k}" class="${tab === k ? "on" : ""}">${l}</button>`).join("");
+  $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+  $("#view").innerHTML = "";
+  ({ today: vToday, progress: vProgress, plan: vPlan, remind: vRemind })[tab]($("#view"));
+}
+
+function vToday(el) {
+  const n = viewDay, d = PLAN.days[n - 1], r = rec(n);
+  r.tasks.length = d.tasks.length; r.study.length = d.study.length;
+  const date = addDays(S.start, n - 1);
+  el.innerHTML = `
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+      <button class="btn alt" id="prev" ${n <= 1 ? "disabled" : ""}>&larr;</button>
+      <div style="text-align:center"><div class="mut">Day ${n} of ${N} &middot; ${date}</div><h2>${esc(d.title)}</h2></div>
+      <button class="btn alt" id="next" ${n >= N ? "disabled" : ""}>&rarr;</button>
+    </div>
+    <p><b>Goal:</b> ${esc(d.goal)}</p>
+  </div>
+  <div class="card"><h3>1. Do these</h3>${d.tasks.map((t, i) =>
+    `<label class="row"><input type="checkbox" data-k="tasks" data-i="${i}" ${r.tasks[i] ? "checked" : ""}><span>${esc(t)}</span></label>`).join("")}</div>
+  <div class="card"><h3>2. Study (what to read, and why)</h3>${d.study.map((s, i) =>
+    `<label class="row"><input type="checkbox" data-k="study" data-i="${i}" ${r.study[i] ? "checked" : ""}><span><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a><span class="why">${esc(s.why)}</span></span></label>`).join("")}
+    <p class="mut">Links come from the research notes or are well-known pages. If one is dead, note it and move on.</p></div>
+  <div class="card"><h3>3. Research question for today</h3><p>${esc(d.research)}</p>
+    <textarea id="notes" placeholder="Write your answer and what you found. Even 3 lines counts.">${esc(r.notes || "")}</textarea></div>
+  <div class="card"><h3>4. What you should have by tonight</h3><p>${esc(d.deliverable)}</p></div>
+  <div class="card"><h3>5. Log today's numbers</h3><div class="mgrid">${d.metrics.map(k =>
+    `<label><span class="mut">${esc(PLAN.metric_labels[k] || k)}</span><input type="number" min="0" data-m="${k}" value="${r.metrics[k] ?? ""}"></label>`).join("")}</div></div>
+  <button class="btn ${r.done ? "done" : ""}" id="done">${r.done ? "Marked complete (tap to undo)" : "Mark day complete"}</button>`;
+  $("#prev").onclick = () => { viewDay--; render(); };
+  $("#next").onclick = () => { viewDay++; render(); };
+  el.querySelectorAll("input[type=checkbox]").forEach(c => c.onchange = () => { r[c.dataset.k][+c.dataset.i] = c.checked; save(); });
+  $("#notes").oninput = e => { r.notes = e.target.value; save(); };
+  el.querySelectorAll("input[data-m]").forEach(i => i.oninput = () => { r.metrics[i.dataset.m] = i.value === "" ? "" : Number(i.value); save(); });
+  $("#done").onclick = () => { r.done = !r.done; save(); render(); };
+}
+
+function vProgress(el) {
+  const st = stats(), t = totals(), today = currentDay();
+  const cells = PLAN.days.map((d, i) => {
+    const n = i + 1, r = rec(n);
+    const cls = r.done ? "done" : (n < today ? "missed" : "") + (n === today ? " today" : "");
+    return `<div class="cell ${cls}" data-n="${n}" title="${esc(d.title)}">${n}</div>`;
+  }).join("");
+  const rows = Object.entries(PLAN.targets).map(([k, target]) => {
+    const v = t[k] || 0, p = Math.min(100, v / target * 100);
+    return `<div><div style="display:flex;justify-content:space-between"><span>${esc(PLAN.metric_labels[k])}</span><b>${v} / ${target}</b></div><div class="bar"><i style="width:${p}%"></i></div></div>`;
+  }).join("");
+  el.innerHTML = `
+  <div class="card"><h3>Consistency</h3><div class="stats">
+    <div class="stat"><b>${st.cur}</b>current streak</div>
+    <div class="stat"><b>${st.longest}</b>longest streak</div>
+    <div class="stat"><b>${st.pct}%</b>days completed (${st.done}/${st.elapsed})</div></div>
+    <p></p><div class="grid">${cells}</div>
+    <p class="mut">Green = done. Dashed = missed. Tap a day to open it.</p></div>
+  <div class="card"><h3>Sprint scorecard</h3>${rows}
+    <div class="note"><b>Pass rule:</b> ${esc(PLAN.pass_rule)}</div>
+    <p class="mut">Also check by hand: in 3+ teams you found 20%+ waste.</p></div>
+  <div class="card"><h3>Backup</h3>
+    <button class="btn alt" id="exp">Download my data</button>
+    <label class="btn alt">Restore from file<input id="imp" type="file" accept=".json" hidden></label>
+    <button class="btn alt" id="reset">Reset everything</button></div>`;
+  el.querySelectorAll(".cell").forEach(c => c.onclick = () => { viewDay = +c.dataset.n; tab = "today"; render(); });
+  $("#exp").onclick = () => download("tokenscope-tracker.json", JSON.stringify(S, null, 1), "application/json");
+  $("#imp").onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(x => { try { const o = JSON.parse(x); if (!o.days) throw 0; S = o; save(); render(); } catch (_) { alert("That file is not a tracker backup."); } }); };
+  $("#reset").onclick = () => { if (confirm("Delete all your progress on this device?")) { S = { start: todayStr(), phone: "", siteUrl: "", time: "09:00", days: {} }; save(); viewDay = 1; render(); } };
+}
+
+function vPlan(el) {
+  el.innerHTML = `<div class="card"><h2>${esc(PLAN.name)}</h2><p>${esc(PLAN.hypothesis)}</p>
+    <div class="note"><b>Pass rule:</b> ${esc(PLAN.pass_rule)}</div></div>
+    <div class="card">${PLAN.days.map(d => `<details><summary>Day ${d.day}: ${esc(d.title)}</summary>
+      <p>${esc(d.goal)}</p><ul>${d.tasks.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+      <p class="mut">Study: ${d.study.map(s => `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`).join(" &middot; ")}</p>
+      <p class="mut"><b>Research:</b> ${esc(d.research)}</p>
+      <p class="mut"><b>Deliverable:</b> ${esc(d.deliverable)}</p></details>`).join("")}</div>
+    ${PLAN.later.map(p => `<div class="card"><h3>${esc(p.phase)}</h3><ul>${p.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("")}`;
+}
+
+function vRemind(el) {
+  const msg = dayMessage(viewDay);
+  el.innerHTML = `
+  <div class="card"><h3>Your settings (kept only on this device)</h3>
+    <label>Sprint start date<input type="date" id="start" value="${esc(S.start)}"></label><p></p>
+    <label>Your WhatsApp number with country code, digits only (e.g. 919876543210)<input type="tel" id="phone" value="${esc(S.phone)}" placeholder="919876543210"></label><p></p>
+    <label>Reminder time<input type="time" id="time" value="${esc(S.time)}"></label><p></p>
+    <label>This site's address (optional, added to the message)<input type="text" id="url" value="${esc(S.siteUrl)}" placeholder="https://..."></label></div>
+  <div class="card"><h3>Day ${viewDay} message preview</h3><pre id="msg">${esc(msg)}</pre>
+    <a class="btn" id="wa" target="_blank" rel="noopener">Send to my WhatsApp now</a>
+    <button class="btn alt" id="copy">Copy message</button>
+    <p class="mut">This opens WhatsApp with the message ready. It only sends when you press send.</p></div>
+  <div class="card"><h3>Daily reminder on your phone (works today, no accounts)</h3>
+    <p>Download a calendar file with one alert per day at your reminder time. Open it on your phone to add all ${N} days to your calendar.</p>
+    <button class="btn" id="ics">Download ${N}-day reminders (.ics)</button></div>
+  <div class="card"><h3>Automatic WhatsApp message every day</h3>
+    <p>A website can't send WhatsApp messages by itself. The script in <code>startup/reminders/</code> sends the day's message through Twilio's WhatsApp API on a schedule. It needs your own Twilio account and keys, and it has only been tested with <code>--dry-run</code>. Steps are in <code>startup/reminders/README.md</code>.</p></div>`;
+  const upd = () => { $("#wa").href = S.phone ? `https://wa.me/${S.phone}?text=${encodeURIComponent(dayMessage(viewDay))}` : "#"; $("#msg").textContent = dayMessage(viewDay); };
+  upd();
+  $("#start").onchange = e => { S.start = e.target.value || todayStr(); save(); viewDay = currentDay(); render(); };
+  $("#phone").oninput = e => { S.phone = e.target.value.replace(/\D/g, ""); save(); upd(); };
+  $("#time").onchange = e => { S.time = e.target.value; save(); };
+  $("#url").oninput = e => { S.siteUrl = e.target.value.trim(); save(); upd(); };
+  $("#wa").onclick = e => { if (!S.phone) { e.preventDefault(); alert("Enter your WhatsApp number first."); } };
+  $("#copy").onclick = () => navigator.clipboard.writeText(dayMessage(viewDay)).then(() => alert("Copied"));
+  $("#ics").onclick = () => download("tokenscope-daily-reminders.ics", makeIcs(), "text/calendar");
+}
+
+function makeIcs() {
+  const [hh, mm] = (S.time || "09:00").split(":");
+  const icsEsc = s => s.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/[,;]/g, m => "\\" + m);
+  const out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tokenscope sprint//EN"];
+  PLAN.days.forEach((d, i) => {
+    const date = addDays(S.start, i).replace(/-/g, "");
+    out.push("BEGIN:VEVENT", `UID:tokenscope-day-${d.day}@sprint`, `DTSTAMP:${date}T000000`,
+      `DTSTART:${date}T${hh}${mm}00`, "DURATION:PT30M", `SUMMARY:${icsEsc(`Day ${d.day}/${N}: ${d.title}`)}`,
+      `DESCRIPTION:${icsEsc(dayMessage(d.day))}`, "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0M",
+      `DESCRIPTION:${icsEsc("Day " + d.day + ": " + d.title)}`, "END:VALARM", "END:VEVENT");
+  });
+  out.push("END:VCALENDAR");
+  return out.join("\r\n");
+}
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+render();
+</script>
+</body>
+</html>

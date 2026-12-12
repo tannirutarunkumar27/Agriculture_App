@@ -1,0 +1,9 @@
+{
+  "_note": "LIST-PRICE ESTIMATES in USD per 1M tokens, based on earlier public Claude pricing. Newer models may be priced differently. Edit this file from the provider's current pricing page before trusting any dollar figure.",
+  "default": {"input": 3.0, "output": 15.0, "cache_read": 0.30, "cache_write_5m": 3.75, "cache_write_1h": 6.0},
+  "models": {
+    "opus":   {"input": 15.0, "output": 75.0, "cache_read": 1.50, "cache_write_5m": 18.75, "cache_write_1h": 30.0},
+    "sonnet": {"input": 3.0,  "output": 15.0, "cache_read": 0.30, "cache_write_5m": 3.75,  "cache_write_1h": 6.0},
+    "haiku":  {"input": 1.0,  "output": 5.0,  "cache_read": 0.10, "cache_write_5m": 1.25,  "cache_write_1h": 2.0}
+  }
+}
