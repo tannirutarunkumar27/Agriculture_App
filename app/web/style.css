@@ -231,3 +231,8 @@ input::placeholder{color:var(--ink-2);font-weight:500;opacity:.8}
 h1.q.long{font-size:1.32rem;line-height:1.25}
 .linkish.save-now{display:block;margin:.2rem auto 0}
 .bar .btn.primary:only-child{max-width:24rem}
+
+/* from the Figma v2 screens: the fixed action bar lifts off the content that scrolls under it */
+.bar{box-shadow:0 -6px 16px rgba(29,58,42,.09)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bar{box-shadow:0 -6px 16px rgba(0,0,0,.35)}}
+:root[data-theme=dark] .bar{box-shadow:0 -6px 16px rgba(0,0,0,.35)}
