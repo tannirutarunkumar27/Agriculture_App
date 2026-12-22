@@ -103,7 +103,7 @@ function twoTap(label, again, act, cls = "btn") {
 function header(home = true) {
   const cur = LANGS.find(([c]) => c === i18n.code)?.[1] || "English";
   return h("header", { class: "head" },
-    h("button", { class: "chip", type: "button", onclick: () => go("lang") }, h("span", { class: "glyph", lang: i18n.code }, LANG_GLYPH[i18n.code] || "Aa"), cur),
+    h("button", { class: "chip", type: "button", onclick: () => go("lang", { returnTo: state.screen }) }, h("span", { class: "glyph", lang: i18n.code }, LANG_GLYPH[i18n.code] || "Aa"), cur),
     home ? h("button", { class: "chip icon", type: "button", "aria-label": t("home"), title: t("home"), onclick: () => go("home") }, ico("🏠", "ico sm")) : null,
     h("button", { class: "chip speak", type: "button", "aria-label": t("listen"), onclick: () => {
       if (!speak(SPEECH(), i18n.bcp47)) setBanner(t("voice_missing")), setTimeout(() => setBanner(navigator.onLine ? "" : t("offline_banner")), 4000);
@@ -132,7 +132,9 @@ function renderLang() {
   SPEECH = () => "Choose your language";
   show(h("div", { class: "masthead" }, h("div", { class: "hero", role: "img", "aria-label": "Fields seen from above" }), h("div", { class: "brand" }, ico("🌾", "ico lg"), h("h1", {}, "Crop Advisor")), h("p", {}, "Choose your language"), h("p", { lang: "hi" }, "अपनी भाषा चुनें")),
     h("div", { class: "langs" }, LANGS.map(([code, name]) => h("button", { class: "lang", type: "button", lang: code, onclick: async () => {
-      await i18n.use(code); setLang(code); go("home");
+      await i18n.use(code); setLang(code);
+      const back = state.returnTo && state.returnTo !== "lang" ? state.returnTo : "home";       // a language change mid-way must not throw away the field being filled
+      state.returnTo = null; go(back);
     } }, h("span", { class: "glyph", "aria-hidden": "true" }, LANG_GLYPH[code]), h("span", { class: "name" }, name)))),
     h("p", { class: "credits" }, "Icons: OpenMoji (CC BY-SA 4.0). Lettering: Baloo by Ek Type (SIL OFL). Climate: NASA POWER (CC BY 4.0). Districts: geoBoundaries (ODbL)."));
 }
@@ -190,9 +192,9 @@ function renderAccount() {
   kids.push(h("button", { class: "linkish", type: "button", onclick: () => go("account", { acctMode: reg ? "signin" : "register" }) }, t(reg ? "have_account" : "no_account")),
     h("p", { class: "aside" }, ico("🔒", "ico xs"), t("account_privacy")));
   SPEECH = () => [t(reg ? "create_account" : "sign_in"), t("signin_why")].join(". ");
+  kids.push(h("button", { class: "linkish", type: "button", onclick: () => go("home") }, t("phone_only")));
   show(...kids);
-  bar(h("button", { class: "btn", type: "button", onclick: () => go("home") }, t("phone_only")),
-    h("button", { class: "btn primary", type: "button", onclick: async () => {
+  bar(h("button", { class: "btn primary", type: "button", onclick: async () => {
       if (!/^\d{4,6}$/.test(f.pin)) return go("account", { msg: t("err_input") });
       if (reg && !f.consent) return go("account", { msg: t("need_consent") });
       try { state.fields = await store.signIn(f.phone, f.pin, reg, f.name); go("home", { msg: t("signed_in_as", { name: store.account()?.name || "" }) }); }
@@ -229,6 +231,12 @@ async function loadClimate(a) {
   }
 }
 
+// After a place is chosen the climate card appears below the pickers, often under the bottom bar: bring it into view.
+function showClimate() {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  requestAnimationFrame(() => document.querySelector(".clim")?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }));
+}
+
 function climateCard(c, sc, season) {
   const src = c.source === "live" ? t("clim_source_live") : t("clim_source_district", { place: `${c.district}, ${plain(c.state)}` });
   return h("section", { class: "clim", "aria-live": "polite" },
@@ -250,7 +258,7 @@ function whereStep() {
       Object.assign(a, { district: d.key, lat: p.lat, lon: p.lon }); state.climKey = null;
       await loadClimate(a);
     } catch { state.msg = t("gps_failed"); }
-    state.busy = false; render();
+    state.busy = false; render(); showClimate();
   } }, ico("📍", "ico sm"), state.busy ? t("loading") : t("use_gps")), h("p", { class: "aside" }, t("gps_note"))];
   kids.push(message());
   const P = place.places();
@@ -263,7 +271,7 @@ function whereStep() {
   });
   const distSel = h("select", { "aria-label": t("pick_district"), disabled: !state.districts.length, onchange: async (e) => {
     const d = await place.byIndex(Number(e.target.value));
-    Object.assign(a, { district: d.key, lat: undefined, lon: undefined }); state.climKey = null; await loadClimate(a); render();
+    Object.assign(a, { district: d.key, lat: undefined, lon: undefined }); state.climKey = null; await loadClimate(a); render(); showClimate();
   } }, h("option", { value: "" }, t("pick_district")), state.districts.map(([i, n]) => h("option", { value: String(i) }, n)));
   if (a.district && state.clim) { const i = state.districts.find(([, n]) => n === state.clim.district); if (i) distSel.value = String(i[0]); }
   kids.push(h("div", { class: "picks" }, h("label", { class: "field stack" }, h("span", {}, t("pick_state")), stateSel), h("label", { class: "field stack" }, h("span", {}, t("pick_district")), distSel)));
@@ -280,7 +288,7 @@ function stepNode(s) {
   const kids = [header(),
     h("ol", { class: "pips", role: "progressbar", "aria-valuemin": 1, "aria-valuemax": total, "aria-valuenow": state.step + 1, "aria-label": t("step_of", { n: state.step + 1, total }) },
       list.map((_, i) => h("li", { class: i < state.step ? "done" : i === state.step ? "now" : "" }))),
-    h("p", { class: "stepno" }, state.flow === "advice" ? `${state.field.name}. ${t("step_of", { n: state.step + 1, total })}` : t("step_of", { n: state.step + 1, total })), h("h1", { class: "q" }, t(s.q))];
+    h("p", { class: "stepno" }, state.flow === "advice" ? `${state.field.name}. ${t("step_of", { n: state.step + 1, total })}` : t("step_of", { n: state.step + 1, total })), h("h1", { class: t(s.q).length > 60 ? "q long" : "q" }, t(s.q))];
   const sel = ans[s.id];
   const pick = (v) => { ans[s.id] = ans[s.id] === v ? undefined : v; if (s.id === "ph") delete ans.phCard; render(); };
   if (s.custom) kids.push(...s.custom());
@@ -304,6 +312,9 @@ function stepNode(s) {
     kids.push(h("label", { class: "field" }, ico("🧾", "ico sm"), h("span", {}, t("ph_card")), h("input", { type: "number", inputmode: "decimal", min: lo, max: hi, step: "0.1", value: ans.phCard ?? "", "aria-label": t("ph_card"),
       oninput: (e) => { ans.phCard = num(e.target.value, lo, hi); if (ans.phCard !== undefined) ans.ph = undefined; } })));
   }
+  if (state.flow === "field" && state.step >= 2 && state.step < list.length - 1) {
+    kids.push(h("button", { class: "linkish save-now", type: "button", onclick: saveFieldNow }, t("save_field")));
+  }
   if (state.flow === "field" && state.step === 0 && ans.id) {
     kids.push(twoTap(t("remove_field"), t("tap_again"), async () => {
       try { await store.removeField(ans.id); state.fields = state.fields.filter((x) => x.id !== ans.id); go("home"); } catch (e) { state.msg = errText(e); render(); }
@@ -311,6 +322,16 @@ function stepNode(s) {
   }
   SPEECH = () => [t(s.q), ...(s.opts || []).map((o) => t(o[2])), ...(s.id === "land" ? store.LAND_TYPES.map((v) => t(`land_${v}`)) : [])].join(". ");
   return kids;
+}
+
+// The last steps (soil, texture, drainage, salt, nutrients) are all optional: once the farmer has said where the field is, the advice can already run.
+async function saveFieldNow() {
+  state.msg = "";
+  try {
+    const rec = await store.saveField(toField(state.ans));
+    state.fields = [rec, ...state.fields.filter((x) => x.id !== rec.id)];
+    go("home", { msg: t(store.account() ? "saved_on_server" : "saved_on_phone") });
+  } catch (e) { state.msg = errText(e); render(); }
 }
 
 function renderStep() {
@@ -326,11 +347,7 @@ function renderStep() {
     state.msg = "";
     if (!last) { state.step++; commit(); return render(); }
     if (state.flow === "advice") return submit();
-    try {
-      const rec = await store.saveField(toField(state.ans));
-      state.fields = [rec, ...state.fields.filter((x) => x.id !== rec.id)];
-      go("home", { msg: t(store.account() ? "saved_on_server" : "saved_on_phone") });
-    } catch (e) { state.msg = errText(e); render(); }
+    return saveFieldNow();
   };
   bar(h("button", { class: "btn", type: "button", onclick: back }, t("back")),
     h("button", { class: "btn primary", type: "button", onclick: next }, last ? t(state.flow === "advice" ? "show_crops" : "save_field") : t("next")));
@@ -525,6 +542,9 @@ async function boot() {
   const saved = getLang();
   if (saved) { await i18n.use(saved); state.screen = "home"; } else { await i18n.use("en"); }
   state.fields = store.localFields();
+  root.addEventListener("keydown", (e) => {                                                 // Enter in a text or number box = the main button
+    if (e.key === "Enter" && e.target.matches?.("input:not([type=checkbox])")) { e.preventDefault(); document.querySelector(".bar .btn.primary")?.click(); }
+  });
   window.addEventListener("online", () => setBanner(""));
   window.addEventListener("offline", () => setBanner(t("offline_banner")));
   if (!navigator.onLine) setBanner(t("offline_banner"));

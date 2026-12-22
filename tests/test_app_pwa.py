@@ -99,7 +99,7 @@ def test_back_button_stays_inside_the_app_and_share_is_user_initiated():
     for key in ("share", "copied", "install_app"):
         assert f'"{key}"' in js or f"t(\"{key}\")" in js
     sw = (WEB / "sw.js").read_text()
-    assert 'VERSION = "v7"' in sw                                                       # shell changed: old caches are replaced
+    assert 'VERSION = "v8"' in sw                                                       # shell changed: old caches are replaced
 
 
 def test_place_names_are_shown_without_macrons_but_keys_keep_the_table_spelling():
@@ -148,3 +148,14 @@ def test_art_and_icons_exist_and_the_manifest_colours_match_the_theme():
     for name, size in (("icon-192.png", 192), ("icon-512.png", 512), ("icon-maskable-512.png", 512)):
         head = (WEB / "icons" / name).read_bytes()[:24]
         assert head[:8] == b"\x89PNG\r\n\x1a\n" and unpack(">II", head[16:24]) == (size, size)
+
+
+def test_ux_pass_language_change_keeps_place_and_optional_steps_can_be_skipped():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert 'go("lang", { returnTo: state.screen })' in js and "state.returnTo" in js          # changing language mid-flow returns to the same screen
+    assert "async function saveFieldNow()" in js and 'class: "linkish save-now"' in js        # save as soon as the place is known
+    assert "state.step >= 2 && state.step < list.length - 1" in js                           # but not before the place step is done
+    assert 'e.key === "Enter"' in js                                                          # Enter = the main button
+    assert "function showClimate()" in js and js.count("showClimate()") >= 3                  # climate card is brought into view
+    css = (WEB / "style.css").read_text()
+    assert "h1.q.long" in css

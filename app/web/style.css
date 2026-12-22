@@ -226,3 +226,8 @@ input::placeholder{color:var(--ink-2);font-weight:500;opacity:.8}
 .t-good .crop b{font-size:1.55rem;line-height:1.15}
 .t-good .crop img.ico{width:3.6rem;height:3.6rem}
 .t-good .band{font-size:1.3rem}
+
+/* ---------- UX pass: long questions, the save-now shortcut, a single clear action on the sign-in bar */
+h1.q.long{font-size:1.32rem;line-height:1.25}
+.linkish.save-now{display:block;margin:.2rem auto 0}
+.bar .btn.primary:only-child{max-width:24rem}
