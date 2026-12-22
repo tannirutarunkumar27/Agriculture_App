@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #eef3ea; --surface: #ffffff; --ink: #1d3a2a; --ink-2: #48604f; --rule: #cddacb;
+  --haldi: #f9a620; --on-haldi: #1d3a2a; --paddy: #2b6a40; --amber: #7a5200; --laterite: #ad4125;
+  --good-bg: #e1f0df; --warn-bg: #fcf0d0; --bad-bg: #f9e2da; --focus: #0b57d0;
+  --bar-shadow: 0 -6px 16px rgba(29, 58, 42, 0.09);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f1d15; --surface: #172a1f; --ink: #e9f2e8; --ink-2: #a9c0ae; --rule: #2b4636;
+    --haldi: #f9a620; --on-haldi: #1d3a2a; --paddy: #8fd19b; --amber: #f2c24a; --laterite: #f2977a;
+    --good-bg: #1b3524; --warn-bg: #33290f; --bad-bg: #3a201a; --focus: #8ab4f8;
+    --bar-shadow: 0 -6px 16px rgba(0, 0, 0, 0.4);
+  }
+}
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; font-family: "Baloo 2", "Baloo Da 2", "Baloo Bhai 2", "Baloo Paaji 2", "Baloo Tamma 2", "Baloo Chettan 2",
+    "Baloo Bhaina 2", "Baloo Thambi 2", "Baloo Tammudu 2", system-ui, sans-serif;
+  font-weight: 500; color: var(--ink); background-color: var(--paper);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='24'><path d='M0 12 Q30 2 60 12 T120 12' fill='none' stroke='%231d3a2a' stroke-opacity='0.05' stroke-width='1.5'/></svg>");
+}
+@media (prefers-color-scheme: dark) {
+  body { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='24'><path d='M0 12 Q30 2 60 12 T120 12' fill='none' stroke='%23e9f2e8' stroke-opacity='0.05' stroke-width='1.5'/></svg>"); }
+}
+h1, h2, h3 { font-weight: 800; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.tap { min-height: 48px; }
+@media (prefers-reduced-motion: no-preference) {
+  .reveal { animation: reveal 0.35s ease both; }
+  .reveal:nth-child(2) { animation-delay: 0.08s; }
+  .reveal:nth-child(3) { animation-delay: 0.16s; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
