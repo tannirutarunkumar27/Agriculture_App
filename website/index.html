@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crop Advisor: which crops suit your field</title>
+<meta name="description" content="Free, offline crop guidance for Indian farmers in 12 languages. Describe your field, pick a season, see which crops suit it and why. Guidance only, not validated advice.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#050608">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="Crop Advisor: which crops suit your field">
+<meta property="og:description" content="Free, offline crop guidance in 12 Indian languages. Guidance only, not validated advice.">
+<meta property="og:type" content="website">
+<style>
+/* Self-hosted fonts: Caslon/Instrument/Plex for Latin, Baloo (one design per script) for Indian scripts */
+@font-face{font-family:"Libre Caslon Text";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/libre-caslon-text-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Libre Caslon Text";font-weight:400;font-style:italic;font-display:swap;src:url(fonts/libre-caslon-text-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(fonts/instrument-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:500;font-display:swap;src:url(fonts/instrument-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:500;font-display:swap;src:url(fonts/baloo-2-devanagari-500-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:"Baloo Tammudu 2";font-weight:500;font-display:swap;src:url(fonts/baloo-tammudu-2-telugu-500-normal.woff2) format("woff2");unicode-range:U+0C00-0C7F}
+@font-face{font-family:"Baloo Thambi 2";font-weight:500;font-display:swap;src:url(fonts/baloo-thambi-2-tamil-500-normal.woff2) format("woff2");unicode-range:U+0B80-0BFF}
+@font-face{font-family:"Baloo Tamma 2";font-weight:500;font-display:swap;src:url(fonts/baloo-tamma-2-kannada-500-normal.woff2) format("woff2");unicode-range:U+0C80-0CFF}
+@font-face{font-family:"Baloo Chettan 2";font-weight:500;font-display:swap;src:url(fonts/baloo-chettan-2-malayalam-500-normal.woff2) format("woff2");unicode-range:U+0D00-0D7F}
+@font-face{font-family:"Baloo Da 2";font-weight:500;font-display:swap;src:url(fonts/baloo-da-2-bengali-500-normal.woff2) format("woff2");unicode-range:U+0980-09FF}
+@font-face{font-family:"Baloo Bhai 2";font-weight:500;font-display:swap;src:url(fonts/baloo-bhai-2-gujarati-500-normal.woff2) format("woff2");unicode-range:U+0A80-0AFF}
+@font-face{font-family:"Baloo Paaji 2";font-weight:500;font-display:swap;src:url(fonts/baloo-paaji-2-gurmukhi-500-normal.woff2) format("woff2");unicode-range:U+0A00-0A7F}
+@font-face{font-family:"Baloo Bhaina 2";font-weight:500;font-display:swap;src:url(fonts/baloo-bhaina-2-oriya-500-normal.woff2) format("woff2");unicode-range:U+0B00-0B7F}
+
+:root{
+  --frame:#050608; --surface:#0e1115; --rule:#38352e; --cream:#efe5d0; --dim:#b9ae99; --brass:#d2a55a;
+  --suit:#a9d08e; --care:#d2a55a; --no:#ee9a7e;
+  --display:"Libre Caslon Text","Baloo 2",Georgia,serif;
+  --sans:"Instrument Sans","Baloo 2","Baloo Da 2","Baloo Bhai 2","Baloo Paaji 2","Baloo Tamma 2","Baloo Chettan 2","Baloo Bhaina 2","Baloo Thambi 2","Baloo Tammudu 2",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --pad:clamp(20px,5vw,64px); --max:72rem;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--frame);color:var(--cream);font:400 1.0625rem/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:4px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--brass);color:var(--frame);padding:12px 16px;z-index:50;text-decoration:none;font-weight:500}
+.skip:focus{top:12px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+.eyebrow{font:400 .7rem/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;color:var(--dim);margin:0 0 22px}
+.eyebrow::before{content:"";display:block;width:18px;height:1px;background:var(--brass);margin-bottom:12px}
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(2.7rem,8.4vw,6rem);line-height:1.02}
+h2{font-size:clamp(1.9rem,4.6vw,3.1rem);line-height:1.1;max-width:18em;text-wrap:balance}
+h3{font-size:1.35rem;line-height:1.2}
+em{font-style:italic;color:var(--brass)}
+p{margin:0}
+.lead{font-size:clamp(1.08rem,2.4vw,1.3rem);color:var(--cream);opacity:.88;max-width:34em}
+.mono{font:400 .72rem/1.4 var(--mono);letter-spacing:.2em;text-transform:uppercase}
+
+/* nav */
+header.nav{position:sticky;top:0;z-index:20;background:linear-gradient(to bottom,rgba(5,6,8,.92),rgba(5,6,8,.6));backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+header.nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
+header.nav .btn{white-space:nowrap;min-height:48px;padding:0 18px;letter-spacing:.14em;font-size:.7rem}
+header.nav .btn::after{width:12px}
+.brand{font-family:var(--display);font-size:1.2rem;text-decoration:none;margin-right:auto;white-space:nowrap}
+.brand em{font-style:italic}
+nav a.l{font:400 .72rem var(--mono);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--dim);padding:14px 4px;display:none}
+nav a.l:hover{color:var(--cream)}
+@media(min-width:860px){nav a.l{display:inline-block}}
+
+.btn{display:inline-flex;align-items:center;gap:14px;min-height:52px;padding:0 28px;background:var(--brass);color:var(--frame);border:1px solid var(--brass);font:500 .78rem var(--sans);letter-spacing:.2em;text-transform:uppercase;text-decoration:none;border-radius:2px;transition:background .25s,color .25s}
+.btn::after{content:"";width:22px;height:1px;background:currentColor}
+.btn:hover{background:transparent;color:var(--brass)}
+.btn.ghost{background:transparent;color:var(--cream);border-color:var(--rule)}
+.btn.ghost:hover{border-color:var(--brass);color:var(--brass)}
+
+/* hero */
+.hero{position:relative;padding:clamp(48px,9vw,120px) 0 clamp(56px,8vw,110px);background:radial-gradient(90% 60% at 80% 0%,rgba(210,165,90,.12),transparent 60%)}
+.hero .wrap{display:grid;gap:48px;align-items:center}
+@media(min-width:900px){.hero .wrap{grid-template-columns:1.25fr .75fr}}
+.hero h1{margin-bottom:26px}
+.hero .lead{margin-bottom:34px}
+.cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.warn{margin-top:30px;display:inline-block;border:1px dashed var(--no);color:var(--no);padding:12px 16px;font-size:.95rem;max-width:30em}
+.phone{justify-self:center;width:min(100%,300px);border:1px solid var(--rule);border-radius:30px;padding:8px;background:var(--surface);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(210,165,90,.08)}
+.phone img{border-radius:22px;width:100%;height:auto}
+
+section{padding:clamp(64px,10vw,130px) 0;border-top:1px solid var(--rule)}
+.head{margin-bottom:clamp(32px,5vw,60px)}
+
+/* steps */
+.steps{display:grid;gap:0;counter-reset:s;grid-template-columns:1fr}
+@media(min-width:800px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step{padding:28px 0;border-top:1px solid var(--rule)}
+@media(min-width:800px){.step{padding:28px 28px 8px 0}.step+.step{padding-left:28px;border-left:1px solid var(--rule)}}
+.step .mono{color:var(--brass);margin-bottom:16px;display:block}
+.step p{color:var(--dim);margin-top:10px}
+.tiers{display:grid;gap:12px;margin-top:44px}
+@media(min-width:800px){.tiers{grid-template-columns:repeat(3,1fr)}}
+.tier{border:1px solid var(--rule);background:var(--surface);padding:20px}
+.tier b{font:400 .72rem var(--mono);letter-spacing:.2em;text-transform:uppercase;display:block;margin-bottom:8px}
+.tier.s b{color:var(--suit)}.tier.c b{color:var(--care)}.tier.n b{color:var(--no)}
+.tier p{color:var(--dim);font-size:.98rem}
+
+/* facts */
+.facts{display:grid;gap:0;grid-template-columns:repeat(2,1fr)}
+@media(min-width:800px){.facts{grid-template-columns:repeat(4,1fr)}}
+.fact{padding:26px 0;border-top:1px solid var(--rule)}
+.fact .n{font:400 clamp(2.6rem,7vw,4.4rem)/1 var(--display);color:var(--brass);display:block}
+.fact span.t{display:block;margin-top:10px;color:var(--dim);font-size:.98rem;max-width:14em}
+.note{margin-top:28px;color:var(--dim);font-size:.95rem;max-width:42em}
+
+/* languages */
+.langs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(min-width:760px){.langs{grid-template-columns:repeat(6,1fr)}}
+.lang{border:1px solid var(--rule);background:var(--surface);padding:18px 8px;text-align:center}
+.lang .g{display:block;font-size:2.2rem;line-height:1.1}
+.lang .nm{display:block;margin-top:6px;font-size:1rem;font-weight:500}
+.lang .st{display:block;margin-top:6px;font:400 .6rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+
+/* split */
+.split{display:grid;gap:48px;align-items:center}
+@media(min-width:900px){.split{grid-template-columns:1fr 1fr}.split.rev .m{order:-1}}
+.list{list-style:none;margin:28px 0 0;padding:0}
+.list li{padding:16px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:auto 1fr;gap:16px}
+.list li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--brass);margin-top:.6em}
+.list b{font-weight:500}.list span{display:block;color:var(--dim);font-size:.98rem}
+.m img{border:1px solid var(--rule);width:min(100%,320px);margin:0 auto;border-radius:18px}
+
+/* limits */
+.limits{display:grid;gap:0}
+@media(min-width:800px){.limits{grid-template-columns:1fr 1fr;column-gap:56px}}
+.limits li{list-style:none;padding:18px 0;border-top:1px solid var(--rule);color:var(--dim)}
+.limits li b{color:var(--cream);font-weight:500;display:block}
+.limits{padding:0;margin:0}
+
+.final{text-align:left;background:radial-gradient(80% 90% at 20% 100%,rgba(210,165,90,.12),transparent 60%)}
+footer{border-top:1px solid var(--rule);padding:36px 0 48px;color:var(--dim);font-size:.9rem}
+footer .wrap{display:grid;gap:12px}
+footer a{color:var(--cream)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+.noscript .rv{opacity:1;transform:none}
+</style>
+<noscript><style>.rv{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">Crop <em>Advisor</em></a>
+    <nav aria-label="Sections">
+      <a class="l" href="#how">How it works</a>
+      <a class="l" href="#inside">What's inside</a>
+      <a class="l" href="#languages">Languages</a>
+      <a class="l" href="#limits">Limits</a>
+    </nav>
+    <a class="btn" href="https://claude.ai/artifact/KKJYBnGR1LKvEJqSCuuihF" data-app-link>Open the app</a>
+  </div>
+</header>
+
+<main id="main">
+<div id="top" class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Kharif &middot; Rabi &middot; Zaid</p>
+      <h1>Which crops suit <em>your</em> field?</h1>
+      <p class="lead">Describe your field, choose a season, and see which crops suit it and why. Free, works without internet, and speaks 12 Indian languages.</p>
+      <div class="cta">
+        <a class="btn" href="https://claude.ai/artifact/KKJYBnGR1LKvEJqSCuuihF" data-app-link>Open the app</a>
+        <a class="btn ghost" href="#how">See how it works</a>
+      </div>
+      <p class="warn">Guidance only, not validated advice. Please also ask your Krishi Vigyan Kendra (KVK) or agriculture officer.</p>
+    </div>
+    <div class="phone rv"><img src="img/result.jpg" width="640" height="1385" alt="Crop Advisor result screen for a wet-land field in Chennai in Kharif: Rice under Suits well, then Jute, Pomegranate and Sorghum under Possible with care."></div>
+  </div>
+</div>
+
+<section id="how"><div class="wrap">
+  <div class="head rv"><p class="eyebrow">How it works</p><h2>Three questions, <em>one</em> clear answer</h2></div>
+  <div class="steps">
+    <div class="step rv"><span class="mono">01</span><h3>Tell us about the field</h3><p>Land type, where it is, and what you know about the soil. Only the place is required. Everything else is optional.</p></div>
+    <div class="step rv"><span class="mono">02</span><h3>Pick the season</h3><p>Kharif, Rabi or Zaid, and what you grew last. You can switch season on the result and it updates in place.</p></div>
+    <div class="step rv"><span class="mono">03</span><h3>Read the verdict</h3><p>Crops are sorted into three groups, each with the reasons, so you can see why a crop was or was not suggested.</p></div>
+  </div>
+  <div class="tiers">
+    <div class="tier s rv"><b>Suits well</b><p>Climate and soil answers fall inside what the crop needs.</p></div>
+    <div class="tier c rv"><b>Possible with care</b><p>Close, but one answer is at the edge. The reason is shown.</p></div>
+    <div class="tier n rv"><b>Does not suit</b><p>At least one answer is outside what the crop tolerates. Collapsed by default.</p></div>
+  </div>
+</div></section>
+
+<section id="inside"><div class="wrap">
+  <div class="head rv"><p class="eyebrow">What's inside</p><h2>Built on <em>open</em> climate data</h2></div>
+  <div class="facts">
+    <div class="fact rv"><span class="n">36</span><span class="t">crops compared for every field</span></div>
+    <div class="fact rv"><span class="n">735</span><span class="t">districts across 36 states and territories</span></div>
+    <div class="fact rv"><span class="n">21</span><span class="t">factors listed, with what is and is not considered</span></div>
+    <div class="fact rv"><span class="n">12</span><span class="t">languages, each in its own script</span></div>
+  </div>
+  <p class="note rv">Climate comes from NASA POWER averages for 2001 to 2025. Pick a state and district, or use your phone's location, which is rounded to about 11 km before it is looked up. If you know your own yearly rainfall, you can type it in.</p>
+</div></section>
+
+<section id="languages"><div class="wrap">
+  <div class="head rv"><p class="eyebrow">Languages</p><h2>Your language, <em>your</em> script</h2></div>
+  <div class="langs rv" lang="mul">
+    <div class="lang"><span class="g" lang="en">Aa</span><span class="nm" lang="en">English</span></div>
+    <div class="lang"><span class="g" lang="hi">हि</span><span class="nm" lang="hi">हिन्दी</span><span class="st">Draft</span></div>
+    <div class="lang"><span class="g" lang="te">తె</span><span class="nm" lang="te">తెలుగు</span><span class="st">Draft</span></div>
+    <div class="lang"><span class="g" lang="ta">த</span><span class="nm" lang="ta">தமிழ்</span><span class="st">Draft</span></div>
+    <div class="lang"><span class="g" lang="kn">ಕ</span><span class="nm" lang="kn">ಕನ್ನಡ</span><span class="st">Draft</span></div>
+    <div class="lang"><span class="g" lang="ml">മ</span><span class="nm" lang="ml">മലയാളം</span><span class="st">Draft</span></div>
+    <div class="lang"><span class="g" lang="bn">বা</span><span class="nm" lang="bn">বাংলা</span><span class="st">Draft</span></div>
+    <div class="lang"><span class="g" lang="mr">म</span><span class="nm" lang="mr">मराठी</span><span class="st">Draft</span></div>
+    <div class="lang"><span class="g" lang="gu">ગુ</span><span class="nm" lang="gu">ગુજરાતી</span><span class="st">Draft</span></div>
+    <div class="lang"><span class="g" lang="pa">ਪੰ</span><span class="nm" lang="pa">ਪੰਜਾਬੀ</span><span class="st">Draft</span></div>
+    <div class="lang"><span class="g" lang="or">ଓ</span><span class="nm" lang="or">ଓଡ଼ିଆ</span><span class="st">Draft</span></div>
+    <div class="lang"><span class="g" lang="as">অ</span><span class="nm" lang="as">অসমীয়া</span><span class="st">Draft</span></div>
+  </div>
+  <p class="note rv">Honest note: the translations other than English are machine drafts and are marked as such in the app. They are still waiting for review by native speakers. Changing language mid-way keeps your place and your answers.</p>
+</div></section>
+
+<section id="field"><div class="wrap split">
+  <div>
+    <div class="head rv"><p class="eyebrow">Built for the field</p><h2>Works where the <em>signal</em> doesn't</h2></div>
+    <ul class="list rv">
+      <li><div><b>Works offline</b><span>The advice is worked out on the phone, so it keeps working without internet once the app is loaded.</span></div></li>
+      <li><div><b>Your fields stay on your phone</b><span>No sign-in. Fields are saved on the device. Only the rounded place is sent to NASA to read the climate.</span></div></li>
+      <li><div><b>Read aloud</b><span>A Listen button reads the screen in your language, if your phone has a voice for it.</span></div></li>
+      <li><div><b>Share a summary</b><span>Send the result to family or your agriculture officer in one tap.</span></div></li>
+      <li><div><b>Install it</b><span>Add it to your home screen like any other app.</span></div></li>
+    </ul>
+  </div>
+  <div class="m rv"><img src="img/where.jpg" width="640" height="1385" alt="The Where is this field screen, with state and district chosen and a climate card showing temperature, rain and humidity." loading="lazy"></div>
+</div></section>
+
+<section id="limits"><div class="wrap">
+  <div class="head rv"><p class="eyebrow">Honest limits</p><h2>What it <em>cannot</em> tell you</h2></div>
+  <ul class="limits rv">
+    <li><b>It is not validated on farms.</b>The results are a starting point for a conversation, not a recommendation to act on alone.</li>
+    <li><b>It ignores money.</b>Crop prices, input costs, market distance and insurance are not considered.</li>
+    <li><b>It ignores pests and weather extremes.</b>Disease pressure, droughts and floods are not part of the advice.</li>
+    <li><b>Hills can be misleading.</b>Climate averages can show less rain than actually falls in hilly areas. Type your own rainfall if you know it.</li>
+  </ul>
+  <p class="note rv">Before you decide, talk to your local Krishi Vigyan Kendra (KVK) or agriculture officer.</p>
+</div></section>
+
+<section class="final"><div class="wrap rv">
+  <p class="eyebrow">Try it</p>
+  <h2>See which crops suit <em>your</em> field</h2>
+  <p class="lead" style="margin:22px 0 32px">It takes about a minute. No account needed.</p>
+  <a class="btn" href="https://claude.ai/artifact/KKJYBnGR1LKvEJqSCuuihF" data-app-link>Open the app</a>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p>Crop Advisor gives guidance only. It is not validated advice.</p>
+  <p>Lettering: Baloo by Ek Type (SIL OFL). Climate: NASA POWER (CC BY 4.0). Districts: geoBoundaries (ODbL).</p>
+</div></footer>
+
+<script>
+(function(){
+  var els=[].slice.call(document.querySelectorAll('.rv'));
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){els.forEach(function(e){e.classList.add('on')});return}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:.08});
+  els.forEach(function(e){io.observe(e)});
+})();
+</script>
+</body>
+</html>
