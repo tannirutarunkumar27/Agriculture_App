@@ -231,18 +231,19 @@ const Heading = ({ children }: { children: React.ReactNode }) => {
 function LanguageScreen({ ctx, onPick }: { ctx: Ctx; onPick: (c: LanguageCode) => void }) {
   return (
     <div>
-      <img src={fieldsArt} alt="" className="-mx-3 h-40 w-[calc(100%+1.5rem)] object-cover md:mx-0 md:w-full md:rounded-b-[28px]" />
-      <div className="mt-5 flex items-center gap-3">
-        <img src="icon-192.png" alt="" className="h-12 w-12 rounded-2xl" />
-        <span className="text-3xl font-extrabold">Crop Advisor</span>
+      <img src={fieldsArt} alt="" className="-mx-3 h-40 w-[calc(100%+1.5rem)] hero-img max-w-none object-cover md:mx-0 md:w-full" />
+      <p className="eyebrow mt-5">Kharif &middot; Rabi &middot; Zaid</p>
+      <div className="mt-3 flex items-center gap-3">
+        <img src="icon-192.png" alt="" className="h-11 w-11 rounded" />
+        <span className="font-display text-[clamp(2.4rem,10vw,4.2rem)] leading-none" style={{ fontFamily: "var(--display)" }}>Crop <em className="text-haldi">Advisor</em></span>
       </div>
-      <h1 className="mt-4 mb-4 text-2xl">Choose your language / अपनी भाषा चुनें</h1>
+      <h1 className="mt-5 mb-4 text-xl text-ink2">Choose your language / अपनी भाषा चुनें</h1>
       <div className="grid grid-cols-3 gap-3 md:grid-cols-4">
         {LANGUAGES.map((l) => (
           <button
             key={l.code}
             onClick={() => onPick(l.code)}
-            className={`tap flex flex-col items-center gap-1 rounded-card border-2 bg-surface px-2 py-4 ${ctx.lang === l.code ? "border-ink bg-haldi text-onhaldi" : "border-rule"}`}
+            className={`tap flex flex-col items-center gap-1 rounded-card border-2 px-2 py-4 ${ctx.lang === l.code ? "border-ink bg-haldi text-onhaldi" : "border-rule bg-surface"}`}
           >
             <span className="text-4xl font-extrabold leading-none">{l.glyph}</span>
             <span className="text-base font-bold">{l.name}</span>
@@ -259,8 +260,8 @@ function HomeScreen({ ctx, installable, onInstall, installed }: { ctx: Ctx; inst
   const { t, fields, go } = ctx;
   return (
     <div>
-      <img src={fieldsArt} alt="" className="-mx-3 mb-3 h-28 w-[calc(100%+1.5rem)] object-cover md:mx-0 md:w-full md:rounded-b-[28px]" />
-      <h1 className="text-[2rem] leading-tight">{t("home_title")}</h1>
+      <img src={fieldsArt} alt="" className="-mx-3 mb-3 h-28 w-[calc(100%+1.5rem)] hero-img max-w-none object-cover md:mx-0 md:w-full" />
+      <h1 className="text-[clamp(1.9rem,7vw,2.8rem)] leading-[1.1]">{t("home_title")}</h1>
       <p className="mb-4 text-ink2">{t("tagline")}</p>
       {fields.length === 0 ? (
         <div className="rounded-card border-2 border-rule bg-surface p-6 text-center">
@@ -365,10 +366,10 @@ function FieldWizard({ ctx }: { ctx: Ctx }) {
     <div onKeyDown={onEnter}>
       <div className="mt-4 flex items-center gap-1" aria-hidden>
         {Array.from({ length: STEPS }).map((_, i) => (
-          <span key={i} className={`h-2 flex-1 rounded-full ${i <= step ? "bg-ink" : "bg-rule"}`} />
+          <span key={i} className={`h-[2px] flex-1 ${i < step ? "bg-ink/60" : i === step ? "bg-haldi" : "bg-rule"}`} />
         ))}
       </div>
-      <p className="mt-1 text-sm font-bold text-ink2">{t("step_of", { n: step + 1, total: STEPS })}</p>
+      <p className="mono mt-2 text-ink2">{t("step_of", { n: step + 1, total: STEPS })}</p>
       <Heading>{t(questions[step])}</Heading>
 
       {step === 0 && (
@@ -489,7 +490,7 @@ function AdviceFlow({ ctx }: { ctx: Ctx }) {
   const step = nav.step;
   return (
     <div>
-      <p className="mt-4 text-sm font-bold text-ink2">{t("step_of", { n: step + 1, total: 2 })}</p>
+      <p className="mono mt-4 text-ink2">{t("step_of", { n: step + 1, total: 2 })}</p>
       <Heading>{step === 0 ? t("q_season") : t("q_prev")}</Heading>
       {step === 0 ? (
         <div className="grid gap-3">
@@ -603,7 +604,7 @@ function ResultScreen({ ctx }: { ctx: Ctx }) {
 
   return (
     <div>
-      <h1 className="mt-6 text-[2rem] leading-tight">{t("results_title")} <span className="text-ink2">· {field.name}</span></h1>
+      <h1 className="mt-6 text-[clamp(1.9rem,7vw,2.8rem)] leading-[1.1]">{t("results_title")} <span className="text-ink2">· {field.name}</span></h1>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("other_season")}>
         {SEASONS.map((s) => (
           <button key={s} onClick={() => go({ ...nav, season: s }, true)} aria-pressed={season === s} className={`tap flex items-center gap-1 rounded-full border-2 px-4 font-extrabold ${season === s ? "border-ink bg-haldi text-onhaldi" : "border-rule bg-surface"}`}>

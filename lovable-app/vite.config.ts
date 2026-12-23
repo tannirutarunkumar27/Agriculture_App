@@ -14,8 +14,8 @@ export default defineConfig({
         name: "Crop Advisor",
         short_name: "Crop Advisor",
         description: "Which crops suit your field. Guidance, not validated advice.",
-        theme_color: "#1d3a2a",
-        background_color: "#eef3ea",
+        theme_color: "#050608",
+        background_color: "#050608",
         display: "standalone",
         start_url: ".",
         icons: [
