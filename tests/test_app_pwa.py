@@ -128,7 +128,6 @@ def _ratio(a, b):
 
 def test_theme_tokens_keep_text_at_aa_contrast_in_light_and_dark():
     css = (WEB / "style.css").read_text()
-    blocks = re.findall(r"(:root\{|:root:not\(\[data-theme=light\]\)\{)(.*?)\}\}?\n", css, re.S)
     light = dict(re.findall(r"--([\w-]+):(#[0-9a-fA-F]{3,6})", css[css.index(":root{"):css.index("@media (prefers-color-scheme:dark)")]))
     dark = dict(re.findall(r"--([\w-]+):(#[0-9a-fA-F]{3,6})", css[css.index(":root[data-theme=dark]{"):css.index("*{box-sizing")]))
     light["surface"] = "#ffffff"
