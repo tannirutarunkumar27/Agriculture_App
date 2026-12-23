@@ -1,0 +1,7 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { Check } from 'lucide-react';
+import { LANGUAGES } from '@/i18n';
+import { useAdvisor } from '@/components/advisor/context';
+import { Hero, DraftBadge } from '@/components/advisor/shared';
+export const Route = createFileRoute('/language')({ head: () => ({ meta: [{ title: 'Crop Advisor — Choose your language' }, { name: 'description', content: 'Crop guidance in twelve Indian languages, on your phone.' }, { property:'og:title',content:'Crop Advisor' },{property:'og:description',content:'Choose your language for local crop guidance.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}] }), component: LanguageScreen });
+function LanguageScreen() { const a = useAdvisor(); return <div className="language-page"><Hero/><div className="language-intro"><span className="eyebrow">Crop Advisor</span><h1>{a.t('choose_language')}</h1><p lang="hi">अपनी भाषा चुनें</p><DraftBadge/></div><div className="language-grid">{LANGUAGES.map(l => <button key={l.code} lang={l.code} data-language={l.code} className={`language-tile ${a.hasLanguage && a.language === l.code ? 'selected' : ''}`} onClick={() => a.chooseLanguage(l.code)} aria-label={l.name}><span className="language-glyph">{l.glyph}</span><span>{l.name}</span>{a.hasLanguage && a.language === l.code && <Check className="language-check" size={18}/>}</button>)}</div><p className="credit">Lettering: Baloo by Ek Type (SIL OFL).<br/>Climate: NASA POWER (CC BY 4.0). Districts: geoBoundaries (ODbL).</p></div>; }
