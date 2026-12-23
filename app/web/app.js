@@ -13,7 +13,7 @@ let LOCAL = null;          // in-browser engine (engine.js + engine-data.json): 
 // screen: lang | home | account | step | result. flow: "field" (describe a field once) or "advice" (season + previous crop, then crops).
 const state = { screen: "lang", flow: "field", step: 0, ans: {}, adv: {}, field: null, fields: [], result: null, offlineResult: false,
   server: false, acctMode: "signin", msg: "", clim: null, climKey: null, stateIdx: null, districts: [], placesCache: null,
-  used: null, busy: false, autoDefaults: new Set(), tierFilter: "all", cropQuery: "", theme: null, bannerTimer: null };
+  used: null, busy: false, autoDefaults: new Set(), tierFilter: "all", cropQuery: "", sortAlpha: false, theme: null, bannerTimer: null };
 let SPEECH = () => "";       // what the speaker button in the header reads on the current screen (same place on every screen)
 
 const CROP_ICON = {
@@ -156,7 +156,7 @@ const districtName = (key) => (key ? key.split("|")[1] : "");
 function renderLang() {
   SPEECH = () => "Choose your language";
   show(h("div", { class: "masthead" }, h("div", { class: "hero", role: "img", "aria-label": "Fields seen from above" }), h("div", { class: "brand" }, ico("🌾", "ico lg"), h("h1", {}, "Crop Advisor")), h("p", {}, "Choose your language"), h("p", { lang: "hi" }, "अपनी भाषा चुनें")),
-    h("div", { class: "langs" }, LANGS.map(([code, name]) => h("button", { class: "lang", type: "button", lang: code, onclick: async () => {
+    h("div", { class: "langs" }, LANGS.map(([code, name]) => h("button", { class: "lang", type: "button", lang: code, "aria-pressed": i18n.code === code ? "true" : "false", onclick: async () => {
       await i18n.use(code); setLang(code); go("home");
     } }, h("span", { class: "glyph", "aria-hidden": "true" }, LANG_GLYPH[code]), h("span", { class: "name" }, name)))),
     h("p", { class: "credits" }, "Icons: OpenMoji (CC BY-SA 4.0). Lettering: Baloo by Ek Type (SIL OFL). Climate: NASA POWER (CC BY 4.0). Districts: geoBoundaries (ODbL)."));
@@ -167,11 +167,16 @@ function renderHome() {
   const kids = [header(false), h("div", { class: "hero strip", role: "img", "aria-label": "Fields seen from above" }), h("div", { class: "homehead" }, h("h1", { class: "q" }, t("home_title")), h("p", { class: "lede" }, t("tagline")))];
   kids.push(message());
   if (state.fields.length) {
-    kids.push(h("ul", { class: "plots" }, state.fields.map((f) => h("li", { class: `plot land-${f.land_type || "none"}` },
-      h("div", { class: "plot-id" }, ico(LAND_ICON[f.land_type] || "🌱"), h("div", {}, h("b", {}, f.name), h("p", {}, [f.land_type ? t(`land_${f.land_type}`) : null, districtName(f.district), f.area_acres ? t("acres", { n: fmt(f.area_acres) }) : null].filter(Boolean).join(", ")))),
-      h("div", { class: "plot-act" },
-        h("button", { class: "btn primary sm", type: "button", onclick: () => startAdvice(f) }, t("see_crops")),
-        h("button", { class: "btn sm", type: "button", onclick: () => editField(f) }, ico("✏️", "ico xs"), t("edit")))))));
+    kids.push(h("ul", { class: "plots" }, state.fields.map((f) => {
+      const tags = [f.irrigation && t(`irr_${f.irrigation}`), f.ph != null ? `pH ${fmt(f.ph)}` : (f.ph_class && t(`ph_${f.ph_class}`).split(" (")[0]), f.texture && t(`texture_${f.texture}`).split(" (")[0]].filter(Boolean);
+      return h("li", { class: `plot land-${f.land_type || "none"}` },
+        h("div", { class: "plot-id" }, ico(LAND_ICON[f.land_type] || "🌱"), h("div", {}, h("b", {}, f.name),
+          h("p", {}, [f.land_type ? t(`land_${f.land_type}`) : null, districtName(f.district), f.area_acres ? t("acres", { n: fmt(f.area_acres) }) : null].filter(Boolean).join(", ")),
+          tags.length ? h("div", { class: "plot-tags" }, tags.map((tg) => h("span", { class: "plot-tag" }, tg))) : null)),
+        h("div", { class: "plot-act" },
+          h("button", { class: "btn primary sm", type: "button", onclick: () => startAdvice(f) }, t("see_crops")),
+          h("button", { class: "btn sm", type: "button", onclick: () => editField(f) }, ico("✏️", "ico xs"), t("edit"))));
+    })));
   } else {
     kids.push(h("div", { class: "empty-home" },
       h("div", { class: "empty-home-row" }, ico("🧑‍🌾", "ico lg"), h("p", {}, t("home_empty"))),
@@ -187,6 +192,12 @@ function renderHome() {
         state.fields = [rec, ...state.fields];
         go("home", { msg: t(store.account() ? "saved_on_server" : "saved_on_phone") });
       } }, ico("🌱", "ico xs"), t("see_crops"))));
+  }
+  const lastSaved = loadLast();
+  if (lastSaved?.result) {
+    kids.push(h("button", { class: "btn wide", type: "button", onclick: () => {
+      state.result = lastSaved.result; state.used = lastSaved.used || null; state.offlineResult = true; go("result");
+    } }, svgIcon("M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"), t("results_title")));
   }
   kids.push(h("div", { class: "acct" }, ico(acct ? "👤" : "📱", "ico sm"), h("p", {}, acct ? t("signed_in_as", { name: acct.name || "" }) : t("on_phone_only")),
     state.server || acct ? h("button", { class: "btn sm", type: "button", onclick: () => go("account", { acctMode: "signin" }) }, acct ? t("account") : t("sign_in")) : null));
@@ -323,7 +334,8 @@ function stepNode(s) {
   const list = steps(), total = list.length, ans = A();
   const kids = [header(),
     h("ol", { class: "pips", role: "progressbar", "aria-valuemin": 1, "aria-valuemax": total, "aria-valuenow": state.step + 1, "aria-label": t("step_of", { n: state.step + 1, total }) },
-      list.map((_, i) => h("li", { class: i < state.step ? "done" : i === state.step ? "now" : "" }))),
+      list.map((_, i) => h("li", { class: i < state.step ? "done" : i === state.step ? "now" : "" },
+        i < state.step ? h("button", { type: "button", "aria-label": t("step_of", { n: i + 1, total }), onclick: () => { state.step = i; render(); } }) : null))),
     h("p", { class: "stepno" }, state.flow === "advice" ? `${state.field.name}. ${t("step_of", { n: state.step + 1, total })}` : t("step_of", { n: state.step + 1, total })), h("h1", { class: "q" }, t(s.q))];
   const sel = ans[s.id];
   const pick = (v) => { state.autoDefaults.delete(s.id); ans[s.id] = ans[s.id] === v ? undefined : v; if (s.id === "ph") delete ans.phCard; render(); };
@@ -471,8 +483,11 @@ function answersSummary(f) {
 
 function cropCard(a) {
   const body = [...a.reasons.map((r) => reasonText(r, "reason")), ...a.notes.map((n) => reasonText(n, "note"))];
-  const scorePct = typeof a.score === "number" ? `${Math.round(a.score * 100)}%` : null;
-  const name = h("span", { class: "crop" }, ico(CROP_ICON[a.crop] || "🌱"), h("b", {}, i18n.crop(a.crop)), scorePct ? h("span", { class: "fit-pill" }, scorePct) : null);
+  const pct = typeof a.score === "number" ? Math.max(0, Math.min(100, Math.round(a.score * 100))) : null;
+  const meta = h("div", { class: "crop-meta" },
+    h("div", { class: "crop-top" }, h("b", {}, i18n.crop(a.crop)), pct != null ? h("span", { class: "fit-pill" }, `${pct}%`) : null),
+    pct != null ? h("div", { class: "fit-track", "aria-hidden": "true" }, h("div", { class: "fit-fill", style: `width:${pct}%` })) : null);
+  const name = h("span", { class: "crop" }, ico(CROP_ICON[a.crop] || "🌱"), meta);
   return h("li", { class: `card t-${a.tier}` }, body.length ? h("details", {}, h("summary", {}, name, h("span", { class: "why" }, t("why"))), h("ul", { class: "reasons" }, body.map((x) => h("li", {}, x)))) : name);
 }
 
@@ -508,11 +523,19 @@ function renderResult() {
         state.cropQuery = e.target.value; render();
         const srch = root.querySelector('input[type="search"]');
         if (srch) { srch.focus(); srch.setSelectionRange(srch.value.length, srch.value.length); }
-      } })));
+      } }),
+      h("button", { class: "sort-btn", type: "button", "aria-pressed": state.sortAlpha ? "true" : "false", onclick: () => { state.sortAlpha = !state.sortAlpha; render(); } },
+        svgIcon("M3 6h13M3 12h9M3 18h5m11-4v6m0 0-3-3m3 3 3-3"), state.sortAlpha ? "A-Z" : "%"),
+      h("button", { class: "sort-btn", type: "button", "aria-label": "Share", onclick: async () => {
+        const summary = resultSpeech(res);
+        if (navigator.share) { try { await navigator.share({ title: t("results_title"), text: summary }); return; } catch {} }
+        if (navigator.clipboard) { await navigator.clipboard.writeText(summary).catch(() => {}); setBanner("Copied"); setTimeout(() => setBanner(navigator.onLine ? "" : t("offline_banner")), 2500); }
+      } }, svgIcon("M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"))));
     const tiers = h("div", { class: "tiers" });
     for (const tier of ["good", "marginal", "unfit"]) {
       if (state.tierFilter !== "all" && state.tierFilter !== tier) continue;
-      const list = res.advice.filter((a) => a.tier === tier && (!qNorm || i18n.crop(a.crop).toLowerCase().includes(qNorm) || a.crop.includes(qNorm)));
+      let list = res.advice.filter((a) => a.tier === tier && (!qNorm || i18n.crop(a.crop).toLowerCase().includes(qNorm) || a.crop.includes(qNorm)));
+      if (state.sortAlpha) list = [...list].sort((x, y) => i18n.crop(x.crop).localeCompare(i18n.crop(y.crop)));
       const title = [ico(TIER_MARK[tier], "ico mk"), h("span", {}, t(`tier_${tier}`)), h("span", { class: "count" }, list.length)];
       if (tier === "unfit") { tiers.append(h("section", { class: "tier t-unfit" }, h("details", { open: state.tierFilter === "unfit" || Boolean(qNorm) }, h("summary", { class: "band" }, ...title), h("ul", { class: "crops" }, list.map(cropCard))))); continue; }
       const sec = h("section", { class: `tier t-${tier}` });
