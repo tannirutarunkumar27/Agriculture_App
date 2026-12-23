@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Casa Marea: a coastal villa hotel</title>
+<meta name="description" content="A small coastal villa hotel. Follow a day from first light to night, explore the estate, choose a room and plan your stay.">
+<meta name="theme-color" content="#f3e9d8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="Casa Marea, home">Casa <em>Marea</em></a>
+    <nav aria-label="Sections">
+      <a href="#story">The day</a>
+      <a href="#rooms">Rooms</a>
+      <a href="#estate">Estate</a>
+      <a href="#itinerary">Itinerary</a>
+    </nav>
+    <a class="btn small" href="#book">Book a stay</a>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="kicker rv">A coastal villa hotel</p>
+      <h1 class="rv d1">Where the land ends and the <em>light</em> begins</h1>
+      <p class="lead rv d2">Four kinds of room, one long terrace and a sea that changes colour all day. Stay a night, or stay until the shutters stop mattering.</p>
+      <div class="actions rv d3">
+        <a class="btn" href="#book">Book a stay</a>
+        <a class="btn ghost" href="#story">Watch the day pass</a>
+      </div>
+    </div>
+    <div class="hero-art rv d2" aria-hidden="true">
+      <svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0c9a6"/><stop offset=".55" stop-color="#fbe9cc"/><stop offset="1" stop-color="#fdf3df"/></linearGradient>
+          <linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb9bd"/><stop offset="1" stop-color="#4f8a90"/></linearGradient>
+          <clipPath id="arch"><path d="M20 520V200a180 180 0 0 1 360 0v320z"/></clipPath>
+        </defs>
+        <g clip-path="url(#arch)">
+          <rect width="400" height="520" fill="url(#hg)"/>
+          <circle class="parx" cx="270" cy="170" r="46" fill="#fff4d6" opacity=".95"/>
+          <circle cx="270" cy="170" r="74" fill="#fff4d6" opacity=".35"/>
+          <path d="M0 330 Q90 300 170 322 T400 316 V520H0z" fill="#d9bfa0" opacity=".7"/>
+          <rect y="350" width="400" height="170" fill="url(#hs)"/>
+          <g stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"><path d="M60 385h60M200 400h90M120 430h50M260 445h70M40 470h80"/></g>
+          <rect x="150" y="262" width="210" height="96" fill="#fffaf0"/>
+          <rect x="120" y="296" width="80" height="62" fill="#f6ead3"/>
+          <rect x="140" y="254" width="230" height="12" fill="#b5623c"/>
+          <path d="M190 358v-34a18 18 0 0 1 36 0v34zM250 358v-34a18 18 0 0 1 36 0v34zM310 358v-34a18 18 0 0 1 36 0v34z" fill="#c98b62" opacity=".55"/>
+          <path d="M330 360c0-40 6-80 12-110 6 30 12 70 12 110z" fill="#4a5b42"/>
+          <ellipse cx="342" cy="250" rx="26" ry="14" fill="#4a5b42"/>
+          <rect y="358" width="400" height="162" fill="#e9d6b6"/>
+        </g>
+        <path d="M20 520V200a180 180 0 0 1 360 0v320" fill="none" stroke="#2a2018" stroke-opacity=".25" stroke-width="2"/>
+      </svg>
+    </div>
+  </div>
+  <div class="wrap hero-meta rv">
+    <p>Sample content: the name, copy and rates on this site are placeholders for a real property.</p>
+  </div>
+</section>
+
+<!-- DAY TO NIGHT STORY -->
+<section class="story" id="story" aria-labelledby="story-h">
+  <div class="stage" id="stage">
+    <svg class="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--st)"/><stop offset="1" style="stop-color:var(--sb)"/></linearGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ct)"/><stop offset="1" style="stop-color:var(--cb)"/></linearGradient>
+        <radialGradient id="sunglow"><stop offset="0" stop-color="#fff2c9" stop-opacity=".9"/><stop offset="1" stop-color="#fff2c9" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="1200" height="700" fill="url(#sky)"/>
+      <g id="stars" fill="#fff"></g>
+      <circle id="sunglow" r="190" fill="url(#sunglow)"/>
+      <circle id="sun" r="46" fill="#fff0c4"/>
+      <g id="moonG"><circle id="moon" r="34" fill="#f4efe2"/><circle id="moonShade" r="30" fill="#0b1226" cx="14" cy="-6" opacity=".0"/></g>
+      <path d="M0 470 Q180 420 340 455 T700 440 T1200 450 V700H0z" style="fill:var(--hl)"/>
+      <rect y="470" width="1200" height="230" fill="url(#sea)"/>
+      <g id="spark" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-opacity=".5">
+        <path d="M120 520h90M330 548h120M560 510h70M760 560h140M980 530h100M220 600h110M640 620h130M900 650h120"/>
+      </g>
+      <g id="villa">
+        <rect x="610" y="330" width="440" height="190" style="fill:var(--wl)"/>
+        <rect x="540" y="400" width="130" height="120" style="fill:var(--wl)"/>
+        <rect x="600" y="318" width="460" height="16" style="fill:var(--rf)"/>
+        <rect x="530" y="388" width="150" height="14" style="fill:var(--rf)"/>
+        <g style="fill:var(--hl)" opacity=".45"><path d="M650 520v-70a28 28 0 0 1 56 0v70z"/><path d="M740 520v-70a28 28 0 0 1 56 0v70z"/><path d="M830 520v-70a28 28 0 0 1 56 0v70z"/><path d="M920 520v-70a28 28 0 0 1 56 0v70z"/></g>
+        <g class="glow">
+          <path d="M650 520v-70a28 28 0 0 1 56 0v70z"/><path d="M740 520v-70a28 28 0 0 1 56 0v70z"/><path d="M830 520v-70a28 28 0 0 1 56 0v70z"/><path d="M920 520v-70a28 28 0 0 1 56 0v70z"/>
+          <rect x="570" y="430" width="30" height="46" rx="2"/><rect x="620" y="360" width="26" height="34" rx="2"/><rect x="900" y="360" width="26" height="34" rx="2"/><rect x="960" y="360" width="26" height="34" rx="2"/>
+        </g>
+      </g>
+      <g style="fill:var(--tr)">
+        <path d="M1090 520c0-90 10-170 24-230 14 60 24 140 24 230z"/><ellipse cx="1114" cy="290" rx="50" ry="26"/>
+        <path d="M420 520c0-60 6-110 14-150 8 40 14 90 14 150z"/><ellipse cx="434" cy="370" rx="32" ry="18"/>
+      </g>
+      <rect y="520" width="1200" height="180" style="fill:var(--wl)" opacity=".0"/>
+      <path d="M0 560 Q300 535 600 560 T1200 556 V700H0z" style="fill:var(--wl)" opacity=".28"/>
+    </svg>
+
+    <div class="story-ui">
+      <p class="kicker" id="story-h">The day, at Casa Marea</p>
+      <div class="chapter-cards" id="cards"></div>
+      <div class="clock mono" id="clock" aria-hidden="true"><span id="clockT">06:12</span></div>
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+      <p class="scrollhint mono" id="hint">Scroll to pass the day</p>
+    </div>
+  </div>
+</section>
+
+<!-- ROOMS -->
+<section class="sec" id="rooms" aria-labelledby="rooms-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker rv">Rooms &amp; suites</p>
+      <h2 id="rooms-h" class="rv d1">Four ways to wake up <em>by the sea</em></h2>
+      <p class="lead rv d2">Every room has shutters, a terrace and a view that is different at breakfast and at dinner. <span class="chip">Sample rates, nightly, before taxes</span></p>
+    </div>
+    <div class="rooms" id="roomGrid"></div>
+  </div>
+</section>
+
+<!-- ESTATE MAP -->
+<section class="sec tint" id="estate" aria-labelledby="estate-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker rv">The estate</p>
+      <h2 id="estate-h" class="rv d1">A short walk from <em>everything</em></h2>
+      <p class="lead rv d2">Tap a place on the map to see what is there. Filter by what you are looking for.</p>
+    </div>
+    <div class="filters rv" role="group" aria-label="Filter map places" id="mapFilters"></div>
+    <div class="mapwrap rv">
+      <div class="map" id="map">
+        <svg viewBox="0 0 900 600" preserveAspectRatio="none" aria-hidden="true">
+          <defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#c9a97a" opacity=".5"/></pattern></defs>
+          <rect width="900" height="600" fill="#efe0c4"/>
+          <rect width="900" height="600" fill="url(#dots)"/>
+          <path d="M0 470 C120 440 220 500 330 480 S560 430 650 470 S820 520 900 490 V600H0z" fill="#9cc3c4"/>
+          <path d="M0 470 C120 440 220 500 330 480 S560 430 650 470 S820 520 900 490" fill="none" stroke="#fff" stroke-width="5" stroke-opacity=".7"/>
+          <path d="M0 505 C140 480 240 535 350 515 S580 470 670 505 S830 550 900 525" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".5"/>
+          <ellipse cx="250" cy="150" rx="150" ry="86" fill="#c9d3a8" opacity=".7"/>
+          <ellipse cx="700" cy="120" rx="140" ry="80" fill="#d4d9b4" opacity=".6"/>
+          <path d="M130 250 C250 290 380 250 470 290 S640 300 780 250" fill="none" stroke="#b5623c" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" opacity=".7"/>
+          <path d="M470 290 C480 340 500 380 520 440" fill="none" stroke="#b5623c" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" opacity=".7"/>
+          <rect x="400" y="200" width="120" height="70" rx="6" fill="#fffaf0" stroke="#d9c39f"/>
+          <circle cx="690" cy="360" r="46" fill="#8fc3c9" stroke="#fff" stroke-width="3"/>
+          <text x="40" y="580" font-family="Jost,sans-serif" font-size="14" letter-spacing="4" fill="#fff" opacity=".9">THE SEA</text>
+        </svg>
+        <div id="pins"></div>
+      </div>
+      <aside class="mappanel" id="mapPanel" aria-live="polite" tabindex="-1"></aside>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section class="sec" id="book" aria-labelledby="book-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker rv">Book a stay</p>
+      <h2 id="book-h" class="rv d1">Choose your <em>nights</em></h2>
+      <p class="lead rv d2">This is a demonstration. Nothing is sent, saved or charged.</p>
+    </div>
+    <div class="booking rv">
+      <ol class="steps" id="steps" aria-label="Booking steps"></ol>
+      <div class="bk-main" id="bk"></div>
+      <aside class="summary" id="summary" aria-live="polite"></aside>
+    </div>
+  </div>
+</section>
+
+<!-- ITINERARY -->
+<section class="sec tint" id="itinerary" aria-labelledby="it-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker rv">Itinerary builder</p>
+      <h2 id="it-h" class="rv d1">Shape your <em>days</em></h2>
+      <p class="lead rv d2">Pick what you would like for each part of the day. Then download it as a PDF or print it.</p>
+    </div>
+    <div class="itin rv">
+      <div class="it-tools">
+        <label class="field"><span>Itinerary name</span><input id="itName" type="text" maxlength="40" placeholder="e.g. Anna and Sam, June"></label>
+        <div class="field"><span>Days</span>
+          <div class="stepper" role="group" aria-label="Number of days">
+            <button type="button" id="dMinus" aria-label="Fewer days">&minus;</button><output id="dCount">3</output><button type="button" id="dPlus" aria-label="More days">+</button>
+          </div>
+        </div>
+        <p class="hint" id="itFrom"></p>
+      </div>
+      <div class="days" id="days"></div>
+      <div class="it-actions">
+        <button class="btn" type="button" id="dlPdf">Download PDF</button>
+        <button class="btn ghost" type="button" id="prn">Print</button>
+        <button class="linkbtn" type="button" id="clr">Clear all</button>
+        <p class="hint" id="itCount" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="brand">Casa <em>Marea</em></p>
+    <p>Sample content. Casa Marea is a made-up name; rooms, rates and activities are placeholders to be replaced with the real property's details. Booking is a demonstration and takes no payment.</p>
+    <p class="small">Type set in Cormorant Garamond and Jost (SIL OFL).</p>
+  </div>
+</footer>
+
+<div id="printable" aria-hidden="true"></div>
+<script src="app.js"></script>
+</body>
+</html>
