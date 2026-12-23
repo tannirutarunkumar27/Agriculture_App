@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Saltgrove Villas · a coastal farm-stay villa hotel (sample site)</title>
+<meta name="description" content="Sample website for a coastal boutique villa hotel on a working paddy and coconut estate: rooms, estate map, stay booking and a printable itinerary builder.">
+<meta name="theme-color" content="#f4ead9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%23c9783f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap bar">
+    <a class="logo" href="#top">Saltgrove <em>Villas</em></a>
+    <nav aria-label="Sections">
+      <a href="#story">Story</a><a href="#rooms">Rooms</a><a href="#estate">Estate</a><a href="#book">Book</a><a href="#itinerary">Itinerary</a>
+    </nav>
+    <a class="btn small" href="#book">Reserve</a>
+  </div>
+</header>
+
+<main id="main">
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow rv">A working farm on the coast &middot; Sample site</p>
+    <h1 class="rv">Where the paddy meets <em>the sea</em></h1>
+    <p class="lead rv">Eight villas between rice terraces, a coconut grove and a quiet beach. Wake to the harvest, end the day at the water.</p>
+    <div class="cta rv"><a class="btn" href="#book">Plan your stay</a><a class="btn ghost" href="#story">Follow a day here</a></div>
+    <p class="fine rv">Saltgrove Villas is a made-up name, and every rate, description and detail on this page is sample copy to be replaced.</p>
+  </div>
+</section>
+
+<!-- DAY TO NIGHT -->
+<section class="story" id="story" aria-label="A day at Saltgrove, from dawn to night">
+  <div class="stage" id="stage">
+    <svg class="scene" id="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="seaA" stop-color="#6fa3b5"/><stop offset="1" id="seaB" stop-color="#3d6f86"/></linearGradient>
+        <mask id="moonMask" maskUnits="userSpaceOnUse" x="-40" y="-40" width="80" height="80"><rect x="-40" y="-40" width="80" height="80" fill="#fff"/><circle cx="12" cy="-6" r="22" fill="#000"/></mask>
+        <radialGradient id="glow"><stop offset="0" stop-color="#fff3d1" stop-opacity=".95"/><stop offset="1" stop-color="#fff3d1" stop-opacity="0"/></radialGradient>
+      </defs>
+      <g id="stars" opacity="0"></g>
+      <g id="sunG"><circle id="halo" r="150" fill="url(#glow)"/><circle id="sun" r="34" fill="#fff0c8"/></g>
+      <g id="moonG" opacity="0"><circle r="26" fill="#f1ead8" mask="url(#moonMask)"/></g>
+      <rect id="seaRect" x="0" y="432" width="1200" height="268" fill="url(#sea)"/>
+      <g id="glints" opacity=".5" stroke="#fff6dc" stroke-width="2" stroke-linecap="round"><path d="M520 470h60M600 492h90M470 520h50M640 540h120M560 575h70"/></g>
+      <path id="hillFar" d="M0 430 C150 360 260 380 380 410 C470 340 600 330 720 400 C820 370 980 350 1200 420 L1200 440 L0 440Z" fill="#9aa88a"/>
+      <path id="hillNear" d="M0 585 C120 548 260 552 380 580 C470 600 520 640 540 700 L0 700Z M690 700 C710 628 780 594 860 590 L1100 590 C1160 590 1200 602 1200 602 L1200 700Z" fill="#6f7f5a"/>
+      <g id="terraces" fill="none" stroke="#a9b977" stroke-width="3" opacity=".8"><path d="M40 560q160-40 320 0M20 600q180-46 360 0M0 640q200-52 400 0"/></g>
+      <g id="villa"><path d="M820 520 l60-46 l120 0 l60 46Z" fill="#3a2f26"/><rect x="835" y="520" width="230" height="74" fill="#d9c3a2"/><rect x="835" y="590" width="230" height="8" fill="#6f7f5a"/><rect id="win1" x="855" y="540" width="34" height="34" fill="#ffe3a0" opacity="0"/><rect id="win2" x="912" y="540" width="34" height="34" fill="#ffe3a0" opacity="0"/><rect id="win3" x="969" y="540" width="34" height="34" fill="#ffe3a0" opacity="0"/><path d="M1090 600 q20-80 10-120 q30 30 20 120Z" fill="#46583a"/><path d="M1130 600 q-30-100 20-150 q10 70-4 150Z" fill="#46583a"/></g>
+    </svg>
+    <div class="chapters">
+      <div class="chapter on" data-i="0"><span class="mono">05:40 &middot; Dawn</span><h2>The terraces wake first</h2><p>Mist lifts off the paddy. Tea and warm bread are left outside your door, and the farm team is already in the fields.</p></div>
+      <div class="chapter" data-i="1"><span class="mono">12:30 &middot; Midday</span><h2>Long lunch in the shade</h2><p>Lunch comes from the kitchen garden: whatever is ripe, cooked simply, eaten under the coconut palms.</p></div>
+      <div class="chapter" data-i="2"><span class="mono">17:50 &middot; Golden hour</span><h2>The beach turns to honey</h2><p>Walk down the path to the water as the light goes low and gold. The tide decides the rest of the evening.</p></div>
+      <div class="chapter" data-i="3"><span class="mono">21:30 &middot; Night</span><h2>Lanterns, and a very large sky</h2><p>No street lights for miles. Dinner by lantern, then the stars, then the sound of the sea through the shutters.</p></div>
+    </div>
+    <div class="ticks" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+  </div>
+</section>
+
+<!-- ROOMS -->
+<section id="rooms"><div class="wrap">
+  <p class="eyebrow rv">Rooms &amp; suites</p>
+  <h2 class="rv">Four ways to <em>stay</em></h2>
+  <p class="lead rv">Nightly rates are sample figures in Indian rupees for the demonstration. They are not real prices.</p>
+  <div class="rooms" id="roomGrid"></div>
+</div></section>
+
+<!-- ESTATE MAP -->
+<section id="estate" class="tint"><div class="wrap">
+  <p class="eyebrow rv">The estate</p>
+  <h2 class="rv">Walk the land, <em>point by point</em></h2>
+  <p class="lead rv">Choose a place on the map, or use the list, to see what is there.</p>
+  <div class="mapgrid">
+    <div class="mapbox rv">
+      <svg id="map" viewBox="0 0 1000 620" role="group" aria-label="Estate map. Use the buttons to explore places.">
+        <rect width="1000" height="620" fill="#e9dcc3"/>
+        <path d="M0 470 C200 430 360 500 520 470 C700 436 860 470 1000 440 L1000 620 L0 620Z" fill="#9bc2cc"/>
+        <path d="M0 470 C200 430 360 500 520 470 C700 436 860 470 1000 440" fill="none" stroke="#fff" stroke-width="6" opacity=".7"/>
+        <path d="M60 80 C260 40 420 90 560 60 C700 30 820 90 940 70 L940 320 C760 360 560 330 360 360 C220 384 120 350 60 330Z" fill="#cfd8a8"/>
+        <g fill="none" stroke="#b8c486" stroke-width="3"><path d="M90 130q200-40 400 0t400 0M90 180q200-40 400 0t400 0M90 230q200-40 400 0t400 0M90 280q200-40 400 0t380 0"/></g>
+        <path d="M600 330 C640 300 740 300 800 340 C850 380 820 430 760 440 C690 450 610 410 600 330Z" fill="#b9cf94"/>
+        <path d="M470 330 L470 470" stroke="#c7a97a" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 14"/>
+        <path d="M520 470 q10 70 60 100" stroke="#8a6a45" stroke-width="8" fill="none"/>
+        <g id="pins"></g>
+      </svg>
+    </div>
+    <div class="panel rv" id="mapPanel" aria-live="polite"></div>
+  </div>
+  <ul class="plist" id="plist"></ul>
+</div></section>
+
+<!-- FARM SEASONS (ties to Crop Advisor) -->
+<section id="farm"><div class="wrap">
+  <p class="eyebrow rv">Farm to table</p>
+  <h2 class="rv">What grows here, <em>by season</em></h2>
+  <p class="lead rv">Your dinner follows the farm calendar. Sample copy: replace with what the estate really plants.</p>
+  <div class="seasons">
+    <article class="rv"><span class="mono">Kharif &middot; monsoon</span><h3>Paddy and greens</h3><p>Terraces turn bright green. Guests can walk the bunds with the farm host.</p></article>
+    <article class="rv"><span class="mono">Rabi &middot; cool season</span><h3>Pulses and vegetables</h3><p>Cooler mornings and the kitchen garden at its fullest.</p></article>
+    <article class="rv"><span class="mono">Zaid &middot; summer</span><h3>Melons and coconut</h3><p>Cold melon at lunch, and fresh coconut water from the grove.</p></article>
+  </div>
+  <p class="fine rv">Planning a field of your own? Our sister project <a href="../website/index.html">Crop Advisor</a> helps farmers compare crops for their land. It gives guidance only, not validated advice.</p>
+</div></section>
+
+<!-- BOOKING -->
+<section id="book" class="tint"><div class="wrap">
+  <p class="eyebrow rv">Reserve</p>
+  <h2 class="rv">Plan your <em>stay</em></h2>
+  <p class="lead rv">Demonstration only: nothing is sent, held or charged.</p>
+  <div class="booking rv" id="booking">
+    <ol class="steps" aria-label="Booking steps" id="bsteps"><li class="on">Dates</li><li>Room</li><li>Details</li><li>Done</li></ol>
+    <div id="bbody"></div>
+    <aside class="summary" id="bsum" aria-live="polite"></aside>
+  </div>
+</div></section>
+
+<!-- ITINERARY -->
+<section id="itinerary"><div class="wrap">
+  <p class="eyebrow rv">Itinerary builder</p>
+  <h2 class="rv">Design your <em>days</em>, then print them</h2>
+  <p class="lead rv">Add activities to each day, put them in the order you like, and save the plan as a PDF.</p>
+  <div class="ibuilder rv">
+    <div class="ictl">
+      <label>Trip length
+        <select id="iDays"></select>
+      </label>
+      <label>Your name (for the PDF)
+        <input id="iName" type="text" autocomplete="name" placeholder="Guest name">
+      </label>
+      <div class="dtabs" id="dtabs" role="tablist" aria-label="Days"></div>
+      <h3 id="catTitle">Add to Day 1</h3>
+      <div class="cat" id="cat"></div>
+    </div>
+    <div class="iplan">
+      <div id="plan"></div>
+      <div class="iact"><button class="btn" id="pdfBtn" type="button">Save as PDF</button><button class="btn ghost" id="clrBtn" type="button">Clear plan</button></div>
+      <p class="fine">“Save as PDF” opens your browser's print dialog: choose “Save as PDF” as the printer.</p>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p>Saltgrove Villas is a sample website built for demonstration. All names, rates and descriptions are placeholders.</p>
+  <p class="mono">Serif: Cormorant Garamond &middot; Sans: DM Sans &middot; both SIL OFL</p>
+</div></footer>
+
+<!-- Printable itinerary (shown only when printing) -->
+<div id="printDoc" aria-hidden="true"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
