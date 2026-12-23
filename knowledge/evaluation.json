@@ -1,0 +1,206 @@
+{
+ "districts_evaluated": 588,
+ "folds": 5,
+ "seed": 0,
+ "metric": "mean per-district AUC of crop suitability score for crops grown vs not grown (temperature + rainfall only)",
+ "conditions": {
+  "national_FAO": {
+   "mean_auc": 0.5496,
+   "ci95": [
+    0.5366,
+    0.5618
+   ]
+  },
+  "national_observed": {
+   "mean_auc": 0.6439,
+   "ci95": [
+    0.634,
+    0.6546
+   ]
+  },
+  "state_matrix": {
+   "mean_auc": 0.6636,
+   "ci95": [
+    0.652,
+    0.6757
+   ]
+  },
+  "shuffled_state": {
+   "mean_auc": 0.5699,
+   "ci95": [
+    0.5636,
+    0.5765
+   ]
+  }
+ },
+ "paired": {
+  "state_minus_FAO": {
+   "mean": 0.114,
+   "ci95": [
+    0.0983,
+    0.1296
+   ]
+  },
+  "state_minus_shuffled": {
+   "mean": 0.0937,
+   "ci95": [
+    0.0862,
+    0.1008
+   ]
+  },
+  "state_minus_national_observed": {
+   "mean": 0.0197,
+   "ci95": [
+    0.0101,
+    0.0291
+   ]
+  },
+  "states_where_state_beats_national_observed": "22 of 27"
+ },
+ "per_state": {
+  "Andhra Pradesh": {
+   "districts": 11,
+   "state_matrix": 0.638,
+   "national_FAO": 0.627
+  },
+  "Arun\u0101chal Pradesh": {
+   "districts": 16,
+   "state_matrix": 0.641,
+   "national_FAO": 0.604
+  },
+  "Assam": {
+   "districts": 26,
+   "state_matrix": 0.545,
+   "national_FAO": 0.48
+  },
+  "Bih\u0101r": {
+   "districts": 38,
+   "state_matrix": 0.678,
+   "national_FAO": 0.467
+  },
+  "Chhatt\u012bsgarh": {
+   "districts": 23,
+   "state_matrix": 0.749,
+   "national_FAO": 0.581
+  },
+  "Gujar\u0101t": {
+   "districts": 25,
+   "state_matrix": 0.702,
+   "national_FAO": 0.621
+  },
+  "Hary\u0101na": {
+   "districts": 21,
+   "state_matrix": 0.705,
+   "national_FAO": 0.42
+  },
+  "Him\u0101chal Pradesh": {
+   "districts": 12,
+   "state_matrix": 0.636,
+   "national_FAO": 0.468
+  },
+  "Jammu and Kashm\u012br": {
+   "districts": 18,
+   "state_matrix": 0.577,
+   "national_FAO": 0.518
+  },
+  "Jh\u0101rkhand": {
+   "districts": 22,
+   "state_matrix": 0.718,
+   "national_FAO": 0.449
+  },
+  "Karn\u0101taka": {
+   "districts": 29,
+   "state_matrix": 0.593,
+   "national_FAO": 0.635
+  },
+  "Kerala": {
+   "districts": 14,
+   "state_matrix": 0.794,
+   "national_FAO": 0.758
+  },
+  "Madhya Pradesh": {
+   "districts": 47,
+   "state_matrix": 0.695,
+   "national_FAO": 0.725
+  },
+  "Mah\u0101r\u0101shtra": {
+   "districts": 32,
+   "state_matrix": 0.641,
+   "national_FAO": 0.663
+  },
+  "Manipur": {
+   "districts": 9,
+   "state_matrix": 0.799,
+   "national_FAO": 0.527
+  },
+  "Megh\u0101laya": {
+   "districts": 11,
+   "state_matrix": 0.581,
+   "national_FAO": 0.464
+  },
+  "Mizoram": {
+   "districts": 8,
+   "state_matrix": 0.593,
+   "national_FAO": 0.396
+  },
+  "N\u0101g\u0101land": {
+   "districts": 10,
+   "state_matrix": 0.653,
+   "national_FAO": 0.532
+  },
+  "Odisha": {
+   "districts": 27,
+   "state_matrix": 0.604,
+   "national_FAO": 0.516
+  },
+  "Punjab": {
+   "districts": 20,
+   "state_matrix": 0.627,
+   "national_FAO": 0.228
+  },
+  "R\u0101jasth\u0101n": {
+   "districts": 32,
+   "state_matrix": 0.73,
+   "national_FAO": 0.643
+  },
+  "Tamil N\u0101du": {
+   "districts": 30,
+   "state_matrix": 0.597,
+   "national_FAO": 0.548
+  },
+  "Telang\u0101na": {
+   "districts": 9,
+   "state_matrix": 0.728,
+   "national_FAO": 0.768
+  },
+  "Tripura": {
+   "districts": 7,
+   "state_matrix": 0.508,
+   "national_FAO": 0.53
+  },
+  "Uttar Pradesh": {
+   "districts": 71,
+   "state_matrix": 0.705,
+   "national_FAO": 0.506
+  },
+  "Uttar\u0101khand": {
+   "districts": 12,
+   "state_matrix": 0.647,
+   "national_FAO": 0.483
+  },
+  "West Bengal": {
+   "districts": 8,
+   "state_matrix": 0.651,
+   "national_FAO": 0.418
+  }
+ },
+ "settings": {
+  "years": [
+   2001,
+   2014
+  ],
+  "min_districts": 5,
+  "shrink_k": 10.0,
+  "present_share": 0.005
+ }
+}

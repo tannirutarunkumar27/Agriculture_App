@@ -3,6 +3,7 @@ import { Advisor, type EngineData } from "../src/lib/engine";
 import { PLACES, buildRequest } from "../src/lib/climate";
 import { EMPTY_FIELD } from "../src/lib/fields";
 import data from "../src/data/engine-data.json";
+import { advisorFor, hasStateKnowledge } from "../src/lib/state-knowledge";
 
 const advisor = new Advisor(data as unknown as EngineData);
 const idx = PLACES.districts.findIndex((d) => d[0] === "Chennai" && PLACES.states[d[1]].normalize("NFD").replace(/[\u0300-\u036f]/g, "") === "Tamil Nadu");
@@ -28,5 +29,12 @@ const z = tiers("zaid");
 eq("zaid good empty", z.good, []);
 eq("zaid rice marginal", z.marginal.includes("rice"), true);
 eq("no place abstains", advisor.advise(buildRequest({ ...EMPTY_FIELD, land: "wet" }, "kharif", null)).abstained, true);
+// state knowledge: opt-in, must leave the national answer untouched
+const st = advisorFor(field, "state").advise(buildRequest(field, "kharif", null));
+const nat = advisor.advise(buildRequest(field, "kharif", null));
+eq("Tamil Nadu has a state matrix", hasStateKnowledge("Tamil Nadu"), true);
+eq("national mode is unchanged", advisorFor(field, "national").advise(buildRequest(field, "kharif", null)).advice.map((a) => a.crop + a.tier).join(), nat.advice.map((a) => a.crop + a.tier).join());
+eq("state mode changes the answer", st.advice.map((a) => a.crop + a.tier).join() !== nat.advice.map((a) => a.crop + a.tier).join(), true);
+console.log("state mode, Chennai wet land, Kharif: suits well =", st.advice.filter((a) => a.tier === "good").map((a) => a.crop).join(", ") || "none", "| with care =", st.advice.filter((a) => a.tier === "marginal").map((a) => a.crop).join(", "));
 if (failed) process.exit(1);
 console.log("all engine acceptance checks passed");

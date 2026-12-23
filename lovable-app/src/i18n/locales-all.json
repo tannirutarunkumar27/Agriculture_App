@@ -604,7 +604,11 @@
    "err_network": "Could not reach the server. Check the internet and try again.",
    "share": "Share",
    "copied": "Copied",
-   "install_app": "Install app"
+   "install_app": "Install app",
+   "kn_title": "Knowledge used",
+   "kn_national": "India (FAO and ICAR)",
+   "kn_state": "{state}",
+   "kn_note": "Experimental. Temperature and rain limits come from where each crop is actually grown in {state} (2001 to 2014), blended with the national values. A crop being grown is not the same as it suiting your field. Soil pH is still the national value."
   },
   "crops": {
    "rice": "Rice",

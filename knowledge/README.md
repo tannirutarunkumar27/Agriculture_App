@@ -1,0 +1,38 @@
+# State-wise knowledge matrices
+
+The app's national matrix (FAO Ecocrop / ICAR) says what a crop tolerates in general. These files add one matrix **per state**,
+learned from where each crop is actually grown in that state, and test whether that helps.
+
+## How it is built (`build_state_matrices.py`)
+1. Crop area by state, district, season and crop comes from the APY file (1997 to 2015, MIT-licensed GitHub mirror of Directorate
+   of Economics and Statistics data). Only 2001 to 2014 is used, to overlap the climate normals. 604 of 651 districts match the app's 735 districts by name.
+2. Each district-crop-season gets the season temperature range and the annual rainfall from the app's NASA POWER district normals.
+3. For each state and crop, the area-weighted 5th, 25th, 75th and 95th percentiles become the envelope `[min, optimum low, optimum high, max]`
+   for temperature and for rainfall. Temperature uses both ends of the season range, exactly as the app scores it.
+4. Three tiers: the state value is blended with the pooled national observed envelope with weight `n / (n + 10)` (n = districts growing the crop),
+   and that is blended with FAO where the crop has too few records. Crops grown in fewer than 5 districts of a state keep the national envelope.
+5. Result: 32 states, 500 state-crop envelopes (`lovable-app/src/data/state-matrices.json`). Soil pH stays national, because no state soil data was reachable.
+
+## Test (`evaluation.json`)
+5-fold, **held-out districts within each state**; matrices are built without the test districts. For each held-out district, every crop is scored
+with the same rule as the app and we measure how well the score separates crops that are grown there (above 0.5% of cropped area) from those that are not (AUC; 0.5 = chance).
+
+| Matrix | Mean AUC (588 districts) | 95% interval |
+|---|---|---|
+| National FAO / ICAR | 0.550 | 0.537 to 0.562 |
+| National observed (pooled over India) | 0.644 | 0.634 to 0.655 |
+| Shuffled state (a different state's matrix) | 0.570 | 0.564 to 0.577 |
+| **State matrix** | **0.664** | 0.652 to 0.676 |
+
+State minus pooled national observed: +0.020 (0.010 to 0.029); better in 22 of 27 states. State minus shuffled state: +0.094 (0.086 to 0.101).
+
+## What this does and does not show
+- The state signal is real: a wrong state's matrix scores much lower than the right one.
+- The gain over one pooled observed matrix is small (about 2 points of AUC).
+- **Grown is not suited.** The test asks "does the matrix predict what farmers grow", which also reflects markets, subsidies, irrigation and habit. It is not a test of agronomic suitability or yield.
+- Districts in one state are neighbours with similar climates, so held-out districts within a state are an optimistic test. A harder test (hold out a whole agro-climatic region) is not done yet.
+- The area units and the upstream licence of the crop file are not verified. Several crops (watermelon, muskmelon, pomegranate) are not in it at all.
+- Status in the app: opt-in "Knowledge used" switch on the result screen, labelled experimental. The default stays the national matrix.
+
+Re-run: `APY_CSV=/path/to/crop_production_APY_1997_2015.csv python3 knowledge/build_state_matrices.py`
+(source: github.com/surajs2005/-Crop-Production-in-India-project-, MIT).

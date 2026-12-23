@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Download, Home as HomeIcon, MapPin, Share2, Volume2 } from "lucide-react";
 import engineData from "./data/engine-data.json";
+import { advisorFor, hasStateKnowledge, stateNameOf, type KnowledgeMode } from "./lib/state-knowledge";
 import fieldsArt from "./assets/fields.svg";
 import { Advisor, type AdviceResult, type CropAdvice, type EngineData, type Reason, type Season } from "./lib/engine";
 import { PLACES, buildRequest, fetchNasaClimate, fieldClimate, nearestDistrict, plainStateName, seasonClimate } from "./lib/climate";
@@ -9,7 +10,6 @@ import { CROP_EMOJI, LAND_EMOJI } from "./lib/crop-icons";
 import { EMPTY_FIELD, loadFields, loadLanguage, saveFields, saveLanguage, type Field, type LandType } from "./lib/fields";
 import { LANGUAGES, isLanguageCode, languageIsDraft, localeMeta, makeTranslator, type LanguageCode } from "./i18n";
 
-const advisor = new Advisor(engineData as unknown as EngineData);
 const CROPS = (engineData as unknown as EngineData).crops;
 const SEASONS: Season[] = ["kharif", "rabi", "zaid"];
 const LAND_EDGE: Record<LandType, string> = { wet: "#2f7d8c", dry: "#b07a1e", garden: "#2e7a33", hill: "#6b5b8c" };
@@ -555,8 +555,8 @@ function Fold({ title, children }: { title: string; children: React.ReactNode })
   );
 }
 
-export function runAdvice(field: Field, season: Season, prev: string | null): AdviceResult {
-  return advisor.advise(buildRequest(field, season, prev));
+export function runAdvice(field: Field, season: Season, prev: string | null, mode: KnowledgeMode = "national"): AdviceResult {
+  return advisorFor(field, mode).advise(buildRequest(field, season, prev));
 }
 
 function ResultScreen({ ctx }: { ctx: Ctx }) {
@@ -564,7 +564,10 @@ function ResultScreen({ ctx }: { ctx: Ctx }) {
   const field = ctx.fields.find((f) => f.id === nav.fieldId);
   const [showUnfit, setShowUnfit] = useState(false);
   const season = nav.season ?? "kharif";
-  const result = useMemo(() => (field ? runAdvice(field, season, nav.prev) : null), [field, season, nav.prev]);
+  const [mode, setMode] = useState<KnowledgeMode>("national");
+  const stateName = field ? stateNameOf(field) : null;
+  const canState = hasStateKnowledge(stateName);
+  const result = useMemo(() => (field ? runAdvice(field, season, nav.prev, canState ? mode : "national") : null), [field, season, nav.prev, mode, canState]);
   if (!field || !result) return null;
   const climate = fieldClimate(field);
   const sc = climate ? seasonClimate(climate, season) : null;
@@ -612,6 +615,19 @@ function ResultScreen({ ctx }: { ctx: Ctx }) {
           </button>
         ))}
       </div>
+      {canState && (
+        <div className="mt-4">
+          <p className="mono text-ink2">{t("kn_title")}</p>
+          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t("kn_title")}>
+            {(["national", "state"] as KnowledgeMode[]).map((m) => (
+              <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={`tap flex items-center gap-1 rounded-full border-2 px-4 font-extrabold ${mode === m ? "border-ink bg-haldi text-onhaldi" : "border-rule bg-surface"}`}>
+                {mode === m && <Check size={16} strokeWidth={4} />} {m === "national" ? t("kn_national") : t("kn_state", { state: stateName ?? "" })}
+              </button>
+            ))}
+          </div>
+          {mode === "state" && <p className="mt-2 text-sm text-ink2">{t("kn_note", { state: stateName ?? "" })}</p>}
+        </div>
+      )}
 
       {result.abstained ? (
         <div className="mt-5 rounded-card border-2 border-rule bg-warnbg p-5">
