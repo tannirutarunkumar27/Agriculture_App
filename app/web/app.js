@@ -12,7 +12,8 @@ let CLASSES = null;
 let LOCAL = null;          // in-browser engine (engine.js + engine-data.json): advice without a server or network; null if the data file is absent
 // screen: lang | home | account | step | result. flow: "field" (describe a field once) or "advice" (season + previous crop, then crops).
 const state = { screen: "lang", flow: "field", step: 0, ans: {}, adv: {}, field: null, fields: [], result: null, offlineResult: false,
-  server: false, acctMode: "signin", msg: "", clim: null, climKey: null, stateIdx: null, districts: [], used: null, busy: false };
+  server: false, acctMode: "signin", msg: "", clim: null, climKey: null, stateIdx: null, districts: [], placesCache: null,
+  used: null, busy: false, autoDefaults: new Set(), tierFilter: "all", cropQuery: "", theme: null, bannerTimer: null };
 let SPEECH = () => "";       // what the speaker button in the header reads on the current screen (same place on every screen)
 
 const CROP_ICON = {
@@ -65,6 +66,40 @@ const ico = (e, cls = "ico") => h("img", { class: cls, src: `icons/om/${hex(e)}.
 const LANG_GLYPH = { en: "Aa", hi: "हि", te: "తె", ta: "த", kn: "ಕ", ml: "മ", bn: "বা", mr: "म", gu: "ગુ", pa: "ਪੰ", or: "ଓ", as: "অ" };
 const fmt = (n) => (Number.isInteger(n) ? String(n) : (Math.round(n * 10) / 10).toString());
 const num = (v, lo, hi) => { const x = parseFloat(v); return Number.isFinite(x) && x >= lo && x <= hi ? x : undefined; };
+function svgIcon(pathD, label = "") {
+  const ns = "http://www.w3.org/2000/svg";
+  const s = document.createElementNS(ns, "svg");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "ui-svg"); s.setAttribute("aria-hidden", "true");
+  if (label) s.setAttribute("aria-label", label);
+  const p = document.createElementNS(ns, "path");
+  p.setAttribute("d", pathD); p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor");
+  p.setAttribute("stroke-width", "2.1"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round");
+  s.append(p);
+  return s;
+}
+function isDark() {
+  if (state.theme) return state.theme === "dark";
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+function toggleTheme() {
+  state.theme = isDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = state.theme;
+  render();
+}
+function numField(label, value, { min, max, step = "any", inputmode = "decimal", icon = null, onValid }) {
+  const errEl = h("p", { class: "field-err", hidden: true }, `${min} – ${max}`);
+  const inp = h("input", {
+    type: "number", inputmode, min, max, step, value: value ?? "", "aria-label": label,
+    oninput: (e) => {
+      const raw = e.target.value.trim();
+      if (!raw) { inp.removeAttribute("aria-invalid"); errEl.hidden = true; onValid(undefined); return; }
+      const parsed = num(raw, min, max);
+      if (parsed === undefined) { inp.setAttribute("aria-invalid", "true"); errEl.hidden = false; onValid(undefined); }
+      else { inp.removeAttribute("aria-invalid"); errEl.hidden = true; onValid(parsed); }
+    },
+  });
+  return h("label", { class: "field" }, icon, h("span", {}, label), inp, errEl);
+}
 
 function show(...nodes) {
   stopSpeaking();
@@ -85,12 +120,21 @@ function twoTap(label, again, act, cls = "btn") {
 
 function header(home = true) {
   const cur = LANGS.find(([c]) => c === i18n.code)?.[1] || "English";
+  const themeIcon = isDark()
+    ? svgIcon("M12 3v2m0 14v2m9-9h-2M5 12H3m15.36-6.36-1.42 1.42M7.05 16.95l-1.41 1.41m12.72 0-1.42-1.41M7.05 7.05 5.64 5.64M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z")
+    : svgIcon("M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z");
   return h("header", { class: "head" },
     h("button", { class: "chip", type: "button", onclick: () => go("lang") }, h("span", { class: "glyph", lang: i18n.code }, LANG_GLYPH[i18n.code] || "Aa"), cur),
-    home ? h("button", { class: "chip icon", type: "button", "aria-label": t("home"), title: t("home"), onclick: () => go("home") }, ico("🏠", "ico sm")) : null,
-    h("button", { class: "chip speak", type: "button", "aria-label": t("listen"), onclick: () => {
-      if (!speak(SPEECH(), i18n.bcp47)) setBanner(t("voice_missing")), setTimeout(() => setBanner(navigator.onLine ? "" : t("offline_banner")), 4000);
-    } }, ico("🔊", "ico sm"), t("listen")),
+    h("div", { class: "head-right" },
+      h("button", { class: "chip icon", type: "button", "aria-label": isDark() ? "Light theme" : "Dark theme", title: isDark() ? "Light theme" : "Dark theme", onclick: toggleTheme }, themeIcon),
+      home ? h("button", { class: "chip icon", type: "button", "aria-label": t("home"), title: t("home"), onclick: () => go("home") }, ico("🏠", "ico sm")) : null,
+      h("button", { class: "chip speak", type: "button", "aria-label": t("listen"), onclick: () => {
+        if (!speak(SPEECH(), i18n.bcp47)) {
+          setBanner(t("voice_missing"));
+          if (state.bannerTimer) clearTimeout(state.bannerTimer);
+          state.bannerTimer = setTimeout(() => setBanner(navigator.onLine ? "" : t("offline_banner")), 4000);
+        }
+      } }, ico("🔊", "ico sm"), t("listen"))),
     i18n.isDraft ? h("p", { class: "draft" }, t("draft_badge")) : null);
 }
 const privacyLine = () => h("p", { class: "aside" }, ico("🔒", "ico xs"), t(LOCAL ? "privacy_local" : "privacy_server"));
@@ -129,7 +173,20 @@ function renderHome() {
         h("button", { class: "btn primary sm", type: "button", onclick: () => startAdvice(f) }, t("see_crops")),
         h("button", { class: "btn sm", type: "button", onclick: () => editField(f) }, ico("✏️", "ico xs"), t("edit")))))));
   } else {
-    kids.push(h("div", { class: "empty-home" }, ico("🧑‍🌾", "ico lg"), h("p", {}, t("home_empty"))));
+    kids.push(h("div", { class: "empty-home" },
+      h("div", { class: "empty-home-row" }, ico("🧑‍🌾", "ico lg"), h("p", {}, t("home_empty"))),
+      h("button", { class: "btn sm", type: "button", onclick: async () => {
+        const pl = state.placesCache || await place.places().catch(() => null);
+        const sampleDist = pl ? (() => {
+          const row = pl.districts.find((r) => r[0] === "Thanjavur") || pl.districts[0];
+          return row ? `${pl.states[row[1]]}|${row[0]}` : undefined;
+        })() : undefined;
+        const sample = { name: t("field_default_name"), land_type: "wet", area_acres: 2.5, district: sampleDist,
+          irrigation: "irrigated", ph_class: "neutral", texture: "medium", drainage: "good", salinity: "low", n_kg_ha: 240, p_kg_ha: 22, k_kg_ha: 180 };
+        const rec = await store.saveField(sample);
+        state.fields = [rec, ...state.fields];
+        go("home", { msg: t(store.account() ? "saved_on_server" : "saved_on_phone") });
+      } }, ico("🌱", "ico xs"), t("see_crops"))));
   }
   kids.push(h("div", { class: "acct" }, ico(acct ? "👤" : "📱", "ico sm"), h("p", {}, acct ? t("signed_in_as", { name: acct.name || "" }) : t("on_phone_only")),
     state.server || acct ? h("button", { class: "btn sm", type: "button", onclick: () => go("account", { acctMode: "signin" }) }, acct ? t("account") : t("sign_in")) : null));
@@ -185,11 +242,17 @@ function landStep() {
   return [
     h("label", { class: "field stack" }, h("span", {}, t("field_name")), h("input", { type: "text", maxlength: 40, value: a.name || "", placeholder: t("field_name_hint"), oninput: (e) => { a.name = e.target.value; } })),
     h("div", { class: "grid two" }, store.LAND_TYPES.map((v) => h("button", { class: "opt tile", type: "button", "aria-pressed": a.land === v ? "true" : "false", onclick: () => {
+      for (const k of state.autoDefaults) { delete a[k]; }
+      state.autoDefaults.clear();
       a.land = a.land === v ? undefined : v;
-      if (a.land) for (const [k, d] of Object.entries(store.LAND_DEFAULTS[v])) if (a[k] === undefined) a[k] = d;     // a starting guess the next screens show and the farmer can change
+      if (a.land) {
+        for (const [k, d] of Object.entries(store.LAND_DEFAULTS[v])) {
+          if (a[k] === undefined) { a[k] = d; state.autoDefaults.add(k); }
+        }
+      }
       render();
     } }, ico(LAND_ICON[v]), h("span", { class: "lbl" }, t(`land_${v}`))))),
-    h("label", { class: "field" }, h("span", {}, t("area")), h("input", { type: "number", inputmode: "decimal", min: 0, max: 1000, step: "any", value: a.area ?? "", oninput: (e) => { a.area = num(e.target.value, 0.01, 1000); } })),
+    numField(t("area"), a.area, { min: 0.01, max: 1000, onValid: (v) => { a.area = v; } }),
   ];
 }
 
@@ -232,14 +295,16 @@ function whereStep() {
     state.busy = false; render();
   } }, ico("📍", "ico sm"), state.busy ? t("loading") : t("use_gps")), h("p", { class: "aside" }, t("gps_note"))];
   kids.push(message());
-  const P = place.places();
   const stateSel = h("select", { "aria-label": t("pick_state"), onchange: async (e) => {
     state.stateIdx = Number(e.target.value); state.districts = await place.districtsOf(state.stateIdx); render();
   } }, h("option", { value: "" }, t("pick_state")));
-  P.then((pl) => {
+  const fillStates = (pl) => {
+    state.placesCache = pl;
     pl.states.map((s, i) => [s, i]).sort((x, y) => x[0].localeCompare(y[0])).forEach(([s, i]) => stateSel.append(h("option", { value: String(i) }, s)));
     if (state.stateIdx != null) stateSel.value = String(state.stateIdx);
-  });
+  };
+  if (state.placesCache) fillStates(state.placesCache);
+  else place.places().then(fillStates);
   const distSel = h("select", { "aria-label": t("pick_district"), disabled: !state.districts.length, onchange: async (e) => {
     const d = await place.byIndex(Number(e.target.value));
     Object.assign(a, { district: d.key, lat: undefined, lon: undefined }); state.climKey = null; await loadClimate(a); render();
@@ -248,7 +313,7 @@ function whereStep() {
   kids.push(h("div", { class: "picks" }, h("label", { class: "field stack" }, h("span", {}, t("pick_state")), stateSel), h("label", { class: "field stack" }, h("span", {}, t("pick_district")), distSel)));
   if (state.clim) {
     kids.push(climateCard(state.clim, place.seasonClimate(state.clim, null), null));
-    kids.push(h("label", { class: "field" }, h("span", {}, t("rain_override")), h("input", { type: "number", inputmode: "numeric", min: 0, max: 12000, step: "any", value: a.rain_mm ?? "", oninput: (e) => { a.rain_mm = num(e.target.value, 0, 12000); } })),
+    kids.push(numField(t("rain_override"), a.rain_mm, { min: 0, max: 12000, inputmode: "numeric", onValid: (v) => { a.rain_mm = v; } }),
       h("p", { class: "aside" }, t("clim_hills")));
   }
   return kids;
@@ -261,7 +326,7 @@ function stepNode(s) {
       list.map((_, i) => h("li", { class: i < state.step ? "done" : i === state.step ? "now" : "" }))),
     h("p", { class: "stepno" }, state.flow === "advice" ? `${state.field.name}. ${t("step_of", { n: state.step + 1, total })}` : t("step_of", { n: state.step + 1, total })), h("h1", { class: "q" }, t(s.q))];
   const sel = ans[s.id];
-  const pick = (v) => { ans[s.id] = ans[s.id] === v ? undefined : v; if (s.id === "ph") delete ans.phCard; render(); };
+  const pick = (v) => { state.autoDefaults.delete(s.id); ans[s.id] = ans[s.id] === v ? undefined : v; if (s.id === "ph") delete ans.phCard; render(); };
   if (s.custom) kids.push(...s.custom());
   else if (s.crops) {
     const ids = Object.keys(i18n.en.crops);
@@ -274,14 +339,23 @@ function stepNode(s) {
   if (s.numeric) {
     ans.nutr = ans.nutr || {};
     for (const [k, key, max] of s.numeric) {
-      kids.push(h("label", { class: "field" }, h("span", {}, t(key)), h("input", { type: "number", inputmode: "decimal", min: 0, max, step: "any", value: ans.nutr[k] ?? "", "aria-label": t(key),
-        oninput: (e) => { ans.nutr[k] = num(e.target.value, 0, max); } })));
+      kids.push(numField(t(key), ans.nutr[k], { min: 0, max, onValid: (v) => { ans.nutr[k] = v; } }));
     }
   }
   if (s.card) {
     const [lo, hi] = CLASSES.ph_card_range;
-    kids.push(h("label", { class: "field" }, ico("🧾", "ico sm"), h("span", {}, t("ph_card")), h("input", { type: "number", inputmode: "decimal", min: lo, max: hi, step: "0.1", value: ans.phCard ?? "", "aria-label": t("ph_card"),
-      oninput: (e) => { ans.phCard = num(e.target.value, lo, hi); if (ans.phCard !== undefined) ans.ph = undefined; } })));
+    const pct = ans.phCard != null ? Math.max(0, Math.min(100, ((ans.phCard - lo) / (hi - lo)) * 100)) : null;
+    kids.push(numField(t("ph_card"), ans.phCard, { min: lo, max: hi, step: "0.1", icon: ico("🧾", "ico sm"), onValid: (v) => {
+      ans.phCard = v; if (v !== undefined) ans.ph = undefined;
+      const pin = root.querySelector(".ph-pin");
+      if (pin) {
+        if (v == null) pin.hidden = true;
+        else { pin.hidden = false; pin.style.left = `${Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100))}%`; }
+      }
+    } }));
+    kids.push(h("div", { class: "ph-scale", "aria-hidden": "true" },
+      h("div", { class: "ph-bar" }, h("span", { class: "ph-pin", hidden: pct == null, style: pct != null ? `left:${pct}%` : "" })),
+      h("div", { class: "ph-labels" }, h("span", {}, `${lo} ${t("ph_acidic").split(" ")[0]}`), h("span", {}, "7.0"), h("span", {}, `${hi} ${t("ph_alkaline").split(" ")[0]}`))));
   }
   if (state.flow === "field" && state.step === 0 && ans.id) {
     kids.push(twoTap(t("remove_field"), t("tap_again"), async () => {
@@ -312,7 +386,7 @@ function renderStep() {
 }
 
 function editField(f) {
-  state.ans = toAns(f || {}); state.climKey = null; state.clim = null; state.stateIdx = null; state.districts = [];
+  state.ans = toAns(f || {}); state.autoDefaults.clear(); state.climKey = null; state.clim = null; state.stateIdx = null; state.districts = [];
   state.flow = "field"; state.step = 0; go("step");
   loadClimate(state.ans).then(() => { if (state.screen === "step" && state.flow === "field") render(); }).catch(() => {});
 }
@@ -361,7 +435,7 @@ async function submit() {
     const result = LOCAL ? LOCAL.advise(request) : await adviseRemote(request);    // the phone computes the advice itself when it has the crop table
     state.used = { clim, sc, season: state.adv.season, field: f };
     saveLast({ request, result, used: state.used, lang: i18n.code, at: Date.now() });
-    state.result = result; state.offlineResult = false; setBanner(""); state.screen = "result"; render();
+    state.result = result; state.offlineResult = false; state.tierFilter = "all"; state.cropQuery = ""; setBanner(""); state.screen = "result"; render();
     if ((state.adv.previous || undefined) !== (f.previous_crop || undefined)) {               // remember the previous crop for next time
       store.saveField({ ...f, previous_crop: state.adv.previous }).then((rec) => { state.fields = state.fields.map((x) => (x.id === rec.id ? rec : x)); state.field = rec; }).catch(() => {});
     }
@@ -397,7 +471,8 @@ function answersSummary(f) {
 
 function cropCard(a) {
   const body = [...a.reasons.map((r) => reasonText(r, "reason")), ...a.notes.map((n) => reasonText(n, "note"))];
-  const name = h("span", { class: "crop" }, ico(CROP_ICON[a.crop] || "🌱"), h("b", {}, i18n.crop(a.crop)));
+  const scorePct = typeof a.score === "number" ? `${Math.round(a.score * 100)}%` : null;
+  const name = h("span", { class: "crop" }, ico(CROP_ICON[a.crop] || "🌱"), h("b", {}, i18n.crop(a.crop)), scorePct ? h("span", { class: "fit-pill" }, scorePct) : null);
   return h("li", { class: `card t-${a.tier}` }, body.length ? h("details", {}, h("summary", {}, name, h("span", { class: "why" }, t("why"))), h("ul", { class: "reasons" }, body.map((x) => h("li", {}, x)))) : name);
 }
 
@@ -418,13 +493,37 @@ function renderResult() {
   } else {
     for (const n of res.notices) if (n !== "not_validated") kids.push(h("div", { class: "notice" }, ico("⚠️", "ico sm"), h("p", {}, t(`notice_${n}`))));
     const nut = Object.entries(res.nutrients || {});
-    if (nut.length) kids.push(h("section", { class: "notice" }, ico("🧪", "ico sm"), h("div", {}, h("b", {}, t("nutrient_title")), h("ul", {}, nut.map(([k, v]) => h("li", {}, `${t(`npk_${k}`)}: ${t(`nutrient_${v.class}`)} (${v.value})`))), h("p", { class: "aside" }, t("nutrient_note")))));
+    if (nut.length) kids.push(h("section", { class: "notice" }, ico("🧪", "ico sm"), h("div", {}, h("b", {}, t("nutrient_title")),
+      h("div", { class: "npk-pills" }, nut.map(([k, v]) => h("span", { class: `npk-pill cls-${v.class}` }, `${t(`npk_${k}`)}: ${t(`nutrient_${v.class}`)} (${v.value})`))),
+      h("p", { class: "aside" }, t("nutrient_note")))));
+    const counts = { good: 0, marginal: 0, unfit: 0 };
+    for (const a of res.advice) if (counts[a.tier] != null) counts[a.tier]++;
+    kids.push(h("div", { class: "kpi-strip" }, ["good", "marginal", "unfit"].map((tr) =>
+      h("button", { class: `kpi k-${tr}`, type: "button", "aria-pressed": state.tierFilter === tr ? "true" : "false", onclick: () => {
+        state.tierFilter = state.tierFilter === tr ? "all" : tr; render();
+      } }, h("strong", {}, counts[tr]), h("span", {}, t(`tier_${tr}`))))));
+    const qNorm = state.cropQuery.trim().toLowerCase();
+    kids.push(h("div", { class: "filter-row" },
+      h("input", { type: "search", value: state.cropQuery, placeholder: `${t("results_title")}...`, "aria-label": t("results_title"), oninput: (e) => {
+        state.cropQuery = e.target.value; render();
+        const srch = root.querySelector('input[type="search"]');
+        if (srch) { srch.focus(); srch.setSelectionRange(srch.value.length, srch.value.length); }
+      } })));
     const tiers = h("div", { class: "tiers" });
     for (const tier of ["good", "marginal", "unfit"]) {
-      const list = res.advice.filter((a) => a.tier === tier);
+      if (state.tierFilter !== "all" && state.tierFilter !== tier) continue;
+      const list = res.advice.filter((a) => a.tier === tier && (!qNorm || i18n.crop(a.crop).toLowerCase().includes(qNorm) || a.crop.includes(qNorm)));
       const title = [ico(TIER_MARK[tier], "ico mk"), h("span", {}, t(`tier_${tier}`)), h("span", { class: "count" }, list.length)];
-      if (tier === "unfit") { tiers.append(h("section", { class: "tier t-unfit" }, h("details", {}, h("summary", { class: "band" }, ...title), h("ul", { class: "crops" }, list.map(cropCard))))); continue; }
-      tiers.append(h("section", { class: `tier t-${tier}` }, h("h2", { class: "band" }, ...title), list.length ? h("ul", { class: "crops" }, list.map(cropCard)) : h("p", { class: "empty" }, t("no_crops_in_tier"))));
+      if (tier === "unfit") { tiers.append(h("section", { class: "tier t-unfit" }, h("details", { open: state.tierFilter === "unfit" || Boolean(qNorm) }, h("summary", { class: "band" }, ...title), h("ul", { class: "crops" }, list.map(cropCard))))); continue; }
+      const sec = h("section", { class: `tier t-${tier}` });
+      const toggleBtn = list.length ? h("button", { class: "band-toggle", type: "button", onclick: () => {
+        const dets = [...sec.querySelectorAll(".crops details")];
+        const anyClosed = dets.some((d) => !d.open);
+        dets.forEach((d) => { d.open = anyClosed; });
+        toggleBtn.textContent = anyClosed ? "-" : "+";
+      } }, "+") : null;
+      sec.append(h("h2", { class: "band" }, ...title, toggleBtn), list.length ? h("ul", { class: "crops" }, list.map(cropCard)) : h("p", { class: "empty" }, t("no_crops_in_tier")));
+      tiers.append(sec);
     }
     kids.push(tiers);
   }
