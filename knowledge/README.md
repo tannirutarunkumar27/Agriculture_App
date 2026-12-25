@@ -66,3 +66,8 @@ Per-crop logistic regression, AUC across crops in each held-out district, every 
 - Reading: most of what predicts "grown" is local practice (what the state already grows), not extra agronomy. That is why the app now shows, next to each crop in state mode, **what share of the state's cropped land it covers** (`state-practice.json`, straight from the records, not a model).
 - Soil data: Soil Health Card district medians (CC BY 4.0 per the dataset repo, from an unreviewed manuscript; range-filtered; 483 of 735 districts). Irrigation: ICRISAT district database (CC BY 4.0 per the repo; 231 districts). Neither is verified against the original source.
 - Shrinkage constant changed from K=10 to K=20 after the sweep (main protocol: state matrix 0.668 vs pooled 0.644, FAO 0.550). Choosing K on the same folds is mildly optimistic.
+
+## Alternatives for a paper (`evaluate_alternatives.py`, `PAPER_PLAN.md`)
+Data efficiency, yield validation, leave-one-state-out with a regional prior, out-of-time and an ICRISAT replication. Short version: learned envelopes beat FAO by about 0.15 AUC and
+the state matrix beats one pooled matrix by about 0.02 to 0.03 (replicated), but a plain classifier beats every matrix by about 0.24 AUC at all data sizes and regional (neighbour) priors do not transfer.
+`PAPER_PLAN.md` lists the claims the data support and the ones they do not.

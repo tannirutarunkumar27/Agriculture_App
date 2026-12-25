@@ -1,0 +1,952 @@
+{
+ "settings": {
+  "K": 20.0,
+  "min_positives_for_classifier": 8,
+  "present_share": 0.005
+ },
+ "A_data_efficiency_training_fraction": {
+  "0.05": {
+   "districts": 598,
+   "auc": {
+    "shuffled_state": {
+     "mean": 0.5944,
+     "ci95": [
+      0.5854,
+      0.604
+     ],
+     "n": 598
+    },
+    "FAO": {
+     "mean": 0.5476,
+     "ci95": [
+      0.5321,
+      0.5638
+     ],
+     "n": 598
+    },
+    "pooled_observed": {
+     "mean": 0.5946,
+     "ci95": [
+      0.5857,
+      0.6041
+     ],
+     "n": 598
+    },
+    "state_matrix": {
+     "mean": 0.5943,
+     "ci95": [
+      0.5853,
+      0.604
+     ],
+     "n": 598
+    },
+    "logistic_pooled": {
+     "mean": 0.7649,
+     "ci95": [
+      0.7539,
+      0.7755
+     ],
+     "n": 598
+    },
+    "logistic_state_aware": {
+     "mean": 0.7856,
+     "ci95": [
+      0.7744,
+      0.797
+     ],
+     "n": 598
+    }
+   },
+   "paired": {
+    "state_matrix minus pooled_observed": {
+     "mean": -0.0003,
+     "ci95": [
+      -0.0011,
+      0.0004
+     ],
+     "n": 598
+    },
+    "state_matrix minus shuffled_state": {
+     "mean": -0.0001,
+     "ci95": [
+      -0.0009,
+      0.0006
+     ],
+     "n": 598
+    },
+    "state_matrix minus FAO": {
+     "mean": 0.0467,
+     "ci95": [
+      0.0278,
+      0.0633
+     ],
+     "n": 598
+    },
+    "pooled_observed minus FAO": {
+     "mean": 0.047,
+     "ci95": [
+      0.028,
+      0.0637
+     ],
+     "n": 598
+    },
+    "logistic_state_aware minus state_matrix": {
+     "mean": 0.1913,
+     "ci95": [
+      0.1765,
+      0.2051
+     ],
+     "n": 598
+    }
+   }
+  },
+  "0.1": {
+   "districts": 602,
+   "auc": {
+    "shuffled_state": {
+     "mean": 0.6187,
+     "ci95": [
+      0.6102,
+      0.6275
+     ],
+     "n": 602
+    },
+    "FAO": {
+     "mean": 0.5229,
+     "ci95": [
+      0.5097,
+      0.5355
+     ],
+     "n": 602
+    },
+    "pooled_observed": {
+     "mean": 0.621,
+     "ci95": [
+      0.6124,
+      0.6298
+     ],
+     "n": 602
+    },
+    "state_matrix": {
+     "mean": 0.6213,
+     "ci95": [
+      0.6129,
+      0.6299
+     ],
+     "n": 602
+    },
+    "logistic_pooled": {
+     "mean": 0.8216,
+     "ci95": [
+      0.813,
+      0.83
+     ],
+     "n": 602
+    },
+    "logistic_state_aware": {
+     "mean": 0.8508,
+     "ci95": [
+      0.8424,
+      0.859
+     ],
+     "n": 602
+    }
+   },
+   "paired": {
+    "state_matrix minus pooled_observed": {
+     "mean": 0.0004,
+     "ci95": [
+      -0.0007,
+      0.0013
+     ],
+     "n": 602
+    },
+    "state_matrix minus shuffled_state": {
+     "mean": 0.0026,
+     "ci95": [
+      0.0015,
+      0.0037
+     ],
+     "n": 602
+    },
+    "state_matrix minus FAO": {
+     "mean": 0.0984,
+     "ci95": [
+      0.0845,
+      0.112
+     ],
+     "n": 602
+    },
+    "pooled_observed minus FAO": {
+     "mean": 0.0981,
+     "ci95": [
+      0.0841,
+      0.1118
+     ],
+     "n": 602
+    },
+    "logistic_state_aware minus state_matrix": {
+     "mean": 0.2294,
+     "ci95": [
+      0.2173,
+      0.241
+     ],
+     "n": 602
+    }
+   }
+  },
+  "0.25": {
+   "districts": 602,
+   "auc": {
+    "shuffled_state": {
+     "mean": 0.633,
+     "ci95": [
+      0.6246,
+      0.6415
+     ],
+     "n": 602
+    },
+    "FAO": {
+     "mean": 0.5527,
+     "ci95": [
+      0.5405,
+      0.5643
+     ],
+     "n": 602
+    },
+    "pooled_observed": {
+     "mean": 0.6461,
+     "ci95": [
+      0.6371,
+      0.6551
+     ],
+     "n": 602
+    },
+    "state_matrix": {
+     "mean": 0.651,
+     "ci95": [
+      0.6419,
+      0.6597
+     ],
+     "n": 602
+    },
+    "logistic_pooled": {
+     "mean": 0.8672,
+     "ci95": [
+      0.8601,
+      0.8744
+     ],
+     "n": 602
+    },
+    "logistic_state_aware": {
+     "mean": 0.9058,
+     "ci95": [
+      0.8997,
+      0.912
+     ],
+     "n": 602
+    }
+   },
+   "paired": {
+    "state_matrix minus pooled_observed": {
+     "mean": 0.0049,
+     "ci95": [
+      0.0028,
+      0.0069
+     ],
+     "n": 602
+    },
+    "state_matrix minus shuffled_state": {
+     "mean": 0.0181,
+     "ci95": [
+      0.0156,
+      0.0205
+     ],
+     "n": 602
+    },
+    "state_matrix minus FAO": {
+     "mean": 0.0984,
+     "ci95": [
+      0.0863,
+      0.111
+     ],
+     "n": 602
+    },
+    "pooled_observed minus FAO": {
+     "mean": 0.0934,
+     "ci95": [
+      0.0814,
+      0.1061
+     ],
+     "n": 602
+    },
+    "logistic_state_aware minus state_matrix": {
+     "mean": 0.2547,
+     "ci95": [
+      0.2444,
+      0.2649
+     ],
+     "n": 602
+    }
+   }
+  },
+  "0.5": {
+   "districts": 602,
+   "auc": {
+    "shuffled_state": {
+     "mean": 0.6266,
+     "ci95": [
+      0.6185,
+      0.6346
+     ],
+     "n": 602
+    },
+    "FAO": {
+     "mean": 0.5574,
+     "ci95": [
+      0.5459,
+      0.5687
+     ],
+     "n": 602
+    },
+    "pooled_observed": {
+     "mean": 0.6588,
+     "ci95": [
+      0.6491,
+      0.6681
+     ],
+     "n": 602
+    },
+    "state_matrix": {
+     "mean": 0.6769,
+     "ci95": [
+      0.667,
+      0.6866
+     ],
+     "n": 602
+    },
+    "logistic_pooled": {
+     "mean": 0.8851,
+     "ci95": [
+      0.8787,
+      0.8916
+     ],
+     "n": 602
+    },
+    "logistic_state_aware": {
+     "mean": 0.9318,
+     "ci95": [
+      0.9264,
+      0.9368
+     ],
+     "n": 602
+    }
+   },
+   "paired": {
+    "state_matrix minus pooled_observed": {
+     "mean": 0.0181,
+     "ci95": [
+      0.0141,
+      0.0219
+     ],
+     "n": 602
+    },
+    "state_matrix minus shuffled_state": {
+     "mean": 0.0503,
+     "ci95": [
+      0.0457,
+      0.0549
+     ],
+     "n": 602
+    },
+    "state_matrix minus FAO": {
+     "mean": 0.1194,
+     "ci95": [
+      0.1071,
+      0.131
+     ],
+     "n": 602
+    },
+    "pooled_observed minus FAO": {
+     "mean": 0.1013,
+     "ci95": [
+      0.09,
+      0.113
+     ],
+     "n": 602
+    },
+    "logistic_state_aware minus state_matrix": {
+     "mean": 0.2549,
+     "ci95": [
+      0.2441,
+      0.2661
+     ],
+     "n": 602
+    }
+   }
+  },
+  "1.0": {
+   "districts": 602,
+   "auc": {
+    "shuffled_state": {
+     "mean": 0.6155,
+     "ci95": [
+      0.608,
+      0.623
+     ],
+     "n": 602
+    },
+    "FAO": {
+     "mean": 0.5519,
+     "ci95": [
+      0.5406,
+      0.5632
+     ],
+     "n": 602
+    },
+    "pooled_observed": {
+     "mean": 0.671,
+     "ci95": [
+      0.661,
+      0.681
+     ],
+     "n": 602
+    },
+    "state_matrix": {
+     "mean": 0.7009,
+     "ci95": [
+      0.6902,
+      0.7111
+     ],
+     "n": 602
+    },
+    "logistic_pooled": {
+     "mean": 0.8939,
+     "ci95": [
+      0.8878,
+      0.9002
+     ],
+     "n": 602
+    },
+    "logistic_state_aware": {
+     "mean": 0.9426,
+     "ci95": [
+      0.9377,
+      0.9477
+     ],
+     "n": 602
+    }
+   },
+   "paired": {
+    "state_matrix minus pooled_observed": {
+     "mean": 0.0299,
+     "ci95": [
+      0.0231,
+      0.0364
+     ],
+     "n": 602
+    },
+    "state_matrix minus shuffled_state": {
+     "mean": 0.0854,
+     "ci95": [
+      0.0781,
+      0.0928
+     ],
+     "n": 602
+    },
+    "state_matrix minus FAO": {
+     "mean": 0.149,
+     "ci95": [
+      0.1358,
+      0.162
+     ],
+     "n": 602
+    },
+    "pooled_observed minus FAO": {
+     "mean": 0.1191,
+     "ci95": [
+      0.1073,
+      0.131
+     ],
+     "n": 602
+    },
+    "logistic_state_aware minus state_matrix": {
+     "mean": 0.2418,
+     "ci95": [
+      0.2303,
+      0.2533
+     ],
+     "n": 602
+    }
+   }
+  }
+ },
+ "D_yield_validation": {
+  "per_crop_spearman_score_vs_yield": {
+   "rice": {
+    "FAO": -0.03,
+    "pooled_observed": 0.01,
+    "state_matrix": 0.017,
+    "logistic_pooled": -0.327,
+    "logistic_state_aware": 0.123,
+    "districts": 532
+   },
+   "coconut": {
+    "FAO": 0.223,
+    "pooled_observed": 0.202,
+    "state_matrix": 0.063,
+    "logistic_pooled": 0.144,
+    "logistic_state_aware": 0.196,
+    "districts": 76
+   },
+   "sugarcane": {
+    "FAO": -0.057,
+    "pooled_observed": 0.518,
+    "state_matrix": 0.39,
+    "logistic_pooled": 0.549,
+    "logistic_state_aware": 0.283,
+    "districts": 221
+   },
+   "banana": {
+    "FAO": -0.337,
+    "pooled_observed": 0.165,
+    "state_matrix": 0.108,
+    "logistic_pooled": -0.549,
+    "logistic_state_aware": -0.639,
+    "districts": 109
+   },
+   "maize": {
+    "FAO": 0.349,
+    "pooled_observed": 0.42,
+    "state_matrix": 0.316,
+    "logistic_pooled": -0.043,
+    "logistic_state_aware": 0.038,
+    "districts": 376
+   },
+   "pigeonpeas": {
+    "FAO": -0.205,
+    "pooled_observed": -0.229,
+    "state_matrix": -0.244,
+    "logistic_pooled": -0.133,
+    "logistic_state_aware": -0.233,
+    "districts": 257
+   },
+   "groundnut": {
+    "FAO": 0.03,
+    "pooled_observed": 0.163,
+    "state_matrix": 0.044,
+    "logistic_pooled": 0.17,
+    "logistic_state_aware": 0.113,
+    "districts": 178
+   },
+   "sunflower": {
+    "FAO": -0.304,
+    "pooled_observed": -0.338,
+    "state_matrix": -0.173,
+    "logistic_pooled": -0.349,
+    "logistic_state_aware": -0.691,
+    "districts": 64
+   },
+   "pearlmillet": {
+    "FAO": -0.156,
+    "pooled_observed": 0.057,
+    "state_matrix": 0.057,
+    "logistic_pooled": -0.008,
+    "logistic_state_aware": 0.202,
+    "districts": 158
+   },
+   "fingermillet": {
+    "FAO": 0.046,
+    "pooled_observed": 0.123,
+    "state_matrix": 0.049,
+    "logistic_pooled": 0.569,
+    "logistic_state_aware": 0.292,
+    "districts": 70
+   },
+   "mango": {
+    "FAO": 0.301,
+    "pooled_observed": 0.167,
+    "state_matrix": 0.161,
+    "logistic_pooled": -0.162,
+    "logistic_state_aware": 0.11,
+    "districts": 36
+   },
+   "mungbean": {
+    "FAO": 0.132,
+    "pooled_observed": 0.018,
+    "state_matrix": -0.017,
+    "logistic_pooled": -0.12,
+    "logistic_state_aware": -0.11,
+    "districts": 192
+   },
+   "blackgram": {
+    "FAO": 0.03,
+    "pooled_observed": 0.027,
+    "state_matrix": 0.059,
+    "logistic_pooled": -0.084,
+    "logistic_state_aware": -0.084,
+    "districts": 281
+   },
+   "sesame": {
+    "FAO": -0.147,
+    "pooled_observed": -0.1,
+    "state_matrix": -0.138,
+    "logistic_pooled": 0.002,
+    "logistic_state_aware": 0.394,
+    "districts": 189
+   },
+   "cotton": {
+    "FAO": 0.002,
+    "pooled_observed": 0.157,
+    "state_matrix": 0.119,
+    "logistic_pooled": 0.247,
+    "logistic_state_aware": 0.387,
+    "districts": 156
+   },
+   "potato": {
+    "FAO": 0.42,
+    "pooled_observed": 0.14,
+    "state_matrix": 0.055,
+    "logistic_pooled": -0.451,
+    "logistic_state_aware": -0.255,
+    "districts": 228
+   },
+   "wheat": {
+    "FAO": 0.424,
+    "pooled_observed": 0.344,
+    "state_matrix": 0.242,
+    "logistic_pooled": 0.627,
+    "logistic_state_aware": 0.615,
+    "districts": 410
+   },
+   "jute": {
+    "FAO": -0.196,
+    "pooled_observed": 0.371,
+    "state_matrix": 0.494,
+    "logistic_pooled": -0.06,
+    "logistic_state_aware": 0.388,
+    "districts": 38
+   },
+   "lentil": {
+    "FAO": 0.217,
+    "pooled_observed": -0.119,
+    "state_matrix": -0.04,
+    "logistic_pooled": 0.279,
+    "logistic_state_aware": 0.023,
+    "districts": 140
+   },
+   "chickpea": {
+    "FAO": 0.114,
+    "pooled_observed": -0.073,
+    "state_matrix": -0.106,
+    "logistic_pooled": -0.069,
+    "logistic_state_aware": -0.193,
+    "districts": 253
+   },
+   "onion": {
+    "FAO": -0.614,
+    "pooled_observed": 0.143,
+    "state_matrix": 0.246,
+    "logistic_pooled": 0.017,
+    "logistic_state_aware": -0.219,
+    "districts": 47
+   },
+   "sorghum": {
+    "FAO": -0.005,
+    "pooled_observed": 0.165,
+    "state_matrix": 0.158,
+    "logistic_pooled": 0.009,
+    "logistic_state_aware": 0.078,
+    "districts": 196
+   },
+   "castor": {
+    "FAO": -0.321,
+    "pooled_observed": 0.173,
+    "state_matrix": 0.055,
+    "logistic_pooled": 0.067,
+    "logistic_state_aware": 0.597,
+    "districts": 37
+   },
+   "soybean": {
+    "FAO": -0.068,
+    "pooled_observed": -0.045,
+    "state_matrix": -0.014,
+    "logistic_pooled": 0.139,
+    "logistic_state_aware": 0.047,
+    "districts": 121
+   }
+  },
+  "mean_over_crops": {
+   "FAO": -0.006,
+   "pooled_observed": 0.103,
+   "state_matrix": 0.079,
+   "logistic_pooled": 0.019,
+   "logistic_state_aware": 0.061
+  },
+  "crops": 24,
+  "crops_where_state_matrix_beats_FAO": 15,
+  "note": "Spearman between suitability score and district yield (production/area) among held-out districts that grow the crop. Yield is only partly independent of 'grown': yield also reflects irrigation, inputs and management."
+ },
+ "C_out_of_time_fit_2001_2008_test_2009_2014": {
+  "districts": 565,
+  "auc": {
+   "shuffled_state": {
+    "mean": 0.6183,
+    "ci95": [
+     0.6101,
+     0.6265
+    ],
+    "n": 565
+   },
+   "FAO": {
+    "mean": 0.5585,
+    "ci95": [
+     0.5463,
+     0.5699
+    ],
+    "n": 565
+   },
+   "pooled_observed": {
+    "mean": 0.671,
+    "ci95": [
+     0.6601,
+     0.6821
+    ],
+    "n": 565
+   },
+   "state_matrix": {
+    "mean": 0.6964,
+    "ci95": [
+     0.6846,
+     0.7078
+    ],
+    "n": 565
+   },
+   "logistic_pooled": {
+    "mean": 0.8861,
+    "ci95": [
+     0.8794,
+     0.8928
+    ],
+    "n": 565
+   },
+   "logistic_state_aware": {
+    "mean": 0.93,
+    "ci95": [
+     0.9245,
+     0.9357
+    ],
+    "n": 565
+   }
+  },
+  "paired": {
+   "state_matrix minus pooled_observed": {
+    "mean": 0.0254,
+    "ci95": [
+     0.0187,
+     0.0327
+    ],
+    "n": 565
+   },
+   "state_matrix minus shuffled_state": {
+    "mean": 0.0781,
+    "ci95": [
+     0.0707,
+     0.086
+    ],
+    "n": 565
+   },
+   "state_matrix minus FAO": {
+    "mean": 0.1379,
+    "ci95": [
+     0.1251,
+     0.1526
+    ],
+    "n": 565
+   },
+   "pooled_observed minus FAO": {
+    "mean": 0.1125,
+    "ci95": [
+     0.1,
+     0.1261
+    ],
+    "n": 565
+   },
+   "logistic_state_aware minus state_matrix": {
+    "mean": 0.2336,
+    "ci95": [
+     0.2212,
+     0.2457
+    ],
+    "n": 565
+   }
+  }
+ },
+ "B_leave_one_state_out": {
+  "districts": 590,
+  "auc": {
+   "FAO": {
+    "mean": 0.5617,
+    "ci95": [
+     0.5513,
+     0.5718
+    ],
+    "n": 590
+   },
+   "pooled_observed_other_states": {
+    "mean": 0.6435,
+    "ci95": [
+     0.6344,
+     0.6532
+    ],
+    "n": 590
+   },
+   "regional_prior_neighbour_states": {
+    "mean": 0.6055,
+    "ci95": [
+     0.5957,
+     0.6158
+    ],
+    "n": 590
+   },
+   "logistic_other_states": {
+    "mean": 0.8583,
+    "ci95": [
+     0.8515,
+     0.8651
+    ],
+    "n": 590
+   }
+  },
+  "paired": {
+   "regional_prior_neighbour_states minus pooled_observed_other_states": {
+    "mean": -0.038,
+    "ci95": [
+     -0.0494,
+     -0.0267
+    ],
+    "n": 590
+   },
+   "regional_prior_neighbour_states minus FAO": {
+    "mean": 0.0439,
+    "ci95": [
+     0.0305,
+     0.0575
+    ],
+    "n": 590
+   },
+   "pooled_observed_other_states minus FAO": {
+    "mean": 0.0818,
+    "ci95": [
+     0.0695,
+     0.0951
+    ],
+    "n": 590
+   },
+   "logistic_other_states minus pooled_observed_other_states": {
+    "mean": 0.2148,
+    "ci95": [
+     0.2024,
+     0.2265
+    ],
+    "n": 590
+   }
+  }
+ },
+ "E_replication_on_ICRISAT_district_database": {
+  "districts": 259,
+  "crops_mapped": 17,
+  "auc": {
+   "shuffled_state": {
+    "mean": 0.6253,
+    "ci95": [
+     0.6119,
+     0.6374
+    ],
+    "n": 259
+   },
+   "FAO": {
+    "mean": 0.5748,
+    "ci95": [
+     0.5576,
+     0.5923
+    ],
+    "n": 259
+   },
+   "pooled_observed": {
+    "mean": 0.6727,
+    "ci95": [
+     0.6542,
+     0.6888
+    ],
+    "n": 259
+   },
+   "state_matrix": {
+    "mean": 0.6899,
+    "ci95": [
+     0.6722,
+     0.7059
+    ],
+    "n": 259
+   },
+   "logistic_pooled": {
+    "mean": 0.8667,
+    "ci95": [
+     0.8532,
+     0.8784
+    ],
+    "n": 259
+   },
+   "logistic_state_aware": {
+    "mean": 0.9124,
+    "ci95": [
+     0.8996,
+     0.9236
+    ],
+    "n": 259
+   }
+  },
+  "paired": {
+   "state_matrix minus pooled_observed": {
+    "mean": 0.0172,
+    "ci95": [
+     0.005,
+     0.0306
+    ],
+    "n": 259
+   },
+   "state_matrix minus shuffled_state": {
+    "mean": 0.0646,
+    "ci95": [
+     0.0524,
+     0.0766
+    ],
+    "n": 259
+   },
+   "state_matrix minus FAO": {
+    "mean": 0.1151,
+    "ci95": [
+     0.0899,
+     0.1409
+    ],
+    "n": 259
+   },
+   "pooled_observed minus FAO": {
+    "mean": 0.0979,
+    "ci95": [
+     0.074,
+     0.124
+    ],
+    "n": 259
+   },
+   "logistic_state_aware minus state_matrix": {
+    "mean": 0.2225,
+    "ci95": [
+     0.203,
+     0.2416
+    ],
+    "n": 259
+   }
+  }
+ }
+}
