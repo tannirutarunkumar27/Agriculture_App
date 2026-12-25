@@ -1,8 +1,11 @@
 """Farmer accounts and fields (phone number + PIN), stored in one SQLite file.
 
-Privacy by design (India's DPDP Act 2023): the phone number is kept only as a keyed hash (HMAC-SHA256 with a server secret), so the
-database alone does not reveal it; the PIN only as a salted scrypt hash; session tokens only as SHA-256 hashes. A field's location is
+Privacy by design (India's DPDP Act 2023): the phone number is kept only as a keyed hash (HMAC-SHA256). The key is read from the
+ACCOUNTS_SECRET environment variable and is never stored in the database, so the database alone does not reveal the number; the PIN only as a salted scrypt hash; session tokens only as SHA-256 hashes. A field's location is
 rounded to 0.1 degree (about 11 km) before it is stored. The farmer can delete the account and every field in one call.
+Sign-in and sign-up attempts are limited per network address, per account and overall. The counters are in memory, so they are per
+process and reset on restart. Behind a reverse proxy, run uvicorn with --forwarded-allow-ips set to the proxy, or every farmer
+appears to come from one address. Signing up with a used number still says so (hiding it needs SMS verification); it is rate limited.
 Not included (needs a paid SMS gateway chosen by the owner): OTP verification of the phone number and PIN reset by SMS.
 """
 from __future__ import annotations
@@ -21,11 +24,17 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 TOKEN_DAYS = 90
-MAX_FAILS, LOCK_SECONDS = 5, 15 * 60
+SHORT, HOUR = 15 * 60, 60 * 60
+MAX_FAILS = 5            # wrong PINs for one number from one address, per 15 minutes
+ACCOUNT_FAILS = 20       # wrong PINs for one number from all addresses, per hour
+ADDRESS_FAILS = 30       # wrong PINs from one address, any numbers, per 15 minutes (mobile users can share an address)
+ALL_FAILS = 1000         # wrong PINs overall, per 15 minutes
+ADDRESS_SIGNUPS = 20     # sign-up attempts from one address, per hour
+COMMON_PINS = {"2580", "1122", "1004", "2000", "112233"}
 MAX_FIELDS = 50
 PHONE = re.compile(r"^[6-9]\d{9}$")                      # Indian mobile number, 10 digits, after stripping +91 / 0 / spaces
 LAND_TYPES = ("wet", "dry", "garden", "hill")           # wet land (paddy, can hold water), dry land (rain-fed upland), garden land (well/canal irrigated upland), hill or terrace
@@ -40,6 +49,41 @@ def normalise_phone(raw: str) -> str:
     if not PHONE.match(d):
         raise HTTPException(status_code=422, detail="phone must be a 10-digit Indian mobile number")
     return d
+
+
+def weak_pin(pin: str) -> bool:
+    """1111, 1234, 4321, 1212 and other PINs that are guessed first."""
+    d = [int(x) for x in pin]
+    steps = {(b - a) % 10 for a, b in zip(d, d[1:])}
+    repeated_pair = len(pin) % 2 == 0 and pin == pin[:2] * (len(pin) // 2)
+    return steps in ({0}, {1}, {9}) or repeated_pair or pin in COMMON_PINS
+
+
+class Limiter:
+    """Sliding-window counter kept in memory."""
+
+    def __init__(self):
+        self.hits: dict[str, list[float]] = {}
+        self.lock = threading.Lock()
+
+    def count(self, key: str, window: int) -> int:
+        with self.lock:
+            kept = [t for t in self.hits.get(key, ()) if t > time.time() - window]
+            if kept:
+                self.hits[key] = kept
+            else:
+                self.hits.pop(key, None)
+            return len(kept)
+
+    def add(self, key: str) -> None:
+        with self.lock:
+            if len(self.hits) > 100_000:                     # drop stale keys so a flood cannot grow memory without bound
+                self.hits = {k: v for k, v in self.hits.items() if v[-1] > time.time() - HOUR}
+            self.hits.setdefault(key, []).append(time.time())
+
+    def clear(self, key: str) -> None:
+        with self.lock:
+            self.hits.pop(key, None)
 
 
 class Credentials(BaseModel):
@@ -85,6 +129,7 @@ class Store:
     def __init__(self, path: str | Path):
         self.path = str(path)
         self.lock = threading.Lock()
+        self.secret = self._read_secret()                    # fail before creating anything
         with self._db() as c:
             c.executescript("""
             CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);
@@ -94,10 +139,29 @@ class Store:
             CREATE TABLE IF NOT EXISTS fields(id TEXT NOT NULL, farmer_id TEXT NOT NULL REFERENCES farmers(id) ON DELETE CASCADE, data TEXT NOT NULL, updated REAL NOT NULL,
                 PRIMARY KEY(farmer_id, id));
             """)
+        self._drop_stored_secret()
+
+    @staticmethod
+    def _read_secret() -> bytes:
+        v = os.environ.get("ACCOUNTS_SECRET", "")
+        if not re.fullmatch(r"(?:[0-9a-fA-F]{2}){16,}", v):
+            raise RuntimeError("accounts need ACCOUNTS_SECRET (32 or more hex characters). Make one with "
+                               "python -c \"import secrets; print(secrets.token_hex(32))\" and keep it outside the database")
+        return bytes.fromhex(v)
+
+    def _drop_stored_secret(self) -> None:
+        """Older versions kept the key inside the database. Remove it once ACCOUNTS_SECRET matches."""
+        with self._db() as c:
             row = c.execute("SELECT v FROM meta WHERE k='secret'").fetchone()
             if row is None:
-                c.execute("INSERT INTO meta VALUES('secret', ?)", (secrets.token_hex(32),))
-        self.secret = bytes.fromhex(os.environ.get("ACCOUNTS_SECRET") or self._meta("secret"))
+                return
+            if bytes.fromhex(row[0]) != self.secret and c.execute("SELECT 1 FROM farmers LIMIT 1").fetchone():
+                raise RuntimeError("this database holds an older secret that differs from ACCOUNTS_SECRET. If you never set ACCOUNTS_SECRET, "
+                                   "set it to that value (SELECT v FROM meta WHERE k='secret'). If you did, delete that row")
+            c.execute("PRAGMA secure_delete=ON")
+            c.execute("DELETE FROM meta WHERE k='secret'")
+            c.execute("VACUUM")
+            c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
 
     @contextmanager
     def _db(self) -> Iterator[sqlite3.Connection]:
@@ -108,10 +172,6 @@ class Store:
             yield c
         finally:
             c.close()
-
-    def _meta(self, k: str) -> str:
-        with self._db() as c:
-            return c.execute("SELECT v FROM meta WHERE k=?", (k,)).fetchone()[0]
 
     def phone_key(self, phone: str) -> str:
         return hmac.new(self.secret, phone.encode(), hashlib.sha256).hexdigest()
@@ -128,6 +188,10 @@ class Store:
 
 def make_router(store: Store) -> APIRouter:
     r = APIRouter(prefix="/api/v1")
+    limits = Limiter()
+
+    def address(request: Request) -> str:
+        return request.client.host if request.client else "unknown"
 
     def farmer(authorization: str = Header(default="")) -> str:
         if not authorization.startswith("Bearer "):
@@ -140,8 +204,14 @@ def make_router(store: Store) -> APIRouter:
         return row[0]
 
     @r.post("/auth/register", status_code=201)
-    def register(body: Registration):
+    def register(body: Registration, request: Request):
+        ip = address(request)
         phone = normalise_phone(body.phone)
+        if weak_pin(body.pin):
+            raise HTTPException(status_code=422, detail="this PIN is too easy to guess")
+        if limits.count("signup:" + ip, HOUR) >= ADDRESS_SIGNUPS:
+            raise HTTPException(status_code=429, detail="too many sign-ups from here; try again later")
+        limits.add("signup:" + ip)
         salt = secrets.token_bytes(16)
         fid = secrets.token_hex(8)
         with store.lock, store._db() as c:
@@ -153,21 +223,25 @@ def make_router(store: Store) -> APIRouter:
             return {"token": store.new_session(c, fid), "name": body.name.strip()}
 
     @r.post("/auth/login")
-    def login(body: Credentials):
+    def login(body: Credentials, request: Request):
+        ip = address(request)
         phone = normalise_phone(body.phone)
+        key = store.phone_key(phone)
+        pair, account, source = f"pair:{key}:{ip}", "account:" + key, "address:" + ip
         with store.lock, store._db() as c:
-            row = c.execute("SELECT id, pin_salt, pin_hash, name, fails, locked_until FROM farmers WHERE phone_key=?", (store.phone_key(phone),)).fetchone()
-            if row is None:
-                store.pin_hash(body.pin, b"0" * 16)           # same work either way, so timing does not reveal which numbers have accounts
+            # Checked before hashing, and the same for numbers with and without an account.
+            if (limits.count(pair, SHORT) >= MAX_FAILS or limits.count(account, HOUR) >= ACCOUNT_FAILS
+                    or limits.count(source, SHORT) >= ADDRESS_FAILS or limits.count("all", SHORT) >= ALL_FAILS):
+                raise HTTPException(status_code=429, detail="too many wrong PINs; try again later")
+            row = c.execute("SELECT id, pin_salt, pin_hash, name FROM farmers WHERE phone_key=?", (key,)).fetchone()
+            fid, salt, ph, name = row if row else (None, b"0" * 16, b"", "")
+            ok = hmac.compare_digest(store.pin_hash(body.pin, salt), ph)          # same work either way
+            if not ok:
+                for k in (pair, account, source, "all"):
+                    limits.add(k)
                 raise HTTPException(status_code=401, detail="wrong phone number or PIN")
-            fid, salt, ph, name, fails, locked = row
-            if locked > time.time():
-                raise HTTPException(status_code=429, detail="too many wrong PINs; try again in 15 minutes")
-            if not hmac.compare_digest(store.pin_hash(body.pin, salt), ph):
-                fails += 1
-                c.execute("UPDATE farmers SET fails=?, locked_until=? WHERE id=?", (0 if fails >= MAX_FAILS else fails, time.time() + LOCK_SECONDS if fails >= MAX_FAILS else 0, fid))
-                raise HTTPException(status_code=401, detail="wrong phone number or PIN")
-            c.execute("UPDATE farmers SET fails=0, locked_until=0 WHERE id=?", (fid,))
+            limits.clear(pair)
+            limits.clear(account)
             c.execute("DELETE FROM sessions WHERE expires < ?", (time.time(),))
             return {"token": store.new_session(c, fid), "name": name}
 

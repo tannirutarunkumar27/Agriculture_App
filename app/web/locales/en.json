@@ -153,7 +153,7 @@
     "err_pin": "Wrong number or PIN.",
     "err_locked": "Too many wrong tries. Wait 15 minutes.",
     "err_exists": "This number already has an account. Sign in.",
-    "err_input": "Check the number (10 digits) and the PIN (4 to 6 numbers).",
+    "err_input": "Check the number (10 digits) and the PIN (4 to 6 numbers). (✗ 1234, 1111)",
     "err_network": "Could not reach the server. Check the internet and try again."
   },
   "crops": {

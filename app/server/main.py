@@ -151,6 +151,8 @@ def create_app(kb: KnowledgeBase | None = None, tables: dict | None = None, serv
 
 def _default_app() -> FastAPI:
     default_db = str(Path(__file__).resolve().parent / "data" / "accounts.sqlite")   # gitignored; ACCOUNTS_DB="" turns accounts off
+    if not os.environ.get("ACCOUNTS_SECRET") and not Path(default_db).exists():
+        default_db = ""                                          # no secret and no earlier accounts: advice only
     return create_app(accounts_db=os.environ.get("ACCOUNTS_DB", default_db))
 
 

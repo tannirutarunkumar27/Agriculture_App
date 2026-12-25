@@ -81,7 +81,7 @@ Sign-out clears fields and token, so a shared phone keeps nothing.
 
 | table | columns | notes |
 |-------|---------|-------|
-| `meta` | k, v | holds the HMAC secret if `ACCOUNTS_SECRET` is not set |
+| `meta` | k, v | unused; a key left here by older versions is removed at start |
 | `farmers` | id, phone_key, pin_salt, pin_hash, name, created, fails, locked_until | phone stored only as HMAC-SHA256 with the server secret; PIN as scrypt (n=2^14, r=8) |
 | `sessions` | token_hash, farmer_id, expires | SHA-256 of a 256-bit random token; 90 days |
 | `fields` | id, farmer_id, data (JSON), updated | `FieldRecord` validated by pydantic, `extra="forbid"`, lat/lon rounded to 0.1 |
@@ -98,8 +98,8 @@ settled), `places.json` (geoBoundaries ADM2 2021, ODbL 1.0; states DataMeet CC B
 |--------|------|------|---------|
 | GET | `/api/v1/health` | none | engine version, crop count, `accounts: true/false` (the phone uses this to decide whether to offer sign-in) |
 | POST | `/api/v1/advice` | none | stateless advice; nothing stored or logged |
-| POST | `/api/v1/auth/register` | none | phone, PIN, optional name, `consent: true` (required) → 201 + token; 409 if the number exists |
-| POST | `/api/v1/auth/login` | none | → token; 401 wrong; 429 after 5 wrong PINs (15-minute lock); same work for unknown numbers |
+| POST | `/api/v1/auth/register` | none | phone, PIN, optional name, `consent: true` (required) → 201 + token; 409 if the number exists; 422 for an easy PIN; 429 after 20 sign-ups an hour from one address |
+| POST | `/api/v1/auth/login` | none | → token; 401 wrong; 429 when over a limit (see §6); same for unknown numbers |
 | POST | `/api/v1/auth/logout` | bearer | ends this session |
 | GET / DELETE | `/api/v1/me` | bearer | name and field count / erase everything |
 | GET | `/api/v1/fields` | bearer | the farmer's fields |
@@ -112,11 +112,17 @@ PUT with a client-generated id makes saving idempotent, so a retry after a dropp
 - **Purpose and consent**: server storage happens only after the farmer ticks a consent line that names what is kept; the API
   rejects registration without `consent: true`. Using the app without an account stores nothing off the phone.
 - **Minimisation**: location is rounded on the phone before any use; the server re-rounds; phone numbers are keyed hashes; no
-  IP logging in the app; no analytics or third-party scripts (tests assert the only outside host in the JS is NASA POWER).
+  IP logging in the app (addresses are held in memory only, to limit attempts); no analytics or third-party scripts (tests assert
+  the only outside host in the JS is NASA POWER).
+- **Sign-in limits** (in memory, per process, reset on restart): wrong PINs are capped at 5 per number and address and 30 per
+  address in 15 minutes, 20 per number in an hour, and 1000 overall in 15 minutes. Behind a proxy, set uvicorn
+  `--forwarded-allow-ips`. Easy PINs are refused at sign-up.
+- **Secret**: `ACCOUNTS_SECRET` is required when accounts are on and is never stored in the database.
 - **Erasure**: one call deletes the account; sign-out clears the phone.
 - **Known gaps**: no OTP, so a number is not proven to belong to the person (needs an SMS gateway the owner chooses and pays for);
-  no PIN reset; the HMAC secret must be backed up with the database (losing it makes every phone key unmatchable); no rate limit
-  per IP on `/auth/register` (put the server behind a proxy with limits before a public launch).
+  no PIN reset; keep `ACCOUNTS_SECRET` backed up apart from the database (losing it makes every phone key unmatchable); sign-up
+  still says when a number is taken (rate limited; hiding it needs SMS verification); a determined attacker using many addresses
+  can still block one number for up to an hour.
 
 ## 7. Scale and reliability
 
@@ -158,4 +164,4 @@ Failure modes and what the farmer sees:
 
 Static-only (any HTTPS static host, e.g. GitHub Pages): full app on the phone, no accounts. Server: the Dockerfile in `app/`
 runs uvicorn with accounts on (`ACCOUNTS_DB=/data/accounts.sqlite`, declared as a volume: mount persistent storage there and
-set `ACCOUNTS_SECRET`, or set `ACCOUNTS_DB=""` for an advice-only server). The claude.ai preview link is a static build inside a sandbox: no GPS, no live NASA call, no accounts.
+set `ACCOUNTS_SECRET`, without which it will not start, or set `ACCOUNTS_DB=""` for an advice-only server). The claude.ai preview link is a static build inside a sandbox: no GPS, no live NASA call, no accounts.
