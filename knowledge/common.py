@@ -24,7 +24,7 @@ OUT_EVAL = ROOT / "knowledge/evaluation.json"
 
 YEARS = range(2001, 2015)            # overlap of the crop file (to 2015, thin at the end) and the 2001-2025 climate normals
 MIN_DISTRICTS = 5                    # fewer districts than this -> keep the national matrix for that crop in that state
-SHRINK_K = 10.0                      # state weight = n / (n + K), n = districts growing the crop
+SHRINK_K = 20.0                      # state weight = n / (n + K); K=20 was best in the sweep (evaluation_extended.json), K=10 is close
 PRESENT_SHARE = 0.005                # a crop counts as "grown" in a district above 0.5% of its cropped area
 FOLDS, SEED = 5, 0
 DAYS = [31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]

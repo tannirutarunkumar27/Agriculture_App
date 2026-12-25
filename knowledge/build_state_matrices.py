@@ -1,5 +1,6 @@
 """Build per-state crop knowledge matrices and run the main held-out-district evaluation. See common.py for the method and README.md for results."""
 from common import *
+from common import total_area as C_total
 import common as _C
 SHRINK_K = _C.SHRINK_K
 
@@ -94,3 +95,17 @@ for si, crops in final.items():
 OUT_MATRIX.write_text(json.dumps(app, separators=(",", ":")))
 cov = sum(len(v) for v in app["states"].values())
 print(f"wrote {OUT_MATRIX.name}: {len(app['states'])} states, {cov} state-crop envelopes, {OUT_MATRIX.stat().st_size // 1024} KB")
+
+
+# ---- local-practice table: share of each state's cropped land under each crop (what is actually grown, not a model)
+state_total = collections.defaultdict(float)
+for d, a in C_total.items():
+    state_total[PLACES["states"][PLACES["districts"][d][1]]] += a
+state_crop = collections.defaultdict(lambda: collections.defaultdict(float))
+for (d, k), v in dc.items():
+    state_crop[PLACES["states"][PLACES["districts"][d][1]]][k] += v["area"]
+practice = {"meta": {"about": "Share (%) of each state's cropped area under each crop, from the same APY records (2001-2014, districts matched to the app). "
+                              "Shown as local practice next to the matrices. It says what is grown, not what suits a field."},
+            "states": {plain(s): {k: round(100 * a / state_total[s], 2) for k, a in sorted(c.items())} for s, c in state_crop.items() if state_total[s] > 0}}
+(ROOT / "lovable-app/src/data/state-practice.json").write_text(json.dumps(practice, separators=(",", ":")))
+print("wrote state-practice.json:", len(practice["states"]), "states")

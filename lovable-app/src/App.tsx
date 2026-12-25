@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Download, Home as HomeIcon, MapPin, Share2, Volume2 } from "lucide-react";
 import engineData from "./data/engine-data.json";
-import { advisorFor, hasStateKnowledge, stateNameOf, type KnowledgeMode } from "./lib/state-knowledge";
+import { advisorFor, hasStateKnowledge, stateNameOf, stateShare, type KnowledgeMode } from "./lib/state-knowledge";
 import fieldsArt from "./assets/fields.svg";
 import { Advisor, type AdviceResult, type CropAdvice, type EngineData, type Reason, type Season } from "./lib/engine";
 import { PLACES, buildRequest, fetchNasaClimate, fieldClimate, nearestDistrict, plainStateName, seasonClimate } from "./lib/climate";
@@ -522,14 +522,14 @@ function reasonText(t: Ctx["t"], r: Reason, kind: "reason" | "note") {
   return t(`${kind}_${r.code}`, { lo: fmt(o[0]), hi: fmt(o[1]), best });
 }
 
-function CropRow({ a, t, hero }: { a: CropAdvice; t: Ctx["t"]; hero?: boolean }) {
+function CropRow({ a, t, hero, local }: { a: CropAdvice; t: Ctx["t"]; hero?: boolean; local?: string | null }) {
   const [open, setOpen] = useState(false);
   const has = a.reasons.length > 0 || a.notes.length > 0;
   return (
     <li className="rounded-row border-2 border-rule bg-surface p-3">
       <div className="flex items-center gap-3">
         <span className={hero ? "text-[56px] leading-none" : "text-[40px] leading-none"}>{CROP_EMOJI[a.crop] ?? "🌱"}</span>
-        <span className={`flex-1 font-extrabold ${hero ? "text-[28px]" : "text-xl"}`}>{t(a.crop, {}, "crops")}</span>
+        <span className={`flex-1 ${hero ? "text-[28px]" : "text-xl"}`}><span className="font-extrabold">{t(a.crop, {}, "crops")}</span>{local && <span className="block text-sm text-ink2">{local}</span>}</span>
         {!hero && has && (
           <button className="tap flex items-center gap-1 rounded-full border-2 border-rule px-3 text-sm font-bold" aria-expanded={open} onClick={() => setOpen(!open)}>
             {t("why")} <ChevronDown size={16} className={open ? "rotate-180" : ""} />
@@ -571,6 +571,12 @@ function ResultScreen({ ctx }: { ctx: Ctx }) {
   if (!field || !result) return null;
   const climate = fieldClimate(field);
   const sc = climate ? seasonClimate(climate, season) : null;
+  const localNote = (crop: string): string | null => {
+    if (!(canState && mode === "state")) return null;
+    const share = stateShare(stateName, crop);
+    if (share === null) return null;
+    return share < 0.5 ? t("kn_rare", { state: stateName ?? "" }) : t("kn_share", { pct: share < 10 ? share.toFixed(1) : Math.round(share), state: stateName ?? "" });
+  };
   const tiers = (tier: string) => result.advice.filter((a) => a.tier === tier);
   const good = tiers("good");
   const marginal = tiers("marginal");
@@ -639,18 +645,18 @@ function ResultScreen({ ctx }: { ctx: Ctx }) {
         <div className="mt-5 grid gap-4 md:grid-cols-2">
           <section className="reveal rounded-card border-2 border-rule bg-goodbg p-4">
             <h2 className="text-xl text-paddy">✅ {t("tier_good")}</h2>
-            {good.length ? <ul className="mt-2 space-y-2">{good.map((a) => <CropRow key={a.crop} a={a} t={t} hero />)}</ul> : <p className="mt-2 text-ink2">{t("no_crops_in_tier")}</p>}
+            {good.length ? <ul className="mt-2 space-y-2">{good.map((a) => <CropRow key={a.crop} a={a} t={t} hero local={localNote(a.crop)} />)}</ul> : <p className="mt-2 text-ink2">{t("no_crops_in_tier")}</p>}
           </section>
           <section className="reveal rounded-card border-2 border-rule bg-warnbg p-4">
             <h2 className="text-xl text-amber">⚠️ {t("tier_marginal")}</h2>
-            {marginal.length ? <ul className="mt-2 space-y-2">{marginal.map((a) => <CropRow key={a.crop} a={a} t={t} />)}</ul> : <p className="mt-2 text-ink2">{t("no_crops_in_tier")}</p>}
+            {marginal.length ? <ul className="mt-2 space-y-2">{marginal.map((a) => <CropRow key={a.crop} a={a} t={t} local={localNote(a.crop)} />)}</ul> : <p className="mt-2 text-ink2">{t("no_crops_in_tier")}</p>}
           </section>
           <section className="reveal rounded-card border-2 border-rule bg-badbg p-4 md:col-span-2">
             <button className="flex w-full items-center justify-between text-left" aria-expanded={showUnfit} onClick={() => setShowUnfit(!showUnfit)}>
               <h2 className="text-xl text-laterite">❌ {t("tier_unfit")} ({unfit.length})</h2>
               <ChevronDown className={showUnfit ? "rotate-180" : ""} />
             </button>
-            {showUnfit && <ul className="mt-2 grid gap-2 md:grid-cols-2">{unfit.map((a) => <CropRow key={a.crop} a={a} t={t} />)}</ul>}
+            {showUnfit && <ul className="mt-2 grid gap-2 md:grid-cols-2">{unfit.map((a) => <CropRow key={a.crop} a={a} t={t} local={localNote(a.crop)} />)}</ul>}
           </section>
         </div>
       )}

@@ -51,3 +51,18 @@ What changes:
 - Its gain over one pooled matrix **depends on using the state's own typical season for each crop**. With one national season the state matrix is *below* the pooled one. The earlier "+0.020" is therefore fragile.
 - A plain per-crop logistic regression on the same climate numbers beats every matrix by about 0.2 AUC, and still scores 0.83 on regions it has never seen. As a predictor of what is grown, the matrices are not competitive. Their case is that they are readable, editable and usable as a prior, not that they predict better.
 - Both the matrices and the classifier are fitted to "what is grown", so none of this tests agronomic suitability.
+
+## Which extra information helps? (`evaluate_features.py`, `evaluation_features.json`)
+Per-crop logistic regression, AUC across crops in each held-out district, every comparison on the same districts.
+
+| Subset (districts) | Climate only | + state | + soil | + soil + state | + irrigation | + matrix scores |
+|---|---|---|---|---|---|---|
+| Soil data (453) | 0.8816 | 0.9362 | 0.8919 | 0.9363 | - | 0.885 |
+| Irrigation share (225) | 0.8725 | 0.9122 | - | - | 0.8847 | - |
+| Soil and irrigation (159) | 0.8473 | - | 0.8594 | - | 0.8625 (both: 0.8706) | - |
+
+- Knowing the **state** is by far the biggest gain (about +0.05 AUC). Soil and irrigation help a little on their own (+0.01) but add almost nothing once the state is known. Feeding the matrix scores to the classifier adds about +0.003.
+- **Yield-weighted** envelopes were slightly worse than area-weighted ones (state matrix 0.6619 vs 0.668; difference -0.0061, 95% CI -0.0105 to -0.0022), so the app keeps area weights.
+- Reading: most of what predicts "grown" is local practice (what the state already grows), not extra agronomy. That is why the app now shows, next to each crop in state mode, **what share of the state's cropped land it covers** (`state-practice.json`, straight from the records, not a model).
+- Soil data: Soil Health Card district medians (CC BY 4.0 per the dataset repo, from an unreviewed manuscript; range-filtered; 483 of 735 districts). Irrigation: ICRISAT district database (CC BY 4.0 per the repo; 231 districts). Neither is verified against the original source.
+- Shrinkage constant changed from K=10 to K=20 after the sweep (main protocol: state matrix 0.668 vs pooled 0.644, FAO 0.550). Choosing K on the same folds is mildly optimistic.

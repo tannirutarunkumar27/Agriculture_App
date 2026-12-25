@@ -1,0 +1,239 @@
+{
+ "notes": "AUC across crops within each held-out district; logistic regression per crop; same districts for every variant.",
+ "soil_subset": {
+  "districts": 453,
+  "auc": {
+   "climate": {
+    "mean": 0.8816,
+    "ci95": [
+     0.874,
+     0.8888
+    ]
+   },
+   "+state": {
+    "mean": 0.9362,
+    "ci95": [
+     0.9299,
+     0.9419
+    ]
+   },
+   "+soil": {
+    "mean": 0.8919,
+    "ci95": [
+     0.8841,
+     0.8994
+    ]
+   },
+   "+soil+state": {
+    "mean": 0.9363,
+    "ci95": [
+     0.9301,
+     0.9421
+    ]
+   },
+   "+matrix scores": {
+    "mean": 0.885,
+    "ci95": [
+     0.8775,
+     0.8924
+    ]
+   },
+   "+state+matrix scores": {
+    "mean": 0.9378,
+    "ci95": [
+     0.9317,
+     0.9433
+    ]
+   }
+  },
+  "paired_vs_climate": {
+   "+state": {
+    "mean": 0.0546,
+    "ci95": [
+     0.0483,
+     0.0609
+    ]
+   },
+   "+soil": {
+    "mean": 0.0103,
+    "ci95": [
+     0.0063,
+     0.0142
+    ]
+   },
+   "+soil+state": {
+    "mean": 0.0546,
+    "ci95": [
+     0.0482,
+     0.0608
+    ]
+   },
+   "+matrix scores": {
+    "mean": 0.0034,
+    "ci95": [
+     0.0005,
+     0.0062
+    ]
+   },
+   "+state+matrix scores": {
+    "mean": 0.0561,
+    "ci95": [
+     0.0496,
+     0.0624
+    ]
+   }
+  }
+ },
+ "irrigation_subset": {
+  "districts": 225,
+  "auc": {
+   "climate": {
+    "mean": 0.8725,
+    "ci95": [
+     0.86,
+     0.8852
+    ]
+   },
+   "+irrigation": {
+    "mean": 0.8847,
+    "ci95": [
+     0.8719,
+     0.8973
+    ]
+   },
+   "+state": {
+    "mean": 0.9122,
+    "ci95": [
+     0.9007,
+     0.923
+    ]
+   },
+   "+state+irrigation": {
+    "mean": 0.9138,
+    "ci95": [
+     0.9023,
+     0.9243
+    ]
+   }
+  },
+  "paired_vs_climate": {
+   "+irrigation": {
+    "mean": 0.0123,
+    "ci95": [
+     0.0063,
+     0.0179
+    ]
+   },
+   "+state": {
+    "mean": 0.0398,
+    "ci95": [
+     0.0297,
+     0.0498
+    ]
+   },
+   "+state+irrigation": {
+    "mean": 0.0413,
+    "ci95": [
+     0.0311,
+     0.0515
+    ]
+   }
+  }
+ },
+ "soil_and_irrigation_subset": {
+  "districts": 159,
+  "auc": {
+   "climate": {
+    "mean": 0.8473,
+    "ci95": [
+     0.8291,
+     0.864
+    ]
+   },
+   "+soil": {
+    "mean": 0.8594,
+    "ci95": [
+     0.8409,
+     0.8758
+    ]
+   },
+   "+irrigation": {
+    "mean": 0.8625,
+    "ci95": [
+     0.8446,
+     0.879
+    ]
+   },
+   "+soil+irrigation": {
+    "mean": 0.8706,
+    "ci95": [
+     0.8533,
+     0.8867
+    ]
+   }
+  },
+  "paired_vs_climate": {
+   "+soil": {
+    "mean": 0.0121,
+    "ci95": [
+     0.002,
+     0.0222
+    ]
+   },
+   "+irrigation": {
+    "mean": 0.0152,
+    "ci95": [
+     0.0063,
+     0.0247
+    ]
+   },
+   "+soil+irrigation": {
+    "mean": 0.0233,
+    "ci95": [
+     0.0118,
+     0.0345
+    ]
+   }
+  }
+ },
+ "matrix_weighting_K20": {
+  "districts": 588,
+  "auc": {
+   "pooled_area": {
+    "mean": 0.6439,
+    "ci95": [
+     0.6335,
+     0.6545
+    ]
+   },
+   "pooled_yield": {
+    "mean": 0.6439,
+    "ci95": [
+     0.6337,
+     0.6541
+    ]
+   },
+   "state_area": {
+    "mean": 0.668,
+    "ci95": [
+     0.6569,
+     0.6794
+    ]
+   },
+   "state_yield": {
+    "mean": 0.6619,
+    "ci95": [
+     0.6509,
+     0.6728
+    ]
+   }
+  },
+  "state_yield_minus_state_area": {
+   "mean": -0.0061,
+   "ci95": [
+    -0.0105,
+    -0.0022
+   ]
+  }
+ }
+}
