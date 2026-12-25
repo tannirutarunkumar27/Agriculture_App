@@ -54,7 +54,7 @@ def normalise_phone(raw: str) -> str:
 def weak_pin(pin: str) -> bool:
     """1111, 1234, 4321, 1212 and other PINs that are guessed first."""
     d = [int(x) for x in pin]
-    steps = {(b - a) % 10 for a, b in zip(d, d[1:])}
+    steps = {(b - a) % 10 for a, b in zip(d, d[1:], strict=False)}
     repeated_pair = len(pin) % 2 == 0 and pin == pin[:2] * (len(pin) // 2)
     return steps in ({0}, {1}, {9}) or repeated_pair or pin in COMMON_PINS
 
