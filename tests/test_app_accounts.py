@@ -14,6 +14,12 @@ from app.server.main import create_app  # noqa: E402
 from cropdss.knowledge import Envelope, KnowledgeBase  # noqa: E402
 
 PHONE, PIN = "+91 98765 43210", "4826"
+SECRET = "ab" * 32
+
+
+@pytest.fixture(autouse=True)
+def secret(monkeypatch):
+    monkeypatch.setenv("ACCOUNTS_SECRET", SECRET)
 
 
 @pytest.fixture()
@@ -118,3 +124,58 @@ def test_phone_pin_and_token_are_never_stored_in_plain_text(client, db):
     raw = b"".join(open(p, "rb").read() for p in (db, db + "-wal") if os.path.exists(p))
     for secret in (b"9876543210", PIN.encode(), tok.encode()):
         assert secret not in raw
+
+
+def login(c, phone=PHONE, pin=PIN):
+    return c.post("/api/v1/auth/login", json={"phone": phone, "pin": pin})
+
+
+def from_address(client, ip):
+    return TestClient(client.app, client=(ip, 5000))
+
+
+def test_one_address_cannot_try_one_pin_on_many_numbers(client):
+    codes = [login(client, f"90000000{i:02d}", "7391").status_code for i in range(accounts.ADDRESS_FAILS + 1)]
+    assert codes[:-1] == [401] * accounts.ADDRESS_FAILS and codes[-1] == 429
+
+
+def test_a_stranger_cannot_lock_out_the_owner(client):
+    register(client)
+    stranger = from_address(client, "10.0.0.9")
+    assert [login(stranger, pin="7391").status_code for _ in range(accounts.MAX_FAILS + 1)][-1] == 429
+    assert login(client).status_code == 200
+
+
+def test_guessing_from_many_addresses_is_still_capped(client):
+    register(client)
+    for i in range(accounts.ACCOUNT_FAILS):
+        assert login(from_address(client, f"10.1.0.{i}"), pin="7391").status_code == 401
+    assert login(from_address(client, "10.2.0.1")).status_code == 429
+
+
+def test_sign_ups_are_limited(client):
+    codes = [register(client, phone=f"90000001{i:02d}").status_code for i in range(accounts.ADDRESS_SIGNUPS + 1)]
+    assert codes[-1] == 429 and set(codes[:-1]) == {201}
+
+
+@pytest.mark.parametrize("pin", ["0000", "1111", "1234", "4321", "1212", "123456", "987654", "2580"])
+def test_easy_pins_are_refused(client, pin):
+    assert register(client, pin=pin).status_code == 422
+
+
+def test_accounts_need_a_secret_and_never_store_it(client, db, monkeypatch):
+    register(client)
+    with sqlite3.connect(db) as c:
+        assert c.execute("SELECT COUNT(*) FROM meta").fetchone()[0] == 0
+    monkeypatch.delenv("ACCOUNTS_SECRET")
+    with pytest.raises(RuntimeError):
+        accounts.Store(db)
+
+
+def test_a_secret_left_by_the_old_version_is_removed(db):
+    accounts.Store(db)
+    with sqlite3.connect(db) as c:
+        c.execute("INSERT INTO meta VALUES('secret', ?)", (SECRET,))
+    accounts.Store(db)
+    with sqlite3.connect(db) as c:
+        assert c.execute("SELECT COUNT(*) FROM meta").fetchone()[0] == 0
