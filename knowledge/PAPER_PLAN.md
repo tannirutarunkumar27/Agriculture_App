@@ -1,3 +1,44 @@
+# Paper plan v3 (supersedes the framing below where they differ)
+
+## What building the method taught us
+I built a method meant to close the gap to the classifier: the **practice-weighted state envelope (PWSE)**, three numbers that combine how well the climate fits the state's envelope with how common the crop already is in the state (`evaluate_method.py`).
+
+| Across crops, held-out districts (n = 602) | AUC | 95% CI |
+|---|---|---|
+| FAO / ICAR | 0.5519 | 0.5406 to 0.5632 |
+| State matrix (climate fit only) | 0.7009 | 0.6902 to 0.7111 |
+| **Practice only (crop's share of the state's land)** | **0.9208** | 0.9145 to 0.927 |
+| PWSE (practice + state envelope) | 0.9249 | 0.9191 to 0.9306 |
+| Classifier with state (rival) | 0.9426 | 0.9377 to 0.9477 |
+
+- **A lookup table of local prevalence scores 0.921.** Adding the climate envelope gains only +0.004 [+0.002, +0.006]. So **there is no method contribution to claim**: PWSE is a prevalence table with a small climate correction. Same picture out-of-time (0.911 vs 0.919) and on ICRISAT (0.880 vs 0.890).
+- **The "grown vs not grown across crops" metric measures local practice, not climate.** My earlier statement that the classifier beats the matrices by about 0.24 AUC is therefore mostly the classifier learning state prevalence. It should not be presented as climate skill.
+
+## The test only climate can answer: one crop in one state, which districts grow it? (232 state-crop cells)
+Practice is identical for every district of a state, so it cannot help here (its row in the JSON dips below 0.5 only because holding a district out removes its own area from the state share, a leave-out artefact; ignore that row).
+
+| Score | AUC | 95% CI |
+|---|---|---|
+| FAO / ICAR | 0.5762 | 0.5472 to 0.6059 |
+| Pooled observed envelope | 0.5783 | 0.5574 to 0.6005 |
+| State matrix | 0.6024 | 0.5798 to 0.6237 |
+| Climate-only classifier | 0.6376 | 0.6052 to 0.6664 |
+
+- Everything is weak (0.58 to 0.64). State matrix vs pooled +0.024 [+0.011, +0.038]; state matrix vs FAO +0.026 [-0.000, +0.052]; FAO vs pooled is indistinguishable (+0.002 [-0.026, +0.028]); classifier minus state matrix +0.035 [+0.004, +0.065]. The real gap to a classifier is about 0.035, not 0.24.
+- Soil and irrigation here (`evaluate_within_state.py`): soil -0.002 [-0.029, +0.026]; irrigation +0.026 [+0.000, +0.049] (borderline). Soil adds nothing; irrigation adds a little.
+
+## Recommended paper (framing A, sharpened)
+**Title idea:** "Crop presence is mostly local practice: a prevalence- and placebo-controlled test of expert and data-derived crop suitability priors in India".
+Claims the data support:
+1. Presence prediction across crops is dominated by state prevalence (0.92 for a lookup table vs 0.55 for FAO thresholds). Studies that report presence AUC without a prevalence baseline can overstate climate skill. (A methodological message; check the literature before calling it new.)
+2. Beyond prevalence, climate adds little (+0.004 across crops; within a state, AUC 0.58 to 0.64).
+3. Within a state, the learned state matrix is modestly better than a pooled matrix (+0.024) and FAO thresholds are no better than pooled observed ones.
+4. State-specific information is real (placebo 0.08 lower), holds out of time and on ICRISAT, and regional neighbour priors do not transfer to an unseen state.
+5. Soil adds nothing; irrigation adds a little.
+This is a candid, partly negative paper. It is publishable as an evaluation/benchmark note, and it is a bad fit for a "new method beats baselines" venue.
+
+---
+
 # Paper plan v2: what the evidence supports
 
 Numbers come from `evaluate_alternatives.py` (`evaluation_alternatives.json`). Metric: mean per-district AUC for "crop grown vs not grown", 95% bootstrap intervals,

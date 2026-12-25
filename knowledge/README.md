@@ -71,3 +71,7 @@ Per-crop logistic regression, AUC across crops in each held-out district, every 
 Data efficiency, yield validation, leave-one-state-out with a regional prior, out-of-time and an ICRISAT replication. Short version: learned envelopes beat FAO by about 0.15 AUC and
 the state matrix beats one pooled matrix by about 0.02 to 0.03 (replicated), but a plain classifier beats every matrix by about 0.24 AUC at all data sizes and regional (neighbour) priors do not transfer.
 `PAPER_PLAN.md` lists the claims the data support and the ones they do not.
+
+## Method attempt and the within-state test (`evaluate_method.py`, `evaluate_within_state.py`, `PAPER_PLAN.md` v3)
+A practice-weighted state envelope (crop's share of the state's land plus the climate fit) scores 0.925, but the share alone scores 0.921. Across-crop presence AUC mostly measures local prevalence, so the earlier "classifier beats matrices by 0.24" is mostly prevalence.
+Within one state and one crop (which districts grow it), everything is weak (0.58 to 0.64): state matrix beats pooled by +0.024, FAO is no better than pooled, a climate-only classifier is 0.035 above the state matrix. Soil adds nothing there; irrigation adds about +0.026 (borderline).

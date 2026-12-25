@@ -1,0 +1,128 @@
+{
+ "note": "per (state, crop) AUC across held-out districts; same cells and districts for every variant",
+ "soil_subset": {
+  "state_crop_cells": 176,
+  "auc": {
+   "climate": {
+    "mean": 0.6309,
+    "ci95": [
+     0.5941,
+     0.6668
+    ],
+    "n": 176
+   },
+   "+soil": {
+    "mean": 0.6288,
+    "ci95": [
+     0.5957,
+     0.6601
+    ],
+    "n": 176
+   }
+  },
+  "paired_vs_climate": {
+   "+soil": {
+    "mean": -0.0021,
+    "ci95": [
+     -0.0295,
+     0.0262
+    ],
+    "n": 176
+   }
+  }
+ },
+ "irrigation_subset": {
+  "state_crop_cells": 109,
+  "auc": {
+   "climate": {
+    "mean": 0.6201,
+    "ci95": [
+     0.5734,
+     0.666
+    ],
+    "n": 109
+   },
+   "+irrigation": {
+    "mean": 0.6457,
+    "ci95": [
+     0.6016,
+     0.6873
+    ],
+    "n": 109
+   }
+  },
+  "paired_vs_climate": {
+   "+irrigation": {
+    "mean": 0.0256,
+    "ci95": [
+     0.0002,
+     0.049
+    ],
+    "n": 109
+   }
+  }
+ },
+ "soil_and_irrigation_subset": {
+  "state_crop_cells": 66,
+  "auc": {
+   "climate": {
+    "mean": 0.6217,
+    "ci95": [
+     0.5605,
+     0.6813
+    ],
+    "n": 66
+   },
+   "+soil": {
+    "mean": 0.5971,
+    "ci95": [
+     0.5382,
+     0.655
+    ],
+    "n": 66
+   },
+   "+irrigation": {
+    "mean": 0.6514,
+    "ci95": [
+     0.5889,
+     0.7112
+    ],
+    "n": 66
+   },
+   "+soil+irrigation": {
+    "mean": 0.6359,
+    "ci95": [
+     0.5762,
+     0.6938
+    ],
+    "n": 66
+   }
+  },
+  "paired_vs_climate": {
+   "+soil": {
+    "mean": -0.0246,
+    "ci95": [
+     -0.0595,
+     0.0118
+    ],
+    "n": 66
+   },
+   "+irrigation": {
+    "mean": 0.0297,
+    "ci95": [
+     -0.0007,
+     0.0603
+    ],
+    "n": 66
+   },
+   "+soil+irrigation": {
+    "mean": 0.0143,
+    "ci95": [
+     -0.0275,
+     0.059
+    ],
+    "n": 66
+   }
+  }
+ }
+}

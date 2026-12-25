@@ -1,0 +1,641 @@
+{
+ "settings": {
+  "K": 20.0,
+  "eps_practice": 0.001,
+  "eps_fit": 0.02,
+  "model": "P(grown)=logistic(a + b*log(practice) + c*log(fit)); 3 numbers for all crops"
+ },
+ "1_held_out_districts": {
+  "districts": 602,
+  "auc": {
+   "FAO": {
+    "mean": 0.5519,
+    "ci95": [
+     0.5406,
+     0.5632
+    ],
+    "n": 602
+   },
+   "pooled_observed": {
+    "mean": 0.671,
+    "ci95": [
+     0.661,
+     0.681
+    ],
+    "n": 602
+   },
+   "state_matrix (fit only)": {
+    "mean": 0.7009,
+    "ci95": [
+     0.6902,
+     0.7111
+    ],
+    "n": 602
+   },
+   "practice_only": {
+    "mean": 0.9208,
+    "ci95": [
+     0.9145,
+     0.927
+    ],
+    "n": 602
+   },
+   "PWSE (practice + state envelope)": {
+    "mean": 0.9249,
+    "ci95": [
+     0.9191,
+     0.9306
+    ],
+    "n": 602
+   },
+   "PWSE with pooled envelope": {
+    "mean": 0.9228,
+    "ci95": [
+     0.9168,
+     0.9287
+    ],
+    "n": 602
+   },
+   "logistic_pooled (rival)": {
+    "mean": 0.8939,
+    "ci95": [
+     0.8878,
+     0.9002
+    ],
+    "n": 602
+   },
+   "logistic_state_aware (rival)": {
+    "mean": 0.9426,
+    "ci95": [
+     0.9377,
+     0.9477
+    ],
+    "n": 602
+   }
+  },
+  "paired": {
+   "PWSE (practice + state envelope) minus state_matrix (fit only)": {
+    "mean": 0.224,
+    "ci95": [
+     0.2127,
+     0.2355
+    ],
+    "n": 602
+   },
+   "PWSE (practice + state envelope) minus practice_only": {
+    "mean": 0.0041,
+    "ci95": [
+     0.0021,
+     0.0062
+    ],
+    "n": 602
+   },
+   "PWSE (practice + state envelope) minus PWSE with pooled envelope": {
+    "mean": 0.0021,
+    "ci95": [
+     0.0008,
+     0.0035
+    ],
+    "n": 602
+   },
+   "PWSE (practice + state envelope) minus pooled_observed": {
+    "mean": 0.2539,
+    "ci95": [
+     0.2426,
+     0.2651
+    ],
+    "n": 602
+   },
+   "logistic_state_aware (rival) minus PWSE (practice + state envelope)": {
+    "mean": 0.0177,
+    "ci95": [
+     0.0142,
+     0.0212
+    ],
+    "n": 602
+   },
+   "practice_only minus state_matrix (fit only)": {
+    "mean": 0.2199,
+    "ci95": [
+     0.2077,
+     0.2323
+    ],
+    "n": 602
+   }
+  },
+  "fitted_coefficients_per_fold": [
+   {
+    "coef_practice_fit": [
+     1.962,
+     0.513
+    ],
+    "intercept": -1.511,
+    "feature_means": [
+     -5.192,
+     -2.879
+    ],
+    "feature_sd": [
+     1.819,
+     1.478
+    ]
+   },
+   {
+    "coef_practice_fit": [
+     1.952,
+     0.506
+    ],
+    "intercept": -1.501,
+    "feature_means": [
+     -5.203,
+     -2.856
+    ],
+    "feature_sd": [
+     1.813,
+     1.493
+    ]
+   },
+   {
+    "coef_practice_fit": [
+     2.048,
+     0.507
+    ],
+    "intercept": -1.511,
+    "feature_means": [
+     -5.201,
+     -2.909
+    ],
+    "feature_sd": [
+     1.815,
+     1.467
+    ]
+   },
+   {
+    "coef_practice_fit": [
+     1.951,
+     0.513
+    ],
+    "intercept": -1.514,
+    "feature_means": [
+     -5.201,
+     -2.862
+    ],
+    "feature_sd": [
+     1.815,
+     1.491
+    ]
+   },
+   {
+    "coef_practice_fit": [
+     2.029,
+     0.515
+    ],
+    "intercept": -1.526,
+    "feature_means": [
+     -5.21,
+     -2.88
+    ],
+    "feature_sd": [
+     1.813,
+     1.48
+    ]
+   }
+  ]
+ },
+ "2_out_of_time_fit_2001_2008_test_2009_2014": {
+  "districts": 565,
+  "auc": {
+   "FAO": {
+    "mean": 0.5585,
+    "ci95": [
+     0.5463,
+     0.5699
+    ],
+    "n": 565
+   },
+   "pooled_observed": {
+    "mean": 0.671,
+    "ci95": [
+     0.6601,
+     0.6821
+    ],
+    "n": 565
+   },
+   "state_matrix (fit only)": {
+    "mean": 0.6964,
+    "ci95": [
+     0.6846,
+     0.7078
+    ],
+    "n": 565
+   },
+   "practice_only": {
+    "mean": 0.9114,
+    "ci95": [
+     0.9049,
+     0.9176
+    ],
+    "n": 565
+   },
+   "PWSE (practice + state envelope)": {
+    "mean": 0.9191,
+    "ci95": [
+     0.913,
+     0.9245
+    ],
+    "n": 565
+   },
+   "PWSE with pooled envelope": {
+    "mean": 0.9156,
+    "ci95": [
+     0.9093,
+     0.9213
+    ],
+    "n": 565
+   },
+   "logistic_pooled (rival)": {
+    "mean": 0.8861,
+    "ci95": [
+     0.8794,
+     0.8928
+    ],
+    "n": 565
+   },
+   "logistic_state_aware (rival)": {
+    "mean": 0.93,
+    "ci95": [
+     0.9245,
+     0.9357
+    ],
+    "n": 565
+   }
+  },
+  "paired": {
+   "PWSE (practice + state envelope) minus state_matrix (fit only)": {
+    "mean": 0.2227,
+    "ci95": [
+     0.2105,
+     0.2342
+    ],
+    "n": 565
+   },
+   "PWSE (practice + state envelope) minus practice_only": {
+    "mean": 0.0077,
+    "ci95": [
+     0.0054,
+     0.0101
+    ],
+    "n": 565
+   },
+   "PWSE (practice + state envelope) minus PWSE with pooled envelope": {
+    "mean": 0.0036,
+    "ci95": [
+     0.002,
+     0.005
+    ],
+    "n": 565
+   },
+   "PWSE (practice + state envelope) minus pooled_observed": {
+    "mean": 0.2481,
+    "ci95": [
+     0.2362,
+     0.2599
+    ],
+    "n": 565
+   },
+   "logistic_state_aware (rival) minus PWSE (practice + state envelope)": {
+    "mean": 0.0108,
+    "ci95": [
+     0.0063,
+     0.0153
+    ],
+    "n": 565
+   },
+   "practice_only minus state_matrix (fit only)": {
+    "mean": 0.215,
+    "ci95": [
+     0.2016,
+     0.2278
+    ],
+    "n": 565
+   }
+  }
+ },
+ "3_replication_ICRISAT": {
+  "districts": 259,
+  "auc": {
+   "FAO": {
+    "mean": 0.5748,
+    "ci95": [
+     0.5576,
+     0.5923
+    ],
+    "n": 259
+   },
+   "pooled_observed": {
+    "mean": 0.6727,
+    "ci95": [
+     0.6542,
+     0.6888
+    ],
+    "n": 259
+   },
+   "state_matrix (fit only)": {
+    "mean": 0.6899,
+    "ci95": [
+     0.6722,
+     0.7059
+    ],
+    "n": 259
+   },
+   "practice_only": {
+    "mean": 0.8801,
+    "ci95": [
+     0.8657,
+     0.8929
+    ],
+    "n": 259
+   },
+   "PWSE (practice + state envelope)": {
+    "mean": 0.8899,
+    "ci95": [
+     0.875,
+     0.9026
+    ],
+    "n": 259
+   },
+   "PWSE with pooled envelope": {
+    "mean": 0.8842,
+    "ci95": [
+     0.8694,
+     0.8972
+    ],
+    "n": 259
+   },
+   "logistic_pooled (rival)": {
+    "mean": 0.8667,
+    "ci95": [
+     0.8532,
+     0.8784
+    ],
+    "n": 259
+   },
+   "logistic_state_aware (rival)": {
+    "mean": 0.9124,
+    "ci95": [
+     0.8996,
+     0.9236
+    ],
+    "n": 259
+   }
+  },
+  "paired": {
+   "PWSE (practice + state envelope) minus state_matrix (fit only)": {
+    "mean": 0.2,
+    "ci95": [
+     0.1813,
+     0.2182
+    ],
+    "n": 259
+   },
+   "PWSE (practice + state envelope) minus practice_only": {
+    "mean": 0.0099,
+    "ci95": [
+     0.0058,
+     0.0143
+    ],
+    "n": 259
+   },
+   "PWSE (practice + state envelope) minus PWSE with pooled envelope": {
+    "mean": 0.0057,
+    "ci95": [
+     0.0027,
+     0.0089
+    ],
+    "n": 259
+   },
+   "PWSE (practice + state envelope) minus pooled_observed": {
+    "mean": 0.2172,
+    "ci95": [
+     0.1987,
+     0.2355
+    ],
+    "n": 259
+   },
+   "logistic_state_aware (rival) minus PWSE (practice + state envelope)": {
+    "mean": 0.0225,
+    "ci95": [
+     0.0144,
+     0.0308
+    ],
+    "n": 259
+   },
+   "practice_only minus state_matrix (fit only)": {
+    "mean": 0.1901,
+    "ci95": [
+     0.1697,
+     0.21
+    ],
+    "n": 259
+   }
+  }
+ },
+ "4_yield_spearman_among_growing_districts": {
+  "crops": 24,
+  "mean": {
+   "FAO": -0.006,
+   "pooled_observed": 0.103,
+   "state_matrix (fit only)": 0.079,
+   "practice_only": 0.063,
+   "PWSE (practice + state envelope)": 0.087,
+   "PWSE with pooled envelope": 0.088,
+   "logistic_pooled (rival)": 0.019,
+   "logistic_state_aware (rival)": 0.061
+  }
+ },
+ "4b_within_state_one_crop_which_districts_grow_it": {
+  "state_crop_cells": 232,
+  "auc": {
+   "FAO": {
+    "mean": 0.5762,
+    "ci95": [
+     0.5472,
+     0.6059
+    ],
+    "n": 232
+   },
+   "pooled_observed": {
+    "mean": 0.5783,
+    "ci95": [
+     0.5574,
+     0.6005
+    ],
+    "n": 232
+   },
+   "state_matrix (fit only)": {
+    "mean": 0.6024,
+    "ci95": [
+     0.5798,
+     0.6237
+    ],
+    "n": 232
+   },
+   "practice_only": {
+    "mean": 0.3499,
+    "ci95": [
+     0.3338,
+     0.3663
+    ],
+    "n": 232
+   },
+   "PWSE (practice + state envelope)": {
+    "mean": 0.5066,
+    "ci95": [
+     0.4795,
+     0.5339
+    ],
+    "n": 232
+   },
+   "PWSE with pooled envelope": {
+    "mean": 0.4513,
+    "ci95": [
+     0.4265,
+     0.4775
+    ],
+    "n": 232
+   },
+   "logistic_pooled (rival)": {
+    "mean": 0.6376,
+    "ci95": [
+     0.6052,
+     0.6664
+    ],
+    "n": 232
+   },
+   "logistic_state_aware (rival)": {
+    "mean": 0.5582,
+    "ci95": [
+     0.5233,
+     0.5911
+    ],
+    "n": 232
+   }
+  },
+  "paired": {
+   "state_matrix (fit only) minus pooled_observed": {
+    "mean": 0.0241,
+    "ci95": [
+     0.0107,
+     0.038
+    ],
+    "n": 232
+   },
+   "state_matrix (fit only) minus FAO": {
+    "mean": 0.0261,
+    "ci95": [
+     -0.0001,
+     0.0521
+    ],
+    "n": 232
+   },
+   "pooled_observed minus FAO": {
+    "mean": 0.0021,
+    "ci95": [
+     -0.026,
+     0.0282
+    ],
+    "n": 232
+   },
+   "logistic_pooled (rival) minus state_matrix (fit only)": {
+    "mean": 0.0353,
+    "ci95": [
+     0.0037,
+     0.0654
+    ],
+    "n": 232
+   },
+   "PWSE (practice + state envelope) minus practice_only": {
+    "mean": 0.1567,
+    "ci95": [
+     0.1335,
+     0.1817
+    ],
+    "n": 232
+   }
+  },
+  "note": "Per (state, crop) AUC across held-out districts, then averaged over cells with at least 3 growing and 3 non-growing districts. Practice ties at 0.5 by construction."
+ },
+ "5_example_Chennai_Tamil_Nadu": [
+  {
+   "crop": "rice",
+   "share_of_state_cropland_pct": 39.22,
+   "climate_fit_state_envelope": 0.8,
+   "climate_fit_FAO": 0.5
+  },
+  {
+   "crop": "groundnut",
+   "share_of_state_cropland_pct": 10.76,
+   "climate_fit_state_envelope": 0.02,
+   "climate_fit_FAO": 1.0
+  },
+  {
+   "crop": "sugarcane",
+   "share_of_state_cropland_pct": 6.76,
+   "climate_fit_state_envelope": 0.27,
+   "climate_fit_FAO": 0.5
+  },
+  {
+   "crop": "coconut",
+   "share_of_state_cropland_pct": 6.36,
+   "climate_fit_state_envelope": 0.0,
+   "climate_fit_FAO": 1.0
+  },
+  {
+   "crop": "sorghum",
+   "share_of_state_cropland_pct": 5.5,
+   "climate_fit_state_envelope": 0.0,
+   "climate_fit_FAO": 0.87
+  },
+  {
+   "crop": "blackgram",
+   "share_of_state_cropland_pct": 5.13,
+   "climate_fit_state_envelope": 0.46,
+   "climate_fit_FAO": 0.77
+  },
+  {
+   "crop": "maize",
+   "share_of_state_cropland_pct": 4.47,
+   "climate_fit_state_envelope": 0.33,
+   "climate_fit_FAO": 0.92
+  },
+  {
+   "crop": "mungbean",
+   "share_of_state_cropland_pct": 2.61,
+   "climate_fit_state_envelope": 0.42,
+   "climate_fit_FAO": 0.0
+  },
+  {
+   "crop": "cotton",
+   "share_of_state_cropland_pct": 2.45,
+   "climate_fit_state_envelope": 0.0,
+   "climate_fit_FAO": 0.83
+  },
+  {
+   "crop": "fingermillet",
+   "share_of_state_cropland_pct": 2.13,
+   "climate_fit_state_envelope": 0.0,
+   "climate_fit_FAO": 0.58
+  },
+  {
+   "crop": "banana",
+   "share_of_state_cropland_pct": 1.48,
+   "climate_fit_state_envelope": 0.47,
+   "climate_fit_FAO": 1.0
+  },
+  {
+   "crop": "pearlmillet",
+   "share_of_state_cropland_pct": 1.24,
+   "climate_fit_state_envelope": 0.0,
+   "climate_fit_FAO": 0.56
+  }
+ ]
+}
