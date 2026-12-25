@@ -1,0 +1,405 @@
+{
+ "settings": {
+  "fixed_season": "national modal season per crop, same for every method",
+  "present_share": 0.005
+ },
+ "same_state_heldout_districts__matrices_scored_with_national_season": {
+  "auc": {
+   "national_FAO": {
+    "mean": 0.5636,
+    "ci95": [
+     0.5515,
+     0.5754
+    ]
+   },
+   "national_observed": {
+    "mean": 0.648,
+    "ci95": [
+     0.6379,
+     0.6581
+    ]
+   },
+   "logistic_regression_pooled": {
+    "mean": 0.8535,
+    "ci95": [
+     0.8447,
+     0.8619
+    ]
+   },
+   "logistic_regression_state_aware": {
+    "mean": 0.914,
+    "ci95": [
+     0.906,
+     0.9217
+    ]
+   },
+   "state_K=0": {
+    "mean": 0.5743,
+    "ci95": [
+     0.5626,
+     0.5859
+    ]
+   },
+   "state_K=2": {
+    "mean": 0.6024,
+    "ci95": [
+     0.5906,
+     0.6145
+    ]
+   },
+   "state_K=5": {
+    "mean": 0.6172,
+    "ci95": [
+     0.6059,
+     0.6288
+    ]
+   },
+   "state_K=10": {
+    "mean": 0.6291,
+    "ci95": [
+     0.618,
+     0.641
+    ]
+   },
+   "state_K=20": {
+    "mean": 0.6431,
+    "ci95": [
+     0.6321,
+     0.6547
+    ]
+   },
+   "state_K=50": {
+    "mean": 0.6483,
+    "ci95": [
+     0.6381,
+     0.6588
+    ]
+   },
+   "state_K=inf": {
+    "mean": 0.648,
+    "ci95": [
+     0.6379,
+     0.6581
+    ]
+   },
+   "shuffled_state": {
+    "mean": 0.5714,
+    "ci95": [
+     0.5653,
+     0.5783
+    ]
+   }
+  },
+  "spearman_with_area_share": {
+   "national_FAO": {
+    "mean": 0.1133,
+    "ci95": [
+     0.0928,
+     0.1325
+    ]
+   },
+   "national_observed": {
+    "mean": 0.3732,
+    "ci95": [
+     0.3536,
+     0.3918
+    ]
+   },
+   "logistic_regression_pooled": {
+    "mean": 0.6585,
+    "ci95": [
+     0.6454,
+     0.6711
+    ]
+   },
+   "logistic_regression_state_aware": {
+    "mean": 0.7443,
+    "ci95": [
+     0.7321,
+     0.7565
+    ]
+   },
+   "state_K=0": {
+    "mean": 0.2042,
+    "ci95": [
+     0.1787,
+     0.228
+    ]
+   },
+   "state_K=2": {
+    "mean": 0.2545,
+    "ci95": [
+     0.2293,
+     0.2774
+    ]
+   },
+   "state_K=5": {
+    "mean": 0.2936,
+    "ci95": [
+     0.2724,
+     0.3153
+    ]
+   },
+   "state_K=10": {
+    "mean": 0.317,
+    "ci95": [
+     0.2952,
+     0.3376
+    ]
+   },
+   "state_K=20": {
+    "mean": 0.353,
+    "ci95": [
+     0.3329,
+     0.3714
+    ]
+   },
+   "state_K=50": {
+    "mean": 0.3774,
+    "ci95": [
+     0.3598,
+     0.3946
+    ]
+   },
+   "state_K=inf": {
+    "mean": 0.3732,
+    "ci95": [
+     0.3536,
+     0.3918
+    ]
+   }
+  },
+  "districts": 588
+ },
+ "same_state_heldout_districts__matrices_scored_with_state_season": {
+  "auc": {
+   "national_FAO": {
+    "mean": 0.5457,
+    "ci95": [
+     0.533,
+     0.5578
+    ]
+   },
+   "national_observed": {
+    "mean": 0.6502,
+    "ci95": [
+     0.6404,
+     0.6606
+    ]
+   },
+   "logistic_regression_pooled": {
+    "mean": 0.8535,
+    "ci95": [
+     0.8447,
+     0.8619
+    ]
+   },
+   "logistic_regression_state_aware": {
+    "mean": 0.914,
+    "ci95": [
+     0.906,
+     0.9217
+    ]
+   },
+   "state_K=0": {
+    "mean": 0.6038,
+    "ci95": [
+     0.5916,
+     0.6162
+    ]
+   },
+   "state_K=2": {
+    "mean": 0.6393,
+    "ci95": [
+     0.6276,
+     0.6522
+    ]
+   },
+   "state_K=5": {
+    "mean": 0.6569,
+    "ci95": [
+     0.645,
+     0.6684
+    ]
+   },
+   "state_K=10": {
+    "mean": 0.667,
+    "ci95": [
+     0.6554,
+     0.6786
+    ]
+   },
+   "state_K=20": {
+    "mean": 0.6728,
+    "ci95": [
+     0.6617,
+     0.6845
+    ]
+   },
+   "state_K=50": {
+    "mean": 0.6666,
+    "ci95": [
+     0.6561,
+     0.6774
+    ]
+   },
+   "state_K=inf": {
+    "mean": 0.6502,
+    "ci95": [
+     0.6404,
+     0.6606
+    ]
+   },
+   "shuffled_state": {
+    "mean": 0.5782,
+    "ci95": [
+     0.5719,
+     0.5848
+    ]
+   }
+  },
+  "spearman_with_area_share": {
+   "national_FAO": {
+    "mean": 0.0757,
+    "ci95": [
+     0.054,
+     0.0962
+    ]
+   },
+   "national_observed": {
+    "mean": 0.3664,
+    "ci95": [
+     0.3479,
+     0.3846
+    ]
+   },
+   "logistic_regression_pooled": {
+    "mean": 0.6585,
+    "ci95": [
+     0.6454,
+     0.6711
+    ]
+   },
+   "logistic_regression_state_aware": {
+    "mean": 0.7443,
+    "ci95": [
+     0.7321,
+     0.7565
+    ]
+   },
+   "state_K=0": {
+    "mean": 0.2678,
+    "ci95": [
+     0.2429,
+     0.2913
+    ]
+   },
+   "state_K=2": {
+    "mean": 0.3182,
+    "ci95": [
+     0.2955,
+     0.3409
+    ]
+   },
+   "state_K=5": {
+    "mean": 0.3594,
+    "ci95": [
+     0.3387,
+     0.3811
+    ]
+   },
+   "state_K=10": {
+    "mean": 0.3794,
+    "ci95": [
+     0.3601,
+     0.4012
+    ]
+   },
+   "state_K=20": {
+    "mean": 0.4011,
+    "ci95": [
+     0.3831,
+     0.419
+    ]
+   },
+   "state_K=50": {
+    "mean": 0.4022,
+    "ci95": [
+     0.3834,
+     0.4196
+    ]
+   },
+   "state_K=inf": {
+    "mean": 0.3664,
+    "ci95": [
+     0.3479,
+     0.3846
+    ]
+   }
+  },
+  "districts": 588
+ },
+ "leave_one_region_out": {
+  "per_region": {
+   "Central": {
+    "national_FAO": 0.568,
+    "national_observed": 0.643,
+    "logistic_regression_pooled": 0.885,
+    "districts": 141
+   },
+   "East": {
+    "national_FAO": 0.566,
+    "national_observed": 0.699,
+    "logistic_regression_pooled": 0.843,
+    "districts": 95
+   },
+   "North": {
+    "national_FAO": 0.494,
+    "national_observed": 0.557,
+    "logistic_regression_pooled": 0.858,
+    "districts": 84
+   },
+   "Northeast": {
+    "national_FAO": 0.508,
+    "national_observed": 0.53,
+    "logistic_regression_pooled": 0.813,
+    "districts": 93
+   },
+   "South": {
+    "national_FAO": 0.63,
+    "national_observed": 0.696,
+    "logistic_regression_pooled": 0.737,
+    "districts": 95
+   },
+   "West": {
+    "national_FAO": 0.618,
+    "national_observed": 0.591,
+    "logistic_regression_pooled": 0.828,
+    "districts": 91
+   }
+  },
+  "all_districts": {
+   "national_FAO": {
+    "mean": 0.5656,
+    "ci95": [
+     0.5555,
+     0.5757
+    ]
+   },
+   "national_observed": {
+    "mean": 0.623,
+    "ci95": [
+     0.6136,
+     0.6331
+    ]
+   },
+   "logistic_regression_pooled": {
+    "mean": 0.8313,
+    "ci95": [
+     0.822,
+     0.8405
+    ]
+   }
+  }
+ }
+}

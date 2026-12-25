@@ -36,3 +36,18 @@ State minus pooled national observed: +0.020 (0.010 to 0.029); better in 22 of 2
 
 Re-run: `APY_CSV=/path/to/crop_production_APY_1997_2015.csv python3 knowledge/build_state_matrices.py`
 (source: github.com/surajs2005/-Crop-Production-in-India-project-, MIT).
+
+## Extended tests (`evaluate_extended.py`, `evaluation_extended.json`) - read this before quoting the numbers above
+Stricter protocol: one fixed season per crop for every method, a rank metric, leave-whole-region-out, a data-driven rival, and a sweep of the shrinkage constant K.
+
+| Setting | FAO | Pooled observed | State matrix (K=10) | Shuffled state | Logistic regression (pooled / with state) |
+|---|---|---|---|---|---|
+| Same-state held-out districts, one national season | 0.564 | 0.648 | 0.629 | 0.571 | 0.854 / 0.914 |
+| Same, matrices scored with the state's own season | 0.546 | 0.650 | 0.667 (K=20: 0.673) | 0.578 | 0.854 / 0.914 |
+| Whole regions held out (no state matrix possible) | 0.566 | 0.623 | n/a | n/a | 0.831 |
+
+What changes:
+- The state matrix still beats FAO and the shuffled-state placebo everywhere.
+- Its gain over one pooled matrix **depends on using the state's own typical season for each crop**. With one national season the state matrix is *below* the pooled one. The earlier "+0.020" is therefore fragile.
+- A plain per-crop logistic regression on the same climate numbers beats every matrix by about 0.2 AUC, and still scores 0.83 on regions it has never seen. As a predictor of what is grown, the matrices are not competitive. Their case is that they are readable, editable and usable as a prior, not that they predict better.
+- Both the matrices and the classifier are fitted to "what is grown", so none of this tests agronomic suitability.
