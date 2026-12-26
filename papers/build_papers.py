@@ -11,6 +11,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 from refs_all import REFS
+import extra_figs as X
 
 ROOT = Path(__file__).resolve().parent
 K = ROOT.parent / "knowledge"
@@ -102,6 +103,13 @@ def fig_c2():
 
 
 fig_a1(); fig_a2(); fig_b1(); fig_c1(); fig_c2()
+X.fig_design(); X.fig_ladder(R); X.fig_maps(); X.fig_trapezoid(); X.fig_shrink(); X.fig_flow(); X.fig_yield({"mean": YLD})
+USED_RICE = X.fig_envelopes("rice", "rainfall", "mm")
+USED_COT = X.fig_envelopes("cotton", "temperature", "\u00b0C", path=X.FIG / "X5b_cotton_temp.png", states=("Gujarat", "Maharashtra", "Punjab", "Tamil Nadu", "Karnataka", "Rajasthan", "Telangana"))
+NEPS = sum(len(v) for v in X.SM.values())
+def band(crop, var, used):
+    lo = [X.SM[k][crop][var][1] for k in used]; hi = [X.SM[k][crop][var][2] for k in used]; nat = X.ENG["envelopes"][crop][var]
+    return nat[1], nat[2], min(lo), max(lo), min(hi), max(hi)
 
 
 # ---------------- document helpers
@@ -113,6 +121,7 @@ class Paper:
         st = self.doc.styles["Normal"]; st.font.name = "Times New Roman"; st.font.size = Pt(10.5)
         st.element.rPr.rFonts.set(qn("w:eastAsia"), "Times New Roman")
         self.tn = self.fn = 0
+        self.order = []
 
     def cite(self, text):
         def one(m):
@@ -127,6 +136,7 @@ class Paper:
         return re.sub(r"\[(@[^\]]+)\]", one, text)
 
     def para(self, text, bold=False, italic=False, size=None, align=WD_ALIGN_PARAGRAPH.JUSTIFY, after=5, left=0.0, first=None):
+        text = re.sub(r"\{fig:(\w+)\}", lambda m: str(self.order.index(m.group(1)) + 1), text)
         p = self.doc.add_paragraph(); p.alignment = align
         p.paragraph_format.space_after, p.paragraph_format.space_before, p.paragraph_format.line_spacing = Pt(after), Pt(0), 1.08
         if left:
@@ -170,6 +180,7 @@ class Paper:
 
     def figure(self, path, caption, width=15.5):
         self.fn += 1
+        assert Path(path).stem == self.order[self.fn - 1], (Path(path).stem, self.order)
         p = self.doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.add_run().add_picture(str(path), width=Cm(width))
         self.para(f"Figure {self.fn}. {caption}", italic=True, size=9, align=WD_ALIGN_PARAGRAPH.CENTER, after=6)
 
@@ -227,6 +238,7 @@ def paper_a():
         f"{f3(R['within_state_one_crop']['auc']['state_matrix'])} for a state envelope, {f3(R['within_state_one_crop']['auc']['forest_climate'])} for a climate-only random forest. "
         f"We recommend that studies scoring suitability priors by presence report a prevalence baseline, a placebo and a within-state test. Our labels measure practice, not agronomic suitability.",
         "crop suitability; evaluation; prevalence baseline; placebo control; spatial cross-validation; India")
+    P.order = ["X3_prevalence_maps","X1_study_design","X4_trapezoid","X2_ladder","A1_across_crops","A2_within_state"]
     P.h("1. Introduction")
     P.para("Choosing a crop is the first decision of a season. Crop recommendation systems try to help, and most are judged on one public table with random splits and accuracies of 96% to 99.5%. "
            "A preprint that applied a time-ordered split to such a table reports that random-forest accuracy falls from 99.96% under ten-fold cross-validation to 78.55% [@sam25]. "
@@ -250,10 +262,15 @@ def paper_a():
     P.para(DATA_SENT + "A crop counts as grown in a district when it covers at least 0.5% of the district's cropped area. We use 33 crops that can be matched to the app's crop list; those with at least eight growing districts in the training set get classifiers. "
            "For replication we use 17 crops and 259 districts from the ICRISAT District Level Database [@dld21]. The FAO-style thresholds are the national four-parameter ranges (minimum, optimum low, optimum high, maximum) shipped with the Crop Advisor app, "
            "which were taken from FAO Ecocrop and ICAR sources [@ecocrop]. We did not re-derive these numbers from the Ecocrop database, and we could not open the FAO pages to check them.")
+    P.figure(X.FIG / "X3_prevalence_maps.png", "Share (%) of each state's cropped land under rice, wheat and cotton (APY records 2001 to 2014), drawn at district centroids; 717 of the 735 districts fall in states matched to the practice table and are coloured. Crop area is organised by state, and a prevalence baseline exploits exactly this pattern.", width=15.8)
     P.h("4. Methods")
+    P.para("Figure {fig:X1_study_design} summarises the design: one label, several priors and baselines, two tests and four validation protocols.")
+    P.figure(X.FIG / "X1_study_design.png", "Study design. Priors and baselines are scored for each district and crop; two tests ask different questions; every result is validated with four protocols and paired bootstrap intervals.", width=15.8)
     P.para("**Priors compared.** (i) FAO-style thresholds. (ii) A pooled observed envelope: for each crop, the area-weighted 5th, 25th, 75th and 95th percentiles of season temperature range and annual rainfall over the training districts that grow it. "
            "(iii) A state envelope: the same percentiles within one state, blended with the pooled envelope by the weight n/(n+K), where n is the number of districts in the state that grow the crop and K is 20; states with fewer than five such districts keep the pooled envelope. "
            "(iv) A shuffled-state placebo: the envelope of a randomly chosen other state. Each envelope is turned into a score by the trapezoid rule, taking the worst of the two ends of the season temperature range and the rainfall score.")
+    P.para("Each envelope is turned into a score as in Figure {fig:X4_trapezoid}: 1 inside the optimum range, falling linearly to 0 at the minimum and maximum.")
+    P.figure(X.FIG / "X4_trapezoid.png", "A four-parameter envelope (minimum, optimum low, optimum high, maximum) as a suitability score between 0 and 1.", width=9.5)
     P.para("**Baselines.** The prevalence baseline scores each crop by its share of the state's cropped land in the training districts. Per-crop logistic regression (quadratic in temperature range and rainfall, with or without a state indicator) and per-crop random forest (120 trees, minimum leaf 3) use the same climate numbers.")
     P.para("**Metrics.** For each held-out district we compute the AUC of the scores across crops, with grown crops as positives. We average over districts and report 95% bootstrap intervals over districts; differences between methods are paired on the same districts. "
            "For the test that prevalence cannot answer we compute, for each state and crop with at least three growing and three non-growing held-out districts (232 cells), the AUC across districts and average over cells. "
@@ -261,10 +278,11 @@ def paper_a():
     P.para("**Protocols.** (a) Random folds: five folds within each state. (b) Spatial blocks: inside each state, districts are clustered by latitude and longitude (k-means, up to five clusters, fewer in small states), and each cluster is one test fold, so a held-out district has no close neighbours of its own state in training. States with too few districts to cluster fall back to random folds. Neighbours across a state border can still be in training. "
            "(c) Out of time: fit on 2001 to 2008, label with 2009 to 2014. (d) Replication on the ICRISAT data. All envelopes, shares and classifiers are fitted without the test districts.")
     P.h("5. Results")
-    P.para(f"**Across crops, prevalence dominates.** Table 1 and Figure 1 show the main comparison. The prevalence lookup scores {ci(ra['practice_only'])} with random folds and {ci(sa['practice_only'])} with spatial blocks. "
+    P.figure(X.FIG / "X2_ladder.png", "Mean per-district AUC across crops for every method, ordered from low to high (random held-out districts, 95% intervals, chance = 0.5). Methods based on local prevalence or a state indicator occupy the top of the ranking.", width=14)
+    P.para(f"**Across crops, prevalence dominates.** Table 1 and Figures {{fig:X2_ladder}} and {{fig:A1_across_crops}} show the main comparison. The prevalence lookup scores {ci(ra['practice_only'])} with random folds and {ci(sa['practice_only'])} with spatial blocks. "
            f"FAO-style thresholds score {f3(ra['FAO'])} and {f3(sa['FAO'])}. The learned state envelope scores {f3(ra['state_matrix'])} and {f3(sa['state_matrix'])}, which is {pd_(R['across_crops_paired']['state_matrix minus FAO'])} above FAO, "
            f"but {pd_(R['across_crops_paired']['practice_only minus state_matrix'])} below the lookup (random folds). A random forest on climate alone scores {f3(ra['forest_climate'])}, and with a state indicator {f3(ra['forest_state'])}.")
-    P.table("Mean per-district AUC across crops (grown vs not grown). Intervals for the main columns are in Figure 1 and in the data files.",
+    P.table("Mean per-district AUC across crops (grown vs not grown). Intervals for the main columns are in Figure {fig:A1_across_crops} and in the data files.",
             ["Method", "Random folds", "Spatial blocks", "Out of time", "ICRISAT"],
             [["FAO-style thresholds", f3(ra["FAO"]), f3(sa["FAO"]), f3(OOT["auc"]["FAO"]), f3(ICR["auc"]["FAO"])],
              ["Pooled observed envelope", f3(ra["pooled_observed"]), f3(sa["pooled_observed"]), f3(OOT["auc"]["pooled_observed"]), f3(ICR["auc"]["pooled_observed"])],
@@ -281,7 +299,7 @@ def paper_a():
            f"against {f3(ra['practice_only'])} for the lookup alone: a gain of {pd_(pa)}. The gain is similar out of time ({f3(OOT['auc']['practice_only'])} to {f3(OOT['auc']['PWSE (practice + state envelope)'])}) and on ICRISAT ({f3(ICR['auc']['practice_only'])} to {f3(ICR['auc']['PWSE (practice + state envelope)'])}). "
            "The three-parameter model is therefore not a method contribution; it is a prevalence table with a small climate correction.")
     w, ws = R["within_state_one_crop"], S["within_state_one_crop"]
-    P.para(f"**Within a state, everything is weak.** Table 2 and Figure 2 show the test that prevalence cannot answer. With random folds, FAO-style thresholds score {ci(w['auc']['FAO'])}, the pooled observed envelope {f3(w['auc']['pooled_observed'])}, "
+    P.para(f"**Within a state, everything is weak.** Table 2 and Figure {{fig:A2_within_state}} show the test that prevalence cannot answer. With random folds, FAO-style thresholds score {ci(w['auc']['FAO'])}, the pooled observed envelope {f3(w['auc']['pooled_observed'])}, "
            f"the state envelope {f3(w['auc']['state_matrix'])}, logistic regression {f3(w['auc']['logistic_climate'])} and the random forest {ci(w['auc']['forest_climate'])}. With spatial blocks the values fall to {f3(ws['auc']['FAO'])}, {f3(ws['auc']['pooled_observed'])}, "
            f"{f3(ws['auc']['state_matrix'])}, {f3(ws['auc']['logistic_climate'])} and {f3(ws['auc']['forest_climate'])}. The state envelope beats the pooled one by {pd_(w['paired']['state_matrix minus pooled_observed'])} (random) and {pd_(ws['paired']['state_matrix minus pooled_observed'])} (spatial). "
            f"The random forest is {pd_(ws['paired']['forest_climate minus state_matrix'])} above the state envelope under spatial blocks. The prevalence baseline is undefined here, because the share is the same for every district of a state. "
@@ -329,6 +347,7 @@ def paper_b():
         f"Within a state, for one crop, the thresholds are not worse than the learned envelopes ({f3(w['auc']['FAO'])} against {f3(w['auc']['pooled_observed'])} pooled with random folds; {f3(ws['auc']['FAO'])} against {f3(ws['auc']['pooled_observed'])} with spatial blocks). "
         f"The gain from observed data therefore comes mainly from learning which crops are common in which climates, not from a better description of each crop's response. Presence in area records is not agronomic suitability, and our threshold table is a derived one.",
         "FAO Ecocrop; crop suitability; expert thresholds; validation; district crop area; India")
+    P.order = ["X4_trapezoid","X3_prevalence_maps","B1_fao_vs_observed","X5_envelopes","X5b_cotton_temp","X8_yield_corr"]
     P.h("1. Introduction")
     P.para("Many crop suitability tools and recommenders start from a table of climate ranges for each crop. The best-known source is the FAO Ecocrop database, which describes each crop by minimum, optimum and maximum values for temperature, rainfall and other variables [@ecocrop]. "
            "The authors of a widely cited calibration of the Ecocrop model wrote that these parameterizations “have not been validated” and are based on literature or expert views [@rv13]. If so, we would like to know how well they describe real cropping, in India, for staple and horticultural crops, at district scale.")
@@ -345,9 +364,13 @@ def paper_b():
     P.para(DATA_SENT + "We call a crop grown in a district when it covers at least 0.5% of the district's cropped area; the replication uses 17 crops and 259 districts of the ICRISAT District Level Database [@dld21]. "
            "**Thresholds under test.** We use the national four-parameter table shipped with the Crop Advisor app (minimum, optimum low, optimum high, maximum for season temperature range and annual rainfall). It was taken from FAO Ecocrop and ICAR sources. "
            "We did not re-derive it from the Ecocrop database and could not open the FAO pages to check it, so every statement about “FAO-style thresholds” refers to this table.")
+    P.para("An envelope has four numbers per variable and is scored as a trapezoid (Figure {fig:X4_trapezoid}).")
+    P.figure(X.FIG / "X4_trapezoid.png", "A four-parameter envelope (minimum, optimum low, optimum high, maximum) as a suitability score between 0 and 1. FAO Ecocrop thresholds and the observed envelopes have this form.", width=9.5)
     P.para("**Observed envelopes.** For each crop we take the area-weighted 5th, 25th, 75th and 95th percentiles of the same two variables over the training districts that grow it (pooled over India), or within a state, blended with the pooled envelope by n/(n+K) with K = 20 and at least five districts. "
            "All envelopes are scored with the same trapezoid rule. **Tests.** Per-district AUC across crops; per state-crop AUC across districts (232 cells with at least three growing and three non-growing held-out districts); Spearman correlation of score with district yield among growing districts. "
            "Protocols: random folds within states, spatially blocked folds (k-means clusters of district centroids within each state), an out-of-time split (fit 2001 to 2008, label 2009 to 2014) and the ICRISAT replication. Intervals are 95% bootstrap intervals over districts, and differences are paired.")
+    P.para("Crop area is strongly organised by state (Figure {fig:X3_prevalence_maps}); this is the pattern that a local-prevalence baseline can use and that the cross-crop test partly measures.")
+    P.figure(X.FIG / "X3_prevalence_maps.png", "Share (%) of each state's cropped land under rice, wheat and cotton, drawn at district centroids (717 of 735 districts are in matched states).", width=15.8)
     P.h("4. Results")
     P.table("Mean per-district AUC across crops (grown vs not grown). Chance is 0.5.", ["Protocol", "FAO-style thresholds", "Pooled observed", "State envelope", "State minus FAO (paired)"],
             [["Random folds (602 districts)", ci(ra["FAO"]), f3(ra["pooled_observed"]), f3(ra["state_matrix"]), pd_(R["across_crops_paired"]["state_matrix minus FAO"])],
@@ -361,9 +384,16 @@ def paper_b():
     P.para(f"**Within a state, the thresholds hold their own.** For one crop in one state, FAO-style thresholds score {f3(w['auc']['FAO'])} (random) and {f3(ws['auc']['FAO'])} (spatial); the pooled observed envelope {f3(w['auc']['pooled_observed'])} and {f3(ws['auc']['pooled_observed'])}; the state envelope {f3(w['auc']['state_matrix'])} and {f3(ws['auc']['state_matrix'])}. "
            f"The state envelope is {pd_(w['paired']['state_matrix minus pooled_observed'])} above the pooled one (random folds) but about level with the thresholds under spatial blocks. For comparison, a random forest on the same climate numbers scores {f3(w['auc']['forest_climate'])} and {f3(ws['auc']['forest_climate'])}. "
            "In the cross-crop test, observed envelopes help because they know that some crops are grown in some climates; in the within-crop test, the expert description of each crop is as informative as the learned one.")
+    rb = band("rice", "rainfall", USED_RICE); cb = band("cotton", "temperature", USED_COT)
+    P.para(f"**What the envelopes look like.** Figure {{fig:X5_envelopes}} compares the national optimum for rice rainfall ({rb[0]:.0f} to {rb[1]:.0f} mm) with the optimum bands learned in {len(USED_RICE)} selected states. Their optimum starts between {rb[2]:.0f} and {rb[3]:.0f} mm and ends between {rb[4]:.0f} and {rb[5]:.0f} mm. "
+           f"For cotton temperature (Figure {{fig:X5b_cotton_temp}}) the national optimum is {cb[0]:.1f} to {cb[1]:.1f} \u00b0C, against state optima starting between {cb[2]:.1f} and {cb[3]:.1f} \u00b0C and ending between {cb[4]:.1f} and {cb[5]:.1f} \u00b0C. "
+           "The states were chosen by us for illustration, not at random. The learned bands describe where the crop is grown, which can sit well below an ecological optimum when irrigation, soil or markets decide where it is grown.")
+    P.figure(X.FIG / "X5_envelopes.png", "Rice rainfall: national table (grey) and state envelopes (blue) for seven selected states. Thick bars are optimum ranges, thin bars are minimum to maximum; n is the number of districts that grow rice in the state.", width=13.5)
+    P.figure(X.FIG / "X5b_cotton_temp.png", "Cotton season temperature: national table (grey) and state envelopes (blue) for seven selected states.", width=13.5)
     P.table("Spearman correlation of score with district yield among growing districts (24 crops with at least 30 such districts).", ["Score", "Mean correlation"],
             [["FAO-style thresholds", YLD["FAO"]], ["Pooled observed envelope", YLD["pooled_observed"]], ["State envelope", YLD["state_matrix (fit only)"]], ["Logistic regression, climate only", YLD["logistic_pooled (rival)"]]], widths=[10.5, 3.5],
             note="The correlations are small. Yield reflects irrigation, inputs and management as well as climate.")
+    P.figure(X.FIG / "X8_yield_corr.png", "Spearman correlation between score and district yield among growing districts (24 crops with at least 30 such districts).", width=10.5)
     P.h("5. Discussion")
     P.para("For a practitioner, two messages follow. If the task is to decide which crops are plausible in a district, an expert table alone is a weak guide, and a table learned from observed area is better, although local prevalence is better still (see the companion paper). "
            "If the task is to compare districts for one crop, the expert table is about as informative as the learned ones, and both are weak. Replacing expert numbers by percentiles of observed area is therefore not a free improvement: it mostly buys information about which crops are common.")
@@ -395,6 +425,7 @@ def paper_c():
         f"A prior built from neighbouring states is worse than the pooled national one for an unseen state ({pd_(ALOS['paired']['regional_prior_neighbour_states minus pooled_observed_other_states'])}). "
         f"A random forest on climate and a state indicator scores {f3(ra['forest_state'])}, far above the envelopes, so the envelopes are valued as readable priors, not as predictors.",
         "crop suitability; hierarchical shrinkage; credibility; placebo control; out-of-time validation; India")
+    P.order = ["X7_method_flow","X6_shrinkage_weight","C1_K_and_data","C2_paired","X5_envelopes","X5b_cotton_temp"]
     P.h("1. Introduction")
     P.para("A single national table of temperature and rainfall ranges for each crop is a convenient prior for a crop recommender, but India spans many climates and farming systems. A crop's range in Tamil Nadu differs from its range in Punjab. "
            "A natural idea is to build one table per state from where each crop is actually grown there. This raises three problems that we address: states with few districts give noisy estimates; a state-specific table may fit no better than a random other state's table; and a table fitted to one set of districts may not hold for others, for later years or for another dataset.")
@@ -412,11 +443,14 @@ def paper_c():
     P.para("**Envelopes.** For crop c in state s, we collect the districts that grow c and take the area-weighted 5th, 25th, 75th and 95th percentiles of the season temperature (both ends of the range of monthly means over the crop's season) and of annual rainfall. "
            "The pooled envelope uses all training districts. The state estimate is w·(state percentiles) + (1 − w)·(pooled percentiles) with w = n/(n+K), n the number of districts in the state that grow c; the four values are then sorted. If n is below five, the pooled envelope is used, and if the pooled envelope is missing, the FAO-style table. "
            "Soil pH and other rules stay national, because no state-level soil data were available in a usable form. Scores follow the trapezoid rule, taking the worst of the two temperature ends and the rainfall score. We tried weighting area by relative yield; it was slightly worse (a difference of −0.006 AUC) and we dropped it.")
+    P.para("Figure {fig:X7_method_flow} shows the construction, and Figure {fig:X6_shrinkage_weight} shows how the weight w grows with the number of districts n.")
+    P.figure(X.FIG / "X7_method_flow.png", "Construction of a state envelope: the FAO-style table is the fallback, the pooled observed envelope is the first prior, and the state estimate blends the two by the weight w; the result is scored as a trapezoid.", width=15.5)
+    P.figure(X.FIG / "X6_shrinkage_weight.png", f"Left: weight on the state's own estimate, w = n/(n+K), for four values of K; at least five districts are required. Right: number of crops that have a state envelope in the 14 best-covered states ({NEPS} state-crop envelopes in {sum(1 for v in X.SM.values() if v)} states in total).", width=15.5)
     P.para("**Comparisons.** FAO-style thresholds (the app's national table); the pooled envelope; a shuffled-state placebo (another random state's envelope); per-crop logistic regression and random forest on the same climate numbers, with or without a state indicator. "
            "**Tests.** Per-district AUC across crops with 95% bootstrap intervals and paired differences; random folds; spatially blocked folds (k-means clusters of district centroids within each state); out of time (fit 2001 to 2008, label 2009 to 2014); the ICRISAT replication; "
            "a leave-one-state-out test in which a regional prior is built only from the other states of the same region (six coarse regions defined by us) and blended with the pooled envelope of all other states; and a data-efficiency test that trains on 5% to 100% of the training districts.")
     P.h("4. Results")
-    P.para(f"**Choice of K.** With the state's own season, the AUC rises from {f3(KSW['state_K=0'])} at K = 0 to {f3(KSW['state_K=20'])} at K = 20 and falls to {f3(KSW['state_K=inf'])} at K = infinity (the pooled envelope), so shrinkage helps in both directions (Figure 1, left). "
+    P.para(f"**Choice of K.** With the state's own season, the AUC rises from {f3(KSW['state_K=0'])} at K = 0 to {f3(KSW['state_K=20'])} at K = 20 and falls to {f3(KSW['state_K=inf'])} at K = infinity (the pooled envelope), so shrinkage helps in both directions (Figure {{fig:C1_K_and_data}}, left). "
            f"With one national season for every method, the state envelope at K = 10 ({f3(KSW_N['state_K=10'])}) is below the pooled one ({f3(KSW_N['state_K=inf'])}), and only matches it at large K. The advantage therefore depends on using the state's own typical season for each crop, which is itself state knowledge. "
            "The sweep comes from a separate script with its own folds and crop set, so its absolute values (for example 0.673 at K = 20) differ from the main table; only its shape across K should be read. We chose K = 20 from this sweep on the same districts, which is mildly optimistic; K = 10 gives nearly the same result.")
     P.table("Mean per-district AUC across crops, with paired difference of the state envelope from the pooled envelope.", ["Protocol", "FAO-style", "Pooled", "State envelope", "Shuffled-state", "State minus pooled", "State minus shuffled"],
@@ -426,9 +460,14 @@ def paper_c():
              [f"ICRISAT ({AICR['districts']})", f3(AICR["auc"]["FAO"]), f3(AICR["auc"]["pooled_observed"]), f3(AICR["auc"]["state_matrix"]), f3(AICR["auc"]["shuffled_state"]), pd_(AICR["paired"]["state_matrix minus pooled_observed"]), pd_(AICR["paired"]["state_matrix minus shuffled_state"])]],
             widths=[3.2, 1.8, 1.7, 2.1, 2.2, 3.2, 3.2])
     P.para(f"**State-specific signal is real but modest.** The state envelope beats the shuffled-state placebo by {pd_(R['across_crops_paired']['state_matrix minus shuffled_state'])} (random) and {pd_(S['across_crops_paired']['state_matrix minus shuffled_state'])} (spatial), "
-           f"so the state's own data matter. Its advantage over the pooled envelope is smaller, {pd_(R['across_crops_paired']['state_matrix minus pooled_observed'])} with random folds and {pd_(S['across_crops_paired']['state_matrix minus pooled_observed'])} when neighbours are held out together. The ordering FAO-style < placebo < pooled < state holds in all four protocols (Figure 2).")
+           f"so the state's own data matter. Its advantage over the pooled envelope is smaller, {pd_(R['across_crops_paired']['state_matrix minus pooled_observed'])} with random folds and {pd_(S['across_crops_paired']['state_matrix minus pooled_observed'])} when neighbours are held out together. The ordering FAO-style < placebo < pooled < state holds in all four protocols (Figure {{fig:C2_paired}}).")
     P.figure(FIG / "C1_K_and_data.png", "Left: AUC as a function of the shrinkage constant K, scored with the state's own season or with one national season (K = infinity is the pooled envelope). Right: AUC when only a fraction of the training districts is used.", width=16)
     P.figure(FIG / "C2_paired.png", "Paired differences in AUC with 95% intervals. Blue: state envelope better; red: worse.", width=13)
+    rb = band("rice", "rainfall", USED_RICE); cb = band("cotton", "temperature", USED_COT)
+    P.para(f"**What the state envelopes look like.** Figure {{fig:X5_envelopes}} shows rice rainfall: the national optimum is {rb[0]:.0f} to {rb[1]:.0f} mm, while the optimum bands of {len(USED_RICE)} selected states start between {rb[2]:.0f} and {rb[3]:.0f} mm and end between {rb[4]:.0f} and {rb[5]:.0f} mm. "
+           f"For cotton temperature (Figure {{fig:X5b_cotton_temp}}) the national optimum is {cb[0]:.1f} to {cb[1]:.1f} \u00b0C, against state optima from {cb[2]:.1f} to {cb[5]:.1f} \u00b0C. The states are chosen for illustration. State bands describe where a crop is grown, not where it would do best.")
+    P.figure(X.FIG / "X5_envelopes.png", "Rice rainfall: national table (grey) and state envelopes (blue) for seven selected states; thick bars are optimum ranges and thin bars minimum to maximum; n is the number of districts growing rice.", width=13.5)
+    P.figure(X.FIG / "X5b_cotton_temp.png", "Cotton season temperature: national table (grey) and state envelopes (blue) for seven selected states.", width=13.5)
     L = ALOS["auc"]
     P.para(f"**A neighbour-state prior does not transfer.** For an unseen state, a regional prior built from the other states of the same region scores {f3(L['regional_prior_neighbour_states'])}, the pooled envelope of all other states {f3(L['pooled_observed_other_states'])} (difference {pd_(ALOS['paired']['regional_prior_neighbour_states minus pooled_observed_other_states'])}) and FAO-style thresholds {f3(L['FAO'])}. "
            "The regional prior beats the expert table but loses to pooled data, which come from more districts. Regions in this test are our own coarse grouping, not official zones.")
@@ -436,7 +475,7 @@ def paper_c():
            f"Shrinkage was meant to help when data are scarce; at 5% the state envelope is not distinguishable from the pooled one here. A random forest on climate and a state indicator scores {f3(ra['forest_state'])} (random folds) and {f3(sa['forest_state'])} (spatial). Most of this gap is local prevalence, which a state indicator carries and an envelope cannot; "
            f"within a state, for one crop, the gap to a climate-only random forest is smaller ({f3(R['within_state_one_crop']['auc']['forest_climate'])} against {f3(R['within_state_one_crop']['auc']['state_matrix'])} for the state envelope with random folds).")
     P.h("5. Resource")
-    P.para("The state envelopes (32 states, 500 state-crop entries) and a table of each crop's share of each state's cropped land are released with the Crop Advisor app as an experimental option. The app labels them as experimental and says that a crop being grown is not the same as it suiting a field; the national table remains the default. "
+    P.para(f"The state envelopes ({NEPS} state-crop entries in {sum(1 for v in X.SM.values() if v)} states; the others use the national table) and a table of each crop's share of each state's cropped land are released with the Crop Advisor app as an experimental option. The app labels them as experimental and says that a crop being grown is not the same as it suiting a field; the national table remains the default. "
            "The state matrices are derived tables from sources whose licences we could not fully verify, so a public release should wait for those checks (see below).")
     P.h("6. Discussion")
     P.para("State-specific envelopes are a modest improvement over a single pooled one, and a clearly better prior than an unshuffled wrong state's. Their value is that they are readable and can be edited by an agronomist, which a forest cannot offer. "
