@@ -97,3 +97,21 @@ Paired: state - pooled +0.030 [0.023, 0.036]; state - shuffled +0.085 [0.078, 0.
 - Add a Maxent or random-forest baseline (ecology reviewers will ask).
 - Run a state- or zone-blocked version of the main table (leave-one-state-out only exists for pooled and regional priors).
 - Verify the soil and irrigation datasets at their original sources if they are cited.
+
+---
+
+## v4 update: robustness checks run, papers drafted
+
+Run with `knowledge/evaluate_robustness.py` (results in `evaluation_robustness.json`):
+
+- Random forest baseline added. Across crops: forest (climate) 0.929, forest + state 0.947, logistic + state 0.943. Within one state and one crop: forest 0.710 vs logistic 0.638, state envelope 0.602, FAO-style 0.576. Matrices still lose to classifiers.
+- Spatially blocked folds (k-means on district centroids within each state): FAO 0.551, pooled 0.665, state envelope 0.680, prevalence 0.905, forest + state 0.927. State minus pooled shrinks from +0.030 to +0.016 (interval +0.009 to +0.023); the placebo gap stays (+0.070).
+- Within-state, one crop, spatial blocks: FAO 0.580, pooled 0.555, state 0.579, logistic 0.610, forest 0.643. The state envelope is no longer above FAO-style thresholds here.
+
+Three drafts are in `papers/` (Word files plus `build_papers.py`, which regenerates them and the figures from the result JSONs):
+
+- Paper A: prevalence confound and placebo-controlled evaluation.
+- Paper B: FAO-style thresholds vs observed envelopes.
+- Paper C: state envelopes with credibility-type shrinkage.
+
+Still open before submission (see `reports/State crop papers literature check.md`, local only): read the primary pages for the APY, ICRISAT, NASA POWER and Ecocrop licences; confirm Bühlmann's formula, the Heikonen/Kummu/Sloat methods, three partial references; derive thresholds from raw Ecocrop rather than the app table; nested choice of K; Scopus or Google Scholar novelty sweep.

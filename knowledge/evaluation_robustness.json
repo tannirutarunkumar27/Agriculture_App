@@ -1,0 +1,446 @@
+{
+ "random_district_folds": {
+  "districts": 602,
+  "across_crops_auc": {
+   "shuffled_state": {
+    "mean": 0.6132,
+    "ci95": [
+     0.6061,
+     0.6204
+    ],
+    "n": 602
+   },
+   "FAO": {
+    "mean": 0.5519,
+    "ci95": [
+     0.5406,
+     0.5632
+    ],
+    "n": 602
+   },
+   "pooled_observed": {
+    "mean": 0.671,
+    "ci95": [
+     0.661,
+     0.681
+    ],
+    "n": 602
+   },
+   "state_matrix": {
+    "mean": 0.7009,
+    "ci95": [
+     0.6902,
+     0.7111
+    ],
+    "n": 602
+   },
+   "practice_only": {
+    "mean": 0.9208,
+    "ci95": [
+     0.9145,
+     0.927
+    ],
+    "n": 602
+   },
+   "logistic_climate": {
+    "mean": 0.8939,
+    "ci95": [
+     0.8878,
+     0.9002
+    ],
+    "n": 602
+   },
+   "logistic_state": {
+    "mean": 0.9426,
+    "ci95": [
+     0.9377,
+     0.9477
+    ],
+    "n": 602
+   },
+   "forest_climate": {
+    "mean": 0.929,
+    "ci95": [
+     0.9234,
+     0.9345
+    ],
+    "n": 602
+   },
+   "forest_state": {
+    "mean": 0.9471,
+    "ci95": [
+     0.9424,
+     0.9515
+    ],
+    "n": 602
+   }
+  },
+  "across_crops_paired": {
+   "state_matrix minus pooled_observed": {
+    "mean": 0.0299,
+    "ci95": [
+     0.0231,
+     0.0364
+    ],
+    "n": 602
+   },
+   "state_matrix minus shuffled_state": {
+    "mean": 0.0877,
+    "ci95": [
+     0.0804,
+     0.0953
+    ],
+    "n": 602
+   },
+   "state_matrix minus FAO": {
+    "mean": 0.149,
+    "ci95": [
+     0.1358,
+     0.162
+    ],
+    "n": 602
+   },
+   "practice_only minus state_matrix": {
+    "mean": 0.2199,
+    "ci95": [
+     0.2077,
+     0.2323
+    ],
+    "n": 602
+   },
+   "logistic_state minus practice_only": {
+    "mean": 0.0218,
+    "ci95": [
+     0.0181,
+     0.0257
+    ],
+    "n": 602
+   },
+   "forest_state minus practice_only": {
+    "mean": 0.0263,
+    "ci95": [
+     0.0213,
+     0.0315
+    ],
+    "n": 602
+   },
+   "forest_climate minus logistic_climate": {
+    "mean": 0.0351,
+    "ci95": [
+     0.0303,
+     0.0397
+    ],
+    "n": 602
+   },
+   "forest_state minus logistic_state": {
+    "mean": 0.0045,
+    "ci95": [
+     0.0009,
+     0.008
+    ],
+    "n": 602
+   }
+  },
+  "within_state_one_crop": {
+   "cells": 232,
+   "auc": {
+    "FAO": {
+     "mean": 0.5762,
+     "ci95": [
+      0.5472,
+      0.6059
+     ],
+     "n": 232
+    },
+    "pooled_observed": {
+     "mean": 0.5783,
+     "ci95": [
+      0.5574,
+      0.6005
+     ],
+     "n": 232
+    },
+    "state_matrix": {
+     "mean": 0.6024,
+     "ci95": [
+      0.5798,
+      0.6237
+     ],
+     "n": 232
+    },
+    "logistic_climate": {
+     "mean": 0.6376,
+     "ci95": [
+      0.6052,
+      0.6664
+     ],
+     "n": 232
+    },
+    "forest_climate": {
+     "mean": 0.7103,
+     "ci95": [
+      0.6846,
+      0.7345
+     ],
+     "n": 232
+    }
+   },
+   "paired": {
+    "state_matrix minus pooled_observed": {
+     "mean": 0.0241,
+     "ci95": [
+      0.0107,
+      0.038
+     ],
+     "n": 232
+    },
+    "forest_climate minus state_matrix": {
+     "mean": 0.1079,
+     "ci95": [
+      0.0799,
+      0.1354
+     ],
+     "n": 232
+    },
+    "logistic_climate minus state_matrix": {
+     "mean": 0.0353,
+     "ci95": [
+      0.0037,
+      0.0654
+     ],
+     "n": 232
+    },
+    "forest_climate minus logistic_climate": {
+     "mean": 0.0726,
+     "ci95": [
+      0.0456,
+      0.1003
+     ],
+     "n": 232
+    }
+   }
+  }
+ },
+ "spatially_blocked_folds": {
+  "districts": 602,
+  "across_crops_auc": {
+   "shuffled_state": {
+    "mean": 0.6108,
+    "ci95": [
+     0.6039,
+     0.6182
+    ],
+    "n": 602
+   },
+   "FAO": {
+    "mean": 0.551,
+    "ci95": [
+     0.5396,
+     0.5621
+    ],
+    "n": 602
+   },
+   "pooled_observed": {
+    "mean": 0.6646,
+    "ci95": [
+     0.6547,
+     0.6747
+    ],
+    "n": 602
+   },
+   "state_matrix": {
+    "mean": 0.6805,
+    "ci95": [
+     0.67,
+     0.6903
+    ],
+    "n": 602
+   },
+   "practice_only": {
+    "mean": 0.905,
+    "ci95": [
+     0.898,
+     0.9117
+    ],
+    "n": 602
+   },
+   "logistic_climate": {
+    "mean": 0.889,
+    "ci95": [
+     0.8828,
+     0.8952
+    ],
+    "n": 602
+   },
+   "logistic_state": {
+    "mean": 0.9248,
+    "ci95": [
+     0.9187,
+     0.9304
+    ],
+    "n": 602
+   },
+   "forest_climate": {
+    "mean": 0.91,
+    "ci95": [
+     0.9041,
+     0.916
+    ],
+    "n": 602
+   },
+   "forest_state": {
+    "mean": 0.9266,
+    "ci95": [
+     0.9206,
+     0.9323
+    ],
+    "n": 602
+   }
+  },
+  "across_crops_paired": {
+   "state_matrix minus pooled_observed": {
+    "mean": 0.016,
+    "ci95": [
+     0.009,
+     0.0233
+    ],
+    "n": 602
+   },
+   "state_matrix minus shuffled_state": {
+    "mean": 0.0697,
+    "ci95": [
+     0.0618,
+     0.0773
+    ],
+    "n": 602
+   },
+   "state_matrix minus FAO": {
+    "mean": 0.1295,
+    "ci95": [
+     0.1162,
+     0.1428
+    ],
+    "n": 602
+   },
+   "practice_only minus state_matrix": {
+    "mean": 0.2245,
+    "ci95": [
+     0.2124,
+     0.2375
+    ],
+    "n": 602
+   },
+   "logistic_state minus practice_only": {
+    "mean": 0.0198,
+    "ci95": [
+     0.0156,
+     0.0241
+    ],
+    "n": 602
+   },
+   "forest_state minus practice_only": {
+    "mean": 0.0215,
+    "ci95": [
+     0.0162,
+     0.0272
+    ],
+    "n": 602
+   },
+   "forest_climate minus logistic_climate": {
+    "mean": 0.021,
+    "ci95": [
+     0.0165,
+     0.0259
+    ],
+    "n": 602
+   },
+   "forest_state minus logistic_state": {
+    "mean": 0.0018,
+    "ci95": [
+     -0.0021,
+     0.0057
+    ],
+    "n": 602
+   }
+  },
+  "within_state_one_crop": {
+   "cells": 232,
+   "auc": {
+    "FAO": {
+     "mean": 0.5797,
+     "ci95": [
+      0.5522,
+      0.6078
+     ],
+     "n": 232
+    },
+    "pooled_observed": {
+     "mean": 0.5547,
+     "ci95": [
+      0.5308,
+      0.5774
+     ],
+     "n": 232
+    },
+    "state_matrix": {
+     "mean": 0.5787,
+     "ci95": [
+      0.5561,
+      0.6018
+     ],
+     "n": 232
+    },
+    "logistic_climate": {
+     "mean": 0.6099,
+     "ci95": [
+      0.5806,
+      0.6401
+     ],
+     "n": 232
+    },
+    "forest_climate": {
+     "mean": 0.6429,
+     "ci95": [
+      0.6158,
+      0.6699
+     ],
+     "n": 232
+    }
+   },
+   "paired": {
+    "state_matrix minus pooled_observed": {
+     "mean": 0.024,
+     "ci95": [
+      0.0083,
+      0.0401
+     ],
+     "n": 232
+    },
+    "forest_climate minus state_matrix": {
+     "mean": 0.0643,
+     "ci95": [
+      0.036,
+      0.0913
+     ],
+     "n": 232
+    },
+    "logistic_climate minus state_matrix": {
+     "mean": 0.0313,
+     "ci95": [
+      -0.0025,
+      0.0643
+     ],
+     "n": 232
+    },
+    "forest_climate minus logistic_climate": {
+     "mean": 0.033,
+     "ci95": [
+      0.0059,
+      0.0596
+     ],
+     "n": 232
+    }
+   }
+  }
+ }
+}

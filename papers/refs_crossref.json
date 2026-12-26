@@ -1,0 +1,134 @@
+{
+ "entries": {
+  "yadav26": {
+   "ieee": "V. B. Yadav, A. Khamparia, \"Beyond Saturated Scores: A Leakage-Aware and Disparity-Audited Evaluation Protocol for Crop Recommendation and Yield Estimation,\", *Intelligent Systems Research and Applications Journal*, vol. 2, pp. 474-497, 2026, doi: 10.59543/mwg5gs97.",
+   "type": "journal-article",
+   "authors_found": 2
+  },
+  "lobo08": {
+   "ieee": "J. M. Lobo, A. Jiménez‐Valverde, R. Real, \"AUC: a misleading measure of the performance of predictive distribution models,\", *Global Ecology and Biogeography*, vol. 17, no. 2, pp. 145-151, 2007, doi: 10.1111/j.1466-8238.2007.00358.x.",
+   "type": "journal-article",
+   "authors_found": 3
+  },
+  "jv12": {
+   "ieee": "A. Jiménez‐Valverde, \"Insights into the area under the receiver operating characteristic curve (AUC) as a discrimination measure in species distribution modelling,\", *Global Ecology and Biogeography*, vol. 21, no. 4, pp. 498-507, 2011, doi: 10.1111/j.1466-8238.2011.00683.x.",
+   "type": "journal-article",
+   "authors_found": 1
+  },
+  "sofaer19": {
+   "ieee": "H. R. Sofaer, J. A. Hoeting, C. S. Jarnevich, \"The area under the precision‐recall curve as a performance metric for rare binary events,\", *Methods in Ecology and Evolution*, vol. 10, no. 4, pp. 565-577, 2019, doi: 10.1111/2041-210x.13140.",
+   "type": "journal-article",
+   "authors_found": 3
+  },
+  "allouche06": {
+   "ieee": "O. ALLOUCHE, A. TSOAR, R. KADMON, \"Assessing the accuracy of species distribution models: prevalence, kappa and the true skill statistic (TSS),\", *Journal of Applied Ecology*, vol. 43, no. 6, pp. 1223-1232, 2006, doi: 10.1111/j.1365-2664.2006.01214.x.",
+   "type": "journal-article",
+   "authors_found": 3
+  },
+  "leroy18": {
+   "ieee": "B. Leroy, R. Delsol, B. Hugueny, C. N. Meynard, C. Barhoumi, M. Barbet‐Massin et al., \"Without quality presence–absence data, discrimination metrics such as\n                    TSS\n                    can be misleading measures of model performance,\", *Journal of Biogeography*, vol. 45, no. 9, pp. 1994-2002, 2018, doi: 10.1111/jbi.13402.",
+   "type": "journal-article",
+   "authors_found": 7
+  },
+  "fourcade18": {
+   "ieee": "Y. Fourcade, A. G. Besnard, J. Secondi, \"Paintings predict the distribution of species, or the challenge of selecting environmental predictors and evaluation statistics,\", *Global Ecology and Biogeography*, vol. 27, no. 2, pp. 245-256, 2017, doi: 10.1111/geb.12684.",
+   "type": "journal-article",
+   "authors_found": 3
+  },
+  "beale08": {
+   "ieee": "C. M. Beale, J. J. Lennon, A. Gimona, \"Opening the climate envelope reveals no macroscale associations with climate in European birds,\", *Proceedings of the National Academy of Sciences*, vol. 105, no. 39, pp. 14908-14912, 2008, doi: 10.1073/pnas.0803506105.",
+   "type": "journal-article",
+   "authors_found": 3
+  },
+  "bahn07": {
+   "ieee": "V. Bahn, B. J. McGill, \"Can niche‐based distribution models outperform spatial interpolation?,\", *Global Ecology and Biogeography*, vol. 16, no. 6, pp. 733-742, 2007, doi: 10.1111/j.1466-8238.2007.00331.x.",
+   "type": "journal-article",
+   "authors_found": 2
+  },
+  "ploton20": {
+   "ieee": "P. Ploton, F. Mortier, M. Réjou-Méchain, N. Barbier, N. Picard, V. Rossi et al., \"Spatial validation reveals poor predictive performance of large-scale ecological mapping models,\", *Nature Communications*, vol. 11, no. 1, Art. no. 4540, 2020, doi: 10.1038/s41467-020-18321-y.",
+   "type": "journal-article",
+   "authors_found": 13
+  },
+  "koldas25": {
+   "ieee": "D. Koldasbayeva, A. Zaytsev, \"Foundation for unbiased cross-validation of spatio-temporal models for Species Distribution Modeling,\", *Ecological Informatics*, vol. 92, pp. 103521, 2025, doi: 10.1016/j.ecoinf.2025.103521.",
+   "type": "journal-article",
+   "authors_found": 2
+  },
+  "valavi19": {
+   "ieee": "R. Valavi, J. Elith, J. J. Lahoz‐Monfort, G. Guillera‐Arroita, \"block\n                    CV\n                    : An\n                    r\n                    package for generating spatially or environmentally separated folds for\n                    k\n                    ‐fold cross‐validation of species distribution models,\", *Methods in Ecology and Evolution*, vol. 10, no. 2, pp. 225-232, 2018, doi: 10.1111/2041-210x.13107.",
+   "type": "journal-article",
+   "authors_found": 4
+  },
+  "moller21": {
+   "ieee": "A. B. Møller, V. L. Mulder, G. B. M. Heuvelink, N. M. Jacobsen, M. H. Greve, \"Can We Use Machine Learning for Agricultural Land Suitability Assessment?,\", *Agronomy*, vol. 11, no. 4, pp. 703, 2021, doi: 10.3390/agronomy11040703.",
+   "type": "journal-article",
+   "authors_found": 5
+  },
+  "rv13": {
+   "ieee": "J. Ramirez-Villegas, A. Jarvis, P. Läderach, \"Empirical approaches for assessing impacts of climate change on agriculture: The EcoCrop model and a case study with grain sorghum,\", *Agricultural and Forest Meteorology*, vol. 170, pp. 67-78, 2013, doi: 10.1016/j.agrformet.2011.09.005.",
+   "type": "journal-article",
+   "authors_found": 3
+  },
+  "jahanshiri20": {
+   "ieee": "E. Jahanshiri, N. M. Mohd Nizar, T. A. S. Tengku Mohd Suhairi, P. J. Gregory, A. S. Mohamed, E. M. Wimalasiri et al., \"A Land Evaluation Framework for Agricultural Diversification,\", *Sustainability*, vol. 12, no. 8, pp. 3110, 2020, doi: 10.3390/su12083110.",
+   "type": "journal-article",
+   "authors_found": 7
+  },
+  "heikonen25": {
+   "ieee": "S. Heikonen, M. Heino, M. Jalava, S. Siebert, D. Viviroli, M. Kummu, \"Climate change threatens crop diversity at low latitudes,\", *Nature Food*, vol. 6, no. 4, pp. 331-342, 2025, doi: 10.1038/s43016-025-01135-w.",
+   "type": "journal-article",
+   "authors_found": 6
+  },
+  "kummu21": {
+   "ieee": "M. Kummu, M. Heino, M. Taka, O. Varis, D. Viviroli, \"Climate change risks pushing one-third of global food production outside the safe climatic space,\", *One Earth*, vol. 4, no. 5, pp. 720-729, 2021, doi: 10.1016/j.oneear.2021.04.017.",
+   "type": "journal-article",
+   "authors_found": 5
+  },
+  "sloat20": {
+   "ieee": "L. L. Sloat, S. J. Davis, J. S. Gerber, F. C. Moore, D. K. Ray, P. C. West et al., \"Climate adaptation by crop migration,\", *Nature Communications*, vol. 11, no. 1, Art. no. 1243, 2020, doi: 10.1038/s41467-020-15076-4.",
+   "type": "journal-article",
+   "authors_found": 7
+  },
+  "fh79": {
+   "ieee": "R. E. Fay, R. A. Herriot, \"Estimates of Income for Small Places: An Application of James-Stein Procedures to Census Data,\", *Journal of the American Statistical Association*, vol. 74, no. 366a, pp. 269-277, 1979, doi: 10.1080/01621459.1979.10482505.",
+   "type": "journal-article",
+   "authors_found": 2
+  },
+  "em73": {
+   "ieee": "B. Efron, C. Morris, \"Stein's Estimation Rule and its Competitors—An Empirical Bayes Approach,\", *Journal of the American Statistical Association*, vol. 68, no. 341, pp. 117-130, 1973, doi: 10.1080/01621459.1973.10481350.",
+   "type": "journal-article",
+   "authors_found": 2
+  },
+  "drs05": {
+   "ieee": "G. S. Datta, J. N. K. Rao, D. D. Smith, \"On measuring the variability of small area estimators under a basic area level model,\", *Biometrika*, vol. 92, no. 1, pp. 183-196, 2005, doi: 10.1093/biomet/92.1.183.",
+   "type": "journal-article",
+   "authors_found": 3
+  },
+  "buhlmann67": {
+   "ieee": "H. Bühlmann, \"Experience Rating and Credibility,\", *ASTIN Bulletin*, vol. 4, no. 3, pp. 199-207, 1967, doi: 10.1017/s0515036100008989.",
+   "type": "journal-article",
+   "authors_found": 1
+  },
+  "prity24": {
+   "ieee": "F. S. Prity, M. M. Hasan, S. H. Saif, M. M. Hossain, S. H. Bhuiyan, M. A. Islam et al., \"Enhancing Agricultural Productivity: A Machine Learning Approach to Crop Recommendations,\", *Human-Centric Intelligent Systems*, vol. 4, no. 4, pp. 497-510, 2024, doi: 10.1007/s44230-024-00081-3.",
+   "type": "journal-article",
+   "authors_found": 7
+  },
+  "mah24": {
+   "ieee": "Y. Mahale, N. Khan, K. Kulkarni, S. A. Wagle, P. Pareek, K. Kotecha et al., \"Crop recommendation and forecasting system for Maharashtra using machine learning with LSTM: a novel expectation-maximization technique,\", *Discover Sustainability*, vol. 5, no. 1, Art. no. 134, 2024, doi: 10.1007/s43621-024-00292-5.",
+   "type": "journal-article",
+   "authors_found": 8
+  },
+  "imlapc22": {
+   "ieee": "C. R, D. Ashoka, A. P. B V, \"IMLAPC: Interfused Machine Learning Approach for Prediction of Crops,\", *Revue d'Intelligence Artificielle*, vol. 36, no. 1, pp. 169-174, 2022, doi: 10.18280/ria.360120.",
+   "type": "journal-article",
+   "authors_found": 3
+  }
+ },
+ "failed": {
+  "roberts17": "HTTP Error 429: Too Many Requests",
+  "dld21": "HTTP Error 429: Too Many Requests",
+  "shc26": "HTTP Error 404: Not Found"
+ }
+}
