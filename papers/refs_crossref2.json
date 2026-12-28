@@ -1,0 +1,200 @@
+{
+ "elith06": {
+  "title": "Novel methods improve prediction of species’ distributions from occurrence data",
+  "venue": "Ecography",
+  "vol": "29",
+  "issue": "2",
+  "page": "129-151",
+  "year": 2006,
+  "pubprint": 2006,
+  "authors": [
+   "Jane Elith*",
+   "Catherine H. Graham*",
+   "Robert P. Anderson",
+   "Miroslav Dudík",
+   "Simon Ferrier",
+   "Antoine Guisan",
+   "Robert J. Hijmans",
+   "Falk Huettmann",
+   "John R. Leathwick",
+   "Anthony Lehmann",
+   "Jin Li",
+   "Lucia G. Lohmann",
+   "Bette A. Loiselle",
+   "Glenn Manion",
+   "Craig Moritz",
+   "Miguel Nakamura",
+   "Yoshinori Nakazawa",
+   "Jacob McC. M. Overton",
+   "A. Townsend Peterson",
+   "Steven J. Phillips",
+   "Karen Richardson",
+   "Ricardo Scachetti‐Pereira",
+   "Robert E. Schapire",
+   "Jorge Soberón",
+   "Stephen Williams",
+   "Mary S. Wisz",
+   "Niklaus E. Zimmermann"
+  ],
+  "doi": "10.1111/j.2006.0906-7590.04596.x"
+ },
+ "meyerpebesma21": {
+  "title": "Predicting into unknown space? Estimating the area of applicability of spatial prediction models",
+  "venue": "Methods in Ecology and Evolution",
+  "vol": "12",
+  "issue": "9",
+  "page": "1620-1633",
+  "year": 2021,
+  "pubprint": 2021,
+  "authors": [
+   "Hanna Meyer",
+   "Edzer Pebesma"
+  ],
+  "doi": "10.1111/2041-210x.13650"
+ },
+ "meyer18": {
+  "title": "Improving performance of spatio-temporal machine learning models using forward feature selection and target-oriented validation",
+  "venue": "Environmental Modelling &amp; Software",
+  "vol": "101",
+  "issue": null,
+  "page": "1-9",
+  "year": 2018,
+  "pubprint": 2018,
+  "authors": [
+   "Hanna Meyer",
+   "Christoph Reudenbach",
+   "Tomislav Hengl",
+   "Marwan Katurji",
+   "Thomas Nauss"
+  ],
+  "doi": "10.1016/j.envsoft.2017.12.001"
+ },
+ "raomolina15": {
+  "title": "Small Area Estimation",
+  "venue": "Wiley",
+  "vol": null,
+  "issue": null,
+  "page": null,
+  "year": 2015,
+  "pubprint": 2015,
+  "authors": [
+   "J.N.K. Rao",
+   "Isabel Molina"
+  ],
+  "doi": "10.1002/9781118735855"
+ },
+ "buhlmann69": {
+  "title": "Experience rating and credibility",
+  "venue": "ASTIN Bulletin",
+  "vol": "5",
+  "issue": "2",
+  "page": "157-165",
+  "year": 1969,
+  "pubprint": 1969,
+  "authors": [
+   "Hans Bühlmann"
+  ],
+  "doi": "10.1017/s0515036100008023"
+ },
+ "cremonesi10": {
+  "title": "Performance of recommender algorithms on top-n recommendation tasks",
+  "venue": "Proceedings of the fourth ACM conference on Recommender systems",
+  "vol": null,
+  "issue": null,
+  "page": "39-46",
+  "year": 2010,
+  "pubprint": 2010,
+  "authors": [
+   "Paolo Cremonesi",
+   "Yehuda Koren",
+   "Roberto Turrin"
+  ],
+  "doi": "10.1145/1864708.1864721"
+ },
+ "tiwari26": {
+  "title": "Assessing the Geographic and Temporal Generalization of Machine Learning Models for Wheat Grain Yield Prediction in Eastern India",
+  "venue": "Advances in Biological Sciences Research",
+  "vol": null,
+  "issue": null,
+  "page": "681-693",
+  "year": 2026,
+  "pubprint": 2026,
+  "authors": [
+   "Ranjana Tiwari",
+   "Gaurav Kumar",
+   "Sonal Raj",
+   "T. P. Rathour",
+   "Rakesh Srivastava"
+  ],
+  "doi": "10.2991/978-94-6239-901-3_37"
+ },
+ "koldas25": {
+  "title": "Foundation for unbiased cross-validation of spatio-temporal models for Species Distribution Modeling",
+  "venue": "Ecological Informatics",
+  "vol": "92",
+  "issue": null,
+  "page": "103521",
+  "year": 2025,
+  "pubprint": 2025,
+  "authors": [
+   "Diana Koldasbayeva",
+   "Alexey Zaytsev"
+  ],
+  "doi": "10.1016/j.ecoinf.2025.103521"
+ },
+ "ploton20": {
+  "title": "Spatial validation reveals poor predictive performance of large-scale ecological mapping models",
+  "venue": "Nature Communications",
+  "vol": "11",
+  "issue": "1",
+  "page": "4540",
+  "year": 2020,
+  "pubprint": null,
+  "authors": [
+   "Pierre Ploton",
+   "Frédéric Mortier",
+   "Maxime Réjou-Méchain",
+   "Nicolas Barbier",
+   "Nicolas Picard",
+   "Vivien Rossi",
+   "Carsten Dormann",
+   "Guillaume Cornu",
+   "Gaëlle Viennois",
+   "Nicolas Bayol",
+   "Alexei Lyapustin",
+   "Sylvie Gourlet-Fleury",
+   "Raphaël Pélissier"
+  ],
+  "doi": "10.1038/s41467-020-18321-y"
+ },
+ "fourcade18": {
+  "title": "Paintings predict the distribution of species, or the challenge of selecting environmental predictors and evaluation statistics",
+  "venue": "Global Ecology and Biogeography",
+  "vol": "27",
+  "issue": "2",
+  "page": "245-256",
+  "year": 2017,
+  "pubprint": 2018,
+  "authors": [
+   "Yoan Fourcade",
+   "Aurélien G. Besnard",
+   "Jean Secondi"
+  ],
+  "doi": "10.1111/geb.12684"
+ },
+ "beale08": {
+  "title": "Opening the climate envelope reveals no macroscale associations with climate in European birds",
+  "venue": "Proceedings of the National Academy of Sciences",
+  "vol": "105",
+  "issue": "39",
+  "page": "14908-14912",
+  "year": 2008,
+  "pubprint": 2008,
+  "authors": [
+   "Colin M. Beale",
+   "Jack J. Lennon",
+   "Alessandro Gimona"
+  ],
+  "doi": "10.1073/pnas.0803506105"
+ }
+}

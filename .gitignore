@@ -78,3 +78,12 @@ app/web/engine-data.json
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+
+# raw third-party data (licences unresolved; never commit)
+data_raw/
+
+# LaTeX build artefacts
+papers/latex/**/*.aux
+papers/latex/**/*.log
+papers/latex/**/*.out
+papers/latex/**/build.log

@@ -16,7 +16,8 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-APY = Path(os.environ.get("APY_CSV", "/tmp/claude-0/s/839114907850/scratchpad/state_data_probe/keep/crop_production_APY_1997_2015.csv"))
+_LOCAL = ROOT / "data_raw" / "crop_production_APY_1997_2015.csv"          # put the APY file here (not committed; see papers/REPRODUCE.md)
+APY = Path(os.environ.get("APY_CSV", str(_LOCAL if _LOCAL.exists() else "/tmp/claude-0/s/839114907850/scratchpad/state_data_probe/keep/crop_production_APY_1997_2015.csv")))
 PLACES = json.loads((ROOT / "lovable-app/src/data/places.json").read_text())
 ENGINE = json.loads((ROOT / "lovable-app/src/data/engine-data.json").read_text())
 OUT_MATRIX = ROOT / "lovable-app/src/data/state-matrices.json"
@@ -24,7 +25,7 @@ OUT_EVAL = ROOT / "knowledge/evaluation.json"
 
 YEARS = range(2001, 2015)            # overlap of the crop file (to 2015, thin at the end) and the 2001-2025 climate normals
 MIN_DISTRICTS = 5                    # fewer districts than this -> keep the national matrix for that crop in that state
-SHRINK_K = 20.0                      # state weight = n / (n + K); K=20 was best in the sweep (evaluation_extended.json), K=10 is close
+SHRINK_K = 20.0                      # state weight = n / (n + K); K=20 was fixed from an early sweep; K=5..20 agree within 0.001 and nested CV picks 5 (evaluation_revision.json)
 PRESENT_SHARE = 0.005                # a crop counts as "grown" in a district above 0.5% of its cropped area
 FOLDS, SEED = 5, 0
 DAYS = [31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]

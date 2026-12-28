@@ -1,0 +1,131 @@
+{
+ "analysed_districts_in_matched_states": 602,
+ "envelope_info": {
+  "rice": {
+   "nat": [
+    1000.0,
+    1500.0,
+    2000.0,
+    4000.0
+   ],
+   "states": [
+    "Uttar Pradesh",
+    "Madhya Pradesh",
+    "Bihar",
+    "Maharashtra",
+    "Tamil Nadu",
+    "Karnataka",
+    "Odisha"
+   ],
+   "bands": {
+    "Uttar Pradesh": [
+     700.56,
+     887.69,
+     1160.22,
+     1439.06
+    ],
+    "Madhya Pradesh": [
+     850.6,
+     1026.7,
+     1341.83,
+     1573.05
+    ],
+    "Bihar": [
+     834.63,
+     999.36,
+     1226.17,
+     1581.72
+    ],
+    "Maharashtra": [
+     779.91,
+     1124.33,
+     1446.77,
+     2182.82
+    ],
+    "Tamil Nadu": [
+     742.61,
+     947.46,
+     1217.77,
+     1604.15
+    ],
+    "Karnataka": [
+     616.57,
+     788.42,
+     1877.95,
+     2833.03
+    ],
+    "Odisha": [
+     1045.63,
+     1206.01,
+     1509.27,
+     1916.56
+    ]
+   }
+  },
+  "cotton": {
+   "nat": [
+    15.0,
+    22.0,
+    36.0,
+    42.0
+   ],
+   "states": [
+    "Uttar Pradesh",
+    "Rajasthan",
+    "Tamil Nadu",
+    "Madhya Pradesh",
+    "Maharashtra",
+    "Karnataka",
+    "Assam"
+   ],
+   "bands": {
+    "Uttar Pradesh": [
+     24.63,
+     25.54,
+     34.36,
+     36.42
+    ],
+    "Rajasthan": [
+     25.21,
+     26.61,
+     34.48,
+     36.81
+    ],
+    "Tamil Nadu": [
+     24.39,
+     25.73,
+     29.28,
+     32.65
+    ],
+    "Madhya Pradesh": [
+     24.22,
+     24.96,
+     30.9,
+     33.39
+    ],
+    "Maharashtra": [
+     24.07,
+     24.73,
+     30.64,
+     33.55
+    ],
+    "Karnataka": [
+     23.48,
+     24.37,
+     27.87,
+     31.92
+    ],
+    "Assam": [
+     23.53,
+     24.2,
+     28.81,
+     31.56
+    ]
+   }
+  }
+ },
+ "envelope_count": [
+  500,
+  27
+ ]
+}
