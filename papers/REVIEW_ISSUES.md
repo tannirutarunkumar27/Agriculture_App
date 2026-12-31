@@ -45,7 +45,7 @@ Legend: **Fixed** = changed in the new papers or code; **Re-analysed** = new exp
 | 13 | C: "most of the gap is local prevalence" contradicted by climate-only classifiers (5) | **Fixed**: sentence removed; classifiers reported as they are |
 | 14 | Label threshold fixed at 0.5% (9) | **Re-analysed**: 0.1, 1 and 2% (Table 5); conclusions stable |
 | 15 | Out-of-time and ICRISAT checks are weaker than they sound (2, 3) | **Fixed** (text) : stated as label-only change and overlapping statistics; **Open**: a truly independent dataset |
-| 16 | Spatial blocks only separate neighbours inside a state (2, 3) | **Fixed** (text, limitation); **Open**: cross-border blocks |
+| 16 | Spatial blocks only separate neighbours inside a state (2, 3) | **Re-analysed** (follow-up): national blocks hold out whole regions. Prevalence falls from 0.921 to 0.630 and the presence indicator to 0.596; state, pooled and FAO-style scores are 0.633, 0.630 and 0.576. Both papers now state that state-level lookups are interpolation tools |
 | 17 | Within-state test pools differently fitted fold models; overlapping cells; practice row artefact (2, 3) | **Fixed** (text, caveats, state-level intervals) |
 | 18 | Licence statements contradict each other; C "released with the app" vs "wait" (4, 10) | **Fixed**: one consistent availability statement; no stand-alone release of state tables; **Open**: read original licences |
 | 19 | Conflict-of-interest, intended-use and ethics statements missing (10) | **Fixed**: added to both papers |
@@ -72,7 +72,7 @@ Legend: **Fixed** = changed in the new papers or code; **Re-analysed** = new exp
 ## Still open (cannot be closed from this session)
 1. Original licences: APY (government data), ICRISAT terms, NASA POWER licence, Ecocrop terms; the repository also contains committed Kaggle raw CSVs under `KG-Hybrid/data/raw/` that conflict with the "do not republish" advice.
 2. Scopus / Google Scholar novelty sweep; read Yadav 2026 and Buhlmann in full; confirm NASA POWER reference text and version; Ecocrop URL and access date.
-3. Raw-Ecocrop threshold test; rainfed-only rainfall test; cross-border spatial blocks; an independent second dataset.
+3. Raw-Ecocrop threshold test; rainfed-only rainfall test; an independent second dataset.
 4. Native-speaker review of the translated cautions (11 languages); affiliations and supervisor in the author block.
 5. An independent reproduction by someone outside the team.
 

@@ -14,7 +14,7 @@
 \maketitle
 
 \begin{abstract}
-Crop recommenders and suitability priors are often judged by how well they separate crops that are grown in a place from crops that are not. Using crop-area records for 602 Indian districts (2001--2014), we show that this test mainly rewards knowledge of what is commonly grown nearby. Scored by the area under the ROC curve (AUC) per district, a lookup of each crop's share of its state's cropped area reaches 0.921, and a climate-free indicator of whether the state records the crop at all reaches 0.830. A national table of FAO-style temperature and rainfall thresholds reaches 0.552; envelopes learned from observed area reach 0.671 (pooled over India) and 0.701 (per state); a climate-only random forest reaches 0.929. The per-state advantage over the pooled envelope depends on giving it the state's own growing season (+0.030 with it, +0.006 without it). For one crop in one state, a question that prevalence cannot answer, thresholds and envelopes are weak (AUC 0.576--0.602 with random folds, 0.580 and 0.579 with spatial blocks) and a climate-only random forest reaches 0.710 (0.643). Presence in area records is not agronomic suitability. We recommend that studies scoring suitability priors by presence report a prevalence baseline, a climate-free presence baseline and a within-state test.
+Crop recommenders and suitability priors are often judged by how well they separate crops that are grown in a place from crops that are not. Using crop-area records for 602 Indian districts (2001--2014), we show that this test mainly rewards knowledge of what is commonly grown nearby. Scored by the area under the ROC curve (AUC) per district, a lookup of each crop's share of its state's cropped area reaches 0.921, and a climate-free indicator of whether the state records the crop at all reaches 0.830. A national table of FAO-style temperature and rainfall thresholds reaches 0.552; envelopes learned from observed area reach 0.671 (pooled over India) and 0.701 (per state); a climate-only random forest reaches 0.929. The per-state advantage over the pooled envelope depends on giving it the state's own growing season (+0.030 with it, +0.006 without it). For one crop in one state, a question that prevalence cannot answer, thresholds and envelopes are weak (AUC 0.576--0.602 with random folds, 0.580 and 0.579 with spatial blocks) and a climate-only random forest reaches 0.710 (0.643). When whole regions are held out together, prevalence falls to 0.630 and none of the methods run exceeds 0.633, so these baselines are interpolation tools. Presence in area records is not agronomic suitability. We recommend that studies scoring suitability priors by presence report a prevalence baseline, a climate-free presence baseline and a within-state test.
 \end{abstract}
 
 \noindent\textbf{Keywords:} crop suitability; evaluation; baselines; AUC; spatial cross-validation; FAO Ecocrop; India
@@ -57,7 +57,7 @@ Which crops suit a place? Many crop recommenders and suitability tools answer wi
 
 \paragraph{Second dataset.} For replication we use 17 crops and 259 districts of the ICRISAT District Level Database \cite{dld21}. It is built from overlapping official statistics, so it is a check of robustness to file and crop set, not an independent test.
 
-\section{Methods}
+\section{Methods}\label{sec:methods}
 \begin{figure}[t]
 \centering\includegraphics[width=0.98\linewidth]{figures/fig_design.pdf}
 \caption{Study design. Priors and baselines are scored for each district and crop against one label. Two tests ask different questions, and the validation protocols apply to both.}\label{fig:design}
@@ -67,7 +67,7 @@ Which crops suit a place? Many crop recommenders and suitability tools answer wi
 
 \paragraph{Tests.} \emph{Test 1}: for each held-out district, the AUC of the scores across crops, with grown crops as positives; we average over districts. Districts in which all or none of the scored crops are grown are skipped, and tied scores receive half credit; because a trapezoid score is exactly zero outside the envelope, many envelope scores tie, which makes envelope AUCs coarse. \emph{Test 2}: for each state--crop cell with at least three growing and three non-growing held-out districts (232 cells), the AUC across districts; we average over cells.
 
-\paragraph{Protocols.} (a) \emph{Random folds}: five folds within each state. (b) \emph{Spatial blocks}: inside each state, districts are clustered by centroid (k-means, up to five clusters, fewer in small states; states too small to cluster use random folds) and each cluster is one test fold. (c) \emph{Out of time}: on the same held-out districts, fit with labels of 2001--2008 and score labels of 2009--2014; climate normals are fixed, so only the labels change. (d) \emph{ICRISAT}. Every quantity (envelopes, shares, seasons, classifiers) is fitted on training districts only.
+\paragraph{Protocols.} (a) \emph{Random folds}: five folds within each state. (b) \emph{Spatial blocks}: inside each state, districts are clustered by centroid (k-means, up to five clusters, fewer in small states; states too small to cluster use random folds) and each cluster is one test fold. (b$'$) \emph{National blocks}: k-means with five clusters over all district centroids, each cluster one test fold, so whole regions are held out together and states can be split; state-level shares and seasons then come from other regions. (c) \emph{Out of time}: on the same held-out districts, fit with labels of 2001--2008 and score labels of 2009--2014; climate normals are fixed, so only the labels change. (d) \emph{ICRISAT}. Every quantity (envelopes, shares, seasons, classifiers) is fitted on training districts only.
 
 \paragraph{Statistics.} Intervals are 95\% percentile bootstrap intervals, resampling either districts or, to respect clustering, whole states (32 clusters). Differences are paired. We apply no multiplicity correction; intervals are descriptive and we avoid the word ``significant''. $K$ was fixed at 20 in advance of this paper; Section~\ref{sec:sens} also reports $K$ chosen by nested cross-validation.
 
@@ -75,22 +75,22 @@ Which crops suit a place? Many crop recommenders and suitability tools answer wi
 \subsection{Across crops, prevalence and presence dominate}
 \begin{table}[t]
 \centering\small
-\caption{Mean per-district AUC across 25 crops (Test 1). Intervals: bootstrap over states for rows marked with no symbol; $^\dagger$ bootstrap over districts (classifiers were not re-run with state-level resampling). Chance is 0.5.}\label{tab:main}
-\begin{tabular}{@{}p{5.6cm}cc@{}}\toprule
-Method & Random folds & Spatial blocks\\\midrule
-FAO-style thresholds (state season) & 0.552 (0.513 to 0.593) & 0.551 (0.514 to 0.592)\\
-FAO-style, national season & 0.570 (0.540 to 0.601) & 0.566 (0.536 to 0.599)\\
-Shuffled-state placebo (state season) & 0.588 (0.569 to 0.608) & 0.582 (0.566 to 0.601)\\
-Pooled observed envelope (state season) & 0.671 (0.640 to 0.697) & 0.665 (0.634 to 0.692)\\
-Pooled envelope, national season & 0.673 (0.646 to 0.699) & 0.667 (0.641 to 0.690)\\
-State envelope (state season) & 0.701 (0.678 to 0.721) & 0.680 (0.659 to 0.700)\\
-State envelope, national season & 0.679 (0.658 to 0.701) & 0.664 (0.642 to 0.686)\\\midrule
-State records the crop (no climate) & 0.830 (0.806 to 0.855) & 0.820 (0.797 to 0.845)\\
-Crop's share of state land (no climate) & 0.921 (0.901 to 0.940) & 0.905 (0.882 to 0.927)\\\midrule
-Logistic regression, climate only$^\dagger$ & 0.894 (0.888 to 0.900) & 0.889 (0.883 to 0.895)\\
-Random forest, climate only$^\dagger$ & 0.929 (0.923 to 0.934) & 0.910 (0.904 to 0.916)\\
-Logistic regression + state$^\dagger$ & 0.943 (0.938 to 0.948) & 0.925 (0.919 to 0.930)\\
-Random forest + state$^\dagger$ & 0.947 (0.942 to 0.952) & 0.927 (0.921 to 0.932)\\\bottomrule
+\caption{Mean per-district AUC across 25 crops (Test 1). Intervals: bootstrap over states for rows marked with no symbol; $^\dagger$ bootstrap over districts (classifiers were not re-run with state-level resampling). Chance is 0.5. National blocks hold out whole regions (Section~\ref{sec:methods}).}\label{tab:main}
+\begin{tabular}{@{}p{4.4cm}ccc@{}}\toprule
+Method & Random folds & Spatial blocks & National blocks\\\midrule
+FAO-style thresholds (state season) & 0.552 (0.513 to 0.593) & 0.551 (0.514 to 0.592) & 0.576 (0.543 to 0.615)\\
+FAO-style, national season & 0.570 (0.540 to 0.601) & 0.566 (0.536 to 0.599) & 0.573 (0.543 to 0.608)\\
+Shuffled-state placebo (state season) & 0.588 (0.569 to 0.608) & 0.582 (0.566 to 0.601) & 0.577 (0.556 to 0.597)\\
+Pooled observed envelope (state season) & 0.671 (0.640 to 0.697) & 0.665 (0.634 to 0.692) & 0.630 (0.594 to 0.663)\\
+Pooled envelope, national season & 0.673 (0.646 to 0.699) & 0.667 (0.641 to 0.690) & 0.616 (0.586 to 0.648)\\
+State envelope (state season) & 0.701 (0.678 to 0.721) & 0.680 (0.659 to 0.700) & 0.633 (0.597 to 0.664)\\
+State envelope, national season & 0.679 (0.658 to 0.701) & 0.664 (0.642 to 0.686) & 0.616 (0.586 to 0.647)\\\midrule
+State records the crop (no climate) & 0.830 (0.806 to 0.855) & 0.820 (0.797 to 0.845) & 0.596 (0.530 to 0.656)\\
+Crop's share of state land (no climate) & 0.921 (0.901 to 0.940) & 0.905 (0.882 to 0.927) & 0.630 (0.544 to 0.709)\\\midrule
+Logistic regression, climate only$^\dagger$ & 0.894 (0.888 to 0.900) & 0.889 (0.883 to 0.895) & not run\\
+Random forest, climate only$^\dagger$ & 0.929 (0.923 to 0.934) & 0.910 (0.904 to 0.916) & not run\\
+Logistic regression + state$^\dagger$ & 0.943 (0.938 to 0.948) & 0.925 (0.919 to 0.930) & not run\\
+Random forest + state$^\dagger$ & 0.947 (0.942 to 0.952) & 0.927 (0.921 to 0.932) & not run\\\bottomrule
 \end{tabular}
 \end{table}
 
@@ -101,7 +101,9 @@ Table~\ref{tab:main} and Figure~\ref{fig:ladder} give the main comparison (Figur
 \caption{Mean per-district AUC across 25 crops for all methods, ordered by the random-fold value. Filled markers: random held-out districts; open markers: spatially blocked folds; bars: 95\% bootstrap intervals over districts. Methods without climate (presence indicator, prevalence) rank above the trapezoid envelopes.}\label{fig:ladder}
 \end{figure}
 
-With spatial blocks every envelope method loses a little, the order is unchanged, and the state envelope's lead over the pooled one shrinks (Table~\ref{tab:main}). FAO-style thresholds remain far below observed envelopes: the pooled envelope with the national season is +0.103 (+0.070 to +0.141) above FAO-style thresholds scored the same way (random folds; interval over states).
+With spatial blocks inside states every envelope method loses a little, the order is unchanged, and the state envelope's lead over the pooled one shrinks (Table~\ref{tab:main}). FAO-style thresholds remain far below observed envelopes: the pooled envelope with the national season is +0.103 (+0.070 to +0.141) above FAO-style thresholds scored the same way (random folds; interval over states).
+
+\paragraph{Holding out whole regions.} With national blocks (last column of Table~\ref{tab:main}) the picture changes. The prevalence lookup falls to 0.630 and the presence indicator to 0.596, because most of a held-out district's state is held out with it; the state envelope scores 0.633, the pooled envelope 0.630 and FAO-style thresholds 0.576. Observed envelopes keep a modest lead over thresholds (pooled minus FAO-style with the national season +0.043 (+0.008 to +0.084)), and the state envelope is level with the pooled one (+0.003 ($-$0.005 to +0.011)). In the within-state test, FAO-style thresholds, the pooled envelope and the state envelope score 0.595, 0.569 and 0.574. State-level lookups are therefore interpolation tools: they work when other districts of the same state are known, not for a new region.
 
 \subsection{The state envelope's advantage depends on the state's own season}
 Table~\ref{tab:season} separates the envelope from the season. With the state season, the state envelope is +0.030 above the pooled envelope with random folds (interval over states +0.015 to +0.045) and +0.016 with spatial blocks ($-$0.002 to +0.034). With the national season, which carries no state information, the difference is +0.006 ($-$0.018 to +0.029) and $-$0.004 ($-$0.026 to +0.020). The state season is derived from where the crop is recorded in the state's training districts, so it carries label information of its own; the envelope itself adds little once that information is withheld. The state envelope beats a shuffled-state placebo with either season (+0.113 and +0.086, random folds), so the state's own data matter, but this contrast mostly reflects that another state's envelope is a poor description of this state.
@@ -186,6 +188,8 @@ Among growing districts, the Spearman correlation of score with district yield, 
 \section{Discussion}
 \paragraph{What presence AUC measures.} A district grows a few crops that cover most of its area, and these are largely the crops that dominate the state. A model that knows only the state's crop mix therefore ranks crops well within a district, and even a climate-free ``is this crop recorded in the state'' indicator beats a trapezoid envelope. A suitability prior scored by presence should be compared with such baselines; otherwise the AUC mostly reports local practice.
 
+\paragraph{Interpolation versus extrapolation.} Which benchmark is relevant depends on the use. Recommending crops in a state with recorded districts is an interpolation task, and prevalence and presence baselines are very strong. Recommending for a region with no records is extrapolation; there every method, including prevalence, is near 0.630 and only observed envelopes keep a clear lead over thresholds.
+
 \paragraph{Realized versus potential.} Ecocrop-style tables describe where a crop can grow, whereas area records show where it is grown, which also reflects markets, subsidies, irrigation and habit. A threshold table scoring poorly against area records is therefore not necessarily wrong about biology \cite{jv12}. Annual rainfall in particular is a poor descriptor for irrigated crops: Figure~\ref{fig:env} shows rice-rainfall optimum bands of 788--1206 mm to 1160--1878 mm in the seven states with the most rice districts, against a national optimum of 1500--2000 mm. Such bands describe where rice is grown with irrigation and should not be read as agronomic advice.
 
 \begin{figure}[t]
@@ -201,7 +205,7 @@ Among growing districts, the Spearman correlation of score with district yield, 
 \item \textbf{Scope.} One country, district aggregates, 2001--2014 labels, two climate variables from reanalysis values at district centroids (which may misfit hill districts), and no soil or irrigation variables in this paper.
 \item \textbf{App-derived thresholds.} The FAO-style table is the app's table; some entries are wide absolute extremes (for example very high maximum rainfall), which makes the score non-discriminating for those crops. A direct test with raw Ecocrop parameters is future work.
 \item \textbf{Season and fitting.} The state season is label-derived (Section 5.2), and envelopes are fitted on every district that records any area of the crop, not only on growing districts (Table~\ref{tab:sens}). Seasons are fixed windows per crop.
-\item \textbf{Spatial dependence.} Spatial blocks are formed inside states; neighbours across state borders can remain in training. Intervals over states reflect only 27--32 clusters. The out-of-time and ICRISAT checks are not independent.
+\item \textbf{Spatial dependence.} Spatial blocks inside states leave neighbours across state borders in training; national blocks remove this but also remove same-state information, and block size (five clusters) is arbitrary. Intervals over states reflect only 27--32 clusters. The out-of-time and ICRISAT checks are not independent.
 \item \textbf{Within-state test and ties.} Cells overlap and pool scores from differently fitted fold models, and tied zero scores make envelope AUCs coarse.
 \item \textbf{Literature.} The novelty statement rests on a limited search; some cited works were read as abstracts only. District matching dropped 133 of 735 districts, which may bias the sample toward districts with stable names.
 \end{itemize}
@@ -213,7 +217,7 @@ The authors built the app whose threshold table and state tables are evaluated h
 Code, result files, the figure scripts, the analysed-district list and the unmatched-name list are in the project repository (folders \texttt{knowledge}, \texttt{papers}). The APY mirror is a GitHub repository whose MIT licence covers its code, not the original statistics; the licence of the original government data has not been verified, so we do not redistribute the raw file and recommend re-downloading the current APY file from the Open Government Data platform with an access date. The ICRISAT dataset \cite{dld21} is reported as CC BY 4.0 by a third-party repository; ICRISAT's own terms have not been verified. NASA POWER data must be cited with the version and access date required by the project \cite{nasapower}. We release derived envelope tables and scripts, not raw third-party files. The FAO-style table is in the repository.
 
 \section{Conclusion}
-For Indian district crop-area records, the ability to tell which crops are grown is mostly the ability to know what is commonly grown nearby: a state-level lookup reaches an AUC of 0.921 and a climate-free presence indicator 0.830, above trapezoid envelopes learned from observed area and far above FAO-style thresholds. The per-state advantage of envelopes depends on state-specific season information, and for one crop within one state every climate method is weak. Studies that score suitability priors by presence should report such baselines and tests.
+For Indian district crop-area records, the ability to tell which crops are grown is mostly the ability to know what is commonly grown nearby: a state-level lookup reaches an AUC of 0.921 and a climate-free presence indicator 0.830, above trapezoid envelopes learned from observed area and far above FAO-style thresholds, but only when other districts of the same state are known: with whole regions held out, prevalence falls to 0.630. The per-state advantage of envelopes depends on state-specific season information, and for one crop within one state every climate method is weak. Studies that score suitability priors by presence should report such baselines and tests.
 
 \begin{thebibliography}{99}
 \bibitem{ecocrop} FAO, \emph{The Ecocrop database}. Rome, Italy: FAO, 2000.

@@ -43,6 +43,13 @@ def spatial_folds(ds, k=5, seed=0):
     return f
 
 
+def national_blocks(ds, k=5, seed=0):
+    """Cross-border spatial blocks: k-means on ALL district centroids, each cluster one test fold (whole regions are held out, states can be split)."""
+    xy = np.array([[PL["districts"][d][2], PL["districts"][d][3]] for d in ds])
+    lab = KMeans(n_clusters=k, n_init=10, random_state=seed).fit_predict(xy)
+    return {d: int(c) for d, c in zip(ds, lab)}
+
+
 def random_folds(ds, k=5, seed=0):
     rng, f = np.random.default_rng(seed), {}
     for si in sorted({STATE[d] for d in ds}):
@@ -252,6 +259,7 @@ R = {"settings": {"K": 20, "present_share": 0.005, "folds": 5, "kgrid_nested": [
 rf, sf = random_folds(districts), spatial_folds(districts)
 R["random_base"] = run(dc_base, dc_base, rf, within=True, tag="random_base")
 R["spatial_base"] = run(dc_base, dc_base, sf, within=True, tag="spatial_base")
+R["spatial_national_blocks"] = run(dc_base, dc_base, national_blocks(districts), within=True, tag="national_blocks")
 R["fit_on_grown_only_random"] = run(dc_base, dc_base, rf, fit_grown=True, tag="fit_grown")
 for p in (0.001, 0.01, 0.02):
     R[f"label_threshold_{p}"] = run(dc_base, dc_base, rf, present=p, tag=f"thr{p}")
